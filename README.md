@@ -1,9 +1,9 @@
 # ⛰️ Dev Mountain: A Developer Handbook You Can Climb
 
-[<img src="Screenshot.png" alt="Dev Mountain home page: a developer handbook you can climb, with a search box over contour lines" width="100%">](https://dev-mountain.vercel.app)
+[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a developer handbook you can climb, with a search box over contour lines" width="100%">](https://dev-mountain.vercel.app)
 
-[![Live Site](https://img.shields.io/badge/live-site-2ea44f?style=for-the-badge)](https://dev-mountain.vercel.app)
-![Built With Docusaurus](https://img.shields.io/badge/built%20with-Docusaurus-3ECC5F?logo=docusaurus&logoColor=white&style=for-the-badge)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=ri:LuGlobe"><img src="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=ri:LuGlobe" alt="Live Site"></picture>](https://dev-mountain.vercel.app)
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=docusaurus"><img src="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=docusaurus" alt="Built With Docusaurus"></picture>
 
 ---
 
