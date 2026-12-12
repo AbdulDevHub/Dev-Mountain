@@ -1,22 +1,15 @@
-# ⛰️ Dev Mountain
+# ⛰️ Dev Mountain: A Developer Handbook You Can Climb
 
-> **A developer handbook you can climb**
+[<img src="Screenshot.png" alt="Dev Mountain home page: a developer handbook you can climb, with a search box over contour lines" width="100%">](https://dev-mountain.vercel.app)
 
-A curated knowledge base for developers and designers — tools, UI/UX inspiration, motion design examples, workflow references, and more. Built with [Docusaurus](https://docusaurus.io/).
-
-**Live site:** [dev-mountain.vercel.app](https://dev-mountain.vercel.app)
-
-![Screenshot](Screenshot.png)
+[![Live Site](https://img.shields.io/badge/live-site-2ea44f?style=for-the-badge)](https://dev-mountain.vercel.app)
+![Built With Docusaurus](https://img.shields.io/badge/built%20with-Docusaurus-3ECC5F?logo=docusaurus&logoColor=white&style=for-the-badge)
 
 ---
 
 ## 🧭 Project Overview
 
 Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into topics like web fundamentals, AI systems, system design, terminal tools and DevOps. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
-
-## 🤖 Agent Skills
-
-My AI coding agent skills live in a companion repo: **[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factory)** (plus its [External Skills](https://github.com/AbdulDevHub/Agent-Skills-Factory/blob/main/External%20Skills.md) list). The site's [Agent Skills Library](https://dev-mountain.vercel.app/resources/ai-systems/agent-skills) page explains what skills are and where to find more.
 
 ---
 
@@ -31,7 +24,7 @@ My AI coding agent skills live in a companion repo: **[Agent Skills Factory](htt
 
 ---
 
-## ➕ How to Add Content
+## ➕ Adding Content
 
 ### Adding a Resource
 
@@ -89,12 +82,17 @@ My AI coding agent skills live in a companion repo: **[Agent Skills Factory](htt
 
 Edit `docusaurus.config.ts` → `themeConfig.navbar.items` or `themeConfig.footer.links`, then restart the dev server.
 
-> 📖 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full content guide.
-> 🤖 See [AGENTS.md](./AGENTS.md) for the AI agent / automation reference.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full content guide, and [AGENTS.md](./AGENTS.md) for the AI agent and automation reference.
 
 ---
 
-## 🚀 Local Development
+## 🤖 Agent Skills
+
+My AI coding agent skills live in a companion repo: **[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factory)** (plus its [External Skills](https://github.com/AbdulDevHub/Agent-Skills-Factory/blob/main/External%20Skills.md) list). The site's [Agent Skills Library](https://dev-mountain.vercel.app/resources/ai-systems/agent-skills) page explains what skills are and where to find more.
+
+---
+
+## 🚀 Development
 
 ```bash
 # Install dependencies
@@ -106,7 +104,7 @@ yarn start
 
 Most changes hot-reload automatically. Config changes (`docusaurus.config.ts`, `sidebars.ts`) require a server restart.
 
-## 📦 Build
+### Build
 
 ```bash
 yarn build
@@ -118,7 +116,7 @@ Generates static output in `build/`. Preview it with:
 yarn serve
 ```
 
-## 🚢 Deploy
+### Deploy
 
 **GitHub Pages via SSH:**
 
@@ -134,12 +132,14 @@ GIT_USER=<Your GitHub username> yarn deploy
 
 **Vercel / Netlify:** connect the repo, set build command to `yarn build`, output directory to `build`.
 
+### Tech Stack
+
+[Docusaurus](https://docusaurus.io/), React and TypeScript, hosted on Vercel. Built with Claude Code.
+
 ---
 
 ## 🤝 Contributing
 
 Feel free to suggest new resources, UI experiments, or motion examples. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full guide.
-
-## 📬 Contact
 
 Reach out via the [GitHub repository](https://github.com/AbdulDevHub/Dev-Mountain) or open an issue / PR.
