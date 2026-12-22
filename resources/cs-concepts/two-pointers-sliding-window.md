@@ -6,6 +6,8 @@ tags: [algorithms, data-structures, coding-interviews, python, leetcode]
 ---
 
 import { Cells, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+import AlgoPlayer from "@site/src/components/AlgoPlayer"
 
 Both patterns replace "check every pair" with **one walk through the list**. A *pointer* is just a finger on a position.
 
@@ -20,71 +22,19 @@ Both patterns replace "check every pair" with **one walk through the list**. A *
 
 ## 1. Two Pointers
 
-*Find two numbers that add up to 8.* The list must be sorted.
+*Find two numbers that add up to a target.* The list must be sorted.
 
-<Cells
-  caption="Too big? Move the right finger in. Too small? Move the left finger in."
-  rows={[
-    { label: "1 + 11 = 12. Too big", cells: [1, 2, 4, 6, 11], on: [0, 4] },
-    { label: "1 + 6 = 7. Too small", cells: [1, 2, 4, 6, 11], on: [0, 3], dim: [4] },
-    { label: "2 + 6 = 8. Found it", cells: [1, 2, 4, 6, 11], on: [1, 3], dim: [0, 4] },
-  ]}
-/>
+**Too big?** Move the right finger in. **Too small?** Move the left finger in. Press **Next** to watch:
 
-<details>
-<summary>The code (Python)</summary>
-
-```python
-def find_pair(nums, target):      # nums must be sorted
-    left, right = 0, len(nums) - 1
-    while left < right:
-        total = nums[left] + nums[right]
-        if total == target:
-            return [left, right]
-        if total < target:
-            left += 1             # need something bigger
-        else:
-            right -= 1            # need something smaller
-    return []
-
-print(find_pair([1, 2, 4, 6, 11], 8))  # [1, 3]
-```
-
-</details>
+<AlgoPlayer algo="twoPointers" />
 
 ## 2. Sliding Window
 
-*Find the longest stretch of `abcab` with no repeated letter.*
+*Find the longest stretch of a word with no repeated letter.*
 
-<Cells
-  caption="Grow on the right. When something breaks the rule, shrink from the left until it's fixed."
-  rows={[
-    { label: "Grow. Length 1", cells: ["a", "b", "c", "a", "b"], on: [0] },
-    { label: "Grow. Length 3, the best so far", cells: ["a", "b", "c", "a", "b"], on: [0, 1, 2] },
-    { label: "A second a! Drop the first one", cells: ["a", "b", "c", "a", "b"], on: [1, 2, 3], dim: [0] },
-    { label: "A second b! Drop the first one", cells: ["a", "b", "c", "a", "b"], on: [2, 3, 4], dim: [0, 1] },
-  ]}
-/>
+**Grow on the right.** When something breaks the rule, **shrink from the left** until it's fixed. Press **Next** to watch:
 
-<details>
-<summary>The code (Python)</summary>
-
-```python
-def longest_unique(text):
-    inside = set()                # letters in the window
-    left = best = 0
-    for right, letter in enumerate(text):
-        while letter in inside:   # rule broken: shrink from the left
-            inside.remove(text[left])
-            left += 1
-        inside.add(letter)
-        best = max(best, right - left + 1)
-    return best
-
-print(longest_unique("abcab"))  # 3
-```
-
-</details>
+<AlgoPlayer algo="slidingWindow" />
 
 ## 3. Which One Is It?
 
@@ -132,3 +82,28 @@ class Solution:
 It takes `O(n)` time and `O(1)` extra memory. New to those? See [Big-O](./big-o-coding-interviews.md).
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What's the difference between the two patterns?",
+      answer: "With two pointers you only care about the two items you're touching. With a sliding window you care about everything between them.",
+    },
+    {
+      ask: "Two pointers, and the sum is too big. Which finger moves?",
+      answer: "The right one moves in, to get a smaller number.",
+    },
+    {
+      ask: "\"Longest substring\" is in the question. Which pattern?",
+      answer: "Sliding window.",
+    },
+    {
+      ask: "What must be true of the list to find a pair with two pointers?",
+      answer: "It must be sorted.",
+    },
+  ]}
+/>

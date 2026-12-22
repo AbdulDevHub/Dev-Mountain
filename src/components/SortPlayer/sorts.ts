@@ -162,7 +162,7 @@ function mergeFrames(input: number[]): SortFrame[] {
 
 export const sorts: Record<"insertion" | "merge" | "quick", Sort> = {
   insertion: {
-    title: "Insertion sort, step by step",
+    title: "Insertion Sort, Step by Step",
     settledMeans: "sorted so far",
     frames: insertionFrames,
     code: `def insertion_sort(a):
@@ -176,7 +176,7 @@ export const sorts: Record<"insertion" | "merge" | "quick", Sort> = {
     return a`,
   },
   merge: {
-    title: "Merge sort, step by step",
+    title: "Merge Sort, Step by Step",
     settledMeans: "merged",
     frames: mergeFrames,
     code: `def merge_sort(a):
@@ -200,7 +200,7 @@ export const sorts: Record<"insertion" | "merge" | "quick", Sort> = {
     return merged`,
   },
   quick: {
-    title: "Quick sort, step by step",
+    title: "Quick Sort, Step by Step",
     settledMeans: "in its final place",
     frames: quickFrames,
     code: `def quick_sort(a, lo, hi):

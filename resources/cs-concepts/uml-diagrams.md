@@ -7,6 +7,7 @@ tags: [uml, diagrams, architecture, class-diagram, software-design]
 ---
 
 import { Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 **UML** is a shared set of symbols for drawing software. Like road signs, each shape has one agreed meaning, so anyone can read your drawing.
 
@@ -268,5 +269,30 @@ Owner ..> Vet
 UML has 14 diagram types. Others you may see: **object** (real examples at one moment), **component** (large pieces and how they connect) and **package** (how code is grouped).
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Which diagram shows who talks to whom, and in what order?",
+      answer: "A sequence diagram.",
+    },
+    {
+      ask: "Filled or hollow diamond: a house and its rooms?",
+      answer: "Filled (composition). Without the house, there are no rooms.",
+    },
+    {
+      ask: "What does a hollow triangle on a solid line mean?",
+      answer: "Inheritance: this is a kind of that. The triangle sits at the parent.",
+    },
+    {
+      ask: "What does 0..1 mean at the end of a line?",
+      answer: "None or one.",
+    },
+  ]}
+/>
 
 **Tools:** [Mermaid](https://mermaid.js.org/syntax/classDiagram.html) and [PlantUML](https://plantuml.com/class-diagram) for text, or [draw.io](https://www.diagrams.net/) for drawing by hand.

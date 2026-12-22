@@ -6,6 +6,8 @@ tags: [ollama, llm, local-ai, powershell, automation]
 ---
 
 import { Flow, Tiers, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+import { ModelFit } from "@site/src/components/Playground"
 
 **Ollama** is a free app that runs AI models on your own computer. It works offline, nothing leaves your machine, and there is no bill. The catch is that a laptop can only fit small models, which are less clever than ChatGPT or Claude.
 
@@ -48,6 +50,12 @@ Type `/bye` to leave a chat.
     { range: "Over 9 GB", title: "Don't", note: "Everything freezes. gemma4:e4b is 9.6 GB.", level: "bad" },
   ]}
 />
+
+### Try It: Will This Model Fit?
+
+Find a model's size in the [Ollama library](https://ollama.com/library), then set it here.
+
+<ModelFit />
 
 **Why it freezes:** when RAM is full, the computer uses the disk instead, which is far slower. It's like working from a filing cabinet across the room instead of your desk.
 
@@ -157,3 +165,28 @@ $question | ollama run gemma4:e2b-it-qat
 ```
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "You have 16 GB of RAM. How big a model should you pick?",
+      answer: "8 GB or less. Around 5 GB is a good middle.",
+    },
+    {
+      ask: "Why does the computer freeze when a model is too big?",
+      answer: "RAM is full, so it uses the disk instead, which is far slower.",
+    },
+    {
+      ask: "What does the 7b in a model's name mean?",
+      answer: "7 billion parameters, roughly its brain size.",
+    },
+    {
+      ask: "What does q4 tell you?",
+      answer: "How much the model has been squeezed. q4 is the usual choice.",
+    },
+  ]}
+/>

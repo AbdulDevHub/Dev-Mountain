@@ -6,6 +6,7 @@ tags: [mcp, ai-agents, tools, python]
 ---
 
 import { Flow, Compare, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 **MCP** (Model Context Protocol) is a standard way to plug an AI into other apps, such as your calendar, files or GitHub. Think of **USB**: before it, every gadget needed its own cable. With it, one plug fits everything.
 
@@ -113,6 +114,27 @@ A server is kept in a box. It can't freely use your files, your AI or you. If it
 Not every app supports these three, and how they are coded has changed between versions. Check the [Python kit's docs](https://github.com/modelcontextprotocol/python-sdk) before using them.
 
 For slow jobs, a server can also **report progress**, so you see a progress bar instead of silence.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What everyday thing is MCP like, and why?",
+      answer: "USB. One standard plug works everywhere, instead of custom wiring for each app.",
+    },
+    {
+      ask: "What three things can a server offer?",
+      answer: "Tools (things it can do), resources (things it can read) and prompts (ready-made requests).",
+    },
+    {
+      ask: "The server is just for you, on your own computer. stdio or HTTP?",
+      answer: "stdio. HTTP is for when other people or computers need it.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

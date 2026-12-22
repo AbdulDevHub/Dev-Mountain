@@ -6,6 +6,7 @@ tags: [ai, infrastructure, gpus, data-centers, hardware, notes]
 ---
 
 import { Flow, Bars } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 An AI factory is a giant building full of computers that run AI. Electricity goes in, AI answers come out, and nearly all of that electricity ends up as heat that has to be removed.
 
@@ -182,6 +183,31 @@ These cost billions, so several companies split the job. This is the **Abilene**
 />
 
 That is why long contracts matter so much: lenders want proof that someone will pay for years before they fund the building.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What usually limits how big an AI factory can get?",
+      answer: "Electricity. Getting enough power can take years.",
+    },
+    {
+      ask: "Why does electricity travel at high voltage?",
+      answer: "High voltage needs less current for the same power, so less is wasted as heat in the wires.",
+    },
+    {
+      ask: "The power goes out. What takes over, in order?",
+      answer: "Capacitors, then batteries, then generators.",
+    },
+    {
+      ask: "Why does a chatbot pause before it starts typing?",
+      answer: "It reads your whole message first. Then it writes one token at a time.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

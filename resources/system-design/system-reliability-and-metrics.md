@@ -7,6 +7,7 @@ tags: [system-design, interview-prep]
 ---
 
 import { Flow, Choose, Compare, Bars } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 It isn't enough for an app to work on your laptop. This page is about keeping it working for real people, and the words used to say **how well** it does.
 
@@ -108,5 +109,30 @@ Four questions to ask about any system:
 4. **What happens when part of it breaks?** (planning for failure)
 
 Underneath, almost every system does three things: it **moves** data, **stores** data and **changes** data.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What's the difference between latency and throughput?",
+      answer: "Latency is how long one takes. Throughput is how many get done.",
+    },
+    {
+      ask: "SLO or SLA: which one is a promise with a penalty?",
+      answer: "The SLA. The SLO is your own goal.",
+    },
+    {
+      ask: "Roughly how long can a 99.9% system be down in a year?",
+      answer: "About 8.8 hours.",
+    },
+    {
+      ask: "What does redundancy mean?",
+      answer: "Having a spare ready to take over.",
+    },
+  ]}
+/>
 
 **Next:** [System Design Fundamentals](./system-design-fundamentals.md) has the building blocks.

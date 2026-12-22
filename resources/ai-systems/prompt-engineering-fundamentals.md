@@ -7,6 +7,7 @@ tags: [prompt-engineering, claude, api, tool-use]
 ---
 
 import { Flow, Compare, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 A **prompt** is what you tell the AI. Prompt engineering just means being clear. Imagine a smart new coworker who knows nothing about your project: whatever you don't say, they have to guess.
 
@@ -196,6 +197,31 @@ Older guides start the AI's reply with `{` to force this (called **prefilling**)
 ## Try It
 
 Take a prompt you use often. Add who it's for, one example, and what to do when something is missing. Run the old and new versions side by side.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Your prompt says \"Summarize this.\" What three things are missing?",
+      answer: "Who it's for, how long it should be, and what to focus on or what format to use.",
+    },
+    {
+      ask: "Why put tags around a document you paste in?",
+      answer: "So the AI can tell your instructions apart from your material.",
+    },
+    {
+      ask: "The format keeps coming out wrong. What should you add?",
+      answer: "Two or three examples, including an awkward one.",
+    },
+    {
+      ask: "A program has to read the answer. What do you ask for?",
+      answer: "Structured output: a form for the AI to fill in.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

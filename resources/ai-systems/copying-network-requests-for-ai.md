@@ -7,6 +7,7 @@ tags: [ai, devtools, curl, har, debugging, network]
 ---
 
 import { Flow, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 When a website misbehaves, the answer is usually in the messages between your browser and the server. Your browser records them all, and you can copy one for an AI to read.
 
@@ -39,3 +40,24 @@ Copied requests often include your **login cookie**, which can let someone into 
 cURL leaves out the reply, so copy the **Response** tab as well when the reply is the problem.
 
 **On Windows**, choose **Copy as cURL (bash)** for Git Bash or **(cmd)** for Command Prompt. For an AI, either works.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Which copy option do you start with?",
+      answer: "Copy as cURL. It's enough most of the time.",
+    },
+    {
+      ask: "What must you remove before pasting?",
+      answer: "Anything secret: cookies, Authorization, tokens, passwords and keys.",
+    },
+    {
+      ask: "What does cURL leave out?",
+      answer: "The reply. Copy the Response tab too if that's where the problem is.",
+    },
+  ]}
+/>

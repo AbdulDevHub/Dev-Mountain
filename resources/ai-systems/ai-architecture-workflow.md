@@ -7,6 +7,7 @@ tags: [agents, subagents, llm, architecture, reasoning]
 ---
 
 import { Flow, Choose, Tiers } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 Two choices shape how well an AI agent works: **who does the job** and **how hard they think about it**. A **subagent** is a helper with a fresh memory. **Effort** is a dial for how much thinking the model does.
 
@@ -69,6 +70,27 @@ Example: moving a database with 10 million rows, without downtime.
     { value: "Medium", title: "Build it", note: "The plan already exists" },
     { value: "Low", title: "Make test data", note: "Nothing important can break" },
     { value: "High", title: "Review it", note: "By a fresh subagent" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Name two good reasons to use a subagent.",
+      answer: "Any two of: there's a lot to read, there are separate jobs to run at the same time, something needs a fresh reviewer, or you keep repeating the same instructions.",
+    },
+    {
+      ask: "Why shouldn't an agent review its own work?",
+      answer: "It's bad at marking its own homework. A fresh one has nothing to defend.",
+    },
+    {
+      ask: "When is low effort the right choice?",
+      answer: "For quick jobs where a mistake doesn't matter much, such as sample data or renaming.",
+    },
   ]}
 />
 

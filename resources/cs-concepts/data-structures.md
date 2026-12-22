@@ -6,6 +6,7 @@ tags: [data-structures, algorithms, coding-interviews, python, big-o]
 ---
 
 import { Choose, Cells, Nodes } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 A **data structure** is a way of storing things so that what you do most often is quick. It's like storage at home: a shelf, a pile, a filing cabinet and a family tree all hold things, but each is good at something different.
 
@@ -500,6 +501,35 @@ class UnionFind:
 ```
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What is a hash map best at?",
+      answer: "Looking something up by its name, almost instantly.",
+    },
+    {
+      ask: "Stack or queue: which one powers undo?",
+      answer: "A stack. The last thing you did is the first to be undone.",
+    },
+    {
+      ask: "What does a heap promise?",
+      answer: "The smallest item is on top. The rest is only roughly in order.",
+    },
+    {
+      ask: "How is a graph different from a tree?",
+      answer: "Anything can connect to anything, even in circles. A tree has no loops.",
+    },
+    {
+      ask: "Breadth-first or depth-first: which finds the shortest path?",
+      answer: "Breadth-first, when every step counts the same.",
+    },
+  ]}
+/>
 
 ## All the Speeds
 

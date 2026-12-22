@@ -6,6 +6,7 @@ tags: [rag, langchain, embeddings, vector-db, ai-agents]
 ---
 
 import { Flow, Compare, Choose, WordMap } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 An AI only knows what it was trained on. It has never seen your company's holiday policy or your notes. **RAG** fixes that by finding the right page and handing it over with your question. It turns a closed-book exam into an **open-book exam**.
 
@@ -115,6 +116,31 @@ The second runs every time someone asks:
 | Answers slowly get worse | **Monitoring**: keep checking that it finds the right pages |
 | Something breaks | A friendly message, not a wall of error text |
 | It makes things up | Tell it to say "I don't know" when the pages don't have the answer |
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Explain RAG using an exam.",
+      answer: "It's an open-book exam. The AI finds the right page, reads it, then answers.",
+    },
+    {
+      ask: "Why does searching for \"reimbursement\" find a page about \"allowance\"?",
+      answer: "It searches by meaning. Similar meanings sit close together on the map.",
+    },
+    {
+      ask: "What goes wrong when pieces are too big, or too small?",
+      answer: "Too big buries the answer. Too small loses the context.",
+    },
+    {
+      ask: "RAG gives a wrong answer. What do you check first?",
+      answer: "The search. It often found the wrong page.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

@@ -8,6 +8,7 @@ tags: [software-design, oop, architecture, reference]
 ---
 
 import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 A **design pattern** is a well-known answer to a problem that keeps coming up in code. It isn't something to copy and paste. It's more like a chess move with a name: once you know it, you spot when it fits.
 
@@ -418,6 +419,31 @@ const config = AppConfig.getInstance();
 ```
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Which pattern replaces a big if/else that picks between ways of doing one thing?",
+      answer: "Strategy.",
+    },
+    {
+      ask: "What is .addEventListener() an example of?",
+      answer: "Observer. You subscribe, and you get told when something happens.",
+    },
+    {
+      ask: "Two pieces of code don't fit together, and you can't change either. Which pattern?",
+      answer: "Adapter, like a travel plug.",
+    },
+    {
+      ask: "When should you use a pattern?",
+      answer: "When the same mess shows up twice. Write the simple version first.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

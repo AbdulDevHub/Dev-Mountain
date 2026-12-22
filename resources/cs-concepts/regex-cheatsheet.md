@@ -6,6 +6,8 @@ tags: [javascript, regex, cheatsheet]
 ---
 
 import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+import { RegexTester } from "@site/src/components/Playground"
 
 A **regex** (regular expression) describes *what text looks like*, so you can find it without knowing exactly what it says. Think of the `*` in `*.pdf`, but far more powerful.
 
@@ -51,6 +53,12 @@ A **regex** (regular expression) describes *what text looks like*, so you can fi
 | `\b` | Edge of a word. `/\bcat\b/` finds "cat" but not "category". |
 
 To match a symbol itself, put `\` in front. `\.` is a real dot.
+
+### Try It
+
+Pick an example or type your own. Compare **Greedy** with **Lazy**.
+
+<RegexTester />
 
 ## 2. Patterns to Copy
 
@@ -152,6 +160,31 @@ re.test("foo foo"); // false! lastIndex reset to 0 — looks like it "randomly" 
 ### It Freezes
 
 A repeat inside a repeat, such as `(a+)+`, can try a huge number of combinations before giving up. If people can type the text, it can hang your server. Avoid it, and limit how long the text can be.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What does \\d+ match?",
+      answer: "One or more digits.",
+    },
+    {
+      ask: "How do you check the whole text, not just part of it?",
+      answer: "Start the pattern with ^ and end it with $.",
+    },
+    {
+      ask: "<.+> grabs too much. How do you fix it?",
+      answer: "Add a question mark: <.+?> takes as little as possible.",
+    },
+    {
+      ask: "Why might test() work once and then fail?",
+      answer: "The pattern has a g flag, so it carries on from where it stopped last time.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

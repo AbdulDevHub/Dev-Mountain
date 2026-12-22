@@ -7,6 +7,7 @@ tags: [ai-agents, llm, openclaw, notes]
 ---
 
 import { Flow, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 A chatbot can only talk. An **agent** can *do* things: search the web, send an email, run code. It is a language model that has been given tools and is allowed to keep going until the job is done.
 
@@ -128,6 +129,31 @@ OpenClaw is an open-source agent studied at the end of the course. The main less
     { title: "Always", note: "Who it is, its tools, safety rules" },
     { title: "If needed", note: "Skills, your profile, memories, files" },
     { title: "Final prompt", note: "Sent to the model" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What does an agent have that a chatbot doesn't?",
+      answer: "Tools, and a loop that lets it keep going until the job is done.",
+    },
+    {
+      ask: "Who actually runs a tool, the model or your code?",
+      answer: "Your code. The model only asks for it and then reads the result.",
+    },
+    {
+      ask: "You can write down every step in advance. Agent or workflow?",
+      answer: "Workflow. It's cheaper and more predictable.",
+    },
+    {
+      ask: "Why does the app send the whole chat again with every message?",
+      answer: "The model remembers nothing between messages.",
+    },
   ]}
 />
 

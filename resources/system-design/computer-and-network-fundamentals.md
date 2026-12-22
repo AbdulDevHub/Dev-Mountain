@@ -7,6 +7,7 @@ tags: [system-design, interview-prep, networking]
 ---
 
 import { Flow, Choose, Compare, Tiers } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 Two ideas sit underneath every app: **where data lives inside a computer**, and **how one computer finds and talks to another**.
 
@@ -115,6 +116,31 @@ A **protocol** is an agreed way of talking.
 | **RPC** | Calling a function on another computer as if it were yours | |
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "Put these in order, fastest first: SSD, cache, RAM.",
+      answer: "Cache, RAM, SSD.",
+    },
+    {
+      ask: "What's the difference between an IP address and a port?",
+      answer: "The address is the building. The port is a door in it.",
+    },
+    {
+      ask: "What does DNS do?",
+      answer: "Turns a name such as example.com into an IP address.",
+    },
+    {
+      ask: "TCP or UDP for a video call, and why?",
+      answer: "UDP. A little blur is better than freezing to resend lost pieces.",
+    },
+  ]}
+/>
 
 ## Go Deeper
 

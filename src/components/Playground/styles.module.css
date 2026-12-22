@@ -1,0 +1,171 @@
+.panel {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0 32px;
+  padding: 16px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 10px;
+  background: var(--dm-surface);
+}
+
+.panel p {
+  margin: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.question {
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  color: var(--dm-ink);
+  font: inherit;
+}
+
+.field input[type="range"] {
+  accent-color: var(--dm-accent);
+  cursor: pointer;
+}
+
+.field input[type="text"],
+.field select,
+.field textarea {
+  padding: 8px 12px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: var(--dm-paper);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field .mono {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.panel .table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td,
+.table th {
+  overflow-wrap: anywhere;
+}
+
+.slow {
+  color: var(--ifm-color-danger);
+  font-weight: 600;
+}
+
+.panel .small {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+.meter {
+  height: 20px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--dm-contour) 40%, transparent);
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--dm-accent);
+}
+
+.warn {
+  background: var(--ifm-color-warning);
+}
+
+.bad {
+  background: var(--ifm-color-danger);
+}
+
+/* Room for two lines, so the page does not jump as the answer changes. */
+.verdict {
+  min-height: 3em;
+  line-height: 1.5;
+}
+
+.chips,
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dm-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chips button:hover {
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+.flags {
+  gap: 0 20px;
+}
+
+.flags label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.flags input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--dm-accent);
+}
+
+.output {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--dm-paper);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.output mark {
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--dm-accent) 35%, var(--dm-surface));
+  box-shadow: inset 0 0 0 1px var(--dm-accent);
+  color: var(--dm-ink);
+}

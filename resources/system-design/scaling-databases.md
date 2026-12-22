@@ -7,6 +7,7 @@ tags: [databases, system-design, interview-prep, sql, postgres]
 ---
 
 import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 When an app slows down, the database is often why. There's a sensible order to fix it, from cheap and easy to a lot of work.
 
@@ -155,6 +156,31 @@ Two bank machines lose contact with each other. You try to take money out. What 
 The letters: **C**onsistency (everyone sees the latest), **A**vailability (you always get an answer) and **P**artition tolerance (it survives machines losing contact).
 
 People say "pick two of three", but lost connections *will* happen, so P isn't optional. The real choice is **C or A**.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What is the cheapest thing to try first?",
+      answer: "An index.",
+    },
+    {
+      ask: "What do indexes cost you?",
+      answer: "Saving gets a bit slower, and they take up space.",
+    },
+    {
+      ask: "Copies or splitting: which helps when there's too much saving?",
+      answer: "Splitting (sharding). Copies help with reading.",
+    },
+    {
+      ask: "Two machines lose contact. What choice does CAP force?",
+      answer: "Stop and be right, or carry on and maybe be out of date.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

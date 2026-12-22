@@ -5,7 +5,10 @@ description: Big-O in plain words with pictures, how to work it out from code, a
 tags: [algorithms, data-structures, coding-interviews, big-o, python, leetcode]
 ---
 
-import { Flow, Bars, Choose, Growth, Cells } from "@site/src/components/Diagrams"
+import { Flow, Bars, Choose, Growth } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+import AlgoPlayer from "@site/src/components/AlgoPlayer"
+import { BigOSlider } from "@site/src/components/Playground"
 
 **Big-O** answers one question: *if I give this code more data, how much slower does it get?* It isn't a stopwatch. It describes the shape of the slowdown.
 
@@ -43,6 +46,12 @@ Think of finding a name in a phone book. Reading every page is fine for 10 pages
 | `O(2ⁿ)` exponential | Doubles with each extra item | Every possible subset |
 | `O(n!)` factorial | Every possible order | All arrangements of a list |
 
+### Try It: Drag the Slider
+
+Everything is quick with 10 items. Watch what happens as you add more.
+
+<BigOSlider />
+
 ## 2. How to Work It Out
 
 <Choose
@@ -56,15 +65,9 @@ Think of finding a name in a phone book. Reading every page is fine for 10 pages
   ]}
 />
 
-Here is halving in action. Looking for **23** in a sorted list:
+Here is halving in action, looking for a number in a sorted list. Press **Next**:
 
-<Cells
-  caption="Binary search. Seven items, and we found it in two looks."
-  rows={[
-    { label: "Middle is 12. Too small, drop the left.", cells: [2, 5, 8, 12, 16, 23, 38], on: [3] },
-    { label: "Middle is 23. Found it.", cells: [2, 5, 8, 12, 16, 23, 38], on: [5], dim: [0, 1, 2, 3] },
-  ]}
-/>
+<AlgoPlayer algo="binarySearch" />
 
 <details>
 <summary>The code for each case (Python)</summary>
@@ -96,22 +99,7 @@ def has_duplicate_brute(nums):
 
 **Halving: `O(log n)`**
 
-```python
-def binary_search(nums, target):      # nums is sorted
-    lo, hi = 0, len(nums) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
-        if nums[mid] == target:
-            return mid
-        if nums[mid] < target:
-            lo = mid + 1              # throw away the left half
-        else:
-            hi = mid - 1              # throw away the right half
-    return -1
-# O(log n) time, O(1) space
-```
-
-A loop that doubles its counter (`i *= 2`) is also `O(log n)`.
+See the binary search above. A loop that doubles its counter (`i *= 2`) is also `O(log n)`.
 
 **Calling itself twice: `O(2ⁿ)`**
 
@@ -221,6 +209,31 @@ Most problems are a known pattern in disguise.
 - [LeetCode](https://leetcode.com/): the site where you solve them.
 
 **What works:** learn patterns instead of single problems. Try for 20 to 30 minutes, read the answer, then solve it again from scratch a few days later.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What does Big-O tell you?",
+      answer: "How the work grows as you add more data. It isn't a stopwatch.",
+    },
+    {
+      ask: "One loop, then a loop inside a loop. What's the Big-O?",
+      answer: "O(n²). Only the biggest part counts.",
+    },
+    {
+      ask: "Why is halving so fast?",
+      answer: "A million items only need about 20 steps.",
+    },
+    {
+      ask: "You're checking every pair and it's too slow. What do you try first?",
+      answer: "A hash map that remembers what you've already seen.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

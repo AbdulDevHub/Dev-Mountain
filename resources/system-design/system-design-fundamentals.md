@@ -7,6 +7,7 @@ tags: [system-design, interview-prep]
 ---
 
 import { Flow, Choose, Compare, Bars } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 **System design** is about what happens when an app grows from ten users to ten million. Think of a small café that gets famous: you add staff, someone to seat people, food prepared in advance, and a ticket rail for orders. Big apps use the same tricks.
 
@@ -228,6 +229,31 @@ There's no single right answer. They want to hear you weigh up the choices.
 **What breaks first?** Reading: add copies of the database. Making codes: give each server its own range of numbers.
 
 **Next:** when the database itself is the problem, see [Scaling Databases](./scaling-databases.md).
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What does a load balancer do?",
+      answer: "Sends each request to a server that has room, and skips ones that are broken.",
+    },
+    {
+      ask: "What is the catch with a cache?",
+      answer: "The copy can be out of date, so give it an expiry time.",
+    },
+    {
+      ask: "Which work belongs in a queue?",
+      answer: "Slow work nobody has to wait for, such as sending an email.",
+    },
+    {
+      ask: "What is the first thing to do with a system design question?",
+      answer: "Ask what it must do and how many people will use it.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

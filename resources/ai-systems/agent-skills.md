@@ -5,6 +5,7 @@ tags: [ai, agents, agent-skills, tooling, automation]
 ---
 
 import { Flow, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 A **skill** is a folder of written instructions that teaches an AI agent to do one job well. Think of a recipe card: the agent already knows how to cook, and the card tells it how *you* want this dish made.
 
@@ -66,6 +67,27 @@ From **[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factor
 />
 
 See the [full skill list](https://github.com/AbdulDevHub/Agent-Skills-Factory#skills) and the [skills by other people](https://github.com/AbdulDevHub/Agent-Skills-Factory/blob/main/External%20Skills.md) that I use.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What is a skill, in plain words?",
+      answer: "A folder with a SKILL.md file that tells an agent how to do one job your way.",
+    },
+    {
+      ask: "How does the agent decide whether to use a skill?",
+      answer: "From its description. That's all it sees before opening the skill.",
+    },
+    {
+      ask: "What should you do before installing someone else's skill?",
+      answer: "Read it. Your agent will follow whatever it says.",
+    },
+  ]}
+/>
 
 ## Finding More
 

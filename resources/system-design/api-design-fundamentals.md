@@ -7,6 +7,7 @@ tags: [system-design, interview-prep]
 ---
 
 import { Flow, Choose, Tiers, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 An **API** is how one program asks another for something. Think of a waiter: you order from the menu, they go to the kitchen, and they bring back your food. You never need to know how the kitchen works.
 
@@ -96,6 +97,31 @@ Stop one user from swamping everyone else. The ways to do it are in [System Desi
 Browsers stop a page on `site-a.com` from reading replies from `site-b.com`, unless site B says it's allowed. Site B does that with **CORS** settings.
 
 If a call works in the terminal but fails in the browser, this is probably why. **Fix it on the server you're calling**, not in your page.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "You get a 404, then a 500. Whose mistake is each one?",
+      answer: "4xx is a mistake in the request. 5xx is the server's.",
+    },
+    {
+      ask: "What does idempotent mean?",
+      answer: "Doing it twice has the same effect as doing it once.",
+    },
+    {
+      ask: "A call works in the terminal but fails in the browser. What's the likely cause?",
+      answer: "CORS. Fix it on the server you're calling.",
+    },
+    {
+      ask: "When is GraphQL a better fit than REST?",
+      answer: "When different apps need different parts of the same data.",
+    },
+  ]}
+/>
 
 ## Extra Details
 

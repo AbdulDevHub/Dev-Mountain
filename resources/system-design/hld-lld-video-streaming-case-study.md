@@ -7,6 +7,7 @@ tags: [system-design, interview-prep, oop]
 ---
 
 import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 Designing software happens at two zoom levels. Think of building a house:
 
@@ -154,5 +155,26 @@ Drawing the order shows mistakes that a list of classes hides, such as needing s
 - **Fail loudly.** If someone asks for minute 90 of a 60-minute video, raise a clear error. Quietly returning nothing pushes the problem onto everyone else.
 - **Keep facts with the thing they describe.** The length of a piece belongs to that piece, not to one setting for the whole app. One day they won't all be the same.
 - **Hide where data comes from.** Only `VideoService` touches the storage. You can then change the storage without changing anything else.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What's the difference between HLD and LLD?",
+      answer: "HLD is the floor plan: the boxes and how they connect. LLD is how one box is built.",
+    },
+    {
+      ask: "Why is video cut into short pieces?",
+      answer: "Many computers can convert pieces at the same time, and your phone can change quality between them.",
+    },
+    {
+      ask: "Where should the video files live, and why?",
+      answer: "In file storage. Normal databases aren't made for huge files.",
+    },
+  ]}
+/>
 
 **Next:** [System Design Fundamentals](./system-design-fundamentals.md) explains caches, queues and load balancers.

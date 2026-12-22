@@ -7,6 +7,7 @@ tags: [databases, system-design, sql, nosql, redis, architecture]
 ---
 
 import { Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 A **database** stores your app's information so it can be found again. There are several kinds because no single one is good at everything.
 
@@ -84,5 +85,26 @@ This is the choice you'll make most often.
 | **Migration** | Changing the structure of a database that's already in use |
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "You're not sure which database to use. What's the default?",
+      answer: "PostgreSQL.",
+    },
+    {
+      ask: "SQL or document: which is like linked spreadsheets?",
+      answer: "SQL. A document database is more like a folder of forms.",
+    },
+    {
+      ask: "Why put Redis in front of PostgreSQL?",
+      answer: "For speed. Redis answers from memory, and PostgreSQL keeps the real data safe.",
+    },
+  ]}
+/>
 
 **Next:** when one database isn't enough, see [Scaling Databases](./scaling-databases.md).

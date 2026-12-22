@@ -6,7 +6,9 @@ tags: [algorithms, java, data-structures, recursion]
 description: "Recursion in plain words with pictures: the two parts every solution needs, what the call stack does, and how to stop repeated work."
 ---
 
-import { Flow, Cells, Nodes, Choose } from "@site/src/components/Diagrams"
+import { Flow, Nodes, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+import AlgoPlayer from "@site/src/components/AlgoPlayer"
 
 **Recursion** is when a function calls itself with a smaller version of the same problem, until the problem is so small the answer is obvious.
 
@@ -44,18 +46,9 @@ int factorial(int n) {
 
 Each call waits for the one it started. The computer keeps the waiting calls in a pile, like plates: the last one added comes off first. This pile is the **call stack**.
 
-<Cells
-  caption="factorial(4). The pile grows until the base case, then shrinks as the answers come back."
-  rows={[
-    { label: "Call 4. It needs 3", cells: ["f(4)"], on: [0] },
-    { label: "Call 3. It needs 2", cells: ["f(4)", "f(3)"], on: [1] },
-    { label: "Call 2. It needs 1", cells: ["f(4)", "f(3)", "f(2)"], on: [2] },
-    { label: "Base case: returns 1", cells: ["f(4)", "f(3)", "f(2)", "f(1)"], on: [3] },
-    { label: "2 x 1 = 2", cells: ["f(4)", "f(3)", "f(2)"], on: [2] },
-    { label: "3 x 2 = 6", cells: ["f(4)", "f(3)"], on: [1] },
-    { label: "4 x 6 = 24. Done", cells: ["f(4)"], on: [0] },
-  ]}
-/>
+The pile grows until the base case, then shrinks as the answers come back. Press **Next** to watch it:
+
+<AlgoPlayer algo="callStack" />
 
 A pile that gets too tall runs out of memory. That is a **stack overflow**.
 
@@ -271,6 +264,31 @@ void dfs(Node node, Set<Node> visited) {
 ```
 
 </details>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "What two things does every recursion need?",
+      answer: "A base case where it stops, and a step that gets closer to it.",
+    },
+    {
+      ask: "What causes a stack overflow?",
+      answer: "Too many calls waiting at once, often because the base case is missing or never reached.",
+    },
+    {
+      ask: "What does memoization do?",
+      answer: "Saves each answer the first time, so the same work isn't done again.",
+    },
+    {
+      ask: "When is a loop the better choice?",
+      answer: "For simple counting or repeating. It's faster and can't overflow the stack.",
+    },
+  ]}
+/>
 
 ## Extra Details
 
