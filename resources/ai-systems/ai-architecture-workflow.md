@@ -1,93 +1,98 @@
 ---
 id: ai-architecture-workflow
-title: AI Architecture & Workflow Reference
-sidebar_label: Subagents & Effort Modes
-description: A practical reference for when to use subagents and how to tune model effort/reasoning modes for cost-effective, reliable agentic workflows.
+title: Subagents & Effort Levels
+sidebar_label: Subagents & Effort
+description: A plain-language guide to when to hand AI work to a helper (a subagent) and how hard to ask the model to think (effort).
 tags: [agents, subagents, llm, architecture, reasoning]
 ---
 
-A practical guide to two core levers in agentic system design: **when to delegate work to subagents**, and **how much reasoning effort to allocate** to a model for a given task.
+import { Flow, Choose, Tiers } from "@site/src/components/Diagrams"
 
-## 1. When to Use Subagents
+Two choices shape how well an AI agent works: **who does the job** and **how hard they think about it**. A **subagent** is a helper with a fresh memory. **Effort** is a dial for how much thinking the model does.
 
-Subagents act as isolated workers with their own system prompt, tool access, and memory. They keep your main conversation ("orchestrator" or "lead agent") clean by handling delegated tasks in a separate context, and returning only the result you actually need.
+<Flow
+  caption="A subagent does the messy work somewhere else and only brings back the answer."
+  steps={[
+    { title: "You", note: "Ask for something" },
+    { title: "Main agent", note: "Keeps the plan" },
+    { title: "Subagent", note: "Reads 50 files on its own" },
+    { title: "Short summary", note: "All the main agent sees" },
+  ]}
+/>
 
-Consider spawning subagents when your project meets one or more of the following conditions.
+## If You Only Remember Four Things
 
-### The task outgrows the context window
+1. **A subagent is like a colleague you send to the library.** You get the summary, not the whole pile of books.
+2. **An agent is bad at marking its own homework.** Ask a fresh one to review.
+3. **Higher effort is slower and costs more.** It is not automatically better.
+4. **Match effort to what goes wrong if it's mistaken.** High stakes, high effort.
 
-- **The problem:** A single agent reading dozens of logs, a large codebase, or a massive dataset gets overwhelmed. This leads to "context noise" — irrelevant tokens crowding out what matters — and a higher rate of hallucination.
-- **The fix:** Offload the noisy, data-heavy exploration to a subagent whose only job is to read the raw files and return a distilled, high-level summary back to the main agent.
+## 1. When to Use a Subagent
 
-### You need parallel execution
+An agent's memory for one conversation is limited. Fill it with clutter and it starts missing things, so clutter belongs somewhere else.
 
-- **The problem:** A single agent processes steps sequentially, which makes large, multi-component tasks slow.
-- **The fix:** Use a "fan-out" pattern — spin up multiple subagents to tackle different sections of a task simultaneously (for example, summarizing five separate documents in parallel instead of one after another).
+<Choose
+  caption="If none of these fit, just let the main agent do it. Starting a helper costs time and tokens."
+  rows={[
+    { when: "There is a lot to read", pick: "One subagent to read it", why: "It returns a short summary" },
+    { when: "There are several separate jobs", pick: "One subagent for each", why: "They run at the same time" },
+    { when: "Something needs an honest review", pick: "A fresh subagent", why: "It has nothing to defend" },
+    { when: "You keep repeating the same instructions", pick: "A saved subagent", why: "Its rules are written once" },
+  ]}
+/>
 
-### The task requires a fresh perspective
+## 2. How Hard Should It Think?
 
-- **The problem:** An agent tends to struggle to honestly critique its own work, because it's biased toward justifying decisions it already made.
-- **The fix:** Use an adversarial subagent. For example, hand "find bugs in this code" to a separate critic subagent that has no context on how or why the code was written — it has nothing to defend.
+Think of effort as how long you give someone before they answer. A quick question needs a second. A big decision needs an afternoon.
 
-### You're running specialized, repeatable workflows
+<Tiers
+  caption="Names vary by tool. These are Claude's. Medium or high is the usual default."
+  tiers={[
+    { range: "Low", title: "Quick jobs", note: "Renaming, sample data, simple questions", level: "good" },
+    { range: "Medium", title: "Everyday work", note: "Normal features and small fixes", level: "good" },
+    { range: "High", title: "Hard problems", note: "Tricky bugs across many files", level: "ok" },
+    { range: "Extra high", title: "Long, hard jobs", note: "Big tasks that run for a while", level: "warn" },
+    { range: "Max", title: "Rarely worth it", note: "Slow and costly, often for a small gain", level: "warn" },
+  ]}
+/>
 
-- **The problem:** A generalist agent needs long, repetitive prompting every time to enforce the same constraints, which wastes tokens and produces inconsistent output.
-- **The fix:** Define a permanent subagent with fixed instructions, restricted tool access (e.g., read-only), and a model chosen for the job — a fast/cheap model for extraction, a stronger model for planning.
+**Going wrong in both directions:** low effort on a database change can miss something serious. Max effort on a three-line summary wastes time and money.
 
-:::tip Rule of thumb
-If you find yourself re-explaining the same constraints, re-reading the same class of noisy data, or asking the main agent to argue with itself — that's usually a sign the work belongs in a subagent, not the main thread.
-:::
+## 3. Using Both Together
 
----
+Example: moving a database with 10 million rows, without downtime.
 
-## 2. Model Effort Modes
+<Flow
+  caption="Think hard once at the start, then spend less on the routine steps."
+  steps={[
+    { value: "Max", title: "Plan it", note: "Mistakes here are expensive" },
+    { value: "Medium", title: "Build it", note: "The plan already exists" },
+    { value: "Low", title: "Make test data", note: "Nothing important can break" },
+    { value: "High", title: "Review it", note: "By a fresh subagent" },
+  ]}
+/>
 
-Effort modes control a reasoning model's internal "thinking budget" — how many tokens it spends analyzing a problem before producing an answer. Reasoning models typically expose an `effort` parameter ranging from **Minimal/None** to **Max/X-High**, letting you trade intelligence and accuracy against speed and cost.
+## Extra Details
 
-### Effort mode breakdown
+<details>
+<summary>Terms you may run into</summary>
 
-| Effort Mode | Internal Behavior | Best For | Avoid For |
-| :--- | :--- | :--- | :--- |
-| **None / Minimal** | Bypasses or minimizes reasoning tokens for near-instant execution. | Straightforward data extraction, basic formatting, simple rewrites. | Logic-heavy tasks, multi-step planning, complex coding. |
-| **Low** | Small token budget (~1,000 tokens) for quick validation. | Boilerplate scaffolding, basic API calls, simple Q&A. | Core business logic, secure algorithms, deep debugging. |
-| **Medium** | Balanced default for everyday tasks. | Standard feature building, routine refactoring, common math. | Highly nested logic or novel, unGoogleable problems. |
-| **High** | Deep tree-of-thought exploration across dependencies. | Complex multi-file debugging, performance optimization, edge cases. | Repetitive extraction tasks or simple scripts — wastes money. |
-| **Max / X-High** | No token ceiling; exhaustive error-checking. | Cryptographic implementations, architecture planning, critical bugs. | Fast brainstorming or rapid prototyping — too slow. |
+| Term | Meaning |
+|---|---|
+| **Orchestrator** | The main agent that hands out work |
+| **Context window** | How much the model can hold in mind at once |
+| **Context noise** | Clutter that crowds out what matters |
+| **Fan-out** | Starting several subagents at the same time |
+| **Adversarial agent** | A reviewer told to look for problems |
 
-:::caution Static settings are a trap
-Using **Low** effort for something like a database migration can produce a script that ignores active user traffic and locks the whole database. Using **Max** effort for a 3-line documentation summary burns time and budget analyzing abstract theory nobody asked for. Effort should scale with stakes and novelty, not stay fixed across a project.
-:::
+</details>
 
-### Concrete application: tiered effort in a migration workflow
+<details>
+<summary>Setting effort</summary>
 
-A single feature — migrating a database — can (and often should) use three different effort levels across its lifecycle:
+- **In Claude Code:** type `/effort` followed by a level, such as `/effort high`.
+- **In the Claude API:** send `output_config={"effort": "medium"}` with the request.
 
-1. **System architecture plan → `/effort max`**
-   The stakes are high: migrating 10 million rows with zero downtime. The model needs to spend heavily on reasoning tokens to anticipate race conditions, index fragmentation, and fallback strategies.
+The levels are `low`, `medium`, `high`, `xhigh` and `max`. Not every model has all five. See the [effort guide](https://platform.claude.com/docs/en/build-with-claude/effort).
 
-2. **Component implementation → `/effort medium`**
-   The blueprint already exists. The model just needs to translate the high-level architecture from step 1 into standard extraction and mapping scripts.
-
-3. **Test data generation → `/effort low`**
-   Low risk, high speed. The model only needs to generate 50 rows of dummy names and emails to confirm the pipeline runs without crashing.
-
-```text
-Plan       →  effort: max     (architecture, race conditions, fallback design)
-Implement  →  effort: medium  (standard pipeline code from the approved plan)
-Test data  →  effort: low     (throwaway mock rows, no real logic)
-```
-
----
-
-## 3. Putting the two together
-
-Subagents and effort modes compose well: the *effort* dial decides how hard a single model call thinks, while *subagents* decide who does the thinking and with what context. A common pattern:
-
-- Orchestrator agent runs at **medium** effort, coordinating the overall task.
-- A **planning subagent** runs at **max** effort for the one-time architecture decision.
-- Several **parallel extraction subagents** run at **low/minimal** effort, since their job is narrow and repeatable.
-- A **critic subagent** runs at **high** effort, since catching subtle bugs benefits from deeper reasoning — but doesn't need the exhaustive budget of the original planning step.
-
-:::note
-Matching effort to role, not just to task type, avoids the two failure modes above: underpowered critical decisions, and overpowered trivial ones.
-:::
+</details>

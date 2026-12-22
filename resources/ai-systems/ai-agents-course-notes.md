@@ -1,176 +1,160 @@
 ---
 id: ai-agents-for-beginners-openclaw
-title: AI Agents For Beginners — OpenClaw Case Study
-sidebar_label: AI Agents (OpenClaw)
-description: Consolidated notes from the "Building Practical AI Agents" / OpenClaw case study course.
+title: AI Agents for Beginners
+sidebar_label: AI Agents
+description: What an AI agent is in plain words, how it loops, remembers and uses tools, when not to use one, and how the OpenClaw agent is built.
 tags: [ai-agents, llm, openclaw, notes]
 ---
 
-Consolidated reference notes from [*AI Agents For Beginners — OpenClaw Case Study*](https://www.youtube.com/watch?v=AZDSpS5v57w) (Mumshad Mannambeth, freeCodeCamp / KodeKloud). Merged from three separate summary passes into a single non-redundant page.
+import { Flow, Choose } from "@site/src/components/Diagrams"
 
-## 1. LLM Fundamentals
+A chatbot can only talk. An **agent** can *do* things: search the web, send an email, run code. It is a language model that has been given tools and is allowed to keep going until the job is done.
 
-### Architecture
-- **Transformers & self-attention** — unlike older sequential models, transformers process all words in a sequence simultaneously, using self-attention to weigh how every word relates to every other word.
-- **GPT** = *Generative Pre-trained Transformer*: **generative** (produces new text rather than retrieving stored facts), **pre-trained** (learns statistical patterns from a large text corpus before any user interaction), **transformer** (the underlying architecture, introduced by Google in 2017).
-- **Next-token prediction** — LLMs don't "know" facts or hold opinions; they learn probabilistic patterns over training text and predict the most likely next token.
-- **Training scale** — GPT‑3's training corpus was roughly 125x the size of all of English Wikipedia (~180,000 years of reading at one book/week for a human).
+<Flow
+  caption="This loop is what makes something an agent."
+  loop="Not finished? Go again"
+  steps={[
+    { title: "Think", note: "What should I do next?" },
+    { title: "Act", note: "Use a tool" },
+    { title: "Look", note: "What came back?" },
+  ]}
+/>
 
-### Limitations
-- **Text-in, text-out only** — a raw LLM can't send emails, query databases, or execute code without external tooling.
-- **Hallucination** — when uncertain, models tend to produce confident, plausible-sounding text rather than admitting ignorance.
-- **Static knowledge** — knowledge is frozen at the training cutoff date.
-- **Weak at deterministic tasks** — good at nuanced language work (summarization, translation, code writing), weaker at precise math/logic.
+## If You Only Remember Five Things
 
-### Tokens, Context, and Cost
-- **Tokenization** varies by model family — the same text splits into different token counts across GPT‑4, Llama 3, etc.
-- **Context windows** range widely, from ~4k–8k tokens (GPT‑3.5-era models) up to multi-million-token windows (e.g., Gemini 1.5 Pro at ~1M, Gemini "Scout" cited at ~10M). Exceeding the window causes a hard cutoff.
-- **Statelessness** — LLM APIs are stateless; every request must resend the full system prompt, prior user/assistant turns, and tool results to preserve context. Cost and latency scale with cumulative conversation length.
-- **Pricing example** — GPT‑4-class pricing was cited around $2.50/million input tokens and $10/million output tokens (output costs more since generation is sequential).
+1. **A language model guesses the next word.** It does not look things up, so it can be confidently wrong.
+2. **Agent = model + tools + memory + instructions + a loop.**
+3. **The model never runs anything itself.** It asks, and your code does it.
+4. **The model forgets everything between messages.** Your app sends the whole chat again each time.
+5. **Use the simplest thing that works.** If you can write the steps down in advance, you don't need an agent.
 
-### Sampling & Temperature
-| Temperature | Behavior | Typical use |
+## 1. What a Language Model Is
+
+A **large language model** (LLM) read a huge amount of text and learned which words tend to follow which. It writes one small piece at a time. Those pieces are called **tokens**, and each is roughly a short word.
+
+| Good at | Bad at |
+|---|---|
+| Writing, summarizing, translating | Exact math |
+| Explaining and brainstorming | Knowing anything after its training date |
+| Writing code | Admitting it doesn't know |
+
+When it makes something up, that is called a **hallucination**. Tools help with this, because the model can check instead of guess.
+
+**The context window** is how much it can hold in mind at once, like the size of a desk. When the desk is full, something has to come off.
+
+**Temperature** is how adventurous it is. Low gives nearly the same answer every time, which suits data and code. High gives variety, which suits creative writing. Some newer models no longer let you change it.
+
+## 2. What Makes an Agent
+
+| Part | Compare it to a new employee | Example |
 |---|---|---|
-| 0.0 – 0.2 | Deterministic, reproducible | Structured extraction, JSON parsing, classification, coding |
-| 0.7 – 1.5 | Diverse, less predictable | Creative writing, brainstorming, varied conversation |
+| **Model** | Their brain | Claude, GPT |
+| **Tools** | Their computer and phone | Web search, calendar, running code |
+| **Memory** | Their notebook | This chat, plus saved facts |
+| **System prompt** | Their job description | "Be brief. Ask before sending email." |
+| **Loop** | Working until it's done | Think, act, look, repeat |
 
-## 2. From LLM to Agent
+### How It Uses a Tool
 
-### The Five Core Components of an Agent
-| Component | Role | Example |
+<Flow
+  caption="The model only fills in a request form. Your program does the real work."
+  steps={[
+    { title: "You ask", note: "\"Is it raining in Toronto?\"" },
+    { title: "Model requests", note: "Run get_weather for Toronto" },
+    { title: "Your code runs it", note: "Calls the weather service" },
+    { title: "Result goes back", note: "\"Rain, 8 °C\"" },
+    { title: "Model answers", note: "\"Yes, take an umbrella\"" },
+  ]}
+/>
+
+This is called **tool calling** or **function calling**. There is code for it on the [Prompt Engineering](./prompt-engineering-fundamentals.md) page.
+
+## 3. Do I Need an Agent?
+
+A **workflow** follows steps you wrote. An **agent** decides its own steps. Workflows are cheaper and more predictable.
+
+<Choose
+  caption="Most real products mix the two."
+  rows={[
+    { when: "I know every step in advance", pick: "Workflow", why: "Such as: read invoice, extract total, save it" },
+    { when: "The steps depend on what it finds", pick: "Agent", why: "Such as: find out why this test fails" },
+    { when: "Costs must stay low", pick: "Workflow", why: "Or an agent with strict limits" },
+  ]}
+/>
+
+## 4. How It Remembers
+
+| | Short-term memory | Long-term memory |
 |---|---|---|
-| **Model** | Reasoning engine | GPT‑4 |
-| **Tools** | External functions for real-world actions | Calendar check, code execution, web search |
-| **Memory** | Stores conversation, tool outputs, system prompt | Sliding window, summarizer, vector store |
-| **System Prompt** | Defines personality, rules, available tools, expected behavior | "Be concise, use tools" |
-| **Orchestration Loop** | Runs perceive → reason → act cycle, handles tool calls, updates memory | `while` loop driving repeated API calls |
+| **Like** | What's on your desk | A filing cabinet |
+| **Holds** | This conversation | Facts from past ones |
+| **Lives in** | The context window | A file or database |
+| **Problem** | It fills up | Finding the right thing |
 
-```mermaid
-flowchart TB
-    subgraph Agent["AI Agent"]
-        direction TB
-        Planning["Planning Engine<br/>(ReAct / CoT)"]
-        Memory["Memory System<br/>(Short/Long)"]
-        Tools["Tool Use<br/>(APIs / RAG)"]
-        LLM["Core LLM<br/>(Reasoning)"]
+When short-term memory fills up, the agent can **drop** the oldest messages or **summarize** them. Long-term memory often uses a database that searches by meaning, explained on the [RAG](./rag-fundamentals.md) page.
 
-        Planning --> LLM
-        Memory --> LLM
-        Tools --> LLM
-    end
-```
+## 5. Teams of Agents
 
-### Workflows vs. Agents
-- **Workflows (deterministic)** — the developer hard-codes the step order; the LLM powers individual steps but does not control the flow.
-- **Agents (nondeterministic)** — the LLM dynamically evaluates state, chooses which tool to call, inspects results, and decides when the task is complete. Runs a perceive → reason → act loop.
-- These sit on a continuum — most production systems mix both.
+One agent with too many jobs gets muddled, so you can split the work.
 
-**When to use which:**
-- Can every path be predefined and is the task well-understood/repeatable? → **Workflow**
-- Is the task open-ended, context-dependent, or does it need flexible decision-making? → **Agent**
-- Is tight cost control critical? → prefer workflow or add strict guardrails to an agent.
+<Choose
+  caption="Three common ways to organize a team."
+  rows={[
+    { when: "Different kinds of jobs come in", pick: "A manager with specialists", why: "The manager hands out the work" },
+    { when: "Each step builds on the last", pick: "An assembly line", why: "Research, then write, then edit" },
+    { when: "The decision is hard", pick: "A debate", why: "Agents argue opposite sides" },
+  ]}
+/>
 
-## 3. Tool Calling & the Agentic Execution Loop
+The course builds a manager team: **Zippy** takes requests and passes them to **Savvy** (web research), **Meshy** (memory) or **Cody** (writing and running code).
 
-1. **Schema declaration** — tools are passed to the API as JSON schemas defining function name, description, and parameters.
-2. **Function selection** — instead of directly executing anything, the LLM stops generation and returns a structured `tool_calls` payload naming the function and arguments.
-3. **Local execution** — the host application parses the call and runs the matching local function/API, capturing the result.
-4. **Loop return** — the result is appended back into the message array under a `tool` role and sent back to the LLM to continue reasoning or produce the final response.
+## 6. Keeping It Safe
 
-This is often called **function calling**, and it's the foundation that turns a plain LLM into an agent.
+| What goes wrong | What helps |
+|---|---|
+| It loops forever | A maximum number of steps |
+| It spends too much | A token limit |
+| A tool fails | Show it the error and let it try again |
+| It does something risky | Ask a person first, such as before sending or deleting |
+| It runs bad code | Run code in a **sandbox**, a sealed-off space |
 
-## 4. Planning & Reasoning — the ReAct Pattern
+## 7. A Real One: OpenClaw
 
-Agents commonly follow **ReAct** (Reason + Act, sometimes described as Thought → Action → Observation → repeat):
-1. **Thought** — evaluate current state and decide what to do.
-2. **Action** — invoke a tool.
-3. **Observation** — analyze the tool's output.
-4. Repeat until the task is complete.
+OpenClaw is an open-source agent studied at the end of the course. The main lesson is that its instructions are **not one long text**. They are put together fresh each time from the pieces that are needed.
 
-**Guardrails against common failure modes** (infinite loops, stuck plans, wrong assumptions):
-- Maximum iteration caps
-- Token budget limits
-- Structured outputs plus explicit fail-safe instructions
+<Flow
+  caption="Real agents build their instructions like software, not like a letter."
+  steps={[
+    { title: "Always", note: "Who it is, its tools, safety rules" },
+    { title: "If needed", note: "Skills, your profile, memories, files" },
+    { title: "Final prompt", note: "Sent to the model" },
+  ]}
+/>
 
-## 5. Memory Architecture
+## Extra Details
 
-### Short-Term (Context) Memory
-Lives inside the active context window; strategies to manage it as it fills up:
-- **Truncation** — drop the oldest messages (lossy).
-- **Summarization** — compress prior turns into a condensed paragraph using the LLM itself.
-- **Context compression / key-value state tracking** — selectively drop or restructure less-important data.
+<details>
+<summary>Terms you may run into</summary>
 
-### Long-Term Memory
-Offloaded outside the context window into persistent storage, retrieved only when relevant:
-- **Vector databases** — semantic embeddings for similarity search over past interactions.
-- **Key-value stores** — for durable facts/preferences.
-- **Files or relational databases** — general persistent context.
+| Term | Meaning |
+|---|---|
+| **ReAct** | "Reason + Act": the think, act, look loop |
+| **Transformer** | The design behind modern language models. It looks at all the words together instead of one by one. |
+| **GPT** | Generative Pre-trained Transformer: writes text, trained beforehand, built on that design |
+| **Stateless** | Remembers nothing between requests |
+| **Handoff** | One agent passing a job, and only the notes it needs, to another |
+| **Human in the loop** | A person approves the important steps |
 
-## 6. Multi-Agent Systems
+</details>
 
-### Orchestration Patterns
-- **Router / Orchestrator + Specialists** — a central coordinator evaluates incoming requests and delegates to specialized worker agents (can run in parallel).
-- **Pipeline** — agents run sequentially, each refining the previous agent's output.
-- **Debate / Adversarial** — agents holding opposing positions collaborate to reach a consensus.
+<details>
+<summary>Prompt tricks used in real agents</summary>
 
-Agents communicate via shared message history, structured handoffs, or shared memory stores — handoffs pass task state and relevant memory rather than the full raw conversation history.
+- **Look first:** tell it to check its memory and tools before answering.
+- **Show right and wrong:** put a good and a bad example side by side.
+- **Ask twice:** repeat the question at the end of a long message.
+- **Think, then answer:** ask for the reasoning and the final answer in separate sections.
 
-### Worked Example: Zippy, Savvy, Meshy, Cody
+</details>
 
-```mermaid
-flowchart TB
-    Zippy["Zippy<br/>Orchestrator Agent"]
-    Savvy["Savvy<br/>Search / Research Agent"]
-    Meshy["Meshy<br/>Memory Agent"]
-    Cody["Cody<br/>Code Execution Agent"]
-
-    Zippy --> Savvy
-    Zippy --> Meshy
-    Zippy --> Cody
-```
-
-- **Zippy** — starts as a basic single-agent, tool-calling assistant (Python + OpenAI SDK) that can check calendars, send emails, and search online. Initially limited by no cross-session memory and no code execution. Evolves into the **orchestrator**, delegating specialized sub-tasks to the other agents.
-- **Savvy** — research/web-search specialist; calls external APIs to fetch and extract data, working around the base model's knowledge cutoff.
-- **Meshy** — long-term memory specialist; manages state persistence across conversations using vector-store lookups outside the primary context window.
-- **Cody** — coding/execution specialist, modeled on production coding-agent patterns (Anthropic/Google style); evaluates source code, plans edits, generates patches, and runs checks in an isolated sandbox. Because it has real side effects, it needs robust error handling and safety controls.
-
-### Error Handling & Self-Correction
-When a tool call or code execution fails (non-zero exit, JSON parse error, etc.), the error message is fed back into the prompt so the agent can analyze it and attempt a corrective retry — a simple self-correction loop.
-
-### Guardrails & Human-in-the-Loop
-- Deterministic input filtering (e.g., blocking medical/legal advice categories) prevents misuse without spending tokens on an LLM judgment call.
-- High-risk actions (e.g., sending an email, executing a destructive command) can be paused for manual human confirmation before execution.
-
-## 7. Advanced Prompt & System-Prompt Engineering
-
-Patterns used in production prompt builders (as seen in OpenClaw):
-
-- **Structural reasoning tags** — forcing step-by-step thinking via rigid tags like `<think>...</think>` before a `<final>...</final>` output, enforcing chain-of-thought by structure rather than instruction.
-- **"Before replying" guardrails / step-back prompting** — mandatory pre-response lookup steps baked into the system prompt (e.g., "search memory and check available skills before composing an answer").
-- **Few-shot formatting via system prompts** — embedding side-by-side correct-vs-incorrect output examples directly in the system instructions to improve downstream tool-parsing accuracy.
-- **Emotional urgency framing** — prompts that signal high stakes tend to elicit more detailed output, matching patterns in the training corpus where urgency correlates with thoroughness.
-- **Re-reading (RE2)** — repeating the question/prompt at the end of the message gives a unidirectional decoder model a pseudo-second pass over the key context.
-
-## 8. Case Study: OpenClaw
-
-OpenClaw is the open-source, production-grade agent used to anchor the course's final section.
-
-- **Dynamic prompt builder** — rather than a static prompt string, OpenClaw assembles its system prompt at runtime via a parameter-driven function (`buildAgentSystemPrompt`, ~646 lines of code).
-- **Conditional component ingestion:**
-  - *Always included:* core identity, tool definitions, base safety guardrails, runtime metadata.
-  - *Conditionally included:* specialized skills, user profile/identity, time zone, memory records, workspace files.
-- **Takeaway** — at production scale, prompt engineering becomes ordinary software engineering: modular architecture, dynamic templates, and strict state management, rather than a single hand-written prompt.
-
-## Summary Table
-
-| Component | Role | Example |
-|---|---|---|
-| Model | Brain / reasoning engine | GPT-4 |
-| Tools | External functions for real-world actions | Calendar check, code execution |
-| Memory | Stores current context, conversation, tool outputs | Sliding window, summarizer, vector DB |
-| System Prompt | Agent's personality, constraints, instructions | "Be concise, use tools" |
-| Orchestration Loop | Controls the decision cycle and tool handling | `while` loop with repeated API calls |
-
----
-
-*Source: "AI Agents For Beginners — OpenClaw Case Study," Mumshad Mannambeth / freeCodeCamp & KodeKloud.*
+**Source:** [AI Agents for Beginners: OpenClaw Case Study](https://www.youtube.com/watch?v=AZDSpS5v57w) by Mumshad Mannambeth (freeCodeCamp and KodeKloud).

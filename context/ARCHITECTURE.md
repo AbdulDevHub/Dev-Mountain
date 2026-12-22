@@ -17,7 +17,7 @@ resources/            Main content (second docs plugin instance, id "resources",
 docs/                 "Docusaurus Guide" tab (default docs instance, sidebars.ts). Keep tutorial-basics/ and tutorial-extras/.
 blog/                 Posts named YYYY-MM-DD-slug.md(x); authors in blog/authors.yml
 src/pages/            index.tsx (homepage), about.tsx (project page), about-me.md (bio source of truth)
-src/components/       TrailIndex/ (homepage topic list, built from sidebars-resources.ts), Diagrams/ (Flow and Bars for resource pages), Tag.js, Highlight.js, Counter.js
+src/components/       TrailIndex/ (homepage topic list, built from sidebars-resources.ts), Diagrams/ (visuals for resource pages, see UI_RULES.md), Tag.js, Highlight.js, Counter.js
 src/css/custom.css    Infima theme variables and global overrides
 static/img, static/assets   Logos, social card, favicons, GIFs
 docusaurus.config.ts  Site metadata, navbar, footer, plugins, themes (mermaid, local search)

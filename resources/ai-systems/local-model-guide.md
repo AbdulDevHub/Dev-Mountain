@@ -1,209 +1,159 @@
 ---
-title: Ollama Local LLM Management Guide
+title: Running AI on Your Own Laptop (Ollama)
 sidebar_label: Ollama Local LLMs
-description: A comprehensive handbook for managing, checking, and optimizing local Large Language Models (LLMs) with Ollama.
+description: A plain-language guide to running AI models on your own computer with Ollama, picking one that fits, and keeping it updated.
 tags: [ollama, llm, local-ai, powershell, automation]
 ---
-# Ollama Local LLM Management Guide
 
-A comprehensive handbook for managing, checking, and optimization of local Large Language Models (LLMs) on standard laptop hardware configurations.
+import { Flow, Tiers, Choose } from "@site/src/components/Diagrams"
 
----
+**Ollama** is a free app that runs AI models on your own computer. It works offline, nothing leaves your machine, and there is no bill. The catch is that a laptop can only fit small models, which are less clever than ChatGPT or Claude.
 
-## 1. Automated System Scripts
+<Flow
+  caption="The model has to fit in memory (RAM) while it runs. That is the whole challenge."
+  steps={[
+    { title: "Pick a model", note: "Small enough for your RAM" },
+    { title: "Download it", note: "A few gigabytes, once" },
+    { title: "It loads into RAM", note: "And stays while you chat" },
+    { title: "Ask away", note: "No internet needed" },
+  ]}
+/>
 
-### Script A: Silent Update Checker (No Downloads)
+## If You Only Remember Four Things
 
-Run this script in PowerShell to safely query the official Ollama registry API. It checks your local digital fingerprints (SHA256 digest hashes) against online tags to flag available updates without consuming massive background downloading bandwidth.
+1. **Pick a model no bigger than half your RAM.** With 16 GB, that means 8 GB or less.
+2. **Smaller is faster, bigger is smarter.** Around 5 GB is a good middle on a laptop.
+3. **Models never update themselves.** You have to download them again.
+4. **"Thinking" models feel slow on a laptop.** They write notes to themselves before answering.
+
+## 1. The Commands You Need
 
 ```powershell
-$models = (Invoke-RestMethod -Uri "http://localhost:11434/api/tags").models
-foreach ($model in $models) {
-    $name = $model.name
-    $localDigest = $model.digest
-    
-    $parts = $name -split ':'
-    $repo = $parts[0]
-    $tag = if ($parts.Length -gt 1) { $parts[1] } else { "latest" }
-    if ($repo -notlike "*/*") { $repo = "library/$repo" }
-    
-    try {
-        $regUrl = "https://registry.ollama.ai/v2/$repo/manifests/$tag"
-        $headers = @{ "Accept" = "application/vnd.docker.distribution.manifest.v2+json" }
-        $response = Invoke-WebRequest -Uri $regUrl -Headers $headers -Method Head -ErrorAction Stop
-        $remoteDigest = $response.Headers["Docker-Content-Digest"]
-        
-        if ($localDigest -eq $remoteDigest) {
-            Write-Host "[✓] $name is UP TO DATE" -ForegroundColor Green
-        } else {
-            Write-Host "[!] $name has an UPDATE AVAILABLE" -ForegroundColor Yellow
-        }
-    } catch {
-        Write-Host "[X] Could not check $name (Custom or private model)" -ForegroundColor Red
-    }
-}
+ollama run qwen2.5-coder:7b   # download if needed, then chat
+ollama list                   # what you have, and how big it is
+ollama pull qwen2.5-coder:7b  # update it
+ollama rm qwen2.5-coder:7b    # delete it to free space
 ```
 
-### Script B: Master Automated Model Updater
+Type `/bye` to leave a chat.
 
-This script checks local hashes against the registry and automatically triggers the native `ollama pull` process for any local models flagged out of sync with the cloud registry.
+## 2. Will It Fit?
+
+<Tiers
+  caption="File sizes for a laptop with 16 GB of RAM and no separate graphics card."
+  tiers={[
+    { range: "Under 5 GB", title: "Fast", note: "qwen2.5-coder:7b, gemma4:e2b-it-qat", level: "good" },
+    { range: "5 to 7 GB", title: "Fine", note: "A short wait, then steady", level: "ok" },
+    { range: "7 to 8.5 GB", title: "Slow", note: "Close your browser first", level: "warn" },
+    { range: "Over 9 GB", title: "Don't", note: "Everything freezes. gemma4:e4b is 9.6 GB.", level: "bad" },
+  ]}
+/>
+
+**Why it freezes:** when RAM is full, the computer uses the disk instead, which is far slower. It's like working from a filing cabinet across the room instead of your desk.
+
+<details>
+<summary>Check your own RAM and graphics</summary>
 
 ```powershell
+# RAM in GB
+(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum / 1GB
+
+# Graphics card
+Get-CimInstance Win32_VideoController | Select-Object Name, AdapterRAM
+```
+
+A separate graphics card with its own memory (**VRAM**) runs models much faster. Built-in graphics, such as Intel Iris Xe, share normal RAM, so the main processor does most of the work.
+
+</details>
+
+## 3. Reading a Model's Name
+
+Take `qwen2.5-coder:7b`:
+
+| Part | Meaning |
+|---|---|
+| **qwen2.5** | The family and version |
+| **coder** | What it is good at |
+| **7b** | 7 billion parameters, roughly its brain size. Stay at 8b or below with 16 GB. |
+
+You may also see **q4** or **q8**. That is how much the model has been squeezed, like a JPEG photo. **q4** is the usual choice. **q8** takes about twice the space for a small gain.
+
+<Choose
+  caption="Two styles of model that behave very differently on a laptop."
+  rows={[
+    { when: "I want code or a quick answer", pick: "A direct model", why: "Such as Qwen 2.5 Coder. Starts right away." },
+    { when: "I have a puzzle or tricky logic", pick: "A thinking model", why: "Such as Gemma 4. Expect a long pause first." },
+  ]}
+/>
+
+## 4. Keeping Models Updated
+
+This script checks every model you have. It only looks, unless you change the first line to `$true`.
+
+```powershell
+$download = $false   # change to $true to install the updates too
+
 $models = (Invoke-RestMethod -Uri "http://localhost:11434/api/tags").models
 foreach ($model in $models) {
     $name = $model.name
-    $localDigest = $model.digest
-    
-    $parts = $name -split ':'
-    $repo = $parts[0]
-    $tag = if ($parts.Length -gt 1) { $parts[1] } else { "latest" }
+    $repo, $tag = $name -split ':', 2
+    if (-not $tag) { $tag = "latest" }
     if ($repo -notlike "*/*") { $repo = "library/$repo" }
-    
+
     try {
-        $regUrl = "https://registry.ollama.ai/v2/$repo/manifests/$tag"
-        $headers = @{ "Accept" = "application/vnd.docker.distribution.manifest.v2+json" }
-        $response = Invoke-WebRequest -Uri $regUrl -Headers $headers -Method Head -ErrorAction Stop
-        $remoteDigest = $response.Headers["Docker-Content-Digest"]
-        
-        if ($localDigest -eq $remoteDigest) {
-            Write-Host "[✓] $name is already up to date." -ForegroundColor Green
-        } else {
-            Write-Host "[!] $name has an update! Pulling now..." -ForegroundColor Yellow
+        $response = Invoke-WebRequest -Method Head -ErrorAction Stop `
+            -Uri "https://registry.ollama.ai/v2/$repo/manifests/$tag" `
+            -Headers @{ Accept = "application/vnd.docker.distribution.manifest.v2+json" }
+
+        if ($model.digest -eq $response.Headers["ollama-content-digest"]) {
+            Write-Host "[OK] $name is up to date" -ForegroundColor Green
+        } elseif ($download) {
+            Write-Host "[!] Updating $name..." -ForegroundColor Yellow
             ollama pull $name
+        } else {
+            Write-Host "[!] $name has an update" -ForegroundColor Yellow
         }
     } catch {
-        Write-Host "[X] Skipped $name (Custom or private model)" -ForegroundColor Red
+        Write-Host "[X] Could not check $name (custom or private model)" -ForegroundColor Red
     }
 }
 ```
 
----
+**How it knows:** every model has a fingerprint, a long code that changes whenever the model does. The script compares yours with the one online.
 
-## 2. Core Operational Mechanics
+An update only downloads the parts that changed. A brand new version, such as `qwen3`, has a new name, so you won't get it this way.
 
-### Do Ollama models update themselves automatically?
+## 5. Trying a Better Model
 
-* **No.** Models remain strictly static on local disks until a manual pull command overwrites them.
-* **The "MODIFIED" Attribute:** In `ollama list`, this column only highlights the historical time elapsed since that specific file was written or fetched locally.
+Worth doing every month or so:
 
-### How do model updates structurally execute?
+<Flow
+  caption="If the new one isn't clearly better, keep what you have."
+  steps={[
+    { title: "See what's new", note: "Check a leaderboard for small open models" },
+    { title: "Check the size", note: "7.5 GB or less" },
+    { title: "Test it", note: "Same question to both" },
+    { title: "Keep the winner", note: "Delete the other" },
+  ]}
+/>
 
-Ollama utilizes a **Docker-like layer architecture**. When an update is deployed online under an existing tag name (e.g., `qwen2.5-coder:7b`):
+- [Arena leaderboard](https://arena.ai/leaderboard): people vote on which answers are better.
+- [Ollama library](https://ollama.com/library): every model and its size.
 
-* If changes only touch system templates or prompt wrappers, Ollama fetches only those lightweight layers.
-* If a model is re-quantized or retrained, the heavy weights layer is fully pulled and completely overwrites the outdated local version. The unique **ID (hash code)** on your machine updates, resetting the modified time.
-* Total renaming only occurs during major generational architectural version jumps (e.g., `qwen2.5` to `qwen3`).
+<details>
+<summary>A fair test to give both models</summary>
 
----
-
-## 3. Hardware Profiling & Evaluation Formula
-
-### Extraction Commands
-
-Execute these commands in your PowerShell environment to discover shared resources:
-
-* **System RAM Capacity:** `(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum / 1GB`
-* **GPU Architecture & Memory Pool:** `Get-CimInstance Win32_VideoController | Select-Object Name, AdapterRAM`
-
-### Your System Profile
-
-* **Physical RAM Available:** 16 GB System Memory.
-* **Graphic Processing Unit:** Intel(R) Iris(R) Xe Graphics (Integrated Core).
-* **VRAM Architecture:** Shared/Dynamic. It borrows roughly up to 2 GB for active display elements, relying on System RAM for large computation tasks.
-* **Inference Pipeline:** Because the hardware lacks isolated high-speed dedicated GPU VRAM, Ollama offloads all context processing and token generations to the main **CPU and System RAM pool**.
-
-### The Integrated Hardware Selection Formula
-
-To maintain responsive token-generation speeds and avoid crashing system processes, apply this calculation threshold when selecting local models:
-
-**Largest comfortable model file = total RAM ÷ 2.** With 16 GB of RAM, that is **8 GB**.
-
-### File Size Performance Tiers (16 GB RAM Matrix)
-
-* **Under 5.0 GB (Speed Tier):** Lightning-fast inference speeds. Instant generation processing. *Ideal Choice:* `qwen2.5-coder:3b`, `gemma4:e2b-it-qat` (4.3 GB).
-* **5.0 GB to 7.0 GB (Optimal Balance Tier):** Balanced performance. Minimal token generation delay; highly readable streaming output. *Ideal Choice:* `qwen2.5-coder:7b` (4.7 GB).
-* **7.0 GB to 8.5 GB (High Strain Tier):** Heavy performance cost. Slow token stream, readable line-by-line. Requires closing all memory-intensive processes like modern web browsers.
-* **Over 9.0 GB (Failure Tier):** Avoid entirely. Exceeds available working system memory pools. Forces your operating system to write active model contexts to the system storage drive (page filing/SSD swap space), crippling performance and freezing basic terminal interface responses (e.g., `gemma4:e4b` at 9.6 GB).
-
----
-
-## 4. Architectural Selection Logic
-
-### Understanding Model Nomenclature
-
-When browsing models via registries, keep your focus on two tags:
-
-1. **Parameter Size Count (e.g., 3B, 7B, 8B):** Measures the underlying density of the network. For your 16 GB hardware system profile, **7B to 8B parameters represent your maximum operational capacity**.
-2. **Quantization Tag (e.g., q4_K_M, q8):** Reflects numerical bit-compression. Ollama runs standard deployments at **4-bit quantization (q4)**. Avoid `q8` tags for consumer laptop processing; they double memory usage while showing diminishing returns in base intelligence.
-
-### The Hidden Bottleneck: Reasoning Engines vs. Code Autoregressors
-
-* **Reasoning Architectures (e.g., Gemma 4 Series):** Uses explicit internal reasoning tracks. Before printing an output, they write out long, abstract logic validation steps (`Thinking Process`). On smaller parameter tiers or resource-constrained machines, this introduces substantial latency blocks before any raw answer prints out.
-* **Autoregressive Code Architectures (e.g., Qwen 2.5 Coder):** Highly linear token generation paths. For standard algorithmic assignments, scripting transformations, and practical syntax construction, they generate code instantly without burning processing cycles on hidden internal essays.
-
----
-
-## 5. Standard Evaluation Diagnostics
-
-To stress-test model instruction compliance under local resource limitations, pass this operational challenge down to your active endpoints:
-
-```text
-Write a simple Python function called `find_common`. 
-It should take two lists of numbers and return a new list containing only the unique numbers found in both lists. 
-
-Constraints:
-1. Do not use the built-in `set()` or intersections.
-2. The output list must be sorted in descending order.
-3. Provide a quick example usage.
-```
-
-### Scripted Benchmark Pipeline
-
-Execute your diagnostics via direct PowerShell injection to measure inference completion rates side-by-side:
+The rules make it easy to see which model really follows instructions.
 
 ```powershell
-# Profile Qwen Engine Pipeline
-"Write a simple Python function called `find_common`. It should take two lists of numbers and return a new list containing only the unique numbers found in both lists. Constraints: 1. Do not use the built-in `set()` or intersections. 2. The output list must be sorted in descending order. 3. Provide a quick example usage." | ollama run qwen2.5-coder:7b
+$question = @'
+Write a Python function called find_common that takes two lists of numbers
+and returns the unique numbers found in both.
+Rules: do not use set(), sort the result from high to low, and show one example.
+'@
 
-# Profile Gemma Engine Pipeline
-"Write a simple Python function called `find_common`. It should take two lists of numbers and return a new list containing only the unique numbers found in both lists. Constraints: 1. Do not use the built-in `set()` or intersections. 2. The output list must be sorted in descending order. 3. Provide a quick example usage." | ollama run gemma4:e2b-it-qat
+$question | ollama run qwen2.5-coder:7b
+$question | ollama run gemma4:e2b-it-qat
 ```
 
----
-
-## 6. Monthly Procurement Strategies
-
-Keep your local configuration operating at optimal efficiency by using this selection loop every month:
-
-```
-                  ┌──────────────────────────────┐
-                  │   Check LMSYS Leaderboard    │
-                  │   Filter by: Open-Weights    │
-                  └──────────────┬───────────────┘
-                                 │
-                                 ▼
-                  ┌──────────────────────────────┐
-                  │ Identify Top 3B / 7B / 8B    │
-                  │       Trending Models        │
-                  └──────────────┬───────────────┘
-                                 │
-                                 ▼
-                  ┌──────────────────────────────┐
-                  │    Verify Ollama Library     │
-                  │     Is Tag File < 7.5GB?     │
-                  └──────────────┬───────────────┘
-                                 │
-                   ┌─────────────┴─────────────┐
-                   ▼                           ▼
-               [ YES ]                      [ NO ]
-                   │                           │
-                   ▼                           ▼
-    ┌──────────────────────────────┐   ┌──────────────────────────────┐
-    │ Run: ollama run [model:tag]  │   │ Keep Current Setup & Execute │
-    │    Deploy as Daily Driver    │   │  PowerShell Update Script    │
-    └──────────────────────────────┘   └──────────────────────────────┘
-```
-
-1. **Review Rankings:** Visit the [LMSYS Chatbot Arena Leaderboard](https://chat.lmsys.org/?leaderboard) and locate top-ranking models within the **3B to 8B range** under open licenses.
-2. **Size Filtering:** Look up the model tag size on the official [Ollama Registry](https://ollama.com/library). **If the storage tag file size exceeds 7.5 GB, skip it.**
-3. **Download or Maintain:** If a model fits inside your hardware golden formula and ranks higher than your current collection, download it. Otherwise, run your PowerShell automated updater script to keep your existing models fully patched.
+</details>

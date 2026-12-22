@@ -6,7 +6,7 @@
 
 ## Current state
 
-- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 93 resource pages in five valleys, all with `tags:` frontmatter.
+- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 94 resource pages in five valleys, all with `tags:` frontmatter.
 - "Contour Map" branding live: forest-green theme, mountain logo (light/dark), SVG favicon, contour-line hero with real search form, auto-generated valley list, matching social card. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
@@ -28,7 +28,7 @@
 ## Next steps (need Abdul first)
 
 - [x] **j. Personal info**: pages cleaned 2026-12-22 with placeholders; About Me left as is. Abdul decided not to rewrite git history (no password or key was found in it).
-- [ ] **c. Readability review**: one valley at a time; Abdul wants fewer words and more visuals. AI valley: AI Factory redone 2026-12-22 as the sample, then rewritten in plain words (he likes the look; confirm the tone). Follow the writing style rule in `AGENTS.md`. Then: Prompt Engineering (tool-use loop, before/after), AI Agents (agent loop, memory, workflow-or-agent chart), Ollama (size tiers, merge the two scripts), Subagents (decision chart, effort scale), Agent Skills (how a skill loads), Copying Requests (which option), RAG & MCP (split into two pages).
+- [ ] **c. Readability review**: one valley at a time, following the writing style rule in `AGENTS.md` (plain words, visuals first, fold-outs for details). **AI valley done 2026-12-22**, committed locally, waiting for Abdul's read-through. Next: Computer Science, Life & Career, Code, Tools. RAG & MCP is now two pages (old URL redirects through `vercel.json`; test it after the push). `static/rag-and-mcp-fundamentals/` (16 MB of KodeKloud course screenshots) is no longer used by any page: ask Abdul before deleting.
 - [x] **d. Valleys**: done locally 2026-12-22 (not built or pushed yet). Five valleys in the sidebar, navbar menu, homepage and `resources/index.md`; no folders or URLs moved. Next: review pages one valley at a time (item c).
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).
 - [x] **g. Learn Vim page**: [issue #14](https://github.com/AbdulDevHub/Dev-Mountain/issues/14). Done 2026-11-21: `resources/terminal-shell/vim.md` (5 videos in watch order + cheatsheet).

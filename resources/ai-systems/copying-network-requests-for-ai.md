@@ -1,38 +1,41 @@
 ---
 id: copying-network-requests-for-ai
-title: "Cheat Sheet: Copying Network Requests for AI"
-sidebar_label: "Copying Network Requests for AI"
-description: "Quick reference for copying network requests from DevTools to share with AI tools."
+title: Copying Network Requests for AI
+sidebar_label: Copying Network Requests
+description: How to copy a web request from your browser so an AI assistant can help you debug it, and what to remove first.
 tags: [ai, devtools, curl, har, debugging, network]
 ---
 
-Use this quick reference to grab network request data from your browser's DevTools and share it with an AI assistant for debugging.
+import { Flow, Choose } from "@site/src/components/Diagrams"
 
-## 1. Copy as cURL (Best Overall)
+When a website misbehaves, the answer is usually in the messages between your browser and the server. Your browser records them all, and you can copy one for an AI to read.
 
-Captures URL, headers, and payload in one clean command.
+<Flow
+  caption="Open the developer tools first, then reload, or there is nothing recorded."
+  steps={[
+    { title: "Press F12", note: "Opens developer tools" },
+    { title: "Network tab", note: "Then reload the page" },
+    { title: "Right-click", note: "The request that failed (often red)" },
+    { title: "Copy", note: "Pick a format below" },
+    { title: "Clean it", note: "Remove secrets, then paste" },
+  ]}
+/>
 
-1. **Right-click** the request.
-2. Hover over **Copy**.
-3. Select **Copy as cURL** (bash for Mac/Linux, cmd for Windows).
-4. Paste into AI.
-
-## 2. Copy as HAR (Best for Full Context)
-
-Captures highly detailed JSON logs of the request or entire page.
-
-1. **Right-click** the request.
-2. Hover over **Copy**.
-3. Select **Copy all as HAR** (or *Save as HAR with content*).
-4. Paste into a text file or directly to AI.
-
-## 3. Copy Specific Tabs (Best for Quick Fixes)
-
-Captures only part of the communication.
-
-- **Payload Tab:** Copy this to show AI what data you *sent*.
-- **Response Tab:** Copy this to show AI what data you *received*.
-
-:::warning Important
-Delete passwords, API keys, or session tokens from the text before sharing it with AI.
+:::warning Remove secrets first
+Copied requests often include your **login cookie**, which can let someone into your account without a password. Delete anything beside `Cookie`, `Authorization`, `token`, `password` or `key`.
 :::
+
+## Which One Do I Copy?
+
+<Choose
+  caption="Start with cURL. It is enough most of the time."
+  rows={[
+    { when: "One request is failing", pick: "Copy as cURL", why: "The address, headers and data you sent, as one command" },
+    { when: "I only need what was sent or returned", pick: "Payload or Response tab", why: "Payload is what you sent. Response is what came back." },
+    { when: "The whole page is slow or confusing", pick: "Copy all as HAR", why: "A log of every request. Pick the sanitized version if offered." },
+  ]}
+/>
+
+cURL leaves out the reply, so copy the **Response** tab as well when the reply is the problem.
+
+**On Windows**, choose **Copy as cURL (bash)** for Git Bash or **(cmd)** for Command Prompt. For an AI, either works.

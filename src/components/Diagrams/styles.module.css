@@ -152,7 +152,7 @@
 .track {
   height: 20px;
   border-radius: 4px;
-  background: color-mix(in oklch, var(--dm-contour) 40%, transparent);
+  background: color-mix(in oklab, var(--dm-contour) 40%, transparent);
 }
 
 .fill {
@@ -172,4 +172,131 @@
     grid-row: 2;
     grid-column: 1 / -1;
   }
+}
+
+/* Choose */
+.choose {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--dm-line);
+  list-style: none;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  margin: 0 !important;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--dm-line);
+}
+
+.pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.pick .stepTitle {
+  color: var(--dm-accent);
+}
+
+.pick::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -26px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--dm-accent);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+/* Tiers and Compare */
+.tiers,
+.compare {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier {
+  --tone: var(--dm-accent);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 12px;
+  border: 1px solid var(--dm-line);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--tone) 14%, var(--dm-surface));
+  line-height: 1.35;
+}
+
+.tier .value {
+  color: var(--dm-ink);
+}
+
+.ok {
+  --tone: var(--dm-contour);
+}
+
+.warn {
+  --tone: var(--ifm-color-warning);
+}
+
+.bad {
+  --tone: var(--ifm-color-danger);
+}
+
+.sample {
+  flex: 1;
+  margin: 4px 0;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@container (max-width: 640px) {
+  .tiers,
+  .compare {
+    flex-direction: column;
+  }
+  .choice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .pick {
+    padding-left: 22px;
+  }
+  .pick::before {
+    left: 0;
+  }
+}
+
+/* WordMap */
+.map {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+}
+
+.map ellipse {
+  fill: color-mix(in oklab, var(--dm-accent) 10%, transparent);
+  stroke: var(--dm-contour);
+}
+
+.map text {
+  fill: var(--dm-ink);
+  font-size: 14px;
 }

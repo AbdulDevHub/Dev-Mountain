@@ -1,61 +1,100 @@
 ---
 title: Agent Skills Library
-description: What Agent Skills (SKILL.md folders) are, how to install them, and where to find good ones, including my own Agent Skills Factory.
+description: What agent skills are in plain words, how they load, how to install them, and where to find good ones, including my own Agent Skills Factory.
 tags: [ai, agents, agent-skills, tooling, automation]
 ---
 
-An **Agent Skill** is a folder with a `SKILL.md` file (plus optional scripts and references) that teaches an AI coding agent how to do one job well. The agent reads the short description up front and loads the full instructions only when the task needs them. The format is open, so the same skill works in Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and others.
+import { Flow, Choose } from "@site/src/components/Diagrams"
 
-## My skill directory
+A **skill** is a folder of written instructions that teaches an AI agent to do one job well. Think of a recipe card: the agent already knows how to cook, and the card tells it how *you* want this dish made.
 
-**[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factory)**: my open-source skills, MIT licensed.
+<Flow
+  caption="The agent only opens a card when it needs it, so you can have many without slowing it down."
+  steps={[
+    { title: "Skim the titles", note: "Name and short description of each skill" },
+    { title: "You ask", note: "\"Commit my changes\"" },
+    { title: "Find a match", note: "The commit skill fits" },
+    { title: "Open it", note: "Now it reads the full instructions" },
+    { title: "Do the job", note: "Your way" },
+  ]}
+/>
+
+## If You Only Remember Three Things
+
+1. **A skill is just a folder with a `SKILL.md` file in it.** Plain text, sometimes with scripts.
+2. **The description matters most.** It is all the agent sees when deciding whether to use the skill.
+3. **Read a skill before installing it.** Your agent will follow whatever it says.
+
+The same skill works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and others.
+
+## Installing One
 
 ```bash
+# See what a repo offers and choose
 npx skills@latest add AbdulDevHub/Agent-Skills-Factory
+
+# Just one skill
+npx skills add vercel-labs/agent-skills --skill react-best-practices
 ```
 
-| Skill | What it does |
-| --- | --- |
-| `probe-my-brain` | Asks about what is unclear, then turns a rough idea into an approved build plan |
-| `setup-agent-context` | Scaffolds `AGENTS.md` plus a `context/` folder for any codebase |
-| `gitmoji-commit` | Commits staged files as `🐛 fix: ...` gitmoji + conventional commits |
-| `polish-push` | End-of-day polish: SEO check, README refresh, commit and push |
-| `humanizer` | Removes AI writing patterns from prose |
-| `web-seo-optimization` | Meta tags, Open Graph, JSON-LD, sitemap and robots.txt for web apps |
-| `omni-ui` | Designs, polishes and audits web UI |
+<details>
+<summary>Install for every project, without questions</summary>
 
-See the [full skill list](https://github.com/AbdulDevHub/Agent-Skills-Factory#skills) and the [External Skills](https://github.com/AbdulDevHub/Agent-Skills-Factory/blob/main/External%20Skills.md) table of third-party skills I use, with their source repos and install commands.
+`-g` means global (every project), `-a` picks the agent, and `-y` answers yes to everything.
 
-## Finding more skills
+```bash
+npx skills add <owner>/<repo> -g -a claude-code -y
+```
 
-- [agentskills.io](https://agentskills.io): the open `SKILL.md` specification.
-- [skills.sh](https://skills.sh): searchable directory and leaderboard of public skills.
-- [vercel-labs/skills](https://github.com/vercel-labs/skills): the `npx skills` CLI for installing skills into any agent.
-- [anthropics/skills](https://github.com/anthropics/skills): Anthropic's official example skills (documents, design, testing).
+</details>
+
+## My Skills
+
+From **[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factory)**, my open-source collection:
+
+<Choose
+  caption="The most used ones. The full list is in the repo."
+  rows={[
+    { when: "I have a rough idea", pick: "probe-my-brain", why: "Asks questions, then writes a plan" },
+    { when: "I'm starting a new project", pick: "setup-agent-context", why: "Writes the notes an agent needs" },
+    { when: "I want to design or fix a page", pick: "omni-ui", why: "Designs, polishes and reviews web UI" },
+    { when: "This text sounds like AI", pick: "humanizer", why: "Makes it sound like a person" },
+    { when: "I want people to find my site", pick: "web-seo-optimization", why: "Search and social previews" },
+    { when: "I want to save my changes", pick: "gitmoji-commit", why: "Writes a tidy commit message" },
+    { when: "I'm done for the day", pick: "polish-push", why: "Final checks, then publishes" },
+  ]}
+/>
+
+See the [full skill list](https://github.com/AbdulDevHub/Agent-Skills-Factory#skills) and the [skills by other people](https://github.com/AbdulDevHub/Agent-Skills-Factory/blob/main/External%20Skills.md) that I use.
+
+## Finding More
+
+- [skills.sh](https://skills.sh): search public skills and see what's popular.
+- [anthropics/skills](https://github.com/anthropics/skills): official examples from Anthropic.
+- [agentskills.io](https://agentskills.io): the rules for how a skill is written.
+- [vercel-labs/skills](https://github.com/vercel-labs/skills): the install tool used above.
 
 ## Skills Worth Knowing
 
 ### Security
 
-- **Built-in `/security-review`** (Claude Code): a quick check of what you changed. Nothing to install. The same check also runs on pull requests as a [GitHub Action](https://github.com/anthropics/claude-code-security-review), but that needs a paid API key and is only safe on trusted PRs.
-- **[Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill)**: a deep, multi-agent audit of the whole repo with verified findings. It uses a lot of tokens, so keep it switched off and run it before launching something public.
+| Skill | Use it for |
+|---|---|
+| **`/security-review`** (built into Claude Code) | A quick check of what you just changed |
+| **[Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill)** | A deep check of the whole project before going public. Uses a lot of tokens. |
+
+<details>
+<summary>Install and extra notes</summary>
 
 ```bash
 npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit
 ```
 
-They don't replace each other: one is a quick diff check, the other a full audit. Both work on any code, not only websites (C, CLIs, extensions, mobile, AI apps).
+- Both work on any code, not only websites.
+- `/security-review` can also run on pull requests as a [GitHub Action](https://github.com/anthropics/claude-code-security-review). That needs a paid API key and is only safe on pull requests you trust.
+
+</details>
 
 ### 3D and Blender
 
-- **[blender-skills](https://github.com/kevinbadi/blender-skills)**: Claude Code skills that drive Blender through the `blender-mcp` addon: photo-to-3D models (Meshy), turntables, camera moves and transparent ProRes video. Needs Blender 5, a Meshy API key and ffmpeg; copy the skills into `.claude/skills/`.
-
-## Install basics
-
-```bash
-# One skill from a repo
-npx skills add vercel-labs/agent-skills --skill react-best-practices
-
-# Globally, for Claude Code only, no prompts
-npx skills add <owner>/<repo> -g -a claude-code -y
-```
+**[blender-skills](https://github.com/kevinbadi/blender-skills)** lets Claude Code control Blender: photos into 3D models, spinning product shots, camera moves and see-through video. It needs Blender 5, a Meshy API key and ffmpeg.
