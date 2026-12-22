@@ -27,7 +27,7 @@
 
 ## Next steps (need Abdul first)
 
-- [ ] **j. Personal info**: pages cleaned 2026-12-22 (school login and server, Gmail, Windows username replaced with placeholders; About Me left as is). Still open: the old values remain in pushed commits, so ask Abdul whether to rewrite history.
+- [x] **j. Personal info**: pages cleaned 2026-12-22 with placeholders; About Me left as is. Abdul decided not to rewrite git history (no password or key was found in it).
 - [ ] **c. Readability review**: go through each page and flag ones that are hard to follow; agent fixes the flagged ones.
 - [ ] **d. Valleys**: decide what a "Valley" is (likely navbar groups of categories) before restructuring folders/navbar. Abdul wants valleys to separate non-dev topics (e.g. the new Halal Investing page, which has `slug: /halal-investing` so its URL survives a move).
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).
