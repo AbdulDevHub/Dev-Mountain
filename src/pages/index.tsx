@@ -3,7 +3,7 @@ import Link from "@docusaurus/Link"
 import useBaseUrl from "@docusaurus/useBaseUrl"
 import Layout from "@theme/Layout"
 import Heading from "@theme/Heading"
-import TrailIndex, { useTrails } from "@site/src/components/TrailIndex"
+import TrailIndex, { useValleys } from "@site/src/components/TrailIndex"
 import styles from "./index.module.css"
 
 function Contours({ total }: { total: number }): JSX.Element {
@@ -34,8 +34,8 @@ function Contours({ total }: { total: number }): JSX.Element {
 }
 
 export default function Home(): JSX.Element {
-  const trails = useTrails()
-  const total = trails.reduce((sum, trail) => sum + trail.count, 0)
+  const valleys = useValleys()
+  const total = valleys.reduce((sum, valley) => sum + valley.count, 0)
   const searchUrl = useBaseUrl("/search")
 
   return (
@@ -78,7 +78,7 @@ export default function Home(): JSX.Element {
         </div>
       </header>
       <main>
-        <TrailIndex trails={trails} />
+        <TrailIndex valleys={valleys} />
       </main>
     </Layout>
   )

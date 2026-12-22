@@ -7,7 +7,7 @@
 - **Register**: docs site (product rules, reading first) with a brand-register homepage.
 - **Scene**: a developer skimming for a command between tasks, usually in daylight at a desk; light theme by default, dark follows the system setting.
 - **Signature element**: topographic contour lines with a summit marker in the homepage hero (also on the social card). Use it only there; docs pages stay plain.
-- **Homepage**: hero (headline, lede, real search form posting to `/search?q=`, one solid CTA), then the trail index. The trail index is generated from `sidebars-resources.ts` by `src/components/TrailIndex` (`useTrails`), so new categories and pages appear automatically; never hard-code counts.
+- **Homepage**: hero (headline, lede, real search form posting to `/search?q=`, one solid CTA), then "Pick a Valley": one row per valley (name and description on the left, its categories with counts on the right). It is generated from `sidebars-resources.ts` by `src/components/TrailIndex` (`useValleys`), so new valleys, categories and pages appear automatically; never hard-code counts.
 - **Lists over cards**: topics are a divided list with counts, not a grid of icon cards.
 - **States**: every link/control has hover (colour to accent), visible `:focus-visible` ring (2px accent, 2px offset) and a 48px minimum target.
 - **Mascot and tagline**: no T-Rex in the brand. Tagline is "A developer handbook you can climb" (config, README, homepage h1, social card).

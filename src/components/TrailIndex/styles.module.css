@@ -9,9 +9,41 @@
   margin-bottom: 8px;
 }
 
+.valley {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px 56px;
+  padding: 32px 0;
+}
+
+.valley + .valley {
+  border-top: 1px solid var(--dm-line);
+}
+
+.valleyTitle {
+  font-family: var(--dm-font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  margin-bottom: 0;
+}
+
+.valleyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--dm-ink);
+  transition: color 180ms var(--dm-ease);
+}
+
+.valleyLink:hover {
+  color: var(--dm-accent);
+  text-decoration: none;
+}
+
 .note {
   color: var(--dm-muted);
-  margin-bottom: 16px;
+  margin-bottom: 0;
+  text-wrap: pretty;
 }
 
 .list {
@@ -46,4 +78,10 @@
   color: var(--dm-accent);
   font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .valley {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -12,22 +12,15 @@ Here you’ll find focused references across frontend development, scripting, to
 
 ---
 
-## How to use this hub
+## The Five Valleys
 
-- **Getting Started** → Docusaurus syntax, MDX, and markdown basics for this site
-- **Web Fundamentals** → Core building blocks (HTML, CSS, JavaScript, TypeScript, Tailwind)
-- **Programming Languages** → Language-specific references and quick lookups
-- **Frameworks & Libraries** → React, NestJS, Three.js, GSAP, and framework comparisons
-- **Computer Science Concepts** → Recursion, UML, regex, and design patterns
-- **Scripting & Automation** → Small tools, snippets, and automation patterns
-- **Tools & Workflow** → Environment setup, CLI tools, and developer productivity
-- **Design & UI** → Motion, UI systems, and visual inspiration
-- **Infrastructure & DevOps** → Linux, Nginx, AWS, and system-level references
-- **AI & Systems** → Architecture thinking, agent workflows, and higher-level patterns
-- **Quality, Testing & Performance** → Testing practices, accessibility, and SEO
-- **Security & Privacy** → Cybersecurity fundamentals and filtering tools
-- **Project Management** → Scrum, agile, and team workflow references
-- **References & Knowledge** → General knowledge, platforms, and supporting material
+Every page sits in one of five valleys. Pick one here, or from the Valleys menu at the top.
+
+- **[Code](/resources/valleys/code)**: Web Fundamentals · Programming Languages · Frameworks & Libraries · Design & UI · Quality, Testing & Performance
+- **[Computer Science](/resources/valleys/computer-science)**: Computer Science Concepts · System Design
+- **[AI](/resources/valleys/ai)**: architecture, agent skills, RAG and MCP, local models, prompting
+- **[Tools](/resources/valleys/tools)**: Terminal & Shell · Tools & Workflow · Scripting & Automation · Infrastructure & DevOps · Security & Privacy · Getting Started
+- **[Life & Career](/resources/valleys/life-and-career)**: References & Knowledge · Project Management
 
 ---
 

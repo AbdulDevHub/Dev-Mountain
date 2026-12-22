@@ -181,6 +181,18 @@ const config: Config = {
           position: "left",
           label: "Resources",
         },
+        {
+          type: "dropdown",
+          label: "Valleys",
+          position: "left",
+          items: [
+            { to: "/resources/valleys/code", label: "Code" },
+            { to: "/resources/valleys/computer-science", label: "Computer Science" },
+            { to: "/resources/valleys/ai", label: "AI" },
+            { to: "/resources/valleys/tools", label: "Tools" },
+            { to: "/resources/valleys/life-and-career", label: "Life & Career" },
+          ],
+        },
         { to: "/blog", label: "Blog", position: "left" },
         { to: "/about", label: "About", position: "left" },
         {

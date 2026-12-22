@@ -6,8 +6,8 @@
 
 ## Current state
 
-- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 93 resource pages in 16 categories, all with `tags:` frontmatter.
-- "Contour Map" branding live: forest-green theme, mountain logo (light/dark), SVG favicon, contour-line hero with real search form, auto-generated trail index, matching social card. See `context/UI_RULES.md`.
+- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 93 resource pages in five valleys, all with `tags:` frontmatter.
+- "Contour Map" branding live: forest-green theme, mountain logo (light/dark), SVG favicon, contour-line hero with real search form, auto-generated valley list, matching social card. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
 ## Done in item 27 polish pass (2026-11-17)
@@ -29,7 +29,7 @@
 
 - [x] **j. Personal info**: pages cleaned 2026-12-22 with placeholders; About Me left as is. Abdul decided not to rewrite git history (no password or key was found in it).
 - [ ] **c. Readability review**: go through each page and flag ones that are hard to follow; agent fixes the flagged ones.
-- [ ] **d. Valleys**: decide what a "Valley" is (likely navbar groups of categories) before restructuring folders/navbar. Abdul wants valleys to separate non-dev topics (e.g. the new Halal Investing page, which has `slug: /halal-investing` so its URL survives a move).
+- [x] **d. Valleys**: done locally 2026-12-22 (not built or pushed yet). Five valleys in the sidebar, navbar menu, homepage and `resources/index.md`; no folders or URLs moved. Next: review pages one valley at a time (item c).
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).
 - [x] **g. Learn Vim page**: [issue #14](https://github.com/AbdulDevHub/Dev-Mountain/issues/14). Done 2026-11-21: `resources/terminal-shell/vim.md` (5 videos in watch order + cheatsheet).
 - [x] **h. New pages**: [issue #20](https://github.com/AbdulDevHub/Dev-Mountain/issues/20). Done 2026-11-21: all 22 comments plus the body list (Next.js, Redux, React Native, Firebase, Jenkins, Big-O / coding interviews, sorting algorithms, data structures). Swift cheatsheet added too.

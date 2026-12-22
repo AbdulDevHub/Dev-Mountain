@@ -34,7 +34,8 @@ sidebars-resources.ts Sidebar for resources/ (every page must be listed here)
 | --- | --- |
 | Add a resource link | The matching `resources/<category>/*.md`, under a `###` heading |
 | Add a resource page | New file in `resources/<category>/` + entry in `sidebars-resources.ts` |
-| Add a resource category | New folder in `resources/` + category block in `sidebars-resources.ts` |
+| Add a resource category | New folder in `resources/` + category block inside the right valley in `sidebars-resources.ts` |
+| Add or rename a valley | Top-level block in `sidebars-resources.ts` (landing page at `/resources/valleys/<slug>`) + the "Valleys" dropdown in `docusaurus.config.ts` + the list in `resources/index.md` |
 | Site title, tagline, SEO metadata | `docusaurus.config.ts` |
 | Navbar / footer | `docusaurus.config.ts` → `themeConfig.navbar` / `themeConfig.footer` |
 | Homepage | `src/pages/index.tsx` + `index.module.css`, `src/components/TrailIndex/` |

@@ -123,3 +123,11 @@ h3 {
   color: var(--dm-muted);
   border-color: var(--dm-line);
 }
+
+/* Valley landing pages: plain cards without the emoji, and long titles wrap instead of being cut off */
+.theme-doc-card-icon {
+  display: none;
+}
+.theme-doc-card-title.text--truncate {
+  white-space: normal;
+}
