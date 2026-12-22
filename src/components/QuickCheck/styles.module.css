@@ -1,0 +1,50 @@
+.check {
+  margin: 24px 0 32px;
+  border-top: 1px solid var(--dm-line);
+}
+
+.item {
+  border-bottom: 1px solid var(--dm-line);
+}
+
+.item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 48px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.item summary::-webkit-details-marker {
+  display: none;
+}
+
+.ask {
+  font-weight: 600;
+}
+
+.hint {
+  flex: none;
+  color: var(--dm-accent);
+  font-size: 0.875rem;
+}
+
+.hint::after {
+  content: "Show answer";
+}
+
+.item[open] .hint::after {
+  content: "Hide";
+}
+
+.item summary:hover .ask {
+  color: var(--dm-accent);
+}
+
+.item p {
+  margin: 0;
+  padding: 0 0 16px;
+}

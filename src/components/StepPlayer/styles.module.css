@@ -1,0 +1,100 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  margin: 24px 0 32px;
+  padding: 16px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 10px;
+  background: var(--dm-surface);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 20px;
+}
+
+.picture {
+  display: flex;
+  flex-direction: column;
+}
+
+.legend {
+  margin: 12px 0 0;
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+/* Room for three lines, so the buttons do not jump as the text changes. */
+.text {
+  min-height: 4.5em;
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+
+.code {
+  font-size: 0.8125rem;
+}
+
+.code > * {
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.controls button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dm-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  border-color: var(--dm-accent);
+  color: var(--dm-accent);
+}
+
+.controls button.primary {
+  border-color: var(--dm-accent);
+  background: var(--dm-accent);
+  color: var(--dm-paper);
+}
+
+.controls button.primary:hover {
+  background: color-mix(in oklab, var(--dm-accent) 85%, var(--dm-ink));
+}
+
+.controls button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--dm-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 600px) {
+  /* Buttons go right under the picture, with the code last. */
+  .stage {
+    display: contents;
+  }
+  .code {
+    order: 1;
+    margin-top: 16px;
+  }
+}

@@ -1,0 +1,113 @@
+import { useEffect, useState, type JSX, type KeyboardEvent, type ReactNode } from "react"
+import CodeBlock from "@theme/CodeBlock"
+import styles from "./styles.module.css"
+
+/** One moment in an algorithm: what just happened, and which line of code (from 1) did it. */
+export type Frame = { text: string; line: number }
+
+/**
+ * Walks through frames one at a time, with the matching line of code lit up.
+ * `draw` turns the current frame into a picture. Left and right arrow keys work inside the player.
+ * Memoize `frames`: passing a new list starts again from the first step.
+ */
+export default function StepPlayer<F extends Frame>({
+  title,
+  code,
+  language,
+  frames,
+  draw,
+  legend,
+  extraControl,
+}: {
+  title: string
+  code: string
+  language: string
+  frames: F[]
+  draw: (frame: F) => ReactNode
+  legend?: ReactNode
+  extraControl?: ReactNode
+}): JSX.Element {
+  const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [shownFrames, setShownFrames] = useState(frames)
+  const last = frames.length - 1
+  const frame = frames[Math.min(step, last)]
+
+  // Reset here rather than with a `key`, so keyboard focus stays on the button that was pressed.
+  if (shownFrames !== frames) {
+    setShownFrames(frames)
+    setStep(0)
+    setPlaying(false)
+  }
+
+  useEffect(() => {
+    if (!playing) return undefined
+    if (step >= last) {
+      setPlaying(false)
+      return undefined
+    }
+    const timer = setTimeout(() => setStep(step + 1), 1400)
+    return () => clearTimeout(timer)
+  }, [playing, step, last])
+
+  const go = (target: number): void => {
+    setPlaying(false)
+    setStep(Math.min(last, Math.max(0, target)))
+  }
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.key === "ArrowRight") go(step + 1)
+    else if (event.key === "ArrowLeft") go(step - 1)
+    else return
+    event.preventDefault()
+  }
+
+  const togglePlay = (): void => {
+    if (!playing && step === last) setStep(0)
+    setPlaying(!playing)
+  }
+
+  return (
+    <section className={styles.player} aria-label={title} onKeyDown={onKeyDown}>
+      <div className={styles.stage}>
+        <div className={styles.picture}>
+          {draw(frame)}
+          {legend && <p className={styles.legend}>{legend}</p>}
+          <p className={styles.text} aria-live={playing ? "off" : "polite"}>
+            {frame.text}
+          </p>
+        </div>
+        <div className={styles.code}>
+          <CodeBlock language={language} metastring={`{${frame.line}}`}>
+            {code}
+          </CodeBlock>
+        </div>
+      </div>
+      <div className={styles.controls}>
+        {/* aria-disabled keeps keyboard focus on the button at the first and last step */}
+        <button type="button" aria-disabled={step === 0} onClick={() => go(step - 1)}>
+          Back
+        </button>
+        <button
+          type="button"
+          className={styles.primary}
+          aria-disabled={step === last}
+          onClick={() => go(step + 1)}
+        >
+          Next
+        </button>
+        <button type="button" onClick={togglePlay}>
+          {playing ? "Pause" : "Play"}
+        </button>
+        <button type="button" aria-disabled={step === 0} onClick={() => go(0)}>
+          Restart
+        </button>
+        {extraControl}
+        <span className={styles.count}>
+          Step {step + 1} of {frames.length}
+        </span>
+      </div>
+    </section>
+  )
+}

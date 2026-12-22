@@ -1,0 +1,69 @@
+.bars {
+  position: relative;
+  height: 180px;
+  border-bottom: 1px solid var(--dm-contour);
+}
+
+.bar {
+  --fill: var(--dm-surface);
+  --edge: var(--dm-contour);
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 3px;
+  transition: transform 350ms var(--dm-ease);
+}
+
+.fill {
+  width: 100%;
+  min-height: 28px;
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--fill);
+  color: var(--text, var(--dm-ink));
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+}
+
+.settled {
+  --fill: color-mix(in oklab, var(--dm-accent) 22%, var(--dm-surface));
+  --edge: var(--dm-accent);
+}
+
+.active {
+  --fill: var(--dm-accent);
+  --edge: var(--dm-accent);
+  --text: var(--dm-paper);
+}
+
+.resting {
+  --text: var(--dm-muted);
+}
+
+.resting .fill {
+  border-style: dashed;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--fill);
+  vertical-align: -1px;
+}
+
+.swatch:first-child {
+  margin-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

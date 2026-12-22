@@ -6,6 +6,8 @@ tags: [algorithms, sorting, coding-interviews, big-o, python]
 ---
 
 import { Cells, Choose, Bars, Compare } from "@site/src/components/Diagrams"
+import SortPlayer from "@site/src/components/SortPlayer"
+import QuickCheck from "@site/src/components/QuickCheck"
 
 Sorting puts things in order, which makes them quicker to search. In real work you call the built-in sort. In interviews, you need to know **how the main ones work and why some are faster**.
 
@@ -43,50 +45,20 @@ New to `O(n²)`? See [Big-O](./big-o-coding-interviews.md).
   ]}
 />
 
-<details>
-<summary>The code (Python)</summary>
+Now watch it happen. Press **Next**, or use the left and right arrow keys once you've clicked a button.
 
-```python
-def merge_sort(a):
-    if len(a) <= 1:
-        return a
-    mid = len(a) // 2
-    left = merge_sort(a[:mid])
-    right = merge_sort(a[mid:])
-
-    merged = []
-    i = j = 0
-    while i < len(left) and j < len(right):
-        if left[i] <= right[j]:   # <= keeps equal items in original order
-            merged.append(left[i])
-            i += 1
-        else:
-            merged.append(right[j])
-            j += 1
-    merged.extend(left[i:])
-    merged.extend(right[j:])
-    return merged
-```
-
-</details>
+<SortPlayer sort="merge" />
 
 ### Quick Sort
 
 **Pick one item, the pivot. Smaller things go left, bigger things go right. Repeat on each side.** After one round, the pivot is in its final place.
 
-<Cells
-  caption="The highlighted item is the pivot."
-  rows={[
-    { label: "Pick 5 as the pivot", cells: [9, 2, 5, 1, 7], on: [2] },
-    { label: "Smaller left, bigger right", cells: [2, 1, 5, 9, 7], on: [2] },
-    { label: "Do the same on each side", cells: [1, 2, 5, 7, 9], on: [0, 1, 2, 3, 4] },
-  ]}
-/>
+<SortPlayer sort="quick" />
 
-**The bad case:** if the pivot is always the smallest or largest, nothing gets split and it slows to `O(n²)`. Picking the pivot at random makes that very unlikely.
+**The bad case:** if the pivot is always the smallest or largest, nothing gets split and it slows to `O(n²)`. The player always takes the last item to keep things simple. Real code picks at random, which makes the bad case very unlikely.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The version with a random pivot (Python)</summary>
 
 ```python
 import random
@@ -120,32 +92,7 @@ It also slows down when many values are equal. Real libraries handle that specia
 
 **How you sort a hand of cards.** Take the next card and slide it left to where it fits. Great when the list is short or nearly sorted.
 
-<Cells
-  caption="The left side is always sorted. The highlighted card has just been slid into place."
-  rows={[
-    { label: "Start", cells: [5, 2, 9, 1] },
-    { label: "Slide 2 in", cells: [2, 5, 9, 1], on: [0] },
-    { label: "9 is already fine", cells: [2, 5, 9, 1], on: [2] },
-    { label: "Slide 1 in", cells: [1, 2, 5, 9], on: [0] },
-  ]}
-/>
-
-<details>
-<summary>The code (Python)</summary>
-
-```python
-def insertion_sort(a):
-    for i in range(1, len(a)):
-        key = a[i]
-        j = i - 1
-        while j >= 0 and a[j] > key:
-            a[j + 1] = a[j]      # shift larger item right
-            j -= 1
-        a[j + 1] = key
-    return a
-```
-
-</details>
+<SortPlayer sort="insertion" />
 
 ### Bubble Sort
 
@@ -300,6 +247,35 @@ You have a list of people in alphabetical order, and you sort it by age. Ana and
   items={[
     { title: "Stable", text: "Ana 25\nBo  25\nLee 30\nSam 30", note: "People the same age stay alphabetical", level: "good" },
     { title: "Not stable", text: "Bo  25\nAna 25\nSam 30\nLee 30", note: "Ages are right, but the names got shuffled", level: "warn" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look. Getting it out of your head is what makes it stick.
+
+<QuickCheck
+  questions={[
+    {
+      ask: "How does merge sort work, in one sentence?",
+      answer: "Split the list down to single items, then keep joining sorted pieces by taking the smaller front item.",
+    },
+    {
+      ask: "After one round of quick sort, what do you know about the pivot?",
+      answer: "It's in its final place. Everything smaller is on its left and everything bigger is on its right.",
+    },
+    {
+      ask: "When is quick sort slow, and how do you avoid it?",
+      answer: "When the pivot is always the smallest or largest item, because nothing gets split. Picking the pivot at random makes that very unlikely.",
+    },
+    {
+      ask: "Your list is nearly sorted already. Which simple sort is a good choice?",
+      answer: "Insertion sort. Each item only has to slide a little way, so it's close to O(n).",
+    },
+    {
+      ask: "What does a stable sort promise?",
+      answer: "Items that tie keep the order they started in.",
+    },
   ]}
 />
 
