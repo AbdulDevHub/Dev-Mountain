@@ -116,7 +116,7 @@ Execute these commands in your PowerShell environment to discover shared resourc
 
 To maintain responsive token-generation speeds and avoid crashing system processes, apply this calculation threshold when selecting local models:
 
-$$\text\{Maximum Stable Model File Size\} = \frac\{\text\{Total Installed System RAM (16 GB)\}\}\{2\} = \mathbf\{8.0 \text\{ GB\}\}$$
+**Largest comfortable model file = total RAM ÷ 2.** With 16 GB of RAM, that is **8 GB**.
 
 ### File Size Performance Tiers (16 GB RAM Matrix)
 

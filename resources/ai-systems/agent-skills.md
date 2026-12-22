@@ -16,10 +16,10 @@ npx skills@latest add AbdulDevHub/Agent-Skills-Factory
 
 | Skill | What it does |
 | --- | --- |
-| `idea-quasar` | Turns a rough idea into an approved build plan before any code is written |
+| `probe-my-brain` | Asks about what is unclear, then turns a rough idea into an approved build plan |
 | `setup-agent-context` | Scaffolds `AGENTS.md` plus a `context/` folder for any codebase |
 | `gitmoji-commit` | Commits staged files as `🐛 fix: ...` gitmoji + conventional commits |
-| `ship` | End-of-day polish: SEO check, README refresh, commit and push |
+| `polish-push` | End-of-day polish: SEO check, README refresh, commit and push |
 | `humanizer` | Removes AI writing patterns from prose |
 | `web-seo-optimization` | Meta tags, Open Graph, JSON-LD, sitemap and robots.txt for web apps |
 | `omni-ui` | Designs, polishes and audits web UI |

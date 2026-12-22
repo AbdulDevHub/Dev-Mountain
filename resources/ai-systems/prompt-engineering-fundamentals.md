@@ -26,6 +26,7 @@ user message. It's configuration, not conversation.
 ```python
 response = client.messages.create(
     model="claude-sonnet-4-6",
+    max_tokens=1024,
     system="You are a terse code reviewer. Flag only bugs and security issues. No style comments.",
     messages=[{"role": "user", "content": "Review this function: ..."}]
 )
@@ -263,19 +264,29 @@ response = client.messages.create(
 This guarantees `stop_reason == "tool_use"` and the `input` field matches
 your schema — no more parsing prose to find JSON.
 
-**b) Prefilling the assistant turn** — forces raw JSON without a tool at
-all:
+**b) Structured outputs** — JSON that follows your schema, without a tool:
 
 ```python
-messages = [
-    {"role": "user", "content": "Return JSON with name and age for: John is 34."},
-    {"role": "assistant", "content": "{"}  # prefill forces Claude to continue as JSON
-]
+from pydantic import BaseModel
+
+class Person(BaseModel):
+    name: str
+    age: int
+
+response = client.messages.parse(
+    model="claude-sonnet-4-6",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Extract name and age: John is 34 years old."}],
+    output_format=Person,
+)
+print(response.parsed_output)  # name='John' age=34
 ```
 
-Claude continues from `{` instead of starting a fresh sentence, so you get
-clean JSON you can parse (remember to prepend the `{` back when parsing the
-response text).
+:::note Prefilling no longer works
+Older guides end the messages with an assistant turn of `{` to force JSON. Models
+after Claude 4.5 reject that with a 400 error, so use
+[structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) instead.
+:::
 
 :::tip Exercise
 Write a script — no SDK helpers, raw `requests` or the base `anthropic`
@@ -296,7 +307,11 @@ and Day 2 techniques. The goal is a concrete before/after comparison.
 
 ```python
 prompt = f"Extract the product name, price, and rating from this page: {html_content}"
-response = client.messages.create(model="claude-sonnet-4-6", messages=[{"role": "user", "content": prompt}])
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": prompt}]
+)
 print(response.content[0].text)
 ```
 
@@ -329,7 +344,7 @@ tools = [{
     }
 }]
 
-user_prompt = """
+prompt_template = """
 <examples>
 <example>
 <html><h1>Wireless Mouse</h1><span>$19.99</span><div>4.5 stars</div></html>
@@ -347,6 +362,8 @@ Output: {"name": "USB Cable", "price": null, "rating": null}
 
 Extract the product data.
 """
+# replace(), not an f-string: the JSON examples contain { } of their own
+user_prompt = prompt_template.replace("{html_content}", html_content)
 
 response = client.messages.create(
     model="claude-sonnet-4-6",
@@ -404,4 +421,4 @@ What makes it work, and what to watch for:
 - **`tool_use`** → Claude requests a tool call; you execute it and return a `tool_result`
 - **Multi-turn loop** → keep exchanging messages until `stop_reason != "tool_use"`
 - **`tool_choice`** → force a specific tool call to guarantee structured output
-- **Prefilling** → seed the assistant turn (e.g. with `{`) to force raw JSON without a tool
+- **Structured outputs** → pass a schema and get matching JSON back, without a tool
