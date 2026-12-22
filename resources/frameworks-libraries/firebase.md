@@ -1,7 +1,7 @@
 ---
 title: Firebase for Web
 sidebar_label: Firebase
-description: Firebase web cheatsheet for the modular SDK: Auth, Firestore, Storage, security rules, the CLI, Hosting, the emulators, pricing and common gotchas.
+description: "Firebase web cheatsheet for the modular SDK: Auth, Firestore, Storage, security rules, the CLI, Hosting, the emulators, pricing and common gotchas."
 tags: [firebase, firestore, auth, backend, cheatsheet]
 ---
 

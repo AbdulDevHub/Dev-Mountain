@@ -1,7 +1,7 @@
 ---
 title: React Native with Expo
 sidebar_label: React Native
-description: React Native cheatsheet using Expo: setup, core components, Expo Router, lists, device APIs, EAS Build and Submit, debugging and common gotchas.
+description: "React Native cheatsheet using Expo: setup, core components, Expo Router, lists, device APIs, EAS Build and Submit, debugging and common gotchas."
 tags: [react-native, expo, mobile, react, cheatsheet]
 ---
 
