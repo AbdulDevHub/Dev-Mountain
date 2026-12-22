@@ -2,76 +2,126 @@
 id: computer-and-network-fundamentals
 title: Computer & Network Fundamentals
 sidebar_label: Computer & Network Fundamentals
-description: Hardware, memory, IP addresses, ports, TCP vs. UDP, DNS and application protocols, plus the syllabus of a 12-hour networking course.
+description: How a computer stores things and how computers find and talk to each other, in plain words, with ports, DNS, TCP and UDP.
 tags: [system-design, interview-prep, networking]
 ---
 
-Before you can reason about distributed systems, it helps to know what's happening on a single machine and how machines talk to each other. This is the "below the app layer" foundation.
+import { Flow, Choose, Compare, Tiers } from "@site/src/components/Diagrams"
 
-## Hardware & the Memory Hierarchy
+Two ideas sit underneath every app: **where data lives inside a computer**, and **how one computer finds and talks to another**.
 
-Computers store and move data as **bits** (0 or 1); 8 bits = 1 **byte**. Storage scales up from there: KB → MB → GB → TB.
+<Flow
+  caption="What happens when you open a website."
+  steps={[
+    { title: "You type a name", note: "example.com" },
+    { title: "DNS", note: "Finds its number, like a phone's contact list" },
+    { title: "Connect", note: "To that number, at the right door" },
+    { title: "Ask", note: "\"Send me the page\"" },
+    { title: "Reply", note: "The page arrives in pieces" },
+  ]}
+/>
 
-The closer data lives to the CPU, the faster (and smaller/more expensive) it is:
+## If You Only Remember Five Things
 
-| Layer | Speed | Persists without power? | Role |
-| --- | --- | --- | --- |
-| **CPU Cache (L1/L2/L3)** | Nanoseconds — fastest | No (volatile) | Tiny, sits right next to the CPU; checked first |
-| **RAM** | 5,000+ MB/s | No (volatile) | Active programs, variables, runtime state |
-| **SSD** | 500–3,500 MB/s | Yes | OS, applications, files |
-| **HDD** | 80–160 MB/s | Yes | OS, applications, files (older/cheaper tech) |
+1. **Closer to the processor is faster and smaller.** Memory is fast and forgets. Storage is slow and remembers.
+2. **An IP address is a building. A port is a door in it.**
+3. **DNS turns names into numbers.**
+4. **TCP is careful. UDP is quick.**
+5. **HTTP is the language of the web.**
 
-> **Mental model:** the CPU checks L1 first, then L2, then L3, then falls back to RAM — each miss costs more time. This is the same "cache-aside" idea you see at the application layer (check cache, fall back to slower storage on a miss), just one level down in the stack.
+## 1. Inside the Computer
 
-The **CPU** fetches, decodes, and executes machine code. High-level languages (Python, Java, C++) have to be compiled down to machine code before the CPU can run them. The **motherboard** is what physically wires the CPU, RAM, and storage together.
+Imagine you're cooking. What's in your hand is instant, the counter is close, and the shop is a long way off.
 
-## Networking Basics
+<Tiers
+  caption="Rough waiting times if the fastest took one second. Real ones are about a billion times shorter."
+  tiers={[
+    { range: "1 second", title: "Cache", note: "In your hand. Tiny.", level: "good" },
+    { range: "2 minutes", title: "RAM", note: "On the counter. Emptied when the power goes off.", level: "good" },
+    { range: "1 day", title: "SSD", note: "The shop. Keeps your files.", level: "ok" },
+    { range: "4 months", title: "Hard disk", note: "Ordered from overseas. Cheap and roomy.", level: "warn" },
+  ]}
+/>
 
-- **IP addresses** identify a device on a network. **IPv4** uses 32-bit addresses (~4 billion possible, which is why we're running out) and **IPv6** uses 128-bit addresses (effectively unlimited). IPs can be **public** (routable on the internet) or **private** (only within a local network), and **static** (fixed) or **dynamic** (reassigned periodically).
-- **Ports** combine with an IP address to identify a specific service on a machine — e.g., port 80 for HTTP, port 443 for HTTPS, port 22 for SSH.
-- **Firewalls** control what traffic is allowed in or out of a network based on rules.
+- **The processor (CPU)** does the work, one tiny instruction at a time. Your code is translated into those instructions.
+- **The motherboard** connects all the parts.
+- **Sizes:** 8 bits make a byte. Then KB, MB, GB and TB, each about 1,000 times bigger.
 
-## Transport Layer: TCP vs. UDP
+## 2. Finding a Computer
 
-Both sit "under" application protocols like HTTP, and the choice between them is a classic interview trade-off:
+- **IP address:** the building's address, such as `203.0.113.7`.
+- **Port:** which door to knock on. Websites use 443.
+- **Firewall:** the guard who decides which doors are open.
+- **DNS:** the contact list that turns `example.com` into an address.
 
-| | TCP | UDP |
-| --- | --- | --- |
-| Connection | Connection-based (3-way handshake before data flows) | Connectionless — just send |
-| Reliability | Guaranteed delivery, ordered via sequence numbers, retransmits lost packets | No delivery guarantee, no ordering |
-| Speed | Slower (overhead of guarantees) | Faster |
-| Typical use | Web pages, APIs, file transfer — anywhere correctness matters | Video calls, live streaming, gaming — anywhere *speed* matters more than a perfect packet |
-
-> **Rule of thumb:** if losing or reordering a packet would break the application (a corrupted file, a wrong bank balance), use TCP. If a dropped packet is just a half-second of pixelation you'd rather not wait to retransmit anyway, use UDP.
-
-## DNS (Domain Name System)
-
-DNS translates human-readable domain names (`example.com`) into IP addresses. The two record types you'll see most:
-
-- **A record** — maps a domain to an IPv4 address.
-- **AAAA record** — maps a domain to an IPv6 address.
-
-## Application Layer Protocols — Quick Reference
-
-| Protocol | What it's for |
+| Port | For |
 | --- | --- |
-| **HTTP** | Stateless request/response over TCP; the backbone of the web |
-| **WebSockets** | Persistent, bi-directional connection — for real-time features (chat, live dashboards) |
-| **SMTP** | Sending email |
-| **IMAP** | Receiving email, synced across multiple devices |
-| **POP3** | Receiving email, downloaded locally to one device |
-| **FTP** | Transferring files |
-| **SSH** | Encrypted remote administration/shell access |
-| **WebRTC** | Peer-to-peer, browser-to-browser real-time communication (video calls) |
-| **MQTT** | Lightweight pub/sub messaging for low-bandwidth IoT devices |
-| **AMQP** | Enterprise message queuing (e.g., what RabbitMQ implements) |
-| **RPC** | Lets a client call a function on a remote server as if it were local |
+| **443** | Secure websites (HTTPS) |
+| **80** | Websites without security (HTTP) |
+| **22** | Controlling a computer remotely (SSH) |
+| **53** | DNS |
 
-> Where this connects to your other notes: HTTP is what REST APIs run on; AMQP/MQTT are the "message queue" idea (from *Message Queues and Rate Limiting*) implemented as actual wire protocols; WebSockets are the go-to when a message queue's async delivery isn't real-time *enough* and the client needs a live push channel instead.
+<details>
+<summary>More about IP addresses</summary>
 
-## Go Deeper: Computer Networking Fundamentals Course
+- **IPv4** (`203.0.113.7`) has about 4 billion addresses, which isn't enough. **IPv6** is longer and practically never runs out.
+- **Public** works across the internet. **Private** (such as `192.168.1.5`) only works in your home or office.
+- **Static** stays the same. **Dynamic** can change.
+- In DNS, an **A record** points a name to an IPv4 address and an **AAAA record** to an IPv6 one.
 
-[Computer Networking Fundamentals Course](https://www.youtube.com/watch?v=fQbBPa0ADvs) (freeCodeCamp, taught by Shantam Sharma) is a 12-hour lecture that covers everything above in far more depth. Its syllabus:
+</details>
+
+## 3. TCP or UDP?
+
+Data travels in small pieces called **packets**. These are the two ways to send them.
+
+<Compare
+  caption="Neither is better. It depends on whether being late is worse than being incomplete."
+  items={[
+    { title: "TCP: a tracked parcel", text: "Says hello first\nChecks everything arrived\nSends lost pieces again\nKeeps the order", note: "Websites, files, payments", level: "ok" },
+    { title: "UDP: shouting across a room", text: "Just sends it\nDoesn't check\nLost pieces stay lost\nVery quick", note: "Video calls, live games", level: "ok" },
+  ]}
+/>
+
+On a video call, half a second of blur is better than freezing to resend it.
+
+## 4. The Languages Computers Speak
+
+A **protocol** is an agreed way of talking.
+
+<Choose
+  caption="The ones you'll meet most."
+  rows={[
+    { when: "Get a page or call an API", pick: "HTTP", why: "Ask, get an answer, done" },
+    { when: "Live chat, live scores", pick: "WebSockets", why: "The line stays open both ways" },
+    { when: "Video call in a browser", pick: "WebRTC", why: "Straight from person to person when it can" },
+    { when: "Control another computer", pick: "SSH", why: "Encrypted" },
+    { when: "Send an email", pick: "SMTP" },
+    { when: "Read email on all your devices", pick: "IMAP" },
+  ]}
+/>
+
+<details>
+<summary>Others you may see</summary>
+
+| Protocol | For | Port |
+| --- | --- | --- |
+| **POP3** | Downloading email to one device | 110 |
+| **IMAP** | Email on several devices | 143 |
+| **SMTP** | Sending email | 25 |
+| **FTP** | Moving files (old, not encrypted) | 20, 21 |
+| **MQTT** | Small smart devices, such as sensors | |
+| **AMQP** | Message queues, such as RabbitMQ | |
+| **RPC** | Calling a function on another computer as if it were yours | |
+
+</details>
+
+## Go Deeper
+
+[Computer Networking Fundamentals](https://www.youtube.com/watch?v=fQbBPa0ADvs) (freeCodeCamp, taught by Shantam Sharma) is a 12-hour course.
+
+<details>
+<summary>What the course covers</summary>
 
 | Module | Topics |
 | --- | --- |
@@ -85,19 +135,10 @@ DNS translates human-readable domain names (`example.com`) into IP addresses. Th
 | **8. OSI & TCP/IP Models** | What each of the 7 layers does, from bits and topologies up to the application layer |
 | **Bonus: Security Basics** | Encryption, authentication, protecting data in transit |
 
-### Common Port Numbers
+**Textbooks it uses**
 
-| Port | Protocol |
-| --- | --- |
-| 20 / 21 | FTP (data / control) |
-| 25 | SMTP |
-| 53 | DNS |
-| 80 / 443 | HTTP / HTTPS |
-| 110 | POP3 |
-| 143 | IMAP |
-
-### Textbooks the Course Uses
-
-- *Data Communications and Networking*, Behrouz A. Forouzan (main textbook)
+- *Data Communications and Networking*, Behrouz A. Forouzan (the main one)
 - *Computer Networks*, Andrew S. Tanenbaum
 - *Computer Networking: A Top-Down Approach*, Kurose & Ross
+
+</details>

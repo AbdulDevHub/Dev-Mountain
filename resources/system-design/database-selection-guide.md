@@ -2,103 +2,87 @@
 id: database-selection-guide
 title: Database Selection Guide
 sidebar_label: Database Selection Guide
-description: A quick-reference guide and flowchart for choosing the right database type for your project.
+description: Which kind of database to pick, in plain words, with an everyday comparison for each type and a simple way to choose.
 tags: [databases, system-design, sql, nosql, redis, architecture]
 ---
 
-Choosing the right database is one of those decisions that's easy to get wrong early and expensive to fix later. This guide gives you a decision flowchart plus a breakdown of each database family so you can pick with confidence.
+import { Choose, Compare } from "@site/src/components/Diagrams"
 
-## Quick Decision Flowchart
+A **database** stores your app's information so it can be found again. There are several kinds because no single one is good at everything.
 
-Start at the top and follow the path that matches your primary need.
-
-```mermaid
-flowchart TD
-    Start([What does your data need?]) --> Q1{Do entities have deep,\nmany-to-many relationships\nyou need to traverse?}
-
-    Q1 -- Yes: social graphs, fraud rings,\nrecommendations --> Graph[("Graph Database\nNeo4j, Amazon Neptune")]
-
-    Q1 -- No --> Q2{Do you need\nsub-millisecond reads\nfor caching or sessions?}
-
-    Q2 -- Yes: caching, leaderboards,\nrate limiting --> KV[("In-Memory Key-Value\nRedis, Memcached")]
-
-    Q2 -- No --> Q3{Is this AI/ML data —\nembeddings or\nsimilarity search?}
-
-    Q3 -- Yes --> Vector[("Vector Database\nPinecone, Milvus")]
-
-    Q3 -- No --> Q4{Is it high-frequency,\ntimestamped data?\nIoT, metrics, ticks}
-
-    Q4 -- Yes --> TimeSeries[("Time-Series Database\nInfluxDB, TimescaleDB")]
-
-    Q4 -- No --> Q5{Do you need massive\nwrite throughput across\nmultiple data centers?}
-
-    Q5 -- Yes --> WideColumn[("Wide-Column Store\nCassandra, ScyllaDB")]
-
-    Q5 -- No --> Q6{Do you need strict\ndata integrity, transactions,\nor complex JOIN reporting?}
-
-    Q6 -- Yes: finance, e-commerce,\ncomplex reports --> SQL[("Relational (SQL)\nPostgreSQL, MySQL, SQLite")]
-
-    Q6 -- No: flexible schema,\nrapid iteration --> Document[("Document (NoSQL)\nMongoDB, Firestore, Couchbase")]
-
-    style Graph fill:#4C566A,color:#fff
-    style KV fill:#BF616A,color:#fff
-    style Vector fill:#B48EAD,color:#fff
-    style TimeSeries fill:#D08770,color:#fff
-    style WideColumn fill:#EBCB8B,color:#000
-    style SQL fill:#5E81AC,color:#fff
-    style Document fill:#A3BE8C,color:#000
-```
-
-:::tip Rule of thumb
-If you're still unsure, default to **PostgreSQL**. It handles relational data well and has solid extensions for JSON, full-text search, and even vector search — so you can outgrow it slowly instead of migrating early.
+:::tip Short answer
+**Use PostgreSQL** unless you have a clear reason not to. It handles most apps, and can also do JSON, text search and AI search with add-ons.
 :::
 
-## Comparison at a Glance
+<Choose
+  caption="Go down the list and stop at the first one that fits."
+  rows={[
+    { when: "I need answers instantly and can afford to lose them", pick: "In-memory", why: "Redis" },
+    { when: "It's all about connections: friends of friends", pick: "Graph", why: "Neo4j" },
+    { when: "Search by meaning, for AI", pick: "Vector", why: "Pinecone, or PostgreSQL with pgvector" },
+    { when: "Readings over time, from sensors or servers", pick: "Time-series", why: "TimescaleDB" },
+    { when: "Huge amounts of saving, all over the world", pick: "Wide-column", why: "Cassandra" },
+    { when: "Every item has a different shape", pick: "Document", why: "MongoDB, Firestore" },
+    { when: "Anything else", pick: "Relational (SQL)", why: "PostgreSQL" },
+  ]}
+/>
 
-| Type | Examples | Best For | Main Trade-off |
+## If You Only Remember Three Things
+
+1. **SQL is a set of linked spreadsheets.** Strict and reliable.
+2. **Document is a folder of forms.** Each can be different.
+3. **You can use more than one.** PostgreSQL for the real data with Redis in front for speed is very common.
+
+## 1. SQL or Document?
+
+This is the choice you'll make most often.
+
+<Compare
+  caption="The same customer, stored two ways."
+  items={[
+    { title: "Relational (SQL)", text: "customers: 7 | Sam\norders:    91 | customer 7 | $20\norders:    92 | customer 7 | $35", note: "Separate tables, linked by number", level: "ok" },
+    { title: "Document", text: "{ name: \"Sam\",\n  orders: [\n    { total: 20 },\n    { total: 35 } ] }", note: "Everything about Sam in one place", level: "ok" },
+  ]}
+/>
+
+| | SQL | Document |
+|---|---|---|
+| **Great at** | Money, orders, reports, linking things together | Starting quickly, changing your mind, user profiles |
+| **Weak at** | Changing the structure takes planning | Questions that combine many kinds of data |
+| **Examples** | PostgreSQL, MySQL, SQLite, Firebase SQL Connect | MongoDB, Firestore, Couchbase |
+
+## 2. The Specialists
+
+| Kind | Picture it as | Good for | Watch out |
 |---|---|---|---|
-| Relational (SQL) | PostgreSQL, MySQL, SQLite | Financial ledgers, e-commerce, reporting | Rigid schema, harder to scale horizontally |
-| Document (NoSQL) | MongoDB, Firestore, Couchbase | Prototyping, user profiles, CMS | Weak multi-record relationships/aggregation |
-| In-Memory (Key-Value) | Redis, Memcached | Caching, sessions, leaderboards | Volatile, limited by RAM |
-| Graph | Neo4j, Amazon Neptune | Social networks, fraud detection | Steep learning curve (Cypher, etc.) |
-| Vector | Pinecone, Milvus | AI/LLM embeddings | Niche use case, extra infra |
-| Time-Series | InfluxDB, TimescaleDB | IoT, metrics, stock ticks | Niche use case, specialized queries |
-| Wide-Column | Cassandra, ScyllaDB | Massive global write volume | Operationally complex |
+| **In-memory** | A whiteboard | Logins, leaderboards, caching | Wiped if not backed up, and limited by RAM |
+| **Graph** | A web of string on a wall | Social networks, catching fraud | A new query language to learn |
+| **Vector** | A map where similar things sit close | AI search ([RAG](../ai-systems/rag-fundamentals.md)) | Often an add-on to PostgreSQL is enough |
+| **Time-series** | A heart monitor | Sensors, server stats, share prices | Only useful for data over time |
+| **Wide-column** | A warehouse in every country | Enormous amounts of saving | Hard to run |
 
-## 1. Relational (SQL)
+<details>
+<summary>More examples of each</summary>
 
-- **Examples:** PostgreSQL, MySQL, SQLite, Firebase SQL Connect
-- **Data Structure:** Rigid tables with rows, columns, and foreign keys.
-- **Best For:** Financial ledgers, e-commerce, complex reporting.
-- **Pros:** Bulletproof data integrity, powerful multi-table JOIN queries.
-- **Cons:** Harder to scale horizontally, requires strict schema migrations.
+- **In-memory:** Redis, Memcached
+- **Graph:** Neo4j, Amazon Neptune
+- **Vector:** Pinecone, Milvus
+- **Time-series:** InfluxDB, TimescaleDB
+- **Wide-column:** Cassandra, ScyllaDB
 
-## 2. Document (NoSQL)
+</details>
 
-- **Examples:** MongoDB, Firebase Firestore, Couchbase
-- **Data Structure:** Flexible, schemaless JSON-like documents.
-- **Best For:** Rapid prototyping, user profiles, content management.
-- **Pros:** Easy to change data structures, scales out automatically.
-- **Cons:** Poor support for complex relationship queries and data aggregations.
+<details>
+<summary>Terms you may run into</summary>
 
-## 3. In-Memory (Key-Value)
+| Term | Meaning |
+|---|---|
+| **Schema** | The agreed structure: which columns exist and what goes in them |
+| **Join** | Combining two tables, such as customers with their orders |
+| **NoSQL** | Everything that isn't the table kind |
+| **Transaction** | Several changes that all happen, or none do |
+| **Migration** | Changing the structure of a database that's already in use |
 
-- **Examples:** Redis, Memcached
-- **Data Structure:** Ultra-fast key-value pairs stored in RAM.
-- **Best For:** User session caching, real-time leaderboards, speed optimization.
-- **Pros:** Sub-millisecond response times.
-- **Cons:** Volatile data storage if not backed up; restricted by RAM size.
+</details>
 
-## 4. Graph Databases
-
-- **Examples:** Neo4j, Amazon Neptune
-- **Data Structure:** Interconnected "Nodes" (entities) and "Edges" (relationships).
-- **Best For:** Social networks, fraud detection, recommendation engines.
-- **Pros:** Fast querying of deeply nested relationships without slow JOIN operations.
-- **Cons:** High learning curve for graph query languages (like Cypher).
-
-## 5. Niche / Specialized
-
-- **Vector** (Pinecone, Milvus): Stores AI and LLM data embeddings.
-- **Time-Series** (InfluxDB, TimescaleDB): Logs high-frequency data like IoT sensors and stock ticks.
-- **Wide-Column** (Cassandra, ScyllaDB): Handles massive global write volumes across multiple data centers.
+**Next:** when one database isn't enough, see [Scaling Databases](./scaling-databases.md).

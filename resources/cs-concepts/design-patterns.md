@@ -3,171 +3,142 @@ id: design-patterns
 title: Design Patterns
 sidebar_label: Design Patterns
 sidebar_position: 1
+description: The design patterns worth knowing, each as an everyday comparison and a picture, with TypeScript examples and when to use them.
 tags: [software-design, oop, architecture, reference]
 ---
 
-> Personal reference notes. Primary source: [refactoring.guru/design-patterns](https://refactoring.guru/design-patterns) — go there for animations and deeper examples. This page exists so that "I read about this once" turns into "I actually know this."
+import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
 
-## Why bother with these at all
+A **design pattern** is a well-known answer to a problem that keeps coming up in code. It isn't something to copy and paste. It's more like a chess move with a name: once you know it, you spot when it fits.
 
-For a long time my honest opinion was: *this feels like academic overhead for problems I don't have.* That's not entirely wrong — a lot of pattern usage in the wild is over-engineering, applied because someone read a book, not because the code needed it.
+## If You Only Remember Four Things
 
-The reframe that actually made these click for me:
+1. **Spotting the problem matters more** than memorizing the code.
+2. **Don't start with a pattern.** Write the simple version, and use one when the same mess appears twice.
+3. **You already use them.** `.addEventListener()` is one.
+4. **Five are worth knowing well:** Strategy, Observer, Decorator, Factory and Adapter.
 
-- A design pattern is **not** a piece of code you copy-paste. It's a *named solution shape* for a recurring problem — a vocabulary word for "oh, this is one of those situations."
-- The value isn't in *implementing* the pattern from memory. The value is in **recognizing the shape of the problem** so you don't reinvent (badly) something well understood.
-- Most of the time you'll implement a rough, informal version without even naming it. That's fine — that's the pattern working.
-- You should be more suspicious of a codebase with patterns *forced* into everything than one with none at all. Patterns solve specific problems; if the problem isn't there, the pattern is just ceremony.
+## 1. Which One Fits?
 
-**Rule of thumb:** if you can explain *why* you need the flexibility a pattern provides (not just "it's more OOP-correct"), use it. If not, don't.
+<Choose
+  caption="Find the sentence that sounds like your problem."
+  rows={[
+    { when: "A big if/else picks between ways of doing one thing", pick: "Strategy" },
+    { when: "When this changes, several other things need to know", pick: "Observer" },
+    { when: "I want to add extras to something, in any mix", pick: "Decorator" },
+    { when: "Which kind of object to make depends on a setting", pick: "Factory" },
+    { when: "Two pieces of code don't fit together", pick: "Adapter" },
+    { when: "Making this object takes 8 optional settings", pick: "Builder" },
+    { when: "This is complicated, and people only need the simple part", pick: "Facade" },
+    { when: "Something should happen before you reach the real object", pick: "Proxy" },
+    { when: "I need undo, or a list of jobs", pick: "Command" },
+    { when: "There must only ever be one of these", pick: "Singleton", why: "Be careful with it" },
+  ]}
+/>
 
-## The three families
+They come in three families: **creational** (making objects), **structural** (fitting them together) and **behavioral** (how they work together).
 
-Design patterns (the classic "Gang of Four" set) split into three categories by what they're solving:
+## 2. The Five to Know Well
 
-| Category | Question it answers | Examples |
-|---|---|---|
-| **Creational** | How do I create objects flexibly, without hardcoding the exact class? | Singleton, Factory Method, Builder |
-| **Structural** | How do I compose objects/classes into larger structures cleanly? | Adapter, Decorator, Facade |
-| **Behavioral** | How do objects communicate and assign responsibility for behavior? | Strategy, Observer, Command |
+### Strategy
 
-Below: detailed notes on the patterns I actually run into. Everything else is listed at the bottom so I at least recognize the name and know when to go look it up.
+**Like choosing drive, bus or bike in a maps app.** Same trip, and you can swap the method.
 
----
+<Compare
+  caption="Adding a new discount no longer means editing the checkout."
+  items={[
+    { title: "Without", text: "if (type === \"none\") ...\nelse if (type === \"percent\") ...\nelse if (type === \"student\") ...", note: "Grows forever", level: "bad" },
+    { title: "With", text: "cart = new Cart(new PercentageDiscount(10))\ncart.checkout(100)", note: "Each discount is its own small piece", level: "good" },
+  ]}
+/>
 
-## Creational Patterns
-
-### Singleton
-
-**Problem it solves:** You need exactly one instance of a class to exist (e.g. a config manager, a connection pool, a logger), and you need a single well-known global access point to it.
-
-**The catch:** Singleton is the most *overused* and most *criticized* pattern on this list. It's basically a global variable with a fancy name. It makes testing harder (hidden shared state) and creates hidden coupling. Use it deliberately, not by default.
+<details>
+<summary>The code (TypeScript)</summary>
 
 ```ts
-class AppConfig {
-  private static instance: AppConfig;
-  private constructor(public readonly env: string) {}
+interface DiscountStrategy {
+  apply(price: number): number;
+}
 
-  static getInstance(): AppConfig {
-    if (!AppConfig.instance) {
-      AppConfig.instance = new AppConfig(process.env.NODE_ENV ?? "development");
-    }
-    return AppConfig.instance;
+class NoDiscount implements DiscountStrategy {
+  apply(price: number) { return price; }
+}
+
+class PercentageDiscount implements DiscountStrategy {
+  constructor(private percent: number) {}
+  apply(price: number) { return price * (1 - this.percent / 100); }
+}
+
+class Cart {
+  constructor(private strategy: DiscountStrategy) {}
+  checkout(price: number) { return this.strategy.apply(price); }
+}
+
+new Cart(new PercentageDiscount(10)).checkout(100); // 90
+```
+
+</details>
+
+### Observer
+
+**Like subscribing to a channel.** The channel posts once, and every subscriber hears about it. It doesn't need to know who they are.
+
+<Flow
+  caption="To add another reaction, add another subscriber. The sign-up code doesn't change."
+  steps={[
+    { title: "User signs up", note: "Announced once" },
+    { title: "Event", note: "\"user created\"" },
+    { title: "Subscribers react", note: "One sends a welcome email, one writes a log" },
+  ]}
+/>
+
+**You've used it:** `.addEventListener()`, `.on()`, `.subscribe()`.
+
+<details>
+<summary>The code (TypeScript)</summary>
+
+```ts
+type Listener<T> = (data: T) => void;
+
+class EventEmitter<T> {
+  private listeners: Listener<T>[] = [];
+
+  subscribe(listener: Listener<T>) {
+    this.listeners.push(listener);
+    return () => { this.listeners = this.listeners.filter(l => l !== listener); };
+  }
+
+  emit(data: T) {
+    this.listeners.forEach(listener => listener(data));
   }
 }
 
-const config = AppConfig.getInstance();
+const onUserCreated = new EventEmitter<{ id: string }>();
+onUserCreated.subscribe(user => console.log(`Send welcome email to ${user.id}`));
+onUserCreated.subscribe(user => console.log(`Log signup for ${user.id}`));
+
+onUserCreated.emit({ id: "u_123" });
 ```
 
-**When to actually use it:** Truly singular, stateless-ish resources — logging, a single DB connection pool, a cache client. In modern practice this is often replaced by **dependency injection** (pass the single instance in explicitly instead of reaching for a global), which keeps the "one instance" guarantee without the hidden-global downside.
-
----
-
-### Factory Method
-
-**Problem it solves:** You have a base class/interface, and the exact subclass to instantiate should be decided by a subclass or config, not hardcoded with `new SpecificThing()` scattered everywhere.
-
-**Analogy:** A logistics company that ships by `Truck` by default. If it expands into sea freight, you don't want to rewrite every place that calls `new Truck()` — you want one place that decides *which* transport to create.
-
-```ts
-interface Notification {
-  send(message: string): void;
-}
-
-class EmailNotification implements Notification {
-  send(message: string) { console.log(`Email: ${message}`); }
-}
-
-class SmsNotification implements Notification {
-  send(message: string) { console.log(`SMS: ${message}`); }
-}
-
-abstract class NotifierCreator {
-  abstract createNotification(): Notification;
-
-  notify(message: string) {
-    const notification = this.createNotification();
-    notification.send(message);
-  }
-}
-
-class EmailNotifier extends NotifierCreator {
-  createNotification(): Notification { return new EmailNotification(); }
-}
-```
-
-**When to actually use it:** When object creation logic is nontrivial (branching, config-driven) and repeated in multiple places. If you're only ever creating one type of object, you don't need this — just call the constructor.
-
----
-
-### Builder
-
-**Problem it solves:** An object needs many optional parameters, and a constructor with 8 optional args (or a giant config object with unclear required-vs-optional fields) is unreadable and error-prone.
-
-```ts
-class HttpRequestBuilder {
-  private url = "";
-  private method = "GET";
-  private headers: Record<string, string> = {};
-  private body?: string;
-
-  setUrl(url: string) { this.url = url; return this; }
-  setMethod(method: string) { this.method = method; return this; }
-  addHeader(key: string, value: string) { this.headers[key] = value; return this; }
-  setBody(body: string) { this.body = body; return this; }
-
-  build() {
-    return { url: this.url, method: this.method, headers: this.headers, body: this.body };
-  }
-}
-
-const request = new HttpRequestBuilder()
-  .setUrl("/api/users")
-  .setMethod("POST")
-  .addHeader("Content-Type", "application/json")
-  .setBody(JSON.stringify({ name: "Alex" }))
-  .build();
-```
-
-**When to actually use it:** Objects with many optional fields, or when you want step-by-step construction that reads clearly (this is basically what fluent APIs like query builders, test-data factories, and request builders are). You've almost certainly used this pattern already without naming it.
-
----
-
-## Structural Patterns
-
-### Adapter
-
-**Problem it solves:** You have two interfaces that don't match (your code expects `.getData()`, a third-party library gives you `.fetchPayload()`), and you can't or don't want to modify either side.
-
-**Analogy:** A power plug adapter. It doesn't change the wall socket or your laptop — it sits between them and translates.
-
-```ts
-// Third-party class you can't change
-class LegacyPaymentGateway {
-  makePayment(amountInCents: number) { /* ... */ }
-}
-
-// Interface your app expects
-interface PaymentProcessor {
-  pay(amountInDollars: number): void;
-}
-
-class PaymentGatewayAdapter implements PaymentProcessor {
-  constructor(private legacyGateway: LegacyPaymentGateway) {}
-
-  pay(amountInDollars: number) {
-    this.legacyGateway.makePayment(Math.round(amountInDollars * 100));
-  }
-}
-```
-
-**When to actually use it:** Integrating third-party/legacy code, wrapping an old API while migrating to a new one, or normalizing multiple providers (e.g. different payment gateways) behind one interface your app talks to.
-
----
+</details>
 
 ### Decorator
 
-**Problem it solves:** You want to add behavior to an individual object dynamically, without subclassing every possible combination (imagine `Coffee`, `CoffeeWithMilk`, `CoffeeWithMilkAndSugar`, `CoffeeWithMilkAndSugarAndCream`... this explodes fast).
+**Like coffee with extras.** Start with plain coffee, wrap it in milk, wrap that in sugar. Each layer adds a little, and you don't need a separate "coffee with milk and sugar" class.
+
+<Flow
+  caption="Each wrapper adds its own part and passes the rest along."
+  steps={[
+    { value: "$2.00", title: "Coffee" },
+    { value: "$2.50", title: "+ Milk" },
+    { value: "$2.70", title: "+ Sugar" },
+  ]}
+/>
+
+**You've used it:** middleware in Express is a close relative.
+
+<details>
+<summary>The code (TypeScript)</summary>
 
 ```ts
 interface Coffee {
@@ -200,13 +171,126 @@ const order = new SugarDecorator(new MilkDecorator(new SimpleCoffee()));
 console.log(order.description(), order.cost()); // "Coffee + Milk + Sugar", 2.7
 ```
 
-**When to actually use it:** Middleware chains (Express/Koa middleware is literally this pattern), stream wrappers, UI component composition (higher-order components in React are a decorator variant). Very common in the wild, rarely named out loud.
+</details>
 
----
+### Factory Method
+
+**Like asking a delivery company to send a parcel.** You say "deliver this", and they decide between a truck and a ship. The choice is made in **one place**.
+
+**Skip it** if you only ever make one kind of object.
+
+<details>
+<summary>The code (TypeScript)</summary>
+
+```ts
+interface Notification {
+  send(message: string): void;
+}
+
+class EmailNotification implements Notification {
+  send(message: string) { console.log(`Email: ${message}`); }
+}
+
+class SmsNotification implements Notification {
+  send(message: string) { console.log(`SMS: ${message}`); }
+}
+
+abstract class NotifierCreator {
+  abstract createNotification(): Notification;
+
+  notify(message: string) {
+    const notification = this.createNotification();
+    notification.send(message);
+  }
+}
+
+class EmailNotifier extends NotifierCreator {
+  createNotification(): Notification { return new EmailNotification(); }
+}
+```
+
+</details>
+
+### Adapter
+
+**A travel plug.** It doesn't change the wall or your laptop. It sits between them and translates.
+
+<Flow
+  caption="Your app speaks dollars. The old payment system speaks cents."
+  steps={[
+    { title: "Your app", note: "pay(12.50)" },
+    { title: "Adapter", note: "Turns dollars into cents" },
+    { title: "Old system", note: "makePayment(1250)" },
+  ]}
+/>
+
+<details>
+<summary>The code (TypeScript)</summary>
+
+```ts
+// Third-party class you can't change
+class LegacyPaymentGateway {
+  makePayment(amountInCents: number) { /* ... */ }
+}
+
+// Interface your app expects
+interface PaymentProcessor {
+  pay(amountInDollars: number): void;
+}
+
+class PaymentGatewayAdapter implements PaymentProcessor {
+  constructor(private legacyGateway: LegacyPaymentGateway) {}
+
+  pay(amountInDollars: number) {
+    this.legacyGateway.makePayment(Math.round(amountInDollars * 100));
+  }
+}
+```
+
+</details>
+
+## 3. Five More You'll Meet
+
+### Builder
+
+**Like ordering a sandwich step by step.** Each call adds one thing, and `.build()` hands it over. Good when there are many optional parts.
+
+<details>
+<summary>The code (TypeScript)</summary>
+
+```ts
+class HttpRequestBuilder {
+  private url = "";
+  private method = "GET";
+  private headers: Record<string, string> = {};
+  private body?: string;
+
+  setUrl(url: string) { this.url = url; return this; }
+  setMethod(method: string) { this.method = method; return this; }
+  addHeader(key: string, value: string) { this.headers[key] = value; return this; }
+  setBody(body: string) { this.body = body; return this; }
+
+  build() {
+    return { url: this.url, method: this.method, headers: this.headers, body: this.body };
+  }
+}
+
+const request = new HttpRequestBuilder()
+  .setUrl("/api/users")
+  .setMethod("POST")
+  .addHeader("Content-Type", "application/json")
+  .setBody(JSON.stringify({ name: "Alex" }))
+  .build();
+```
+
+</details>
 
 ### Facade
 
-**Problem it solves:** A subsystem has a complicated set of classes/steps to use correctly. You want to expose one simple interface that hides that complexity for the common case.
+**One button that hides the complicated machine.** `convert("input.mov")` runs four steps you never see.
+
+<details>
+<summary>The code (TypeScript)</summary>
 
 ```ts
 class AudioEncoder { encode() { /* ... */ } }
@@ -235,13 +319,16 @@ class VideoConverter {
 new VideoConverter().convert("input.mov");
 ```
 
-**When to actually use it:** Any time you'd otherwise be exposing every internal class of a subsystem to callers who just want "the simple 90% use case." Most well-designed SDK entry points/`index.ts` files are informal facades.
-
----
+</details>
 
 ### Proxy
 
-**Problem it solves:** You want to control access to an object — lazy-load it, cache its results, log calls to it, check permissions — without the caller knowing the difference.
+**A receptionist.** You talk to them, and they decide whether to let you through, answer from memory, or go and get the real person. Used for permission checks, caching, and loading things only when needed.
+
+**Proxy or Decorator?** They look alike in code. A decorator *adds* something. A proxy *controls access*.
+
+<details>
+<summary>The code (TypeScript)</summary>
 
 ```ts
 interface ImageLoader {
@@ -268,78 +355,14 @@ class LazyImageProxy implements ImageLoader {
 }
 ```
 
-**When to actually use it:** Lazy initialization, access control/auth checks, caching layers, logging/monitoring wrappers. If you've used an ORM's "lazy loaded relation," you've used a proxy.
-
-*Note: Proxy and Decorator look structurally similar (both wrap an object behind the same interface). The difference is intent — Decorator **adds** behavior/responsibility, Proxy **controls access** to the same behavior.*
-
----
-
-## Behavioral Patterns
-
-### Strategy
-
-**Problem it solves:** You have several interchangeable algorithms for doing the same job (e.g. different sorting methods, different pricing rules, different payment methods) and want to swap between them at runtime without a pile of `if/else` or `switch` statements.
-
-```ts
-interface DiscountStrategy {
-  apply(price: number): number;
-}
-
-class NoDiscount implements DiscountStrategy {
-  apply(price: number) { return price; }
-}
-
-class PercentageDiscount implements DiscountStrategy {
-  constructor(private percent: number) {}
-  apply(price: number) { return price * (1 - this.percent / 100); }
-}
-
-class Cart {
-  constructor(private strategy: DiscountStrategy) {}
-  checkout(price: number) { return this.strategy.apply(price); }
-}
-
-new Cart(new PercentageDiscount(10)).checkout(100); // 90
-```
-
-**When to actually use it:** This is probably the single most useful everyday pattern. Any time you see a big `switch` statement picking between behaviors based on a type/flag, that's a strategy pattern trying to happen.
-
----
-
-### Observer
-
-**Problem it solves:** One object's state changes, and a variable number of other objects need to know about it, without the source object needing to know who they are.
-
-```ts
-type Listener<T> = (data: T) => void;
-
-class EventEmitter<T> {
-  private listeners: Listener<T>[] = [];
-
-  subscribe(listener: Listener<T>) {
-    this.listeners.push(listener);
-    return () => { this.listeners = this.listeners.filter(l => l !== listener); };
-  }
-
-  emit(data: T) {
-    this.listeners.forEach(listener => listener(data));
-  }
-}
-
-const onUserCreated = new EventEmitter<{ id: string }>();
-onUserCreated.subscribe(user => console.log(`Send welcome email to ${user.id}`));
-onUserCreated.subscribe(user => console.log(`Log signup for ${user.id}`));
-
-onUserCreated.emit({ id: "u_123" });
-```
-
-**When to actually use it:** This is the backbone of event-driven systems — DOM events, Node's `EventEmitter`, pub/sub systems, React state subscriptions, RxJS. If you've ever called `.on()`, `.addEventListener()`, or `.subscribe()`, you've used this pattern.
-
----
+</details>
 
 ### Command
 
-**Problem it solves:** You want to turn "a request to do something" into a standalone object — so it can be queued, logged, undone, or passed around like data instead of being an immediate function call.
+**A written order in a restaurant.** Once a request is written down, it can wait in line, be repeated or be cancelled. That's how undo works.
+
+<details>
+<summary>The code (TypeScript)</summary>
 
 ```ts
 interface Command {
@@ -367,37 +390,55 @@ class CommandHistory {
 }
 ```
 
-**When to actually use it:** Undo/redo stacks, task queues/job systems, macro recording, transactional operations. Redux actions are basically Command objects — a plain description of "what should happen" separated from "what actually does it."
+</details>
 
----
+### Singleton
 
-## The rest (know the name, look up the details when you need them)
+**Only one exists, and everyone shares it**, such as the app's settings.
 
-These come up less often day-to-day. Keeping the one-liners here so I recognize the shape of the problem when it shows up, and can go read the [refactoring.guru](https://refactoring.guru/design-patterns) page for the one I need at that moment.
+It's also the most criticized pattern. It's really a global variable, which makes testing harder and hides what depends on what. Often it's better to create one object and **pass it in** to whatever needs it, called *dependency injection*.
 
-### Creational
-- **Abstract Factory** — a factory of factories; produces families of related objects (e.g. a whole UI kit: `WindowsButton` + `WindowsCheckbox` vs `MacButton` + `MacCheckbox`) without specifying their concrete classes.
-- **Prototype** — create new objects by cloning an existing instance instead of building from scratch, useful when construction is expensive or the object's exact class is unknown ahead of time.
+<details>
+<summary>The code (TypeScript)</summary>
 
-### Structural
-- **Composite** — treat individual objects and groups of objects uniformly through a shared interface; classic for tree structures like file systems or UI component trees.
-- **Bridge** — decouple an abstraction from its implementation so the two can vary independently (e.g. separating a `Shape` hierarchy from a `Renderer` hierarchy so you don't get a class explosion of `VectorCircle`, `RasterCircle`, `VectorSquare`...).
-- **Flyweight** — share common, immutable parts of many similar objects to save memory (e.g. sharing character glyph data across millions of rendered text characters).
+```ts
+class AppConfig {
+  private static instance: AppConfig;
+  private constructor(public readonly env: string) {}
 
-### Behavioral
-- **Chain of Responsibility** — pass a request along a chain of handlers until one handles it (e.g. middleware pipelines, event bubbling, support-ticket escalation).
-- **Iterator** — provide a standard way to traverse a collection without exposing its internal structure. If you've used a `for...of` loop or implemented `[Symbol.iterator]`, you've used this.
-- **Mediator** — centralize how a set of objects communicate, so they talk to a mediator instead of directly to each other (e.g. an air traffic control tower; chat room server).
-- **Memento** — capture and restore an object's internal state without violating encapsulation, typically for undo functionality (pairs well with Command).
-- **State** — let an object change its behavior when its internal state changes, by delegating to state-specific objects instead of a giant conditional (e.g. a `TrafficLight` with `RedState`/`GreenState`/`YellowState` objects).
-- **Template Method** — define the skeleton of an algorithm in a base class, letting subclasses override specific steps without changing the overall structure (common in test framework `setUp`/`test`/`tearDown` hooks).
-- **Visitor** — separate an algorithm from the object structure it operates on, so you can add new operations without modifying the objects themselves (common in compilers/ASTs).
+  static getInstance(): AppConfig {
+    if (!AppConfig.instance) {
+      AppConfig.instance = new AppConfig(process.env.NODE_ENV ?? "development");
+    }
+    return AppConfig.instance;
+  }
+}
 
----
+const config = AppConfig.getInstance();
+```
 
-## Practical takeaways
+</details>
 
-1. **Don't reach for a pattern first.** Write the straightforward version. If you notice the same awkward shape (giant switch statement, exploding subclass hierarchy, tangled object creation) showing up more than once, *then* reach for the matching pattern.
-2. **Strategy, Observer, Decorator, Factory Method, and Adapter** are the ones I'll actually use regularly. The rest are worth recognizing by name so I don't reinvent them badly, but I won't force them in.
-3. Frameworks and libraries already implement most of these for you (middleware = Decorator/Chain of Responsibility, event emitters = Observer, DI containers = Factory + Singleton done properly). Recognizing the pattern under the hood makes the framework's API make *sense* instead of feeling arbitrary.
-4. Revisit [refactoring.guru/design-patterns](https://refactoring.guru/design-patterns) whenever a pattern from the reference list above actually shows up in a real problem — that's the moment it'll actually stick.
+## Extra Details
+
+<details>
+<summary>The rest, in one line each</summary>
+
+| Pattern | In plain words |
+|---|---|
+| **Abstract Factory** | Makes matching sets, such as all Windows buttons or all Mac buttons |
+| **Prototype** | Makes a new object by copying an existing one |
+| **Composite** | Treats one thing and a group of things the same way, like files and folders |
+| **Bridge** | Splits "what it is" from "how it's done", so each can change alone |
+| **Flyweight** | Shares the common parts of thousands of similar objects to save memory |
+| **Chain of Responsibility** | Passes a request along until someone handles it, like support escalation |
+| **Iterator** | A standard way to go through a collection. `for...of` uses it. |
+| **Mediator** | Everyone talks to one middle person, like air traffic control |
+| **Memento** | A saved snapshot you can go back to |
+| **State** | Behaves differently depending on its state, like a traffic light |
+| **Template Method** | Fixed steps, where you fill in some of them |
+| **Visitor** | Adds a new operation to a set of objects without changing them |
+
+</details>
+
+**Go deeper:** [refactoring.guru](https://refactoring.guru/design-patterns) has pictures and examples for every one.

@@ -4,7 +4,7 @@ import styles from "./styles.module.css"
 /**
  * Small diagrams for resource pages, drawn with HTML so they follow the theme and stay readable
  * on phones and to screen readers. Import in any .md page:
- *   import { Flow, Bars, Choose, Tiers, Compare, WordMap } from "@site/src/components/Diagrams"
+ *   import { Flow, Bars, Choose, Tiers, Compare, WordMap, Cells, Nodes, Growth } from "@site/src/components/Diagrams"
  */
 
 type Step = { title: string; value?: string; note?: string }
@@ -170,6 +170,159 @@ export function WordMap({
             ))}
           </g>
         ))}
+      </svg>
+      <figcaption className={styles.caption}>{caption}</figcaption>
+    </figure>
+  )
+}
+
+/** Rows of boxes: a list at different moments. `on` highlights boxes, `dim` fades them. */
+export function Cells({
+  rows,
+  caption,
+}: {
+  rows: { label: string; cells: (string | number)[]; on?: number[]; dim?: number[] }[]
+  caption: string
+}): JSX.Element {
+  return (
+    <figure className={styles.figure}>
+      <ol className={styles.cellRows}>
+        {rows.map((row, r) => (
+          <li key={r} className={styles.cellRow}>
+            <span>{row.label}</span>
+            <span className={styles.cells}>
+              {row.cells.map((cell, i) => (
+                <span
+                  key={i}
+                  className={`${styles.cell} ${row.on?.includes(i) ? styles.cellOn : ""} ${row.dim?.includes(i) ? styles.cellDim : ""}`}
+                >
+                  {cell}
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <figcaption className={styles.caption}>{caption}</figcaption>
+    </figure>
+  )
+}
+
+/** Circles joined by lines, for trees, graphs and linked lists. Edges use node labels or ids. */
+export function Nodes({
+  nodes,
+  edges,
+  caption,
+  arrows,
+  width = 420,
+  height = 200,
+}: {
+  nodes: { id: string; x: number; y: number; label?: string; on?: boolean }[]
+  edges: [string, string][]
+  caption: string
+  arrows?: boolean
+  width?: number
+  height?: number
+}): JSX.Element {
+  const halfWidth = (node: { id: string; label?: string }): number =>
+    Math.max(18, (node.label ?? node.id).length * 4.4 + 10)
+  return (
+    <figure className={styles.figure}>
+      <svg
+        className={styles.nodes}
+        viewBox={`0 0 ${width} ${height}`}
+        style={{ maxWidth: width * 1.3 }}
+        role="img"
+        aria-label={caption}
+      >
+        {edges.map(([from, to]) => {
+          const a = nodes.find((node) => node.id === from)
+          const b = nodes.find((node) => node.id === to)
+          if (!a || !b) throw new Error(`Nodes: unknown edge ${from} to ${to}`)
+          // Stop at the edge of the target box so an arrowhead stays visible.
+          const dx = b.x - a.x
+          const dy = b.y - a.y
+          const t = 1 - Math.min(halfWidth(b) / Math.abs(dx || 1e-9), 18 / Math.abs(dy || 1e-9))
+          const x = a.x + dx * t
+          const y = a.y + dy * t
+          const angle = (Math.atan2(dy, dx) * 180) / Math.PI
+          return (
+            <g key={`${from}-${to}`}>
+              <line x1={a.x} y1={a.y} x2={x} y2={y} />
+              {arrows && (
+                <path d="M-8 -5 L0 0 L-8 5" transform={`translate(${x} ${y}) rotate(${angle})`} />
+              )}
+            </g>
+          )
+        })}
+        {nodes.map((node) => (
+          <g key={node.id} className={node.on ? styles.nodeOn : undefined}>
+            <rect
+              x={node.x - halfWidth(node)}
+              y={node.y - 18}
+              width={halfWidth(node) * 2}
+              height="36"
+              rx="18"
+            />
+            <text x={node.x} y={node.y + 5} textAnchor="middle">
+              {node.label ?? node.id}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <figcaption className={styles.caption}>{caption}</figcaption>
+    </figure>
+  )
+}
+
+const curves: { label: string; steps: (n: number) => number; nudge?: number }[] = [
+  { label: "O(2ⁿ)", steps: (n) => 2 ** n },
+  { label: "O(n²)", steps: (n) => n * n },
+  { label: "O(n log n)", steps: (n) => (n > 1 ? n * Math.log2(n) : 0) },
+  { label: "O(n)", steps: (n) => n },
+  { label: "O(log n)", steps: (n) => (n > 1 ? Math.log2(n) : 0), nudge: -4 },
+  { label: "O(1)", steps: () => 1, nudge: 4 },
+]
+
+/** The Big-O picture: how fast the number of steps climbs for each common class. */
+export function Growth({ caption }: { caption: string }): JSX.Element {
+  const maxN = 20
+  const maxSteps = 60
+  const toX = (n: number): number => 30 + (n / maxN) * 420
+  const toY = (steps: number): number => 260 - (steps / maxSteps) * 230
+  return (
+    <figure className={styles.figure}>
+      <svg className={styles.growth} viewBox="0 0 540 290" role="img" aria-label={caption}>
+        <path className={styles.axis} d="M30 20 V260 H450" />
+        <text x="245" y="282" textAnchor="middle">
+          More items →
+        </text>
+        <text x="16" y="140" textAnchor="middle" transform="rotate(-90 16 140)">
+          More steps →
+        </text>
+        {curves.map((curve) => {
+          const points: string[] = []
+          let endX = 0
+          let endY = 0
+          for (let n = 0; n <= maxN && curve.steps(n) <= maxSteps; n += 0.05) {
+            endX = toX(n)
+            endY = toY(curve.steps(n))
+            points.push(`${endX.toFixed(1)} ${endY.toFixed(1)}`)
+          }
+          const hitsTop = endX < 445
+          return (
+            <g key={curve.label}>
+              <path className={styles.curve} d={`M${points.join(" L")}`} />
+              <text
+                x={hitsTop ? endX : endX + 8}
+                y={hitsTop ? 20 : endY + 4 + (curve.nudge ?? 0)}
+                textAnchor={hitsTop ? "middle" : "start"}
+              >
+                {curve.label}
+              </text>
+            </g>
+          )
+        })}
       </svg>
       <figcaption className={styles.caption}>{caption}</figcaption>
     </figure>

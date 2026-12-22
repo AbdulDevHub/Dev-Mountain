@@ -2,109 +2,104 @@
 id: uml-diagrams
 title: UML Diagrams
 sidebar_label: UML Diagrams
-description: What UML diagrams are, the main types, and how to write class diagram syntax (Mermaid + PlantUML) for architecture docs.
+description: How to read and draw the common UML diagrams in plain words, with what each arrow means and Mermaid and PlantUML examples.
 tags: [uml, diagrams, architecture, class-diagram, software-design]
 ---
 
-**UML (Unified Modeling Language)** is a standardized visual language for describing the structure and behavior of a software system. A UML diagram helps you visualize and document complex systems so that design intent survives beyond one person's head — useful for onboarding, code review, and just remembering *why* you built something a certain way.
+import { Choose, Compare } from "@site/src/components/Diagrams"
 
-:::tip Why bother with UML instead of just drawing boxes?
-UML gives every shape, line, and arrowhead a precise, agreed-upon meaning. A dashed arrow doesn't mean the same thing as a solid one with a diamond — and once you know the notation, you can read *anyone's* diagram without a legend.
-:::
+**UML** is a shared set of symbols for drawing software. Like road signs, each shape has one agreed meaning, so anyone can read your drawing.
 
-## The Two Families of UML Diagrams
+## If You Only Remember Four Things
 
-UML's 14 official diagram types fall into two buckets:
+1. **Pick the diagram by your question.** "What are the parts?" or "What happens, in what order?"
+2. **Two diagrams cover most needs:** class (the parts) and sequence (the order).
+3. **The arrows mean different things.** Come back here to check them.
+4. **Leave things out.** A diagram that shows everything explains nothing.
 
-| Category | Focuses on | Examples |
-|---|---|---|
-| **Structural** | The system's static architecture — what things *are* and how they relate | Class, Object, Component, Deployment, Package |
-| **Behavioral** | How components interact over time — what things *do* | Sequence, Use Case, Activity, State Machine |
+## 1. Which Diagram Do I Need?
 
-The most commonly used diagrams in day-to-day engineering work are:
+<Choose
+  caption="The first two are the ones you'll use most."
+  rows={[
+    { when: "What are the parts, and how are they related?", pick: "Class diagram" },
+    { when: "Who talks to whom, in what order?", pick: "Sequence diagram", why: "Great for API calls" },
+    { when: "What are the steps and decisions?", pick: "Activity diagram", why: "A flowchart" },
+    { when: "What states can this be in?", pick: "State diagram", why: "Such as: ordered, shipped, delivered" },
+    { when: "Who can do what?", pick: "Use case diagram", why: "People and their goals" },
+    { when: "Which server does this run on?", pick: "Deployment diagram" },
+  ]}
+/>
 
-- **Class diagram** (structural) — the blueprint of your object model. Covered in depth below.
-- **Sequence diagram** (behavioral) — shows objects exchanging messages in chronological order (great for API call flows).
-- **Use case diagram** (behavioral) — shows actors and the actions/goals they can perform against a system.
-- **Activity diagram** (behavioral) — a flowchart-like view of a process, with actions, decisions, and parallel flows.
+## 2. Sequence Diagrams
 
-Class diagrams are generally considered the most popular/common UML diagram because they map so directly onto object-oriented code (Java, C#, TypeScript classes, etc.) and double as living documentation for a codebase.
+**Read it like a comic, top to bottom.** Each column is someone, and each arrow is a message.
 
-## A General Process for Creating Any UML Diagram
-
-1. **Define the purpose.** What question should this diagram answer? "What are the entities and their relationships?" vs. "What happens, step by step, when a user checks out?"
-2. **Identify the key elements.** Sketch the main components (classes, actors, objects) roughly before finalizing them.
-3. **Establish relationships.** Map out how the elements connect — this is usually where the real design discussion happens.
-4. **Refine and review.** Revisit with teammates; diagrams are cheap to redraw and expensive to get silently wrong.
-5. **Pick the right tool** so the diagram stays version-controlled and easy to update (see [Tooling](#tooling-for-docs-as-code) below).
-
----
-
-## Class Diagrams — Syntax & Conventions
-
-A class diagram describes a system's classes, their **attributes**, **operations (methods)**, and the **relationships** between them.
-
-### Anatomy of a Class Box
-
-A class is drawn as a rectangle split into three compartments:
-
-```
-┌─────────────────────────────┐
-│          ClassName           │  ← Class name (italics if abstract)
-├─────────────────────────────┤
-│ - attribute : Type           │  ← Attributes (fields)
-│ + otherAttribute : Type      │
-├─────────────────────────────┤
-│ + operation(param: Type): T  │  ← Operations (methods)
-│ - helperMethod(): void       │
-└─────────────────────────────┘
+```mermaid
+sequenceDiagram
+    actor You
+    You->>Website: Log in
+    Website->>Database: Is this password right?
+    Database-->>Website: Yes
+    Website-->>You: Welcome back
 ```
 
-**Visibility notation** (prefix before each member):
+Solid arrows ask, and dashed arrows answer.
 
-| Symbol | Meaning |
-|---|---|
-| `+` | public |
-| `-` | private |
-| `#` | protected |
-| `~` | package/internal |
+## 3. Class Diagrams
 
-**Formatting conventions:**
+**One box for each class**, with three parts: its name, what it knows and what it can do.
 
-- `underlined` member → `static` (class-level, not instance-level)
-- *italicized* class name or method → `abstract`
-- Constants are written in `ALL_CAPS` by convention
-- Method signatures follow `name(paramName: ParamType): ReturnType`
-- Special stereotypes use guillemets: `«interface»`, `«abstract»`, `«enumeration»`
+```mermaid
+classDiagram
+    class Dog {
+        -string breed
+        +fetch() void
+    }
+```
 
-### Relationships Cheat Sheet
+The sign in front says who may use it. `+` is anyone (public), `-` is only this class (private) and `#` is this class and its children (protected).
 
-This is the part people forget and re-Google every time — the arrows are not interchangeable.
+### What the Arrows Mean
 
-| Relationship | Meaning | Line Style |
+```mermaid
+classDiagram
+    direction LR
+    Animal <|-- Dog : is a
+    House *-- Room : owns
+    Team o-- Player : has
+    Printable <|.. Report : promises to
+    Student --> School : knows
+    Chef ..> Knife : uses briefly
+```
+
+| Relationship | In plain words | Looks like |
 |---|---|---|
-| **Association** | "uses / has a reference to" — a general structural link | Solid line, no arrowhead (or open arrowhead if directional) |
-| **Aggregation** | "has a" (whole-part, but the part can exist independently) | Solid line, **hollow/open diamond** at the whole end |
-| **Composition** | "owns a" (whole-part, part's lifecycle depends on the whole) | Solid line, **filled diamond** at the whole end |
-| **Inheritance (Generalization)** | "is a" — subclass extends superclass | Solid line, **hollow triangle arrowhead** pointing to parent |
-| **Realization (Implementation)** | Class implements an interface's contract | **Dashed line**, hollow triangle arrowhead |
-| **Dependency** | "depends on temporarily" (e.g., a method parameter or local variable) | **Dashed line**, open arrowhead |
+| **Inheritance** | A dog *is an* animal | Solid line, hollow triangle at the parent |
+| **Composition** | A house *owns* its rooms. No house, no rooms. | Solid line, **filled** diamond at the owner |
+| **Aggregation** | A team *has* players, who exist without it | Solid line, **hollow** diamond at the owner |
+| **Realization** | A report *promises to do* what Printable describes | **Dashed** line, hollow triangle |
+| **Association** | A student *knows* their school | Solid line, often with a plain arrow |
+| **Dependency** | A chef *uses* a knife for a moment | **Dashed** line, plain arrow |
 
-**Multiplicity** (cardinality) is written near each end of a relationship line:
+Diamonds confuse everyone. Ask: **if the whole disappears, do the parts disappear too?**
 
-| Notation | Meaning |
-|---|---|
-| `1` | exactly one |
-| `0..1` | zero or one |
-| `*` or `0..*` | zero or more |
-| `1..*` | one or more |
-| `n..m` | a specific range |
+<Compare
+  caption="Not sure? Use a plain line. A wrong diamond is worse than none."
+  items={[
+    { title: "Yes: filled diamond", text: "Knock down the house and the rooms are gone.", note: "Composition", level: "ok" },
+    { title: "No: hollow diamond", text: "Close the team and the players carry on.", note: "Aggregation", level: "ok" },
+  ]}
+/>
 
-A memory trick: **aggregation = shared/loose ("has-a")**, **composition = exclusive/tight ("owns-a", dies with parent)**. Think "a `Team` *has* `Players`" (aggregation — a player can exist without the team) vs. "a `House` *is composed of* `Rooms`" (composition — a room doesn't exist without the house).
+**Numbers on the ends** say how many: `1` is exactly one, `0..1` is none or one, `*` is any number and `1..*` is at least one. Don't leave them off, since they're often the most useful part.
 
-### Example: Mermaid Syntax (renders natively in Docusaurus)
+## 4. Drawing Your Own
 
-Docusaurus supports Mermaid diagrams out of the box once you enable the `@docusaurus/theme-mermaid` plugin (add `markdown: { mermaid: true }` and the theme to `docusaurus.config.js`). This means the diagram source lives right in your Markdown and renders as an actual diagram — no external image files to keep in sync.
+Write it as text, so it lives next to your code and is easy to change. **Mermaid** works on GitHub and on this site.
+
+<details>
+<summary>A full class diagram in Mermaid, with the result</summary>
 
 ````markdown
 ```mermaid
@@ -150,8 +145,6 @@ classDiagram
 ```
 ````
 
-This renders as:
-
 ```mermaid
 classDiagram
     class Animal {
@@ -194,22 +187,28 @@ classDiagram
     Owner ..> Vet : depends on
 ```
 
-**Mermaid relationship arrow syntax reference:**
+</details>
 
-| Mermaid Syntax | Relationship |
+<details>
+<summary>Mermaid arrows to copy</summary>
+
+The symbol goes next to the parent or owner.
+
+| Type this | Meaning |
 |---|---|
-| `A --|> B` | Inheritance (A extends B) |
-| `A ..|> B` | Realization (A implements interface B) |
-| `A --* B` | Composition (A is composed of B) |
-| `A --o B` | Aggregation (A aggregates B) |
-| `A --> B` | Association (directed) |
-| `A -- B` | Association (undirected) |
-| `A ..> B` | Dependency (A depends on B) |
-| `A ..  B` | Link (dashed, no semantics) |
+| `Animal <\|-- Dog` | Dog is an Animal (inheritance) |
+| `House *-- Room` | House owns Room (composition) |
+| `Team o-- Player` | Team has Player (aggregation) |
+| `Printable <\|.. Report` | Report implements Printable (realization) |
+| `Student --> School` | Student knows School (association) |
+| `Chef ..> Knife` | Chef depends on Knife (dependency) |
 
-### Example: PlantUML Syntax (common in Confluence/Jira via plugins)
+</details>
 
-PlantUML is the other dominant text-to-diagram syntax, frequently seen embedded in Confluence pages via macros (e.g. the PlantUML for Confluence marketplace app). It's slightly more terse:
+<details>
+<summary>The same diagram in PlantUML</summary>
+
+PlantUML is common in Confluence and Jira. The arrows are the same as Mermaid's.
 
 ```plantuml
 @startuml
@@ -253,41 +252,21 @@ Owner ..> Vet
 @enduml
 ```
 
-The relationship symbols are nearly identical in spirit to Mermaid's (`<|--` inheritance, `<|..` realization, `o--` aggregation, `*--` composition, `-->` association, `..>` dependency) — the two ecosystems converged on very similar ASCII-art-for-arrows conventions since both are modeling the same UML spec.
+</details>
 
----
+<details>
+<summary>More symbols</summary>
 
-## Other Diagram Types Worth Knowing (Quick Reference)
+| Symbol | Meaning |
+|---|---|
+| `~` | Only code in the same package |
+| Underlined | Belongs to the class, not to one object (static) |
+| *Italic* | Only an outline, filled in by its children (abstract) |
+| `«interface»` | A list of promises with no code |
+| `2..5` | Between 2 and 5 |
 
-| Diagram | Type | Use it to show... |
-|---|---|---|
-| **Sequence** | Behavioral | The order messages are passed between objects/services over time (e.g., an API request lifecycle) |
-| **Use Case** | Behavioral | Actors and the goals/actions they can perform against the system |
-| **Activity** | Behavioral | A workflow or process, with decision branches and parallel paths (flowchart-like) |
-| **State Machine** | Behavioral | The states an object can be in and the events that trigger transitions |
-| **Object** | Structural | A snapshot of actual object *instances* and their links at a point in time |
-| **Component** | Structural | High-level software components and the interfaces they expose/consume |
-| **Deployment** | Structural | Physical/infrastructure nodes (servers, devices) and what's deployed on them |
-| **Package** | Structural | How classes/namespaces are grouped into packages/modules |
+UML has 14 diagram types. Others you may see: **object** (real examples at one moment), **component** (large pieces and how they connect) and **package** (how code is grouped).
 
-## Common Mistakes to Avoid
+</details>
 
-- **Mixing up aggregation and composition** — if you're not sure whether the "part" can outlive the "whole," default to plain association; don't guess at a diamond.
-- **Overloading one diagram with too much detail.** A class diagram meant to explain a domain model to a new teammate doesn't need every private helper method — trim to what serves the diagram's stated purpose.
-- **Letting the diagram drift from the code.** Diagrams-as-code (Mermaid/PlantUML checked into the repo) solve this better than diagrams drawn once in a GUI tool and never updated.
-- **Skipping multiplicity.** `Order` to `LineItem` being "one-to-many" vs. "one-to-one" is often the single most important fact the diagram is supposed to convey — don't leave it off.
-
-## Tooling for Docs-as-Code
-
-Since this page lives in a Docusaurus site, the two most practical options for keeping diagrams versioned alongside the docs are:
-
-- **[Mermaid](https://mermaid.js.org/)** — via `@docusaurus/theme-mermaid`; syntax lives directly in fenced ` ```mermaid ` code blocks, no build step or external service needed.
-- **[PlantUML](https://plantuml.com/)** — needs a rendering server (self-hosted or plantuml.com) or a build-time plugin (e.g. `docusaurus-plugin-plantuml`), but has a larger feature set and is the de facto standard for UML inside Confluence/Jira ecosystems, so it's worth knowing if you collaborate with teams using those tools.
-
-Other general-purpose diagram tools that support UML notation (useful outside of docs-as-code, e.g. quick whiteboarding): [draw.io / diagrams.net](https://www.diagrams.net/), [Lucidchart](https://www.lucidchart.com/), and [Visual Paradigm](https://www.visual-paradigm.com/).
-
-## Further Reading
-
-- [Atlassian: What Is a UML Diagram](https://www.atlassian.com/work-management/project-management/uml-diagram)
-- [Mermaid Class Diagram Docs](https://mermaid.js.org/syntax/classDiagram.html)
-- [PlantUML Class Diagram Docs](https://plantuml.com/class-diagram)
+**Tools:** [Mermaid](https://mermaid.js.org/syntax/classDiagram.html) and [PlantUML](https://plantuml.com/class-diagram) for text, or [draw.io](https://www.diagrams.net/) for drawing by hand.

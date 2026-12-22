@@ -2,36 +2,113 @@
 id: api-design-fundamentals
 title: API Design Fundamentals
 sidebar_label: API Design
+description: What an API is in plain words, how requests and status codes work, when to use REST, GraphQL or gRPC, and the rules of a good one.
 tags: [system-design, interview-prep]
 ---
 
-## CRUD Maps to HTTP
+import { Flow, Choose, Tiers, Compare } from "@site/src/components/Diagrams"
 
-The standard mapping interviewers expect you to know cold:
+An **API** is how one program asks another for something. Think of a waiter: you order from the menu, they go to the kitchen, and they bring back your food. You never need to know how the kitchen works.
 
-| Operation | HTTP Verb | Example |
+<Flow
+  caption="One request, one response."
+  steps={[
+    { title: "Your app", note: "GET /orders/42" },
+    { title: "API", note: "The waiter" },
+    { title: "Server", note: "Finds order 42" },
+    { title: "Reply", note: "200 OK, and the order" },
+  ]}
+/>
+
+## If You Only Remember Four Things
+
+1. **The address is a thing, the verb is what to do with it.** `DELETE /orders/42`.
+2. **4xx means you made a mistake. 5xx means the server did.**
+3. **Pick REST** unless you have a good reason not to.
+4. **Asking twice shouldn't charge someone twice.**
+
+## 1. The Verbs
+
+| I want to... | Verb | Example |
 | --- | --- | --- |
-| Create | `POST` | `POST /orders` |
 | Read | `GET` | `GET /orders/42` |
-| Update (full replace) | `PUT` | `PUT /orders/42` |
-| Update (partial) | `PATCH` | `PATCH /orders/42` |
+| Create | `POST` | `POST /orders` |
+| Replace all of it | `PUT` | `PUT /orders/42` |
+| Change part of it | `PATCH` | `PATCH /orders/42` |
 | Delete | `DELETE` | `DELETE /orders/42` |
 
-Status codes follow a simple pattern: **2xx** success, **3xx** redirection, **4xx** client error (you sent something wrong), **5xx** server error (something broke on the server).
+Create, read, update and delete are often called **CRUD**.
 
-## Three API Paradigms
+## 2. The Reply Codes
 
-| Paradigm | How it works | Strength | Weakness |
-| --- | --- | --- | --- |
-| **REST** | Resources exposed over standard HTTP verbs, JSON payloads | Simple, cacheable, widely understood | Prone to **over-fetching** (getting fields you didn't need) or **under-fetching** (needing multiple round-trips to assemble one view) |
-| **GraphQL** | Single POST endpoint; client specifies exactly which fields it wants in the query | Client controls the shape of the response — no over/under-fetching | More complex server-side setup; caching is harder than plain REST |
-| **gRPC** | Runs over HTTP/2, serializes payloads as binary via Protocol Buffers | Fast, compact, great for service-to-service (microservice) calls | Not human-readable on the wire, less natural for public-facing browser clients |
+<Tiers
+  caption="The first digit tells you most of it."
+  tiers={[
+    { range: "2xx", title: "It worked", note: "200 OK, 201 Created", level: "good" },
+    { range: "3xx", title: "Look elsewhere", note: "301 Moved for good", level: "ok" },
+    { range: "4xx", title: "Your mistake", note: "401 Not logged in, 403 Not allowed, 404 Not found", level: "warn" },
+    { range: "5xx", title: "Our mistake", note: "500 Something broke", level: "bad" },
+  ]}
+/>
 
-> **Rule of thumb:** REST for general-purpose public APIs, GraphQL when clients have wildly different data needs (e.g., mobile vs. web needing different subsets of the same resource), gRPC for internal microservice-to-microservice calls where raw speed matters and both ends are services you control.
+## 3. REST, GraphQL or gRPC?
 
-## API Design Guidelines
+<Choose
+  caption="Three styles of API."
+  rows={[
+    { when: "Most APIs, especially public ones", pick: "REST", why: "Simple, and everyone knows it" },
+    { when: "Phone and web need different parts of the same data", pick: "GraphQL", why: "You list exactly what you want" },
+    { when: "My own servers talking to each other, fast", pick: "gRPC", why: "Small and quick, but people can't read it" },
+  ]}
+/>
 
-- **Idempotency** — calling the same operation multiple times should produce the same result as calling it once. `GET` must always be idempotent (zero side effects/mutations). This matters a lot for retries: if a client times out and retries a request, an idempotent endpoint won't accidentally double-charge a customer or double-create a record.
-- **Versioning** — when you need to make a breaking change, don't break existing clients. Introduce a version prefix instead (e.g., `/v2/products`) so old integrations keep working against `/v1/` while new consumers move to `/v2/`.
-- **Rate limiting** — protects the API from being overwhelmed (accidentally or as a DoS attack). See the rate-limiting algorithms table in *System Design Fundamentals* (token bucket, leaky bucket, fixed window, sliding window).
-- **CORS (Cross-Origin Resource Sharing)** — a browser security mechanism. By default, a web page running on `siteA.com` can't call an API hosted on `siteB.com` via JavaScript. CORS headers on the API's responses explicitly allow-list which origins are permitted to call it. If you build a public API meant to be called from browser-based frontends on other domains, you'll need to configure this deliberately — it's a common "why is my API call failing only in the browser" gotcha.
+<Compare
+  caption="You want a user's name and their latest post."
+  items={[
+    { title: "REST", text: "GET /users/7\nGET /users/7/posts", note: "A set menu: may take two trips and bring extras", level: "ok" },
+    { title: "GraphQL", text: "{ user(id: 7) {\n    name\n    posts(last: 1) { title }\n} }", note: "Order by the item: one trip, only what you asked for", level: "ok" },
+  ]}
+/>
+
+GraphQL is more work to set up and harder to cache.
+
+## 4. Rules of a Good API
+
+### Safe to Repeat (Idempotent)
+
+Your phone loses signal while paying. Did it go through? The app tries again, and you don't want to pay twice.
+
+**Idempotent** means doing it twice has the same effect as once. Like a lift button: pressing it five times still brings one lift.
+
+- `GET`, `PUT` and `DELETE` should already work this way. `GET` should also never change anything.
+- `POST` doesn't. For payments, send a unique code with each one so the server can spot a repeat (an **idempotency key**).
+
+### Don't Break Old Apps (Versioning)
+
+When a change would break existing apps, add `/v2/products` and leave `/v1/products` working.
+
+### Set a Speed Limit (Rate Limiting)
+
+Stop one user from swamping everyone else. The ways to do it are in [System Design Fundamentals](./system-design-fundamentals.md).
+
+### CORS: "It Only Fails in the Browser"
+
+Browsers stop a page on `site-a.com` from reading replies from `site-b.com`, unless site B says it's allowed. Site B does that with **CORS** settings.
+
+If a call works in the terminal but fails in the browser, this is probably why. **Fix it on the server you're calling**, not in your page.
+
+## Extra Details
+
+<details>
+<summary>Terms you may run into</summary>
+
+| Term | Meaning |
+| --- | --- |
+| **Endpoint** | One address you can call, such as `/orders` |
+| **Payload** | The data you send or get back |
+| **JSON** | The usual text format for that data |
+| **Over-fetching** | Getting more than you needed |
+| **Under-fetching** | Needing several trips to get everything |
+| **Protocol Buffers** | The compact format gRPC uses |
+
+</details>

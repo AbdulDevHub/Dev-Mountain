@@ -1,36 +1,120 @@
 ---
 title: Two Pointers vs. Sliding Window
 sidebar_label: Two Pointers & Sliding Window
-description: How the two pointers and sliding window patterns differ, when to use each, and a worked Best Time to Buy and Sell Stock solution in Python.
+description: Two common interview patterns in plain words, with step-by-step pictures, how to tell them apart, and a worked stock example in Python.
 tags: [algorithms, data-structures, coding-interviews, python, leetcode]
 ---
 
-**Two Pointers** is the broad pattern: two indexes, `L` and `R`, move through an array in any direction (often from opposite ends), and you only look at the elements *at* `L` and `R`. **Sliding Window** is a special kind of two pointers where both move in the **same direction**, and every element *inside* the range `[L...R]` matters, because you are tracking something about the whole range (a sum, a max profit, a substring length).
+import { Cells, Choose } from "@site/src/components/Diagrams"
 
-In short: every sliding window uses two pointers, but not every two-pointer solution is a sliding window.
+Both patterns replace "check every pair" with **one walk through the list**. A *pointer* is just a finger on a position.
 
-```text
-Two Pointers (Opposite Directions)      Sliding Window (Same Direction)
-   [ 1 ,  2 ,  3 ,  4 ,  6 ]              [ 1 ,  3 ,  2 ,  6 ,  4 ]
-     L                     R                L---- Window ----R
-     --->               <---                --->            --->
+- **Two pointers:** two fingers, often starting at opposite ends. You only care about the two items you're touching.
+- **Sliding window:** two fingers moving the same way, like a frame sliding along. You care about **everything between them**.
+
+## If You Only Remember Three Things
+
+1. **Finding a pair in a sorted list?** Two pointers.
+2. **Longest, shortest or best run of items in a row?** Sliding window.
+3. **Both are `O(n)`** instead of `O(n²)`, because each finger only moves forward (or inward) once.
+
+## 1. Two Pointers
+
+*Find two numbers that add up to 8.* The list must be sorted.
+
+<Cells
+  caption="Too big? Move the right finger in. Too small? Move the left finger in."
+  rows={[
+    { label: "1 + 11 = 12. Too big", cells: [1, 2, 4, 6, 11], on: [0, 4] },
+    { label: "1 + 6 = 7. Too small", cells: [1, 2, 4, 6, 11], on: [0, 3], dim: [4] },
+    { label: "2 + 6 = 8. Found it", cells: [1, 2, 4, 6, 11], on: [1, 3], dim: [0, 4] },
+  ]}
+/>
+
+<details>
+<summary>The code (Python)</summary>
+
+```python
+def find_pair(nums, target):      # nums must be sorted
+    left, right = 0, len(nums) - 1
+    while left < right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return [left, right]
+        if total < target:
+            left += 1             # need something bigger
+        else:
+            right -= 1            # need something smaller
+    return []
+
+print(find_pair([1, 2, 4, 6, 11], 8))  # [1, 3]
 ```
 
-## When to Use Which
+</details>
 
-| Clue in the problem | Pattern | Classic problems |
-| --- | --- | --- |
-| Sorted array, find a pair or triple that hits a target | Two pointers, opposite ends | Two Sum II, 3Sum, Container With Most Water |
-| Compare the two ends of something | Two pointers, opposite ends | Valid Palindrome, Reverse String |
-| "Longest", "shortest" or "max" over a **contiguous** subarray or substring | Sliding window | Longest Substring Without Repeating Characters, Minimum Size Subarray Sum |
-| Buy low first, sell high later | Sliding window (or a running minimum) | Best Time to Buy and Sell Stock |
-| Fast and slow pointers on a linked list | Two pointers, same direction | Linked List Cycle, Middle of the Linked List |
+## 2. Sliding Window
 
-Both patterns turn a brute-force `O(n²)` check of every pair into a single `O(n)` pass with `O(1)` extra space.
+*Find the longest stretch of `abcab` with no repeated letter.*
 
-## Worked Example: Best Time to Buy and Sell Stock
+<Cells
+  caption="Grow on the right. When something breaks the rule, shrink from the left until it's fixed."
+  rows={[
+    { label: "Grow. Length 1", cells: ["a", "b", "c", "a", "b"], on: [0] },
+    { label: "Grow. Length 3, the best so far", cells: ["a", "b", "c", "a", "b"], on: [0, 1, 2] },
+    { label: "A second a! Drop the first one", cells: ["a", "b", "c", "a", "b"], on: [1, 2, 3], dim: [0] },
+    { label: "A second b! Drop the first one", cells: ["a", "b", "c", "a", "b"], on: [2, 3, 4], dim: [0, 1] },
+  ]}
+/>
 
-Given daily `prices`, pick one day to buy and a **later** day to sell to get the biggest profit (or `0` if no profit is possible).
+<details>
+<summary>The code (Python)</summary>
+
+```python
+def longest_unique(text):
+    inside = set()                # letters in the window
+    left = best = 0
+    for right, letter in enumerate(text):
+        while letter in inside:   # rule broken: shrink from the left
+            inside.remove(text[left])
+            left += 1
+        inside.add(letter)
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcab"))  # 3
+```
+
+</details>
+
+## 3. Which One Is It?
+
+<Choose
+  caption="The words 'in a row', 'subarray' or 'substring' almost always mean sliding window."
+  rows={[
+    { when: "Sorted list, find a pair or triple", pick: "Two pointers", why: "Two Sum II, 3Sum" },
+    { when: "Compare the two ends", pick: "Two pointers", why: "Valid Palindrome, Reverse String" },
+    { when: "Longest or shortest run in a row", pick: "Sliding window", why: "Longest Substring Without Repeating Characters" },
+    { when: "Buy low, sell later", pick: "Sliding window", why: "Best Time to Buy and Sell Stock" },
+    { when: "Loop or middle of a linked list", pick: "Fast and slow pointers", why: "One finger moves twice as fast" },
+  ]}
+/>
+
+## 4. Example: Best Time to Buy and Sell Stock
+
+*Pick one day to buy and a later day to sell for the most profit.* Walk through once, remembering the **cheapest price so far**. Each day, ask "what if I sold today?"
+
+<Cells
+  caption="Highlighted: the best buy and sell days so far."
+  rows={[
+    { label: "Cheapest is 7", cells: [7, 1, 5, 3, 6, 4], on: [0] },
+    { label: "Cheaper: 1", cells: [7, 1, 5, 3, 6, 4], on: [1], dim: [0] },
+    { label: "Sell at 5: profit 4", cells: [7, 1, 5, 3, 6, 4], on: [1, 2], dim: [0] },
+    { label: "Sell at 6: profit 5. The best", cells: [7, 1, 5, 3, 6, 4], on: [1, 4], dim: [0] },
+  ]}
+/>
+
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 class Solution:
@@ -45,19 +129,6 @@ class Solution:
         return max_profit
 ```
 
-**Why it is a sliding window:** `min_price` is the left edge (the buy day) and the loop is the right edge (the sell day). The right edge always moves forward; the left edge jumps forward only when a cheaper price shows up, because buying later at a lower price can only help.
+It takes `O(n)` time and `O(1)` extra memory. New to those? See [Big-O](./big-o-coding-interviews.md).
 
-| Day | Price | `min_price` | `max_profit` |
-| --- | --- | --- | --- |
-| 0 | 7 | 7 | 0 |
-| 1 | 1 | 1 | 0 |
-| 2 | 5 | 1 | 4 |
-| 3 | 3 | 1 | 4 |
-| 4 | 6 | 1 | 5 |
-| 5 | 4 | 1 | 5 |
-
-Result for `[7, 1, 5, 3, 6, 4]`: **5** (buy at 1, sell at 6). Time `O(n)`, space `O(1)`.
-
-:::tip Related
-See [Recursion Fundamentals](./recursion-fundamentals.md) for another core interview pattern.
-:::
+</details>

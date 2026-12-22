@@ -300,3 +300,103 @@
   fill: var(--dm-ink);
   font-size: 14px;
 }
+
+/* Cells */
+.cellRows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cellRow {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin: 0 !important;
+  line-height: 1.35;
+}
+
+.cells {
+  display: flex;
+  gap: 4px;
+}
+
+.cell {
+  flex: 0 1 44px;
+  min-width: 0;
+  padding: 7px 0;
+  border: 1px solid var(--dm-contour);
+  border-radius: 6px;
+  background: var(--dm-surface);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cellOn {
+  border-color: var(--dm-accent);
+  background: color-mix(in oklab, var(--dm-accent) 22%, var(--dm-surface));
+  font-weight: 600;
+}
+
+.cellDim {
+  border-style: dashed;
+  color: var(--dm-muted);
+  background: transparent;
+}
+
+@container (max-width: 640px) {
+  .cellRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+/* Nodes and Growth */
+.nodes,
+.growth {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+}
+
+.nodes line,
+.nodes path {
+  fill: none;
+  stroke: var(--dm-contour);
+  stroke-width: 2;
+}
+
+.nodes path {
+  stroke: var(--dm-accent);
+}
+
+.nodes rect {
+  fill: var(--dm-surface);
+  stroke: var(--dm-contour);
+  stroke-width: 1.5;
+}
+
+.nodeOn rect {
+  fill: color-mix(in oklab, var(--dm-accent) 22%, var(--dm-surface));
+  stroke: var(--dm-accent);
+}
+
+.nodes text,
+.growth text {
+  fill: var(--dm-ink);
+  font-size: 14px;
+}
+
+.axis {
+  fill: none;
+  stroke: var(--dm-contour);
+}
+
+.curve {
+  fill: none;
+  stroke: var(--dm-accent);
+  stroke-width: 2.5;
+}

@@ -2,65 +2,111 @@
 id: system-reliability-and-metrics
 title: System Reliability, Metrics, and Production Architecture
 sidebar_label: Reliability & Metrics
+description: How to tell whether a system is good and stays up, in plain words, covering uptime, speed, backups and what happens when things break.
 tags: [system-design, interview-prep]
 ---
 
-This page covers how real production systems are structured operationally, and the vocabulary used to talk about *how good* a system is — separate from how it's built.
+import { Flow, Choose, Compare, Bars } from "@site/src/components/Diagrams"
 
-## What a Production Application Actually Looks Like
+It isn't enough for an app to work on your laptop. This page is about keeping it working for real people, and the words used to say **how well** it does.
 
-Beyond "client → load balancer → app servers → database," a real production setup includes:
+## If You Only Remember Five Things
 
-- **CI/CD pipelines** (e.g., Jenkins, GitHub Actions) — automate testing and deployment from a code commit through to production, so releases aren't manual.
-- **Logging, monitoring & alerting** — tools like PM2 (backend process monitoring) and Sentry (frontend/backend error tracking) capture logs and errors; automated alerts (e.g., pushed to Slack) get them in front of a developer fast.
-- **Debugging discipline** — bugs get identified from logs and **reproduced in staging/test environments**, never debugged directly in production. If something's on fire, a **hotfix** is a fast, temporary patch deployed to stop the bleeding, with a proper fix following later.
+1. **Things will break.** Good systems expect it.
+2. **Never have only one** of anything that matters.
+3. **Latency is how long one takes. Throughput is how many get done.**
+4. **An SLO is your goal. An SLA is a promise with a penalty.**
+5. **Each extra "9" of uptime costs a lot more.**
 
-## The Pillars of Good System Design
+## 1. From Your Laptop to Real People
 
-Most designs are judged against four qualities:
+<Flow
+  caption="And around again. Tests and releases run automatically, called CI/CD."
+  loop="Fix it and release again"
+  steps={[
+    { title: "Write code" },
+    { title: "Automatic tests", note: "GitHub Actions, Jenkins" },
+    { title: "Practice copy", note: "Called staging" },
+    { title: "Live", note: "Called production" },
+    { title: "Watch it", note: "Alerts tell you before users do" },
+  ]}
+/>
 
-- **Scalability** — can it handle growth in load?
-- **Maintainability** — can engineers understand, extend, and fix it without excessive pain?
-- **Efficiency** — is it using resources (compute, storage, bandwidth) sensibly?
-- **Planning for failure** — does it degrade gracefully instead of falling over completely?
+**When something breaks:**
 
-Underneath all of this, most systems are ultimately doing one of three things: **moving data** (fast and securely), **storing data** (with the right access patterns/indexing), or **transforming data** (turning raw data into something useful).
+- **On fire?** Release a small, quick fix (a **hotfix**), then do it properly later.
+- **Otherwise,** read the logs and recreate the problem on the practice copy. Don't experiment on the live one.
 
-## Measuring "How Good": SLA vs. SLO
+Tools: Sentry collects errors. PM2 keeps Node apps running.
 
-These two terms get confused constantly, but they answer different questions:
+## 2. How Often Is It Up?
 
-- **SLO (Service Level Objective)** — an internal performance *target*, e.g., "p99 response time under 300ms." A goal your team holds itself to.
-- **SLA (Service Level Agreement)** — a *contractual* promise to your users/customers, often with financial penalties if you miss it. SLAs are usually built on top of SLOs (you set the target internally, then promise a version of it externally).
+**Availability** is the share of time it's working. 99% sounds great until you count the hours:
 
-### Availability & "The Nines"
+<Bars
+  caption="Time down in a year. The last bar is too thin to draw to scale."
+  bars={[
+    { label: "99%", value: 5256, display: "3.65 days" },
+    { label: "99.9%", value: 526, display: "8.8 hours" },
+    { label: "99.99%", value: 52.6, display: "53 minutes" },
+    { label: "99.999%", value: 5.26, display: "5 minutes" },
+  ]}
+/>
 
-Availability is usually expressed as a percentage of uptime, and small differences compound into big differences in allowed downtime per year:
+People call these "two nines", "three nines" and so on.
 
-| Availability | Downtime per year |
-| --- | --- |
-| 99% | ~3.65 days |
-| 99.9% ("three nines") | ~8.76 hours |
-| 99.99% ("four nines") | ~52.6 minutes |
-| 99.999% ("five nines") | ~5.26 minutes |
+## 3. Fast, or a Lot?
 
-Going from three nines to five nines isn't a small engineering lift — it's the difference between "a bad afternoon" and "basically never down," and the cost/complexity to get there rises steeply.
+Picture a motorway. **Latency** is how long your trip takes. **Throughput** is how many cars pass each hour.
 
-## Reliability, Fault Tolerance, and Redundancy — Three Different Things
+<Compare
+  caption="You can have one without the other, so know which one you need."
+  items={[
+    { title: "Latency", text: "A sports car: gets 2 people there fast", note: "Matters when someone is waiting", level: "ok" },
+    { title: "Throughput", text: "A bus: slower, but moves 50 people", note: "Matters for big jobs, such as processing a million records", level: "ok" },
+  ]}
+/>
 
-These are often used interchangeably but describe different properties:
+<details>
+<summary>How they're measured</summary>
 
-- **Reliability** — the system behaves correctly, consistently, over time.
-- **Fault tolerance** — when something *does* go wrong (a server dies, a network link drops), the system keeps working — possibly in a degraded way — instead of failing completely.
-- **Redundancy** — the mechanism that often *enables* fault tolerance: having backup components (extra servers, replica databases, a standby load balancer) ready to take over.
+- **Latency** is in milliseconds. **p99 under 300 ms** means 99 of every 100 requests finish within 300 ms. That's more honest than an average, which hides the slow ones.
+- **Throughput** is per second: requests (**RPS**), database queries (**QPS**) or bytes (**BPS**).
 
-> **How they relate:** redundancy is a tool; fault tolerance is a property that redundancy (among other things) helps you achieve; reliability is the overall outcome you're aiming for. A system can be reliable without much redundancy if it just rarely fails in the first place — but at scale, redundancy is usually how you get there.
+</details>
 
-## Throughput vs. Latency
+## 4. Goals and Promises
 
-Easy to mix up, but they measure different things:
+<Compare
+  caption="Make your own goal stricter than your promise, so you notice trouble first."
+  items={[
+    { title: "SLO: our goal", text: "\"We aim for 99.95%\"", note: "Service level objective. Inside the team.", level: "ok" },
+    { title: "SLA: our promise", text: "\"99.9%, or you get money back\"", note: "Service level agreement. In a contract.", level: "ok" },
+  ]}
+/>
 
-- **Throughput** — how much work the system gets through *over time*. Measured differently depending on the layer: **RPS** (requests/sec) for servers, **QPS** (queries/sec) for databases, **BPS** (bytes/sec) for networks.
-- **Latency** — how long *one* request takes, end-to-end.
+## 5. Surviving a Failure
 
-> A system can have high throughput and high latency at the same time (e.g., a batch pipeline processing millions of records/hour, but each individual record takes 2 seconds to move through the pipeline). Optimizing for one doesn't automatically improve the other — know which one your use case actually needs.
+Three words that sound the same. Think of a plane:
+
+<Choose
+  caption="Redundancy is what you add. Fault tolerance is what you get. Reliability is the goal."
+  rows={[
+    { when: "It has a second engine", pick: "Redundancy", why: "Spare parts, ready to go" },
+    { when: "It keeps flying when one fails", pick: "Fault tolerance", why: "It copes, maybe a bit slower" },
+    { when: "It arrives safely, year after year", pick: "Reliability", why: "The result you want" },
+  ]}
+/>
+
+## 6. Is This a Good Design?
+
+Four questions to ask about any system:
+
+1. **Can it grow?** (scalability)
+2. **Can someone else understand and fix it?** (maintainability)
+3. **Is it wasteful?** (efficiency)
+4. **What happens when part of it breaks?** (planning for failure)
+
+Underneath, almost every system does three things: it **moves** data, **stores** data and **changes** data.
+
+**Next:** [System Design Fundamentals](./system-design-fundamentals.md) has the building blocks.

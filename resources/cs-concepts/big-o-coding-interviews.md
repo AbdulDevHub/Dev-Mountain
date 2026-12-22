@@ -1,22 +1,75 @@
 ---
 title: Big-O and Coding Interviews
 sidebar_label: Big-O & Interviews
-description: Big-O notation explained with Python examples, complexity cheat tables, and a step-by-step approach to solving coding interview problems.
+description: Big-O in plain words with pictures, how to work it out from code, and a step-by-step way to solve coding interview problems.
 tags: [algorithms, data-structures, coding-interviews, big-o, python, leetcode]
 ---
 
-**Big-O** describes how the work an algorithm does (its time) or the memory it needs (its space) **grows as the input size `n` grows**. It is not a stopwatch. It tells you the shape of the growth curve, so you can compare two solutions before you run either one.
+import { Flow, Bars, Choose, Growth, Cells } from "@site/src/components/Diagrams"
 
-Interviewers care about it because most problems have a slow brute-force answer and a faster, smarter one. Being able to say "this is `O(n²)`, and I can get it to `O(n)`" is the core skill.
+**Big-O** answers one question: *if I give this code more data, how much slower does it get?* It isn't a stopwatch. It describes the shape of the slowdown.
 
-## What Big-O Measures
+Think of finding a name in a phone book. Reading every page is fine for 10 pages and hopeless for 10,000. Opening it in the middle and throwing away half each time barely slows down at all.
 
-- **Time complexity:** how the number of basic steps grows with `n`.
-- **Space complexity:** how the extra memory grows with `n` (not counting the input itself, unless asked).
-- **Worst case by default:** Big-O is an upper bound. Linear search is `O(n)` even though you might get lucky on the first element.
-- **Drop constants:** `O(2n)` becomes `O(n)`. Constants depend on hardware and language, not on the algorithm's shape.
-- **Drop lower terms:** `O(n² + n)` becomes `O(n²)`. For large `n`, the biggest term dominates.
-- **Different inputs, different letters:** looping over two arrays of sizes `a` and `b` is `O(a + b)`, not `O(n)`.
+<Growth caption="Flat is great, steep is trouble. All of these look fine when there are only a few items." />
+
+## If You Only Remember Five Things
+
+1. **`n` is how much data you have.** Big-O says how the work grows as `n` grows.
+2. **One loop is `O(n)`. A loop inside a loop is `O(n²)`.**
+3. **Cutting the problem in half each time is `O(log n)`**, which is very fast.
+4. **Only the biggest part counts.** `O(2n + 5)` is just `O(n)`.
+5. **You can often trade memory for speed**, usually with a hash map.
+
+## 1. The Common Ones
+
+<Bars
+  caption="Steps for 1,000 items. O(n²) would be 1,000,000 steps, a bar about 100 times longer than the longest one here."
+  bars={[
+    { label: "O(1)", value: 1, display: "1" },
+    { label: "O(log n)", value: 10, display: "10" },
+    { label: "O(n)", value: 1000, display: "1,000" },
+    { label: "O(n log n)", value: 10000, display: "10,000" },
+  ]}
+/>
+
+| Name | In plain words | Example |
+| --- | --- | --- |
+| `O(1)` constant | Same time, however much data | Get item 5 from a list |
+| `O(log n)` logarithmic | Halve the problem each step | Binary search |
+| `O(n)` linear | Look at everything once | Find the largest number |
+| `O(n log n)` | A good sort | Merge sort |
+| `O(n²)` quadratic | Compare everything with everything | Check every pair |
+| `O(2ⁿ)` exponential | Doubles with each extra item | Every possible subset |
+| `O(n!)` factorial | Every possible order | All arrangements of a list |
+
+## 2. How to Work It Out
+
+<Choose
+  caption="Look at the loops first."
+  rows={[
+    { when: "One loop after another", pick: "Add, keep the biggest", why: "O(n) + O(n) is still O(n)" },
+    { when: "A loop inside a loop", pick: "Multiply", why: "O(n) x O(n) is O(n²)" },
+    { when: "Half is thrown away each time", pick: "O(log n)", why: "1,000 items take about 10 steps" },
+    { when: "Two different lists, a and b", pick: "Use two letters", why: "O(a + b), not O(n)" },
+    { when: "It calls itself", pick: "Number of calls x work in each", why: "See Recursion" },
+  ]}
+/>
+
+Here is halving in action. Looking for **23** in a sorted list:
+
+<Cells
+  caption="Binary search. Seven items, and we found it in two looks."
+  rows={[
+    { label: "Middle is 12. Too small, drop the left.", cells: [2, 5, 8, 12, 16, 23, 38], on: [3] },
+    { label: "Middle is 23. Found it.", cells: [2, 5, 8, 12, 16, 23, 38], on: [5], dim: [0, 1, 2, 3] },
+  ]}
+/>
+
+<details>
+<summary>The code for each case (Python)</summary>
+
+**Loops one after another: `O(n)`**
 
 ```python
 def example(nums):
@@ -28,40 +81,7 @@ def example(nums):
     return total          # O(n) + O(n) = O(2n) = O(n)
 ```
 
-## Common Complexity Classes
-
-Listed from fastest to slowest growth.
-
-| Class | Name | Example | `n = 1,000` roughly |
-| --- | --- | --- | --- |
-| `O(1)` | Constant | Array index, hash map lookup | 1 |
-| `O(log n)` | Logarithmic | Binary search | 10 |
-| `O(n)` | Linear | Scan a list for the max | 1,000 |
-| `O(n log n)` | Linearithmic | Merge sort, heap sort | 10,000 |
-| `O(n²)` | Quadratic | Check every pair, bubble sort | 1,000,000 |
-| `O(2ⁿ)` | Exponential | All subsets, naive Fibonacci | astronomically large |
-| `O(n!)` | Factorial | All permutations | even larger |
-
-Rule of thumb for interviews: with `n` up to about 10⁵ you need `O(n log n)` or better. With `n` up to about 20 an exponential `O(2ⁿ)` solution is fine. With `n` up to about 10 even `O(n!)` can pass.
-
-## How to Analyze Code
-
-### Simple and Sequential Loops
-
-Add sequential blocks, then keep the biggest.
-
-```python
-def two_loops(nums):
-    for x in nums:            # O(n)
-        pass
-    for _ in range(100):      # O(1), a fixed 100 steps
-        pass
-# Total: O(n + 1) = O(n)
-```
-
-### Nested Loops
-
-Multiply loops that sit inside each other.
+**A loop inside a loop: `O(n²)`**
 
 ```python
 def has_duplicate_brute(nums):
@@ -74,11 +94,7 @@ def has_duplicate_brute(nums):
 # n(n-1)/2 comparisons -> O(n²), space O(1)
 ```
 
-An inner loop over a different input is `O(a * b)`. An inner loop that does not depend on `n` is just a constant.
-
-### Logarithmic Halving
-
-If each step cuts the remaining work in half (or by any constant factor), the loop runs `log₂ n` times.
+**Halving: `O(log n)`**
 
 ```python
 def binary_search(nums, target):      # nums is sorted
@@ -95,19 +111,9 @@ def binary_search(nums, target):      # nums is sorted
 # O(log n) time, O(1) space
 ```
 
-A loop that **doubles** its counter (`i *= 2`) is also `O(log n)`.
+A loop that doubles its counter (`i *= 2`) is also `O(log n)`.
 
-### Recursion
-
-Count **how many calls** are made and **how much work each call does**. See [Recursion Fundamentals](./recursion-fundamentals.md) for the call stack.
-
-| Recursion shape | Example | Time | Space (call stack) |
-| --- | --- | --- | --- |
-| One call, `n - 1` | Factorial, sum of a list | `O(n)` | `O(n)` |
-| One call, `n / 2` | Recursive binary search | `O(log n)` | `O(log n)` |
-| Two calls, `n - 1` | Naive Fibonacci | `O(2ⁿ)` | `O(n)` |
-| Two calls, `n / 2`, plus `O(n)` merge | Merge sort | `O(n log n)` | `O(n)` extra (plus `O(log n)` stack) |
-| Branch `n` ways, depth `n` | Permutations | `O(n * n!)` | `O(n)` |
+**Calling itself twice: `O(2ⁿ)`**
 
 ```python
 def fib(n):                  # naive: two calls per level
@@ -117,89 +123,41 @@ def fib(n):                  # naive: two calls per level
 # About 2ⁿ calls. Adding memoization makes it O(n) time, O(n) space.
 ```
 
-## Amortized Analysis
+</details>
 
-**Amortized** cost is the average cost per operation over a whole sequence, even if a single operation is occasionally expensive.
+## 3. Memory Counts Too
 
-The classic case is appending to a Python list (a dynamic array):
+**Space complexity** is the same idea for memory: how much *extra* does the code need?
 
-- Most appends write into spare capacity: `O(1)`.
-- When the array is full, it allocates a bigger block (about double, or roughly 1.125x in CPython) and copies everything: `O(n)`.
-- Resizes happen rarely and the capacity grows geometrically, so the total copying over `n` appends is `O(n)`. The cost per append averages out to **`O(1)` amortized**.
+- **A few variables:** `O(1)`.
+- **A new list, set or dictionary that grows with the input:** `O(n)`.
+- **Recursion:** each unfinished call takes memory, so 1,000 calls deep is `O(n)`.
 
-```python
-nums = []
-for i in range(1_000_000):
-    nums.append(i)       # O(1) amortized, occasional O(n) resize
-```
+## 4. Solving an Interview Problem
 
-Hash table inserts work the same way (occasional rehash, `O(1)` amortized).
+Say your thinking out loud. They are marking how you think, not only the final code.
 
-## Space Complexity
+<Flow
+  caption="The same steps every time, so you never freeze."
+  steps={[
+    { title: "Ask", note: "Size? Sorted? Empty? Duplicates?" },
+    { title: "Example", note: "One normal, one odd" },
+    { title: "Slow way", note: "Say it, with its Big-O" },
+    { title: "Faster way", note: "What work is repeated?" },
+    { title: "Code", note: "Once you both agree" },
+    { title: "Test", note: "Trace it by hand, then give the Big-O" },
+  ]}
+/>
 
-Count the **extra** memory your algorithm allocates, as a function of `n`.
+### Example: Two Sum
 
-- **Variables only:** `O(1)`. Example: the running min in [Best Time to Buy and Sell Stock](./two-pointers-sliding-window.md).
-- **A new list, set or dict that grows with the input:** `O(n)`.
-- **A 2D grid of size `n x n`:** `O(n²)`.
-- **The call stack counts.** Each recursive call adds a frame, so recursion depth `d` costs `O(d)` space, even if you declare no variables.
+*Find two numbers in a list that add up to a target.*
 
-```python
-def sum_list(nums, i=0):
-    if i == len(nums):
-        return 0
-    return nums[i] + sum_list(nums, i + 1)
-# Time O(n). Space O(n) from n stack frames.
-# The loop version, `total = 0; for x in nums: total += x`, is O(1) space.
-```
+- **Slow way:** check every pair. `O(n²)`.
+- **Faster way:** go through once, writing down each number you've seen. For each new one, ask "have I already seen the number I need?" `O(n)`, but it uses `O(n)` memory.
 
-Python's default recursion limit is 1000 frames, which is another reason to prefer loops for deep linear recursion.
-
-## Big-O Cheat Tables
-
-### Data Structure Operations
-
-| Structure | Access | Search | Insert | Delete | Notes |
-| --- | --- | --- | --- | --- | --- |
-| Array / Python list | `O(1)` | `O(n)` | `O(n)` (end: `O(1)` amortized) | `O(n)` (end: `O(1)`) | Shifting elements costs `O(n)` |
-| Linked list | `O(n)` | `O(n)` | `O(1)` at a known node or head | `O(1)` at a known node or head | Finding the node first is `O(n)` |
-| Stack / Queue (`deque`) | `O(n)` | `O(n)` | `O(1)` push/enqueue | `O(1)` pop/dequeue | Use `collections.deque`, not `list.pop(0)` |
-| Hash map / set | n/a | `O(1)` average, `O(n)` worst | `O(1)` average | `O(1)` average | Worst case is many collisions |
-| Binary search tree | n/a | `O(log n)` balanced, `O(n)` skewed | `O(log n)` balanced | `O(log n)` balanced | Balanced trees guarantee `O(log n)` |
-| Binary heap | peek min: `O(1)` | `O(n)` | `O(log n)` | `O(log n)` for min | Building a heap from `n` items is `O(n)` |
-
-See [Data Structures](./data-structures.md) for how each one works.
-
-### Common Algorithms
-
-| Algorithm | Time | Space |
-| --- | --- | --- |
-| Linear search | `O(n)` | `O(1)` |
-| Binary search (sorted input) | `O(log n)` | `O(1)` |
-| Sorting (merge, heap; Python `sorted`) | `O(n log n)` | `O(n)` for merge/Timsort, `O(1)` for heap |
-| BFS / DFS on a graph | `O(V + E)` | `O(V)` |
-| Dijkstra with a min-heap | `O((V + E) log V)` | `O(V)` |
-| Two pointers / sliding window | `O(n)` | `O(1)` typically |
-| Subsets (backtracking) | `O(n * 2ⁿ)` | `O(n)` stack |
-| Permutations (backtracking) | `O(n * n!)` | `O(n)` stack |
-
-`V` is the number of vertices (nodes) and `E` is the number of edges. For full sorting detail see [Sorting Algorithms](./sorting-algorithms.md).
-
-## Solving a Coding Interview Problem
-
-Follow the same steps every time. Talk out loud throughout, because the interviewer is grading your thinking, not just the final code.
-
-1. **Clarify.** Restate the problem. Ask about input size, value ranges, duplicates, empty input, negative numbers, and whether the input is sorted.
-2. **Examples.** Write one normal case and one or two edge cases (empty, single element, all equal). Walk through the expected output by hand.
-3. **Brute force.** State the obvious solution and its complexity, even if it is slow. This proves you understand the problem and gives you a baseline.
-4. **Optimize.** Ask what work is repeated. Can a hash map, sorting, two pointers or a better data structure remove it? State the new time and space.
-5. **Code.** Write clean code with clear names. Do not start until you and the interviewer agree on the approach.
-6. **Test.** Trace your code on your examples by hand, then on the edge cases. Fix bugs calmly.
-7. **Analyze.** State final time and space complexity and explain why.
-
-### Worked Example: Two Sum
-
-Given `nums` and a `target`, return the indexes of the two numbers that add up to `target`.
+<details>
+<summary>Both versions (Python)</summary>
 
 ```python
 # Brute force: check every pair. Time O(n²), space O(1).
@@ -221,47 +179,103 @@ def two_sum(nums, target):
     return []
 ```
 
-This trades `O(n)` extra space for a drop from `O(n²)` to `O(n)` time. That time-for-space trade is the most common optimization in interviews.
+</details>
 
-## Recognizing the Pattern
+## 5. Spotting the Pattern
 
-Most problems are a known pattern in disguise. Look for the clue.
+Most problems are a known pattern in disguise.
 
-| Clue in the problem | Pattern to try |
+<Choose
+  caption="Stuck? Ask: would sorting help? Could a hash map save me a loop?"
+  rows={[
+    { when: "Seen this before? Counting? Duplicates?", pick: "Hash map or set" },
+    { when: "Sorted list, find a pair", pick: "Two pointers, or binary search" },
+    { when: "Longest or shortest run in a row", pick: "Sliding window" },
+    { when: "Top 5, or the 3rd largest", pick: "Heap" },
+    { when: "Every combination", pick: "Backtracking", why: "Recursion that tries, then undoes" },
+    { when: "Shortest path, equal steps", pick: "Breadth-first search (BFS)" },
+    { when: "Explore everything, or a tree", pick: "Depth-first search (DFS)" },
+    { when: "Matching brackets, undo", pick: "Stack" },
+    { when: "How many ways? Cheapest way?", pick: "Dynamic programming", why: "Save the answers to smaller versions" },
+  ]}
+/>
+
+<details>
+<summary>Less common patterns</summary>
+
+| Clue | Pattern |
 | --- | --- |
-| Sorted array, find a pair or target | Two pointers or binary search |
-| Contiguous subarray or substring, longest/shortest/max | Sliding window (see [Two Pointers vs. Sliding Window](./two-pointers-sliding-window.md)) |
-| Top `k`, `k`-th largest, running median | Heap (priority queue) |
-| Need fast lookup, counting, duplicates, "have I seen this" | Hash map or set |
-| All combinations, subsets, permutations, "generate all" | Backtracking (recursion) |
-| Shortest path in an unweighted graph or grid | BFS |
-| Explore every path, connected components, tree traversal | DFS |
-| Weighted shortest path | Dijkstra |
-| Overlapping subproblems, "number of ways", min/max cost | Dynamic programming |
-| Matching brackets, nested structure, undo | Stack |
-| Next greater or smaller element | Monotonic stack |
-| Dependencies or ordering ("course schedule") | Topological sort |
-| Search space with a yes/no check ("minimum speed that works") | Binary search on the answer |
-| Linked list cycle or middle | Fast and slow pointers |
-| Prefix, autocomplete, dictionary of words | Trie |
+| Shortest path where steps have different costs | Dijkstra |
+| Next larger or smaller item | Monotonic stack |
+| Some things must come before others | Topological sort |
+| "Smallest speed that still works" | Binary search on the answer |
+| Loop or middle of a linked list | Fast and slow pointers |
+| Autocomplete | Trie |
 
-When stuck, ask: "Would sorting first help?" and "Can I store something in a hash map to avoid a second loop?"
+</details>
 
-## Practice Resources
+## Practice
 
-### Problem Lists
+- [NeetCode 150](https://neetcode.io/practice): grouped by pattern, with videos. Best place to start.
+- [Blind 75](https://leetcode.com/discuss/general-discussion/460599/blind-75-leetcode-questions): the short list, for when you have 2 to 4 weeks.
+- [LeetCode](https://leetcode.com/): the site where you solve them.
 
-- [Blind 75](https://leetcode.com/discuss/general-discussion/460599/blind-75-leetcode-questions): the original compact list of 75 essential questions. Good if you have 2 to 4 weeks.
-- [NeetCode 150](https://neetcode.io/practice): an expanded list grouped by pattern, with video explanations. Good for a thorough pass.
+**What works:** learn patterns instead of single problems. Try for 20 to 30 minutes, read the answer, then solve it again from scratch a few days later.
 
-### Platforms
+## Extra Details
 
-- [LeetCode](https://leetcode.com/): the standard site. Filter by topic and difficulty, and use the "Explore" cards for guided learning.
-- [NeetCode](https://neetcode.io/): free video walkthroughs for most classic problems, organized in a roadmap.
+<details>
+<summary>How fast does my answer need to be?</summary>
 
-### Habits That Work
+| Items | Slowest that usually passes |
+| --- | --- |
+| Up to about 10 | `O(n!)` |
+| Up to about 20 | `O(2ⁿ)` |
+| Up to about 1,000 | `O(n²)` |
+| Up to about 100,000 | `O(n log n)` |
 
-- Learn by pattern, not by memorizing individual problems.
-- Attempt a problem for 20 to 30 minutes, then read the solution, then re-solve it from scratch a few days later.
-- Always write the time and space complexity next to your solution.
-- Practice talking out loud and writing code without autocomplete.
+</details>
+
+<details>
+<summary>Big-O of well-known algorithms</summary>
+
+`V` is the number of points in a graph and `E` is the number of connections.
+
+| Algorithm | Time | Space |
+| --- | --- | --- |
+| Linear search | `O(n)` | `O(1)` |
+| Binary search (sorted input) | `O(log n)` | `O(1)` |
+| Sorting (merge, heap; Python `sorted`) | `O(n log n)` | `O(n)` for merge/Timsort, `O(1)` for heap |
+| BFS / DFS on a graph | `O(V + E)` | `O(V)` |
+| Dijkstra with a min-heap | `O((V + E) log V)` | `O(V)` |
+| Two pointers / sliding window | `O(n)` | `O(1)` typically |
+| Subsets (backtracking) | `O(n * 2ⁿ)` | `O(n)` stack |
+| Permutations (backtracking) | `O(n * n!)` | `O(n)` stack |
+
+For lists, maps and trees, see [Data Structures](./data-structures.md).
+
+</details>
+
+<details>
+<summary>Big-O of recursion</summary>
+
+| Recursion shape | Example | Time | Space (call stack) |
+| --- | --- | --- | --- |
+| One call, `n - 1` | Factorial, sum of a list | `O(n)` | `O(n)` |
+| One call, `n / 2` | Recursive binary search | `O(log n)` | `O(log n)` |
+| Two calls, `n - 1` | Naive Fibonacci | `O(2ⁿ)` | `O(n)` |
+| Two calls, `n / 2`, plus `O(n)` merge | Merge sort | `O(n log n)` | `O(n)` extra (plus `O(log n)` stack) |
+| Branch `n` ways, depth `n` | Permutations | `O(n * n!)` | `O(n)` |
+
+Python stops at about 1,000 calls deep by default, so use a loop for long, simple repetition.
+
+</details>
+
+<details>
+<summary>What "amortized" means</summary>
+
+**The average cost over many operations, when one is occasionally slow.** It's like a bus pass: one big payment, then every ride is free, so each ride is cheap on average.
+
+Adding to a Python list is usually instant. Now and then the list runs out of room and has to copy everything somewhere bigger. That happens so rarely that adding is `O(1)` amortized.
+
+</details>

@@ -1,194 +1,58 @@
 ---
 id: regex-cheatsheet
 title: Regex (JavaScript)
-description: Personal reference for regular expressions, focused on JavaScript usage.
+description: Regular expressions in plain words, with a symbol-by-symbol picture, ready-made patterns to copy, and the JavaScript traps to avoid.
 tags: [javascript, regex, cheatsheet]
 ---
 
-Personal notes on regular expressions, with a JavaScript-first focus. The theory
-(character classes, quantifiers, groups...) is language-agnostic, but every method,
-flag, and gotcha here is verified against JS behavior.
+import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
 
-## What a regex actually is
+A **regex** (regular expression) describes *what text looks like*, so you can find it without knowing exactly what it says. Think of the `*` in `*.pdf`, but far more powerful.
 
-A regex is a pattern-matching engine. You write a pattern, the engine walks a string
-left to right (mostly), and tries to find a substring the pattern matches. In JS a
-regex is its own type (`RegExp`), not just a string.
+<Flow
+  caption="Reading /\d{4}-\d{2}/ one piece at a time. It matches 2026-07."
+  steps={[
+    { value: "\\d", title: "Any digit" },
+    { value: "{4}", title: "Four of them", note: "2026" },
+    { value: "-", title: "A real dash", note: "-" },
+    { value: "\\d{2}", title: "Two more digits", note: "07" },
+  ]}
+/>
 
-Two ways to create one:
+## If You Only Remember Five Things
 
-```js
-const re1 = /foo.bar/gi;      // literal — preferred, compiled at parse time
-const re2 = new RegExp("foo.bar", "gi"); // constructor — use when pattern is dynamic
-```
+1. **Read it left to right, one symbol at a time.**
+2. **`\d` digit, `\w` letter, digit or `_`, `\s` space, `.` anything.** A capital means the opposite: `\D` is *not* a digit.
+3. **`+` one or more, `*` zero or more, `?` maybe one.** They apply to whatever is just before them.
+4. **`^` is the start and `$` is the end.** Use both to check the *whole* text.
+5. **Test it on [regex101.com](https://regex101.com/)**, which explains every symbol.
 
-Use the constructor when the pattern is built from a variable:
+## 1. The Symbols
 
-```js
-const word = "hello";
-const re = new RegExp(`\\b${word}\\b`, "i");
-```
+| Which character? | |
+|---|---|
+| `.` | Anything except a new line |
+| `\d` `\w` `\s` | Digit, word character, space |
+| `[abc]` | a, b or c |
+| `[^abc]` | Anything **except** a, b or c |
+| `[a-z]` | Any small letter |
 
-:::warning Escaping in the constructor
-Inside `new RegExp("...")` the string itself needs `\\` for a literal backslash,
-since the string parser eats one level of escaping before the regex engine sees it.
-`/\d/` === `new RegExp("\\d")`.
-:::
+| How many? | |
+|---|---|
+| `+` | One or more |
+| `*` | Zero or more |
+| `?` | Zero or one |
+| `{3}` | Exactly 3 |
+| `{2,5}` | 2 to 5 |
 
-## Flags
+| Where? | |
+|---|---|
+| `^` and `$` | Start and end |
+| `\b` | Edge of a word. `/\bcat\b/` finds "cat" but not "category". |
 
-| Flag | Name | Effect |
-|---|---|---|
-| `g` | global | find **all** matches, not just the first |
-| `i` | ignoreCase | case-insensitive matching |
-| `m` | multiline | `^` and `$` match start/end of each line, not just whole string |
-| `s` | dotAll | `.` also matches newlines |
-| `u` | unicode | treat pattern/string as full Unicode (proper handling of astral chars, `\p{...}`) |
-| `y` | sticky | match must start exactly at `lastIndex`, no scanning ahead |
-| `d` | hasIndices | `exec()`/`match()` results include start/end indices per group |
+To match a symbol itself, put `\` in front. `\.` is a real dot.
 
-`u` is worth defaulting to almost always — without it, things like emoji or
-surrogate pairs get split incorrectly and `\p{Letter}`-style Unicode property
-escapes don't work at all.
-
-## Building blocks
-
-### Character classes
-
-```
-.        any char except newline (unless /s flag)
-\d  \D   digit / non-digit          [0-9]
-\w  \W   word char / non-word char  [A-Za-z0-9_]
-\s  \S   whitespace / non-whitespace
-[abc]    any of a, b, c
-[^abc]   none of a, b, c
-[a-z]    range
-```
-
-### Anchors & boundaries
-
-```
-^     start of string (or line, with /m)
-$     end of string (or line, with /m)
-\b    word boundary
-\B    NOT a word boundary
-```
-
-### Quantifiers
-
-```
-*      0 or more   (greedy)
-+      1 or more   (greedy)
-?      0 or 1      (greedy)
-{n}    exactly n
-{n,}   n or more
-{n,m}  between n and m
-*?  +?  ??  {n,m}?   lazy versions — match as little as possible
-```
-
-**Greedy vs lazy** is the single most common source of bugs:
-
-```js
-"<a><b>".match(/<.+>/)[0];   // "<a><b>"  (greedy — grabs as much as possible)
-"<a><b>".match(/<.+?>/)[0];  // "<a>"     (lazy — stops at first match)
-```
-
-### Groups
-
-```
-(abc)         capturing group — numbered $1, $2...
-(?:abc)       non-capturing group — groups without creating a backreference
-(?<name>abc)  named capturing group — access via match.groups.name
-(?=abc)       positive lookahead  — must be followed by abc, not consumed
-(?!abc)       negative lookahead  — must NOT be followed by abc
-(?<=abc)      positive lookbehind — must be preceded by abc, not consumed
-(?<!abc)      negative lookbehind — must NOT be preceded by abc
-\1  \2        backreference to group 1, 2...
-\k<name>      backreference to a named group
-```
-
-Lookbehind (`(?<=...)`, `(?<!...)`) is fully supported in all modern JS engines
-(V8/Node, Firefox, Safari 16.4+) — no need to avoid it anymore.
-
-Example — extract a price without capturing the currency symbol:
-
-```js
-"Price: $42.50".match(/(?<=\$)\d+\.\d+/)[0]; // "42.50"
-```
-
-Named groups example:
-
-```js
-const re = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/;
-const m = "2026-07-16".match(re);
-m.groups.year;  // "2026"
-m.groups.month; // "07"
-```
-
-## JavaScript regex methods
-
-There are two families: string methods that take a regex, and regex methods
-that take a string. Easy to mix these up.
-
-| Method | Called on | Returns |
-|---|---|---|
-| `str.match(re)` | string | array of matches (or captured groups if not `/g`), or `null` |
-| `str.matchAll(re)` | string | iterator of match objects — **requires `/g` flag** |
-| `str.replace(re, repl)` | string | new string, first match only (unless `/g`) |
-| `str.replaceAll(re, repl)` | string | new string, all matches — regex **must** have `/g` |
-| `str.search(re)` | string | index of first match, or `-1` |
-| `str.split(re)` | string | array split on matches |
-| `re.test(str)` | regex | boolean |
-| `re.exec(str)` | regex | match array, or `null`; stateful with `/g`/`/y` |
-
-### `match` vs `matchAll`
-
-```js
-"a1 b2 c3".match(/\d/g);       // ["1", "2", "3"]  — flat array, no group info
-[..."a1 b2 c3".matchAll(/(\w)(\d)/g)]
-  .map(m => [m[1], m[2]]);     // [["a","1"], ["b","2"], ["c","3"]] — full detail
-```
-
-`matchAll` gives you a full match object (with groups, index) for every match,
-`match` with `/g` throws that detail away and just gives you the substrings.
-
-### `replace` with a function
-
-The replacer function receives `(match, ...capturedGroups, offset, fullString, groups)`:
-
-```js
-"2026-07-16".replace(/(\d{4})-(\d{2})-(\d{2})/, (_, y, m, d) => `${d}/${m}/${y}`);
-// "16/07/2026"
-```
-
-Named-group substitution string syntax (no function needed):
-
-```js
-"2026-07-16".replace(/(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})/, "$<d>/$<m>/$<y>");
-// "16/07/2026"
-```
-
-### `test()` / `exec()` statefulness gotcha ⚠️
-
-If a regex has the `g` or `y` flag, it's **stateful** — it remembers `lastIndex`
-between calls on the *same regex object*. This bites people constantly:
-
-```js
-const re = /foo/g;
-re.test("foo foo"); // true, lastIndex now 3
-re.test("foo foo"); // true, lastIndex now 7
-re.test("foo foo"); // false! lastIndex reset to 0 — looks like it "randomly" fails
-```
-
-Fixes:
-
-- Don't reuse a `/g` regex across independent `test()` calls — declare it fresh
-  or reset `re.lastIndex = 0`.
-- If you only want a yes/no check, drop the `g` flag entirely.
-- This is also why `const re = /foo/g;` declared at module scope and reused
-  across function calls is a classic source of intermittent bugs.
-
-## Common patterns I actually use
+## 2. Patterns to Copy
 
 ```js
 // Trim whitespace (native .trim() is better, but for reference)
@@ -222,18 +86,101 @@ str.replace(/\D/g, "");
 /^-?\d+(\.\d+)?$/.test(str);
 ```
 
-:::danger Don't parse HTML/XML with regex for real
-The tag-stripping example above is fine for quick cleanup of trusted strings.
-For anything user-facing or security-relevant, use `DOMParser` or a proper
-HTML parser — regex can't correctly handle nested/malformed markup.
+:::danger Two of these are only rough checks
+The email one catches typos, and the only real test is sending an email. Never use the HTML one to make untrusted text safe. Use a proper HTML parser.
 :::
 
-## Escaping special characters
+## 3. Which Method Do I Use?
 
-These 12 characters are "special" and need `\` to be literal:
-`. * + ? ^ $ { } ( ) | [ ] \`
+<Choose
+  caption="The g at the end of /cat/g means 'find all, not just the first'."
+  rows={[
+    { when: "Is it there, yes or no?", pick: "/cat/.test(text)", why: "Leave off the g" },
+    { when: "Give me all the matches", pick: "text.match(/cat/g)" },
+    { when: "All the matches, with their groups", pick: "text.matchAll(/cat/g)" },
+    { when: "Swap every one for something else", pick: "text.replaceAll(/cat/g, \"dog\")" },
+    { when: "Cut the text at each match", pick: "text.split(/,/)" },
+    { when: "Where is the first one?", pick: "text.search(/cat/)", why: "Gives -1 if there is none" },
+  ]}
+/>
 
-To escape a dynamically-built string before dropping it into a regex:
+## 4. Groups: Keeping Part of a Match
+
+Round brackets **remember** what they matched, and you can name them:
+
+```js
+const re = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/;
+const m = "2026-07-16".match(re);
+m.groups.year;  // "2026"
+m.groups.month; // "07"
+```
+
+Then use the names to rearrange:
+
+```js
+"2026-07-16".replace(/(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})/, "$<d>/$<m>/$<y>");
+// "16/07/2026"
+```
+
+## 5. Three Common Traps
+
+### It Grabs Too Much
+
+`+` and `*` are **greedy** and take as much as they can. Add `?` to take as little as possible.
+
+<Compare
+  caption="Searching in <a><b>."
+  items={[
+    { title: "Greedy: /<.+>/", text: "<a><b>", note: "Ran to the very last >", level: "bad" },
+    { title: "Lazy: /<.+?>/", text: "<a>", note: "Stopped at the first >", level: "good" },
+  ]}
+/>
+
+### `test()` Works, Then Doesn't
+
+With `g`, a saved regex remembers where it stopped and carries on from there next time.
+
+```js
+const re = /foo/g;
+re.test("foo foo"); // true, lastIndex now 3
+re.test("foo foo"); // true, lastIndex now 7
+re.test("foo foo"); // false! lastIndex reset to 0 — looks like it "randomly" fails
+```
+
+**Fix:** leave off the `g` for yes or no checks.
+
+### It Freezes
+
+A repeat inside a repeat, such as `(a+)+`, can try a huge number of combinations before giving up. If people can type the text, it can hang your server. Avoid it, and limit how long the text can be.
+
+## Extra Details
+
+<details>
+<summary>Letters after the pattern (flags)</summary>
+
+| Flag | Meaning |
+|---|---|
+| `g` | Find all |
+| `i` | Ignore capitals |
+| `m` | `^` and `$` work on every line |
+| `s` | `.` also matches new lines |
+| `u` | Handle emoji and all languages properly |
+| `y` | Only match at the exact current position |
+| `d` | Also say where each group starts and ends |
+
+</details>
+
+<details>
+<summary>Building a pattern from a variable</summary>
+
+```js
+const word = "hello";
+const re = new RegExp(`\\b${word}\\b`, "i");
+```
+
+Inside quotes, write `\\` where you'd normally write `\`.
+
+If the text comes from a user, make its symbols harmless first:
 
 ```js
 function escapeRegex(str) {
@@ -242,43 +189,49 @@ function escapeRegex(str) {
 new RegExp(escapeRegex(userInput));
 ```
 
-(As of newer JS engines, `RegExp.escape()` is landing as a built-in — check
-support before relying on it; the manual version above always works.)
+Newer browsers have `RegExp.escape()` built in for this.
 
-## Performance: catastrophic backtracking
+</details>
 
-Nested quantifiers over the same characters can blow up combinatorially:
+<details>
+<summary>All the group types, and looking around</summary>
 
-```js
-// DANGER — exponential time on non-matching input
-/^(a+)+$/.test("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!");
+```
+(abc)         capturing group — numbered $1, $2...
+(?:abc)       non-capturing group — groups without creating a backreference
+(?<name>abc)  named capturing group — access via match.groups.name
+(?=abc)       positive lookahead  — must be followed by abc, not consumed
+(?!abc)       negative lookahead  — must NOT be followed by abc
+(?<=abc)      positive lookbehind — must be preceded by abc, not consumed
+(?<!abc)      negative lookbehind — must NOT be preceded by abc
+\1  \2        backreference to group 1, 2...
+\k<name>      backreference to a named group
 ```
 
-Each `a` can be grouped in multiple ways by the outer `+`, and when the final
-match fails, the engine backtracks through all of them. This can freeze a
-Node process (a real ReDoS vector if the pattern runs on user input).
+**Lookaround** checks what's next to a match without including it. This gets the price without the dollar sign:
 
-Rules of thumb:
+```js
+"Price: $42.50".match(/(?<=\$)\d+\.\d+/)[0]; // "42.50"
+```
 
-- Avoid nested quantifiers on overlapping character sets (`(a+)+`, `(a*)*`, `(a|a)*`).
-- Prefer specific character classes over `.` where possible — less ambiguity to backtrack through.
-- Prefer lazy quantifiers when you expect short matches.
-- For untrusted input, consider a length cap before regex, or a dedicated
-  linear-time engine.
+</details>
 
-## Quick decision cheatsheet
+<details>
+<summary>More examples of matchAll and replace</summary>
 
-- Need all matches with full detail (groups, index)? → `matchAll` (requires `/g`)
-- Need all matches, just the strings? → `match` with `/g`
-- Need a yes/no? → `test()`, **no** `/g` flag
-- Need to replace all occurrences? → `replaceAll()` (regex needs `/g`) or `replace()` with `/g`
-- Need position of first match? → `search()`
-- Building the pattern from a variable? → `new RegExp(...)`, remember double escaping
-- Matching across multiple lines? → `/m` flag for `^`/`$` per line, `/s` flag for `.` to include `\n`
-- Working with emoji/non-Latin scripts? → always add `/u`
+```js
+"a1 b2 c3".match(/\d/g);       // ["1", "2", "3"]  — flat array, no group info
+[..."a1 b2 c3".matchAll(/(\w)(\d)/g)]
+  .map(m => [m[1], m[2]]);     // [["a","1"], ["b","2"], ["c","3"]] — full detail
+```
 
-## Further reading
+**Replace with a function**
 
-- [MDN: Regular expressions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions)
-- [regex101.com](https://regex101.com/) — interactive tester with a JS flavor mode, explains every token
-- [MDN: RegExp reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp)
+```js
+"2026-07-16".replace(/(\d{4})-(\d{2})-(\d{2})/, (_, y, m, d) => `${d}/${m}/${y}`);
+// "16/07/2026"
+```
+
+</details>
+
+**Go deeper:** [MDN's regex guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions).

@@ -1,35 +1,57 @@
 ---
 title: Data Structures
 sidebar_label: Data Structures
-description: A practical guide to core data structures with Big-O costs, when to use each, and short Python snippets built on the standard library.
+description: The main ways to store data, explained with pictures and everyday comparisons, with when to use each and short Python examples.
 tags: [data-structures, algorithms, coding-interviews, python, big-o]
 ---
 
-A **data structure** is a way of organizing data so that the operations you care about (look up, add, remove, order) are cheap. There is no best structure, only the best fit for the operations your problem repeats most. Costs below use Big-O; see [Big-O for Coding Interviews](./big-o-coding-interviews.md) for the notation.
+import { Choose, Cells, Nodes } from "@site/src/components/Diagrams"
 
-## Summary Table
+A **data structure** is a way of storing things so that what you do most often is quick. It's like storage at home: a shelf, a pile, a filing cabinet and a family tree all hold things, but each is good at something different.
 
-| Structure | Access | Search | Insert | Delete | Typical use |
-| --- | --- | --- | --- | --- | --- |
-| Array / `list` | `O(1)` | `O(n)` | `O(n)` (end: `O(1)` amortized) | `O(n)` (end: `O(1)`) | Ordered data, index lookup |
-| Linked list | `O(n)` | `O(n)` | `O(1)` at a known node | `O(1)` at a known node | Cheap splicing, LRU caches |
-| Stack | `O(n)` | `O(n)` | `O(1)` push | `O(1)` pop | Undo, parsing, DFS |
-| Queue / deque | `O(n)` | `O(n)` | `O(1)` | `O(1)` | BFS, scheduling, sliding window |
-| Hash map / set | n/a | `O(1)` avg | `O(1)` avg | `O(1)` avg | Counting, lookups, dedupe |
-| BST (balanced) | `O(log n)` | `O(log n)` | `O(log n)` | `O(log n)` | Sorted data with updates |
-| Heap | `O(1)` min/max | `O(n)` | `O(log n)` | `O(log n)` (top) | Top-K, priority scheduling |
-| Trie | n/a | `O(L)` | `O(L)` | `O(L)` | Prefix search, autocomplete |
-| Graph (adj. list) | n/a | `O(V + E)` | `O(1)` add edge | `O(deg)` | Networks, dependencies, maps |
-| Union-find | n/a | ~`O(1)` | ~`O(1)` union | n/a | Connected components |
+## If You Only Remember Five Things
 
-Notes: hash map worst case is `O(n)` when everything collides. An unbalanced BST degrades to `O(n)`. `L` is the key length, `V` and `E` are vertices and edges. "Amortized" means averaged over many operations.
+1. **List:** things in order. Quick to get by position, slow to search.
+2. **Hash map:** look anything up by name, almost instantly. The most useful one in interviews.
+3. **Stack:** last in, first out. **Queue:** first in, first out.
+4. **Tree:** things with a parent and children, like folders.
+5. **Graph:** things connected any way at all, like a map of roads.
 
-## Arrays and Dynamic Arrays
+`O(1)` means instant, `O(log n)` very quick and `O(n)` "has to look through everything". See [Big-O](./big-o-coding-interviews.md).
 
-An **array** stores items in one contiguous block, so `a[i]` is a single address calculation. A **dynamic array** (Python `list`) grows by allocating a bigger block and copying when full, which makes appends `O(1)` amortized.
+## 1. Which One Do I Need?
 
-- Use for: ordered data, random access by index, stacks, anything you loop over.
-- Avoid for: frequent inserts or deletes at the front or middle (`O(n)` shifting).
+<Choose
+  caption="Start from what you need to do most often."
+  rows={[
+    { when: "Look something up by name, or count things", pick: "Hash map", why: "dict, Counter" },
+    { when: "Have I seen this before?", pick: "Set" },
+    { when: "Keep things in order", pick: "List" },
+    { when: "Undo, or match brackets", pick: "Stack", why: "A list works" },
+    { when: "Handle things in the order they arrived", pick: "Queue", why: "deque" },
+    { when: "Always get the smallest or largest", pick: "Heap", why: "heapq" },
+    { when: "Keep things sorted while adding more", pick: "Balanced search tree", why: "Or bisect on a small list" },
+    { when: "Autocomplete", pick: "Trie" },
+    { when: "Connections: friends, roads, dependencies", pick: "Graph" },
+    { when: "Which group is this in?", pick: "Union-find" },
+  ]}
+/>
+
+## 2. List (Array)
+
+**Numbered boxes side by side.** The computer can jump straight to any box. Adding at the front is slow, because everything has to move over.
+
+<Cells
+  caption="Adding at the end is instant. Adding at the front moves everything."
+  rows={[
+    { label: "Start", cells: [4, 8, 15] },
+    { label: "Add 16 at the end: O(1)", cells: [4, 8, 15, 16], on: [3] },
+    { label: "Add 1 at the front: O(n)", cells: [1, 4, 8, 15, 16], on: [0, 1, 2, 3, 4] },
+  ]}
+/>
+
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 nums = [4, 8, 15]
@@ -41,12 +63,7 @@ print(nums[2])         # O(1) access
 print(15 in nums)      # O(n) search
 ```
 
-## Strings
-
-A string is an array of characters. In Python it is **immutable**, so every "change" builds a new string.
-
-- Use for: text, parsing, pattern problems (often paired with a hash map or [two pointers](./two-pointers-sliding-window.md)).
-- Gotcha: `s += c` in a loop is `O(n²)` overall. Collect pieces in a list and `"".join()` once.
+**Text is a list of letters you can't change**, so adding to it in a loop makes a new copy every time. Collect the pieces, then join them once:
 
 ```python
 parts = []
@@ -56,76 +73,30 @@ result = "".join(parts)   # O(n) total
 print(result[::-1])       # reverse via slicing: "OLLEH"
 ```
 
-## Linked Lists
+</details>
 
-A linked list is a chain of **nodes**, each holding a value and a pointer to the next node. No shifting on insert, but no index access either.
+## 3. Hash Map and Set
 
-### Singly Linked
+**Like a coat check.** You hand over a ticket (the *key*) and get your coat (the *value*) straight away, without anyone searching the room. A **set** is the same with only tickets: it just tells you whether something is there.
 
-Each node points forward only. Insert or delete at the head is `O(1)`; reaching the k-th node is `O(k)`.
+<Nodes
+  caption="A hash function turns the key into a slot number, so there is nothing to search."
+  arrows
+  width={440}
+  height={70}
+  nodes={[
+    { id: "k", x: 55, y: 35, label: "\"apple\"" },
+    { id: "h", x: 170, y: 35, label: "hash" },
+    { id: "s", x: 275, y: 35, label: "slot 3", on: true },
+    { id: "v", x: 385, y: 35, label: "$1.50" },
+  ]}
+  edges={[["k", "h"], ["h", "s"], ["s", "v"]]}
+/>
 
-```python
-class Node:
-    def __init__(self, val, next=None):
-        self.val = val
-        self.next = next
+Whenever you're about to write a loop inside a loop, ask whether a hash map could remember something for you.
 
-head = Node(1, Node(2, Node(3)))
-cur = head
-while cur:               # traverse in O(n)
-    print(cur.val)
-    cur = cur.next
-```
-
-### Doubly Linked
-
-Each node also keeps a `prev` pointer, so you can delete a node you already hold in `O(1)` and walk both ways. It costs extra memory per node and is the core of LRU caches (paired with a hash map).
-
-- Use for: frequent splicing, LRU cache, undo history.
-- Fast and slow pointers solve cycle and middle-node problems in `O(n)` time and `O(1)` space.
-
-## Stacks
-
-A **stack** is last in, first out (LIFO). A Python `list` works: `append` pushes and `pop` pops, both `O(1)`.
-
-- Use for: undo, matching brackets, expression evaluation, iterative DFS, monotonic stack problems.
-
-```python
-def is_balanced(s: str) -> bool:
-    pairs = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for ch in s:
-        if ch in "([{":
-            stack.append(ch)
-        elif ch in pairs and (not stack or stack.pop() != pairs[ch]):
-            return False
-    return not stack
-
-print(is_balanced("{[()]}"))  # True
-```
-
-## Queues and Deques
-
-A **queue** is first in, first out (FIFO). A **deque** (double-ended queue) supports `O(1)` add and remove at both ends. Never use `list.pop(0)` as a queue, it is `O(n)`.
-
-- Use for: BFS, task scheduling, sliding window maximum (deque as a monotonic queue).
-
-```python
-from collections import deque
-
-q = deque([1, 2, 3])
-q.append(4)         # enqueue at right
-first = q.popleft() # dequeue from left, O(1)
-q.appendleft(0)     # deque also works as a stack or both
-print(first, list(q))  # 1 [0, 2, 3, 4]
-```
-
-## Hash Maps and Sets
-
-A **hash map** (Python `dict`) turns a key into an array index with a **hash function**, giving `O(1)` average lookup, insert and delete. A **set** is a hash map with keys only.
-
-- Use for: counting, caching, "have I seen this?", grouping, two-sum style lookups.
-- Keys must be hashable (immutable): ints, strings, tuples, not lists.
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 from collections import defaultdict, Counter
@@ -143,36 +114,136 @@ for w in ["eat", "tea", "tan"]:
 print(Counter("banana"))    # Counter({'a': 3, 'n': 2, 'b': 1})
 ```
 
-### Collisions
+Keys must be things that can't change, such as text, numbers and tuples. A list can't be a key.
 
-Two keys can hash to the same slot. Two common fixes:
+</details>
 
-- **Chaining**: each slot holds a small list of entries.
-- **Open addressing**: probe for the next free slot (CPython's `dict` does this).
+<details>
+<summary>What if two keys land on the same slot?</summary>
 
-With many collisions, lookups degrade toward `O(n)`.
+That's a **collision**. The map either keeps a small list in that slot (**chaining**) or uses the next free one (**open addressing**, which Python does). When it gets too full, it moves everything to a bigger space. With very many collisions, lookups slow down to `O(n)`.
 
-### Load Factor
+</details>
 
-Load factor = entries / slots. As it rises, collisions rise. Implementations **resize** (usually double and rehash) once it passes a threshold, which keeps operations `O(1)` amortized.
+## 4. Stack and Queue
 
-## Trees
+**A stack is a pile of plates.** You take the one you put down last. **A queue is a line at a shop.** Whoever came first goes first.
 
-A **tree** is a connected structure of nodes with one root and no cycles. Each node has children.
+<Cells
+  caption="Added in the order A, B, C. The highlighted one comes out next."
+  rows={[
+    { label: "Stack: last in, first out", cells: ["A", "B", "C"], on: [2] },
+    { label: "Queue: first in, first out", cells: ["A", "B", "C"], on: [0] },
+  ]}
+/>
 
-### Binary Tree
+- **Stack:** undo, the browser's back button, matching brackets.
+- **Queue:** print jobs, messages, exploring a map outward step by step.
 
-Each node has at most two children (`left`, `right`).
+<details>
+<summary>The code (Python)</summary>
+
+**Stack:** check that brackets match.
+
+```python
+def is_balanced(s: str) -> bool:
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs and (not stack or stack.pop() != pairs[ch]):
+            return False
+    return not stack
+
+print(is_balanced("{[()]}"))  # True
+```
+
+**Queue:** use `deque`. Taking from the front of a normal list is slow.
+
+```python
+from collections import deque
+
+q = deque([1, 2, 3])
+q.append(4)         # enqueue at right
+first = q.popleft() # dequeue from left, O(1)
+q.appendleft(0)     # deque also works as a stack or both
+print(first, list(q))  # 1 [0, 2, 3, 4]
+```
+
+A **deque** ("deck") can add and remove at both ends.
+
+</details>
+
+## 5. Linked List
+
+**A treasure hunt.** Each item holds a clue to where the next one is. Adding in the middle is easy, because you only change one clue. To reach the 50th, though, you follow 49 clues.
+
+<Nodes
+  caption="Each item only knows the next one."
+  arrows
+  width={440}
+  height={70}
+  nodes={[
+    { id: "1", x: 50, y: 35 },
+    { id: "2", x: 150, y: 35 },
+    { id: "3", x: 250, y: 35 },
+    { id: "n", x: 365, y: 35, label: "nothing" },
+  ]}
+  edges={[["1", "2"], ["2", "3"], ["3", "n"]]}
+/>
+
+A **doubly linked** list also has a clue back to the previous item.
+
+<details>
+<summary>The code (Python)</summary>
+
+```python
+class Node:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+head = Node(1, Node(2, Node(3)))
+cur = head
+while cur:               # traverse in O(n)
+    print(cur.val)
+    cur = cur.next
+```
+
+</details>
+
+## 6. Tree
+
+**Like a family tree or folders.** One item at the top (the *root*), and each item can have children below it.
+
+The most famous kind is the **binary search tree**: smaller things go left, bigger things go right. Every step down skips half of what's left.
+
+<Nodes
+  caption="Looking for 6: smaller than 8, go left. Bigger than 3, go right. Found it."
+  width={400}
+  height={190}
+  nodes={[
+    { id: "8", x: 200, y: 25, on: true },
+    { id: "3", x: 110, y: 95, on: true },
+    { id: "10", x: 290, y: 95 },
+    { id: "1", x: 60, y: 165 },
+    { id: "6", x: 160, y: 165, on: true },
+    { id: "14", x: 340, y: 165 },
+  ]}
+  edges={[["8", "3"], ["8", "10"], ["3", "1"], ["3", "6"], ["10", "14"]]}
+/>
+
+If you add things already in order, it becomes one long chain and loses its speed. A **balanced** tree rearranges itself to prevent that. Databases use this idea to find rows quickly.
+
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 class TreeNode:
     def __init__(self, val, left=None, right=None):
         self.val, self.left, self.right = val, left, right
 ```
-
-### Binary Search Tree (BST)
-
-A binary tree where every left descendant is smaller and every right descendant is larger than the node. Search, insert and delete walk one path, so they cost `O(h)` where `h` is the height: `O(log n)` when balanced, `O(n)` if it degenerates into a chain.
 
 ```python
 def bst_search(node, target):
@@ -183,11 +254,10 @@ def bst_search(node, target):
     return None
 ```
 
-### Balanced Trees
+</details>
 
-AVL and red-black trees rotate nodes on insert and delete to keep height `O(log n)`. Python has no built-in one; in practice you use them through language libraries or databases (B-trees for indexes). For interviews, know that "balanced" guarantees `O(log n)`.
-
-### Traversals
+<details>
+<summary>Visiting every item</summary>
 
 | Order | Visit | Typical use |
 | --- | --- | --- |
@@ -216,15 +286,32 @@ def level_order(root):
     return out
 ```
 
-Tree traversals lean on recursion; see [Recursion Fundamentals](./recursion-fundamentals.md). All traversals are `O(n)` time. Recursive ones use `O(h)` stack space.
+These use [recursion](./recursion-fundamentals.md).
 
-## Heaps and Priority Queues
+</details>
 
-A **heap** is a complete binary tree stored in an array where each parent is smaller than its children (**min-heap**). The smallest item is always at index 0. A **priority queue** is the abstract idea (always serve the highest priority); a heap is how you build it.
+## 7. Heap
 
-- Use for: top-K, merging sorted lists, scheduling, Dijkstra's shortest path.
-- Cost: peek `O(1)`, push and pop `O(log n)`, `heapify` a list in `O(n)`.
-- Python's `heapq` is min-heap only. For a max-heap, push negated values.
+**A hospital waiting room.** The most urgent person is always next, whoever arrived first. A heap only promises that the **smallest is on top**. The rest is only roughly in order, which is what makes it quick.
+
+<Nodes
+  caption="Every parent is smaller than its children, so the smallest is always at the top."
+  width={400}
+  height={190}
+  nodes={[
+    { id: "1", x: 200, y: 25, on: true },
+    { id: "3", x: 110, y: 95 },
+    { id: "5", x: 290, y: 95 },
+    { id: "8", x: 60, y: 165 },
+    { id: "9", x: 160, y: 165 },
+  ]}
+  edges={[["1", "3"], ["1", "5"], ["3", "8"], ["3", "9"]]}
+/>
+
+Seeing the smallest is `O(1)`. Adding or removing is `O(log n)`. It's how you build a **priority queue**.
+
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 import heapq
@@ -244,11 +331,117 @@ heapq.heappush(pq, (1, "plan"))
 print(heapq.heappop(pq))       # (1, 'plan')
 ```
 
-## Tries
+Python only has the smallest-first kind. For largest first, store the numbers as negatives.
 
-A **trie** (prefix tree) stores strings one character per edge, so words sharing a prefix share a path. Operations cost `O(L)` for a word of length `L`, independent of how many words are stored.
+</details>
 
-- Use for: autocomplete, prefix search, spell check, word-search puzzles.
+## 8. Graph
+
+**A map of cities and roads.** Anything can connect to anything, even in circles. A tree is just a graph with no loops.
+
+<Nodes
+  caption="Points are called vertices or nodes. Lines are called edges."
+  width={400}
+  height={190}
+  nodes={[
+    { id: "A", x: 60, y: 95, on: true },
+    { id: "B", x: 160, y: 30 },
+    { id: "C", x: 160, y: 160 },
+    { id: "D", x: 270, y: 95 },
+    { id: "E", x: 350, y: 30 },
+  ]}
+  edges={[["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"]]}
+/>
+
+There are two ways to explore from A:
+
+- **Breadth-first (BFS):** check everything one step away, then two steps, like ripples in water. Finds the shortest path. Uses a queue.
+- **Depth-first (DFS):** follow one road to the end, then come back and try the next. Uses a stack or recursion.
+
+Always note where you've been, or you'll go around in circles.
+
+<details>
+<summary>The code (Python)</summary>
+
+**Store the connections.** Each point keeps a list of its neighbours.
+
+```python
+from collections import defaultdict
+
+graph = defaultdict(list)
+for u, v in [(1, 2), (1, 3), (2, 4)]:
+    graph[u].append(v)
+    graph[v].append(u)          # undirected
+```
+
+**Explore**
+
+```python
+from collections import deque
+
+def bfs(graph, start):
+    visited, q, order = {start}, deque([start]), []
+    while q:
+        node = q.popleft()
+        order.append(node)
+        for nxt in graph[node]:
+            if nxt not in visited:
+                visited.add(nxt)
+                q.append(nxt)
+    return order
+
+def dfs(graph, node, visited=None):
+    visited = visited if visited is not None else set()
+    visited.add(node)
+    for nxt in graph[node]:
+        if nxt not in visited:
+            dfs(graph, nxt, visited)
+    return visited
+```
+
+</details>
+
+<details>
+<summary>List or grid?</summary>
+
+You can store a graph as a list of neighbours for each point (an **adjacency list**), or as a big grid of yes and no (an **adjacency matrix**). The list is right most of the time.
+
+| | Adjacency list | Adjacency matrix |
+| --- | --- | --- |
+| Space | `O(V + E)` | `O(V²)` |
+| Check edge `u-v` | `O(deg(u))` | `O(1)` |
+| List neighbors | `O(deg(u))` | `O(V)` |
+| Best for | Sparse graphs (most cases) | Dense graphs, fast edge checks |
+
+`V` is the number of points, `E` the number of connections and `deg(u)` the number of neighbours of `u`.
+
+</details>
+
+## 9. Two Special Ones
+
+### Trie
+
+**A tree that spells words, one letter per step.** Words that start the same share a path, which is how autocomplete works.
+
+<Nodes
+  caption="car, cat and dog. Typing 'ca' leads to both car and cat. (Say it 'try'.)"
+  width={400}
+  height={250}
+  nodes={[
+    { id: "start", x: 200, y: 25 },
+    { id: "c", x: 120, y: 90, on: true },
+    { id: "d", x: 280, y: 90 },
+    { id: "a", x: 120, y: 155, on: true },
+    { id: "o", x: 280, y: 155 },
+    { id: "r", x: 75, y: 222 },
+    { id: "t", x: 165, y: 222 },
+    { id: "g", x: 280, y: 222 },
+  ]}
+  edges={[["start", "c"], ["start", "d"], ["c", "a"], ["d", "o"], ["a", "r"], ["a", "t"], ["o", "g"]]}
+/>
+
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 class Trie:
@@ -274,63 +467,14 @@ t.insert("cat")
 print(t.starts_with("ca"))  # True
 ```
 
-## Graphs
+</details>
 
-A **graph** is vertices connected by edges (directed or undirected, weighted or not). Trees are graphs with no cycles.
+### Union-Find
 
-### Adjacency List vs Matrix
+**Groups of friends, each with a leader.** To check whether two people are in the same group, see if they have the same leader. Merging two groups means one leader starts following the other. It's almost instant.
 
-| | Adjacency list | Adjacency matrix |
-| --- | --- | --- |
-| Space | `O(V + E)` | `O(V²)` |
-| Check edge `u-v` | `O(deg(u))` | `O(1)` |
-| List neighbors | `O(deg(u))` | `O(V)` |
-| Best for | Sparse graphs (most cases) | Dense graphs, fast edge checks |
-
-```python
-from collections import defaultdict
-
-graph = defaultdict(list)
-for u, v in [(1, 2), (1, 3), (2, 4)]:
-    graph[u].append(v)
-    graph[v].append(u)          # undirected
-```
-
-### BFS and DFS
-
-Both visit every vertex and edge once: `O(V + E)`. Always track `visited` to avoid infinite loops on cycles.
-
-- **BFS** (queue): explores level by level, finds the shortest path in an unweighted graph.
-- **DFS** (stack or recursion): goes deep first, good for cycles, components and paths.
-
-```python
-from collections import deque
-
-def bfs(graph, start):
-    visited, q, order = {start}, deque([start]), []
-    while q:
-        node = q.popleft()
-        order.append(node)
-        for nxt in graph[node]:
-            if nxt not in visited:
-                visited.add(nxt)
-                q.append(nxt)
-    return order
-
-def dfs(graph, node, visited=None):
-    visited = visited if visited is not None else set()
-    visited.add(node)
-    for nxt in graph[node]:
-        if nxt not in visited:
-            dfs(graph, nxt, visited)
-    return visited
-```
-
-## Union-Find
-
-**Union-find** (disjoint set union) tracks which items belong to the same group. `find` returns a group's representative; `union` merges two groups. With **path compression** and **union by size**, each operation is nearly `O(1)` (inverse Ackermann, effectively constant).
-
-- Use for: connected components, cycle detection in undirected graphs, Kruskal's minimum spanning tree.
+<details>
+<summary>The code (Python)</summary>
 
 ```python
 class UnionFind:
@@ -355,25 +499,30 @@ class UnionFind:
         return True
 ```
 
-## Which One Do I Use?
+</details>
 
-| You need to... | Reach for |
-| --- | --- |
-| Look up or count by key fast | Hash map (`dict`, `Counter`) |
-| Check "seen before?" | Set |
-| Keep items ordered, index into them | Array (`list`) |
-| Undo, match brackets, DFS | Stack (`list`) |
-| BFS, process in arrival order | Queue (`deque`) |
-| Add and remove at both ends | Deque |
-| Always get the smallest or largest | Heap (`heapq`) |
-| Keep sorted data with fast inserts | Balanced BST (or `sorted` + `bisect` for small data) |
-| Search words by prefix | Trie |
-| Model connections or dependencies | Graph (adjacency list) |
-| Group items and merge groups | Union-find |
-| Splice nodes in `O(1)` | Linked list |
+## All the Speeds
 
-Once the structure is chosen, sorting and scanning patterns come next: see [Sorting Algorithms](./sorting-algorithms.md) and [Two Pointers vs. Sliding Window](./two-pointers-sliding-window.md).
+<details>
+<summary>Full comparison table</summary>
 
-:::tip Related
-Learn how to compare these costs in [Big-O for Coding Interviews](./big-o-coding-interviews.md), and practice tree and graph traversal with [Recursion Fundamentals](./recursion-fundamentals.md).
-:::
+| Structure | Access | Search | Insert | Delete | Typical use |
+| --- | --- | --- | --- | --- | --- |
+| Array / `list` | `O(1)` | `O(n)` | `O(n)` (end: `O(1)` amortized) | `O(n)` (end: `O(1)`) | Ordered data, index lookup |
+| Linked list | `O(n)` | `O(n)` | `O(1)` at a known node | `O(1)` at a known node | Cheap splicing, LRU caches |
+| Stack | `O(n)` | `O(n)` | `O(1)` push | `O(1)` pop | Undo, parsing, DFS |
+| Queue / deque | `O(n)` | `O(n)` | `O(1)` | `O(1)` | BFS, scheduling, sliding window |
+| Hash map / set | n/a | `O(1)` avg | `O(1)` avg | `O(1)` avg | Counting, lookups, dedupe |
+| BST (balanced) | `O(log n)` | `O(log n)` | `O(log n)` | `O(log n)` | Sorted data with updates |
+| Heap | `O(1)` min/max | `O(n)` | `O(log n)` | `O(log n)` (top) | Top-K, priority scheduling |
+| Trie | n/a | `O(L)` | `O(L)` | `O(L)` | Prefix search, autocomplete |
+| Graph (adj. list) | n/a | `O(V + E)` | `O(1)` add edge | `O(deg)` | Networks, dependencies, maps |
+| Union-find | n/a | ~`O(1)` | ~`O(1)` union | n/a | Connected components |
+
+- `L` is the length of the word, `V` the number of points and `E` the number of connections.
+- *Amortized* means averaged over many operations.
+- A hash map can slow to `O(n)` if many keys collide, and so can a search tree that isn't balanced.
+
+</details>
+
+**Next:** [Sorting Algorithms](./sorting-algorithms.md) and [Two Pointers vs. Sliding Window](./two-pointers-sliding-window.md).
