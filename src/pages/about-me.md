@@ -540,8 +540,7 @@ My current 3D portfolio website built with Next.js and Three.js, showcasing proj
 
 ### Opal Labs (Full-Stack — Team Project)
 
-**GitHub (Frontend):** [AbdulDevHub/Opal-Labs-Frontend](https://github.com/AbdulDevHub/Opal-Labs-Frontend) | [Live](https://opal-labs.vercel.app/)
-**GitHub (Backend):** [AbdulDevHub/Opal-Labs-Backend](https://github.com/AbdulDevHub/Opal-Labs-Backend)
+**GitHub:** [AbdulDevHub/Opal-Labs](https://github.com/AbdulDevHub/Opal-Labs) | [Live](https://opal-labs.vercel.app/)
 
 A Notion-like productivity platform built collaboratively with a **team of 7 developers**. The frontend is a Next.js App Router app with Playwright E2E tests, Storybook for component development, Husky pre-push hooks, and GitHub Actions CI/CD. The backend is written in Go with PostgreSQL and Redis, using Google OAuth 2.0 for authentication. Deployed on Vercel (frontend) and Render (backend).
 
@@ -641,22 +640,21 @@ Scraped and analyzed Reddit data using the PRAW API wrapper. Performed NLP and t
 
 ---
 
-### AI Mountain — AI Mini-Apps Collection
+### AI Valley — AI Mini-Apps Collection (part of Web Mountain)
 
-**GitHub:** [AbdulDevHub/AI-Mountain](https://github.com/AbdulDevHub/AI-Mountain)
+**GitHub:** [AbdulDevHub/Web-Mountain/AI Valley](https://github.com/AbdulDevHub/Web-Mountain/tree/main/AI%20Valley) · **Live:** [modern-web-mountain.netlify.app](https://modern-web-mountain.netlify.app/) (AI Valley filter)
 
-A collection of 8 AI-powered mini-apps demonstrating practical use of LLMs and ML models:
+Formerly the standalone AI-Mountain repo (18 projects started from Scrimba's AI Engineer path), merged into Web Mountain with full history in Oct 2026 and rebuilt as 7 apps anyone can try for free with no API key. They run in-browser models where possible, plus a serverless Netlify proxy to OpenRouter's free models, with "Sign in with OpenRouter" (OAuth PKCE) as the fallback when the shared quota runs out.
 
-- **AI Art Generator** — DALL-E image generation
-- **AI Stock App** — ChatGPT-based stock trend prediction ([live](https://stock-predictions-ai-app.pages.dev/))
-- **AI Translator** — ChatGPT-powered multilingual translation
-- **Colorize Image AI App** — Hugging Face model to colorize black-and-white images
-- **Movie Focus Chatbot** — ChatGPT chatbot for movie info and recommendations
-- **ReAct AI Agent with Chat UI** — ChatGPT agent that executes real functions (e.g. weather lookup) from natural language prompts; implements the ReAct (Reason + Act) pattern
-- **Text To Speech** — Hugging Face TTS model
-- **Vision AI App** — Hugging Face image analysis and interpretation
+- **Lingua** — translator for 20 languages: Chrome's on-device Translator + Language Detector APIs, cloud fallback, read-aloud
+- **ReAct Agent** — function-calling agent (weather, Wikipedia, time zones, a hand-written expression parser, unit conversion) that shows each reasoning step
+- **ReelRecs** — RAG movie chatbot: in-browser embeddings (Transformers.js, all-MiniLM-L6-v2), cosine retrieval, standalone-question rewriting for follow-ups
+- **Vision Lab** — in-browser object detection (yolos-tiny on WebGPU/WASM) on photos or webcam frames, plus Q&A with a multimodal LLM
+- **Market Pulse** — AI-written stock reports from Polygon.io data fetched by a Netlify function (keys server-side), hand-drawn SVG sparklines
+- **Image Studio** — text-to-image, movie posters and photo remix/colorize with the free Flux model (Pollinations)
+- **Face Emotion Detection** — real-time face, landmark and emotion detection from the webcam with face-api.js
 
-**Stack:** JavaScript, ChatGPT API, DALL-E, Hugging Face, React/HTML/CSS
+**Stack:** TypeScript, Vite (multi-page), Netlify Functions, OpenRouter (free models, OAuth PKCE), Chrome built-in AI APIs, Transformers.js, face-api.js (TensorFlow.js), Polygon.io, Pollinations, Web Speech API
 
 ---
 
@@ -726,7 +724,7 @@ A distributed inventory management backend with 5 services (OrderService, UserSe
 
 **Linked submodules:** _(external repos tracked as Git submodules, not native code — each already has its own full entry elsewhere in this file, linked here for reference)_
 
-[Opal Labs Frontend](https://github.com/AbdulDevHub/Opal-Labs-Frontend) · [Opal Labs Backend](https://github.com/AbdulDevHub/Opal-Labs-Backend) · [UTM Student Portal](https://github.com/AbdulDevHub/UTM-Student-Portal) · [Space Invaders](https://github.com/AbdulDevHub/Space-Invaders) · [Shadow of a Doubt](https://github.com/AbdulDevHub/Shadow-of-a-Doubt) · [SurfNTurf](https://github.com/AbdulDevHub/SurfNTurf) · [Sunken Secrets](https://github.com/AbdulDevHub/Sunken-Secrets) · [Console Wars](https://github.com/AbdulDevHub/Console-Wars) · [Huffman Zip](https://github.com/AbdulDevHub/Huffman-Zip) · [Reddit Data Scrapping](https://github.com/AbdulDevHub/Reddit-Data-Scrapping) · [Todoist](https://github.com/AbdulDevHub/Todoist)
+[Opal Labs](https://github.com/AbdulDevHub/Opal-Labs) · [UTM Student Portal](https://github.com/AbdulDevHub/UTM-Student-Portal) · [Space Invaders](https://github.com/AbdulDevHub/Space-Invaders) · [Shadow of a Doubt](https://github.com/AbdulDevHub/Shadow-of-a-Doubt) · [SurfNTurf](https://github.com/AbdulDevHub/SurfNTurf) · [Sunken Secrets](https://github.com/AbdulDevHub/Sunken-Secrets) · [Console Wars](https://github.com/AbdulDevHub/Console-Wars) · [Huffman Zip](https://github.com/AbdulDevHub/Huffman-Zip) · [Reddit Data Scrapping](https://github.com/AbdulDevHub/Reddit-Data-Scrapping) · [Todoist](https://github.com/AbdulDevHub/Todoist)
 
 ---
 
@@ -758,7 +756,7 @@ A monorepo tracking 48+ web and desktop development projects organized into seve
 
 **GitHub:** [AbdulDevHub/Archive-Mountain](https://github.com/AbdulDevHub/Archive-Mountain) (merged in with full history) | [Live](https://archive-mountain.netlify.app/)
 
-A living archive of 50+ frontend experiments, UI concepts, and interactive web utilities, tracking a progression of skills from foundational HTML/CSS/JS to advanced WebGL and canvas-based effects. Organized into four categories: Awesome Websites, UI Experiments, Awesome Effects, and Chrome Extensions.
+A living archive of 50+ frontend experiments, UI concepts, and interactive web utilities, tracking a progression of skills from foundational HTML/CSS/JS to advanced WebGL and canvas-based effects. Organized into five categories: Awesome Websites, UI Experiments, Awesome Effects, Chrome Extensions, and AI Valley (AI mini-apps, see the AI Valley entry above).
 
 **Category Highlights:**
 
