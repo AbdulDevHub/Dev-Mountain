@@ -21,7 +21,7 @@
 
 - **2026-11-21 polish day (resume here).** Committed, built (`yarn build` passes) and pushed on 2026-12-22. Abdul audits the pages next.
   - To finish: audit the pages with Abdul, one at a time.
-  - **Live 404s**: since the 2026-11-17 rebrand (`trailingSlash: false`), direct links and refreshes on every page except the homepage return 404 on Vercel. Fix is `vercel.json` with `cleanUrls: true` (2026-12-22); after pushing, confirm `/about-me` and a resource page return 200.
+  - Live 404s on direct links (since the 2026-11-17 rebrand) fixed 2026-12-22: `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. All 364 sitemap URLs return 200.
   - Unverified items worth a look: Halal Investing fund fees and Manzil's current offering; AI Factory page figures (as stated in the video); the Blind 75 link on the Big-O page.
   - Issue #20 is closed. Issue #33 ("Extract Data From Youtube Vids") is open and not planned yet.
 
