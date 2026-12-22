@@ -30,6 +30,7 @@ Verify-full: yarn build
 - Resource pages live in a topical `resources/<category>/` folder (never the `resources/` root) and must be added to `sidebars-resources.ts` with id `<category>/<filename>` (or the page's frontmatter `id`).
 - Add `slug:` frontmatter when a page's URL must survive a folder move.
 - Resources are grouped valley > category > page. The five valleys (Code, Computer Science, AI, Tools, Life & Career) exist only in `sidebars-resources.ts` and the navbar; folders and URLs stay per category. Non-dev topics go in Life & Career.
+- Writing style (Abdul, 2026-12-22): pages are refreshers for Abdul after he has forgotten the topic. Lead with the fundamentals in plain words: a one-line picture, a short "If You Only Remember..." list, everyday comparisons, and every term explained the first time it appears. Prefer a diagram to a paragraph. Put specialist terms, exact figures and edge cases in `<details>` fold-outs. Sample: `resources/ai-systems/ai-factory-infrastructure.md`.
 - Working rhythm (Abdul, 2026-12-22): keep `yarn start` running and check changes there; commit locally. Run `yarn build` only right before a push, and push only when he asks.
 - Group resource links under `###` headings.
 - Blog posts: `YYYY-MM-DD-slug.md`, `authors` must match a key in `blog/authors.yml`, `<!-- truncate -->` marks the list-view excerpt. Tags: frontend, ui, animation, tools, terminal, workflow, meta, docusaurus.

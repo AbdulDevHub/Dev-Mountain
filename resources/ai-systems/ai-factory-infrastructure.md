@@ -1,220 +1,218 @@
 ---
 title: "Inside an AI Factory: Power, Cooling and GPUs"
 sidebar_label: AI Factory Infrastructure
-description: A visual guide to how AI data centers turn grid power into tokens, covering electricity, racks, networking, cooling, construction and economics.
+description: A plain-language guide to how AI data centers turn electricity into AI answers, with diagrams for power, cooling, networking and cost.
 tags: [ai, infrastructure, gpus, data-centers, hardware, notes]
 ---
 
 import { Flow, Bars } from "@site/src/components/Diagrams"
 
-An AI factory turns **electricity into tokens**, then has to get rid of the heat. Power is the scarce part, so the number to watch is **tokens per watt**.
+An AI factory is a giant building full of computers that run AI. Electricity goes in, AI answers come out, and nearly all of that electricity ends up as heat that has to be removed.
 
 <Flow
-  caption="The whole page in one line. Almost every watt that reaches a GPU leaves again as heat."
+  caption="The whole page in one line."
   steps={[
-    { title: "Power", note: "Grid or on-site gas" },
-    { title: "Rack", note: "AC becomes DC" },
-    { title: "GPUs", note: "Linked by a fast network" },
-    { title: "Tokens", note: "What gets sold" },
-    { title: "Heat", note: "Carried out by liquid" },
+    { title: "Electricity", note: "From the grid or on-site gas" },
+    { title: "Racks", note: "Tall cabinets of computers" },
+    { title: "GPUs", note: "The chips that run AI" },
+    { title: "Tokens", note: "Pieces of words: the product" },
+    { title: "Heat", note: "Carried away by liquid" },
   ]}
 />
 
-:::note Source
-Notes from [Inside an AI Factory: Power, Cooling, and GPUs Explained](https://www.youtube.com/watch?v=QKNsHZatiWU) (freeCodeCamp.org). Figures are as stated in the video. The main example is Abilene, the Stargate campus in Texas.
-:::
+## If You Only Remember Five Things
 
-## 1. From the Grid to the Chip
+1. **Power is the limit.** You can buy more chips, but getting enough electricity can take years.
+2. **Electricity travels at high voltage and is used at low voltage.** Less is wasted on the way.
+3. **There is always a backup.** Batteries cover the gap until generators start.
+4. **Water beats air for cooling.** It carries far more heat.
+5. **GPUs work as a team.** The cables between them matter as much as the chips.
+
+## 1. How Electricity Reaches a Chip
+
+Think of water in a pipe. **Voltage** is the pressure and **current** is how much is flowing. **Power** is the two multiplied together.
+
+You can deliver the same power with high pressure and a small flow, or low pressure and a big flow. A big flow heats up the wires and wastes energy, so electricity travels at high voltage and is stepped down near the end.
 
 <Flow
-  caption="Voltage steps down at every stage. These are the Abilene figures, with a GB300 rack at the end."
+  caption="Voltage drops at each stop. A kV is 1,000 volts; a home outlet is 120 or 230."
   steps={[
     { value: "345 kV", title: "Grid", note: "Long-distance lines" },
-    { value: "34.5 kV", title: "Substation", note: "Feeds each hall" },
-    { value: "480 V", title: "Hall", note: "Rows, racks, pumps" },
-    { value: "50 V DC", title: "Rack", note: "Power shelves and bus bar" },
-    { value: "~1 V", title: "Chip", note: "Regulators beside the GPU" },
+    { value: "34.5 kV", title: "Campus", note: "Shared between buildings" },
+    { value: "480 V", title: "Hall", note: "One room of racks" },
+    { value: "50 V", title: "Rack", note: "One cabinet" },
+    { value: "~1 V", title: "Chip", note: "What a GPU uses" },
   ]}
 />
 
-- **Why start so high?** Heat loss grows with the square of the current. High voltage means low current, so less is wasted on the way.
-- **Why convert so late?** At 1 V the current is massive, so the last step happens as close to the chip as possible.
-
-| Device | Job |
-|---|---|
-| **Transformer** | Steps AC voltage up or down |
-| **Rectifier** | AC to DC |
-| **Inverter** | DC to AC |
-| **Power supply unit (PSU)** | AC to the DC that electronics use |
-| **UPS** | Rectifier + battery + inverter, so the load never sees a gap |
-
-**PUE** (power usage effectiveness) is total facility power divided by IT power. Closer to 1 is better: 1,800 / 1,500 = 1.2.
-
-## 2. When the Power Fails
-
-<Flow
-  caption="Each layer only has to last until the next one takes over."
-  steps={[
-    { value: "Instant", title: "Capacitors", note: "Cover the first ~10 ms" },
-    { value: "~10 ms", title: "Batteries", note: "Inside the UPS" },
-    { value: "1 to 2 min", title: "Generators", note: "Diesel or gas" },
-  ]}
-/>
-
-- A UPS always converts AC to DC and back, with the battery in the middle, so there is no switchover. The cost is about 5% of the power.
-- If the inverter breaks, a **static bypass** feeds the load directly. Until it is fixed, a grid failure would drop the load.
-
-## 3. Inside a GB300 NVL72 Rack
-
-| Part | GB300 NVL72 |
-|---|---|
-| **GPUs** | 72 |
-| **Weight** | About 1.5 tons |
-| **Power supplies** | 8 shelves x 6 PSUs = 48, hot swappable |
-| **Supply vs peak load** | About 264 kW vs 142 kW; the extra is redundancy |
-| **Bus bar** | 50 to 51 V DC |
-
-## 4. What the GPUs Are Doing
-
-**Training** repeats a forward pass, loss, backward pass and update. **Inference** has two phases, each with a different bottleneck:
-
-<Flow
-  caption="Inference. Some sites run prefill and decode on different hardware."
-  steps={[
-    { title: "Prompt" },
-    { title: "Prefill", note: "Limited by compute. Sets time to first token." },
-    { title: "KV cache", note: "Saved work for earlier tokens. Uses memory." },
-    { title: "Decode", note: "Limited by memory bandwidth. Sets the gap between tokens." },
-    { title: "Answer" },
-  ]}
-/>
-
-- **Longer requests mean fewer users.** In the video's example, 64 GB of cache fits about 25 requests of 8,000 tokens, but only about 6 at four times the length.
-- **Throughput** is tokens per second for everyone. **Interactivity** is tokens per second per user: 40 means a new token every 25 ms.
-- **Mixture of experts** uses only part of the model at each step (95 billion of 2.4 trillion parameters in the example).
-
-## 5. Connecting the GPUs
-
-| Distance | Technology | Notes |
-|---|---|---|
-| **Inside a rack** (scale-up) | NVLink | Every GPU is one hop from the other 71 |
-| **Between racks** (scale-out) | InfiniBand | Needed to train across racks |
-| **Between sites** | Dedicated fiber | Microsoft links Atlanta and Wisconsin |
-
-**Spine-leaf** is the usual layout between racks. Racks plug into a **leaf** switch, and leaves connect through **spine** switches. Traffic between GPUs on the same leaf stays on that leaf; everything else goes up through the spine.
-
-- **Oversubscription** means more ports down than up. At 2:1, moving 256 Gb takes 0.32 s instead of 0.16 s.
-- Google's TPUs use mirror-based **optical circuit switches** that route around faults.
-
-| Cable | Reach |
-|---|---|
-| **Passive copper** | Up to 2 m: simple and low power |
-| **Multimode fiber** | Up to 50 m |
-| **Single-mode fiber (DR4)** | Up to 500 m |
-
-## 6. Getting the Heat Out
-
-<Bars
-  caption="Flow needed to remove 100 kW with a 10 °C rise, in litres per second, drawn to scale. This is why AI racks use liquid."
-  bars={[
-    { label: "Air", value: 8292, display: "8,292 L/s" },
-    { label: "Water", value: 2.39, display: "2.39 L/s" },
-  ]}
-/>
-
-<Flow
-  caption="Two separate loops meet at the CDU (coolant distribution unit), so facility water never touches the chips."
-  loop="Cooled liquid returns"
-  steps={[
-    { title: "Chip", note: "Makes the heat" },
-    { title: "Cold plate", note: "Copper block with coolant" },
-    { title: "CDU", note: "Hands heat to facility water" },
-    { title: "Chiller", note: "Releases it outdoors" },
-  ]}
-/>
-
-| Method | How it works |
-|---|---|
-| **Air** | Fans and room air handlers; the older approach |
-| **Cold plate** | Coolant through plates on each chip |
-| **Rear door exchanger** | Radiator on the rack catches leftover heat |
-| **Immersion** | Racks sit in non-conductive fluid; less common for AI |
-
-**Releasing it outdoors:** dry coolers and air-cooled chillers use little water. Wet cooling evaporates water, so it needs constant top-ups. Abilene uses air-cooled chillers because the region is dry.
-
-:::tip Watch the chip, not just the coolant
-Halving the flow doubles the temperature rise. In one case, half the flow pushed a chip to 85 °C against an 80 °C limit, although the water arrived at a normal 30 °C.
-:::
-
-## 7. Finding Enough Power
-
-Joining the grid can take years, so many sites make their own power first. Abilene uses 350 MW of on-site gas as a bridge, which becomes backup once the grid takes over.
-
-| Supply model | Meaning |
-|---|---|
-| **Grid supply** | Utility first, separate backup |
-| **Grid parallel** | Own generation, grid for peaks |
-| **Export only** | Own generation, surplus sold |
-| **Behind the meter** | No grid connection |
-
-| Gas turbine | Efficiency | Best for |
-|---|---|---|
-| **Simple cycle** | 30 to 40% | Short peaks: cheaper, starts faster |
-| **Combined cycle** | Up to 64% | Running most of the year (the video's break-even is about 4,800 of 8,760 hours, depending on fuel price) |
-
-**Building it:**
-
-- **Greenfield** starts from empty land (Abilene). **Brownfield** reuses a building (Colossus 1 was an Electrolux factory).
-- Capacity arrives in phases, so early halls earn while later ones are built.
-- Turbines have multi-year lead times, so some operators repurpose truck, plane and ship engines.
-- Crusoe makes its own switchboards in Tulsa to avoid waiting on suppliers.
-
-## 8. What's Next: 800 V DC
-
-<Flow
-  caption="Moving the AC to DC conversion out of the rack frees space for more compute."
-  steps={[
-    { value: "Now", title: "In the Rack", note: "PSUs convert AC inside" },
-    { value: "2026 to 2028", title: "Sidecar", note: "A side rack makes 800 V DC" },
-    { value: "2028 to 2029", title: "Power Room", note: "The whole hall runs on DC" },
-  ]}
-/>
-
-<Bars
-  caption="Power lost in the cables when delivering 100 kW (10 milliohms per conductor). DC also needs about a third less copper."
-  bars={[
-    { label: "480 V AC", value: 434, display: "434 W" },
-    { label: "800 V DC", value: 312.5, display: "312.5 W" },
-  ]}
-/>
-
-## 9. Who Pays for It
-
-<Flow
-  caption="The Abilene deal. The financing depends on OpenAI continuing to pay."
-  steps={[
-    { title: "Crusoe", note: "Builds the campus" },
-    { title: "Oracle", note: "Runs it as cloud capacity" },
-    { title: "OpenAI", note: "Runs its workloads on it" },
-  ]}
-/>
-
-- **Two ways to sell:** rent out GPU hours, or sell tokens through an API.
-- **Long contracts matter:** CoreWeave made 98% of its 2025 revenue from committed contracts.
-- **Backstops help financing:** NVIDIA agreed to buy CoreWeave's unsold capacity through April 2032, which helped it finance a $6.3 billion cluster.
-- **Delays are normal:** Abilene had about 75% of its planned 1.2 GW by September 2026, against a mid-2026 target.
-
-## Formulas
+**AC and DC:** the grid sends **AC**, which constantly switches direction. Chips need **DC**, which flows one way. So it has to be converted, and today that happens inside the rack.
 
 <details>
-<summary>The five worth knowing</summary>
+<summary>Names of the equipment</summary>
 
-| Formula | Example |
+| Name | What it does |
 |---|---|
-| **Ohm's law**: V = I x R | 12 V across 6 ohms gives 2 A |
-| **Power**: P = I x V | 100 kW at 800 V DC needs 125 A |
-| **Power factor** | At 0.8, the same power needs 25% more current |
-| **Heat removed** = mass flow x specific heat x temperature rise | Double the flow, half the rise |
-| **Thermal resistance** (°C per watt) | At 0.2, a 100 W chip runs 20 °C above its coolant |
+| **Transformer** | Raises or lowers the voltage |
+| **Rectifier** | Turns AC into DC |
+| **Inverter** | Turns DC into AC |
+| **Power supply (PSU)** | Turns AC into the DC a computer uses, like a laptop charger |
+| **UPS** | A big battery that takes over instantly |
+
+**PUE** is a score for how little power a building wastes. It is total power divided by the power that reaches the computers. A perfect score is 1.
 
 </details>
+
+## 2. What Happens in a Power Cut
+
+Nothing should switch off, even for a moment. Three backups take turns, each lasting just long enough for the next to start.
+
+<Flow
+  caption="Like passing a baton: small and instant first, big and slow last."
+  steps={[
+    { value: "Instantly", title: "Capacitors", note: "Tiny energy stores" },
+    { value: "~0.01 seconds", title: "Batteries", note: "Hold for a few minutes" },
+    { value: "1 to 2 minutes", title: "Generators", note: "Run until the grid is back" },
+  ]}
+/>
+
+## 3. What the GPUs Do All Day
+
+They do one of two jobs:
+
+- **Training** is teaching the model. It reads huge amounts of text, guesses, checks how wrong it was, and adjusts. Repeat.
+- **Inference** is using the model. This is what happens when you send a message to a chatbot:
+
+<Flow
+  caption="Why a chatbot pauses, then types word by word."
+  steps={[
+    { title: "Your message" },
+    { title: "Read it", note: "All at once. This is the short pause." },
+    { title: "Take notes", note: "Kept in memory so it never re-reads" },
+    { title: "Write", note: "One token at a time" },
+    { title: "The answer" },
+  ]}
+/>
+
+**Why long chats cost more:** those notes take up memory. Four times the text means roughly a quarter as many people can use the same GPU at once.
+
+<details>
+<summary>The proper names</summary>
+
+| Plain words | Real term | Slowed down by |
+|---|---|---|
+| Read it | **Prefill** | How fast the chip can calculate |
+| Take notes | **KV cache** | How much memory there is |
+| Write | **Decode** | How fast memory can be read |
+
+</details>
+
+## 4. How the GPUs Talk to Each Other
+
+One GPU is too small for a big model, so thousands share the work and constantly swap results. A slow connection leaves expensive chips waiting.
+
+| Where | Connection | Think of it as |
+|---|---|---|
+| **Same rack** | NVLink | People at one table |
+| **Between racks** | InfiniBand | Phone calls between offices |
+| **Between cities** | Fiber | A private line between branches |
+
+**Copper or fiber?** Copper is cheap and simple but only works up to about 2 metres. Fiber uses light and reaches much further.
+
+## 5. How They Stay Cool
+
+A rack makes as much heat as dozens of electric heaters, in the space of a cupboard. Fans cannot keep up:
+
+<Bars
+  caption="How much must flow past every second to cool the same 100 kW of equipment, drawn to scale."
+  bars={[
+    { label: "Air", value: 8292, display: "8,292 litres" },
+    { label: "Water", value: 2.39, display: "2.39 litres" },
+  ]}
+/>
+
+So liquid runs right up to the chips, much like the radiator in a car:
+
+<Flow
+  caption="There are really two loops. They swap heat in the middle but never mix, so the building's water never reaches the chips."
+  loop="Cool liquid goes back"
+  steps={[
+    { title: "Chip", note: "Gets hot" },
+    { title: "Cold plate", note: "Metal block on the chip, full of liquid" },
+    { title: "Heat exchanger", note: "Passes heat to the building's water" },
+    { title: "Outside", note: "Fans blow the heat away" },
+  ]}
+/>
+
+**Does it use lots of water?** It depends. Some sites evaporate water to cool down, like sweating, and need constant top-ups. Others use fans and sealed loops, which need very little. Dry places like Texas tend to choose the second.
+
+## 6. Where All That Power Comes From
+
+A big campus can need over a gigawatt, about what one large nuclear reactor makes. Joining the grid can take years, so many sites start with their own gas generators and keep them as backup later.
+
+| Option | In plain words |
+|---|---|
+| **Grid** | Buy it like everyone else, with your own backup |
+| **Grid plus own** | Make some, buy more at busy times |
+| **Behind the meter** | Make all of it, with no grid connection |
+
+## 7. What's Changing Next
+
+Racks keep getting more powerful and are running out of room. The plan is to move the AC to DC conversion out of the rack, which frees space for more chips.
+
+<Flow
+  caption="The new version sends 800 volts of DC to the racks, which also needs less copper."
+  steps={[
+    { value: "Now", title: "Inside the rack", note: "Takes up space" },
+    { value: "2026 to 2028", title: "Next to the rack", note: "In its own cabinet" },
+    { value: "2028 to 2029", title: "In its own room", note: "One for the whole hall" },
+  ]}
+/>
+
+## 8. Who Pays for It
+
+These cost billions, so several companies split the job. This is the **Abilene** campus in Texas, part of the Stargate project:
+
+<Flow
+  caption="It only works while the company at the end keeps paying."
+  steps={[
+    { title: "Crusoe", note: "Builds it" },
+    { title: "Oracle", note: "Rents it out" },
+    { title: "OpenAI", note: "Uses it" },
+  ]}
+/>
+
+That is why long contracts matter so much: lenders want proof that someone will pay for years before they fund the building.
+
+## Extra Details
+
+<details>
+<summary>Numbers from the video</summary>
+
+| What | Number |
+|---|---|
+| One NVIDIA GB300 rack | 72 GPUs, about 1.5 tons |
+| Power for that rack | About 142 kW at its busiest, with supplies for 264 kW in case some fail |
+| Abilene campus | 1.2 GW planned, about 75% ready by September 2026 |
+| Gas at Abilene | 350 MW made on site |
+| Power lost in a UPS | About 5% |
+| Cable loss at 100 kW | 434 W with 480 V AC, 312.5 W with 800 V DC |
+| Fiber reach | 50 m (multimode) or 500 m (single-mode) |
+
+</details>
+
+<details>
+<summary>More terms you may run into</summary>
+
+| Term | Meaning |
+|---|---|
+| **Tokens per watt** | How much AI output you get for the power. The key score for these sites. |
+| **Scale-up / scale-out** | Connecting GPUs inside one rack / across many racks |
+| **Leaf and spine** | Two layers of network switches. Racks plug into a leaf; leaves connect through the spine. |
+| **CDU** | The heat exchanger box between the two cooling loops |
+| **Immersion cooling** | Sinking computers in a liquid that does not conduct electricity |
+| **Greenfield / brownfield** | Building on empty land / reusing an old building |
+| **Simple / combined cycle** | Gas turbines: cheap and quick to start / efficient but only worth it if run most of the year |
+
+</details>
+
+**Source:** [Inside an AI Factory: Power, Cooling, and GPUs Explained](https://www.youtube.com/watch?v=QKNsHZatiWU) (freeCodeCamp.org). Figures are as stated in the video.

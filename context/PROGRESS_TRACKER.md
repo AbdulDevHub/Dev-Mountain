@@ -28,7 +28,7 @@
 ## Next steps (need Abdul first)
 
 - [x] **j. Personal info**: pages cleaned 2026-12-22 with placeholders; About Me left as is. Abdul decided not to rewrite git history (no password or key was found in it).
-- [ ] **c. Readability review**: one valley at a time; Abdul wants fewer words and more visuals. AI valley: AI Factory redone 2026-12-22 as the sample, waiting for his OK on the look. Then: Prompt Engineering (tool-use loop, before/after), AI Agents (agent loop, memory, workflow-or-agent chart), Ollama (size tiers, merge the two scripts), Subagents (decision chart, effort scale), Agent Skills (how a skill loads), Copying Requests (which option), RAG & MCP (split into two pages).
+- [ ] **c. Readability review**: one valley at a time; Abdul wants fewer words and more visuals. AI valley: AI Factory redone 2026-12-22 as the sample, then rewritten in plain words (he likes the look; confirm the tone). Follow the writing style rule in `AGENTS.md`. Then: Prompt Engineering (tool-use loop, before/after), AI Agents (agent loop, memory, workflow-or-agent chart), Ollama (size tiers, merge the two scripts), Subagents (decision chart, effort scale), Agent Skills (how a skill loads), Copying Requests (which option), RAG & MCP (split into two pages).
 - [x] **d. Valleys**: done locally 2026-12-22 (not built or pushed yet). Five valleys in the sidebar, navbar menu, homepage and `resources/index.md`; no folders or URLs moved. Next: review pages one valley at a time (item c).
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).
 - [x] **g. Learn Vim page**: [issue #14](https://github.com/AbdulDevHub/Dev-Mountain/issues/14). Done 2026-11-21: `resources/terminal-shell/vim.md` (5 videos in watch order + cheatsheet).
