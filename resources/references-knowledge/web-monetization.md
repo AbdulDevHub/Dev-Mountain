@@ -3,42 +3,76 @@ id: web-monetization
 title: Web Monetization
 sidebar_label: Web Monetization
 tags: [monetization, ads, saas, stripe, payments, subscriptions]
-description: Notes on how to make money from a website — advertising, SaaS/subscriptions, payment integration (Stripe), and other models.
+description: "A plain-language guide to making money from a website: ads, affiliate links, subscriptions and one-time sales, and how taking payments works."
 ---
 
-A living reference for the different ways to make money from a website or web app, how each one actually gets implemented, and the tradeoffs between them. The goal is a menu of options plus enough implementation detail to get moving without re-researching from scratch every time.
+import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip TL;DR
-There are basically four buckets: **ads** (someone else pays you to show their stuff), **subscriptions/SaaS** (people pay recurring for access to a product), **one-time payments** (people pay once for a thing), and **affiliate/referral** (you get a cut for sending someone else a customer). Most successful sites combine two or three of these rather than relying on one.
-:::
+There are four main ways to make money from a website. They differ in **who pays you**.
 
----
-
-## 1. Advertising
-
-Ads are the lowest-effort way to monetize traffic, but they need real volume (tens of thousands of monthly visitors, minimum) before the revenue is meaningful. Good for content sites, blogs, tools with high traffic and low direct purchase intent.
-
-### Ad networks worth knowing
-
-| Network | Traffic needed | Notes |
+| Way | Who pays you | What you need |
 |---|---|---|
-| **Google AdSense** | Low (just needs approval) | Easiest to start with, lowest payout per impression. Good default for a new site. |
-| **Ezoic** | ~10k sessions/mo | AI-optimized ad placement, better payouts than raw AdSense, free tier. |
-| **Mediavine** | 50k sessions/mo | Strong payouts, but strict traffic + niche requirements. |
-| **AdThrive / Raptive** | 100k pageviews/mo | Top-tier payouts, invite/application only. |
-| **Carbon Ads** | Any (curated) | Great fit for dev/design/tech blogs — non-intrusive, single clean ad unit. |
-| **Direct/sponsorship ads** | Any | Sell your own ad slot directly to a sponsor (e.g. a "sponsored by" banner). Best $/impression by far if you can land deals. |
+| **Ads** | A company that wants attention | A lot of visitors |
+| **Affiliate links** | A shop, when you send it a customer | Visitors who trust you |
+| **One-time sale** | The customer, once | Something worth buying |
+| **Subscription (SaaS)** | The customer, every month | A product they keep needing |
 
-### Implementation notes
+**SaaS** means "software as a service": people pay to use it, not to own it. Netflix, but for a tool.
 
-- AdSense is just a `<script>` tag + `<ins>` ad-unit elements. The script loads once per page; each ad slot is then just an `<ins>` element that AdSense fills in.
-- **Ad blockers** will kill 20–40% of your ad revenue depending on audience (dev audiences block much more). Don't rely on ads as your only channel if your audience is technical.
-- **Core Web Vitals**: badly implemented ads (layout shift, blocking scripts) will tank your SEO ranking, which then tanks your traffic, which then tanks your ad revenue. Always reserve space for ad slots (fixed `min-height`) to avoid CLS penalties.
-- **Ad density vs UX**: more ads ≠ more revenue past a point — bounce rate rises and average session value can fall. Rule of thumb: never more than one ad per ~600px of content on mobile.
+## If You Only Remember Five Things
 
-### Example: plain HTML / static site
+1. **Ads need lots of visitors.** With a small audience they earn pocket change.
+2. **Subscriptions earn the most over time,** and are the most work.
+3. **Solve a painful problem that keeps coming back,** for people who already pay for tools.
+4. **Someone has to handle sales tax.** Either you do it, or you pay a service to be the seller.
+5. **Never trust the "thank you" page.** Only unlock a purchase when the payment company tells your server.
 
-Load the AdSense library once in `<head>`, then drop an `<ins>` block anywhere you want an ad to render. Reserve space with `min-height` so the layout doesn't jump (CLS).
+## 1. Which One Fits My Site?
+
+<Choose
+  caption="Many sites end up combining two or three."
+  rows={[
+    { when: "A blog or guide with lots of readers", pick: "Ads and affiliate links" },
+    { when: "A tool that fixes a problem people have every week", pick: "Subscription" },
+    { when: "One useful thing: a template, course or plugin", pick: "One-time sale" },
+    { when: "An audience, but no product yet", pick: "Affiliate links and a newsletter", why: "Learn what they want, then build it" },
+  ]}
+/>
+
+## 2. Ads
+
+You put a small piece of code on your page, and an ad network fills it with ads. It's the least work, but visitors pay you with their patience.
+
+| Network | Rough minimum | Good to know |
+|---|---|---|
+| **Google AdSense** | None, but you need approval | The easiest start, and the lowest pay |
+| **Journey by Mediavine** | About 1,000 visits a month | For smaller sites |
+| **Raptive** | About 25,000 page views a month | Pays well. You apply to join. |
+| **Mediavine** | Sources disagree: check its site | Pays well, and is picky about sites |
+| **Carbon Ads** | They choose the sites | One clean ad. A good fit for developer sites. |
+| **Your own sponsor** | None | Usually the best pay per view, if you can find one |
+
+These minimums change often. These were looked up in December 2026 on blogs and news sites, not the networks' own pages, so check before applying. Ezoic used to suit small sites, but it now reportedly wants 250,000 or more users a month from new ones.
+
+**Three things to watch**
+
+- **Ad blockers:** they can wipe out 20 to 40% of ad income, and more with a technical audience.
+- **Too many ads:** past a point people leave, and you earn less. On a phone, keep to about one ad per 600px of page.
+- **Jumpy pages:** an ad that loads late pushes your text down. Readers hate it, and so does Google. Save the space in advance.
+
+<Compare
+  caption="Saving the space takes one line of CSS (min-height)."
+  items={[
+    { level: "warn", title: "No space saved", text: "Text\nText you're reading\n[ad appears]\nText jumps down", note: "Readers lose their place" },
+    { level: "good", title: "Space saved", text: "Text\n[empty box]\n[ad fills the box]\nText stays put" },
+  ]}
+/>
+
+<details>
+<summary>The code: AdSense on a plain HTML page</summary>
+
+Load the script once, then put an `<ins>` block wherever you want an ad.
 
 ```html
 <!-- In <head>, once per page -->
@@ -48,7 +82,7 @@ Load the AdSense library once in `<head>`, then drop an `<ins>` block anywhere y
   crossorigin="anonymous"
 ></script>
 
-<!-- Anywhere in <body> where you want an ad slot -->
+<!-- Where you want the ad. min-height saves the space. -->
 <ins
   class="adsbygoogle"
   style="display:block; min-height:250px;"
@@ -62,196 +96,71 @@ Load the AdSense library once in `<head>`, then drop an `<ins>` block anywhere y
 </script>
 ```
 
-Each `<ins>` + `push({})` pair renders one ad unit. Repeat the `<ins>`/`push` block (not the `<script src>` tag — that only loads once) wherever you want another slot on the same page.
+</details>
 
-### Example: React / Vite
+<details>
+<summary>The code: AdSense in React, Next.js or Docusaurus</summary>
 
-In React, wrap the ad slot in a small reusable component. The library script is loaded once (e.g. in `index.html` or via a `useEffect` in your root component), and each `<AdUnit>` instance just calls `push({})` when it mounts.
-
-```html
-<!-- index.html, in <head> -->
-<script
-  async
-  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
-  crossorigin="anonymous"
-></script>
-```
+One component works in all three. It asks for an ad when it appears on the page.
 
 ```jsx
 // components/AdUnit.jsx
+"use client"; // only Next.js needs this line
 import { useEffect, useRef } from "react";
 
-export default function AdUnit({ slot, format = "auto", style }) {
-  const insRef = useRef(null);
-  const pushed = useRef(false);
+export default function AdUnit({ slot }) {
+  const asked = useRef(false);
 
   useEffect(() => {
-    // Guard against double-push in React 18 StrictMode / re-renders
-    if (pushed.current) return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      pushed.current = true;
-    } catch (err) {
-      console.error("AdSense push failed:", err);
-    }
-  }, []);
-
-  return (
-    <ins
-      ref={insRef}
-      className="adsbygoogle"
-      style={{ display: "block", minHeight: 250, ...style }}
-      data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-      data-ad-slot={slot}
-      data-ad-format={format}
-      data-full-width-responsive="true"
-    />
-  );
-}
-```
-
-```jsx
-// Usage anywhere in the app
-<AdUnit slot="1234567890" />
-```
-
-Note: with client-side routing (React Router etc.), each new "page" the user navigates to needs its ad slots re-pushed — the `useEffect` above handles this automatically since it re-runs on mount for each new `<AdUnit>` instance.
-
-### Example: Next.js
-
-Use `next/script` with the `afterInteractive` strategy so the AdSense library doesn't block initial page render, and build the same kind of reusable `<AdUnit>` client component.
-
-```jsx
-// app/layout.jsx (App Router)
-import Script from "next/script";
-
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
-      <body>
-        {children}
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
-      </body>
-    </html>
-  );
-}
-```
-
-```jsx
-// components/AdUnit.jsx
-"use client";
-import { useEffect } from "react";
-
-export default function AdUnit({ slot, format = "auto", style }) {
-  useEffect(() => {
+    if (asked.current) return; // React can run effects twice in development
+    asked.current = true;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (err) {
-      console.error("AdSense push failed:", err);
+      console.error("AdSense failed:", err);
     }
   }, []);
 
   return (
     <ins
       className="adsbygoogle"
-      style={{ display: "block", minHeight: 250, ...style }}
+      style={{ display: "block", minHeight: 250 }}
       data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
       data-ad-slot={slot}
-      data-ad-format={format}
+      data-ad-format="auto"
       data-full-width-responsive="true"
     />
   );
 }
+
+// Use it anywhere: <AdUnit slot="1234567890" />
 ```
 
-Same idea for Pages Router — just put the `<Script>` tag in `pages/_app.jsx` instead of `app/layout.jsx`. In both cases `<AdUnit>` must be a **client component** (`"use client"`) since it touches `window`.
+Load the AdSense script itself once for the whole site:
 
-### Example: loading AdSense site-wide in Docusaurus
-
-Add the AdSense loader script globally via `docusaurus.config.js` `headTags` (runs on every page, so it only needs to be declared once):
+- **React with Vite:** the `<script>` tag from the HTML example, in `index.html`.
+- **Next.js:** `<Script strategy="afterInteractive" src="..." />` from `next/script`, in `app/layout.jsx`.
+- **Docusaurus:** an entry in `headTags` in the config file:
 
 ```js
-// docusaurus.config.js
-module.exports = {
-  // ...
-  headTags: [
-    {
-      tagName: "script",
-      attributes: {
-        async: "true",
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX",
-        crossorigin: "anonymous",
-      },
+headTags: [
+  {
+    tagName: "script",
+    attributes: {
+      async: "true",
+      src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX",
+      crossorigin: "anonymous",
     },
-  ],
-};
+  },
+],
 ```
 
-### Example: a reusable, CLS-safe ad-slot component
+</details>
 
-A wrapped component keeps every ad unit consistent and reserves layout space up front, so the ad loading in doesn't cause content to jump around (the #1 way ads hurt Core Web Vitals / SEO).
+<details>
+<summary>The code: Carbon Ads</summary>
 
-```jsx
-// src/components/AdSlot.jsx
-import { useEffect, useRef } from "react";
-import BrowserOnly from "@docusaurus/BrowserOnly";
-
-function AdSlotInner({ slotId, minHeight = 280 }) {
-  const adRef = useRef(null);
-
-  useEffect(() => {
-    try {
-      // (window.adsbygoogle = window.adsbygoogle || []).push({}) is the
-      // standard AdSense call — it fills whichever <ins> tags are on the page.
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (err) {
-      console.error("AdSense push failed:", err);
-    }
-  }, []);
-
-  return (
-    <div style={{ minHeight, margin: "24px 0" }}>
-      <ins
-        ref={adRef}
-        className="adsbygoogle"
-        style={{ display: "block" }}
-        data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-        data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
-    </div>
-  );
-}
-
-// Ads only make sense client-side (no SSR), so wrap in BrowserOnly —
-// this also keeps Docusaurus's static build from choking on `window`.
-export default function AdSlot(props) {
-  return <BrowserOnly>{() => <AdSlotInner {...props} />}</BrowserOnly>;
-}
-```
-
-Usage inside an MDX doc or a custom React page:
-
-```mdx
-import AdSlot from "@site/src/components/AdSlot";
-
-Some article content here...
-
-<AdSlot slotId="1234567890" />
-
-More content continues after the ad, with no layout shift because
-`minHeight` already reserved the space before the ad script loaded.
-```
-
-### Example: Carbon Ads (simpler, no reserved-space juggling needed)
-
-Carbon Ads serves a single fixed-size unit, so it's a one-line async script drop-in — good fit for a docs/dev-blog site like this one:
+One script, placed where the ad should show:
 
 ```html
 <script
@@ -261,116 +170,125 @@ Carbon Ads serves a single fixed-size unit, so it's a one-line async script drop
 ></script>
 ```
 
-Drop that directly into an MDX file or a `<Head>` block wherever you want the ad to render (e.g. a sidebar or end-of-post slot).
+</details>
 
-### Alternatives to traditional ads
+**Have an email list?** Sponsors pay for a spot in newsletters too, sometimes from around 1,000 subscribers.
 
-- **Newsletter sponsorships** — if you have an email list, sponsors will pay per-send even at small list sizes (1,000+ subscribers).
-- **Affiliate links** (see below) often out-earn display ads per visitor once you have topical trust.
+## 3. Affiliate Links
 
----
+You recommend something, and get a cut when someone buys through your link. It works best for reviews and "best X for Y" pages.
 
-## 2. Affiliate & referral revenue
+- **Amazon Associates:** sells almost everything, with a small cut (roughly 1 to 10%).
+- **Software companies:** often 20 to 30%, sometimes every month the customer stays.
+- **Impact, PartnerStack, Rewardful:** sites that run affiliate programs for many companies.
 
-You recommend a product/service, you get a cut of the sale or a flat referral fee. Works especially well for review sites, comparison tools, and "best X for Y" content.
+It's only a special link, so there's nothing to build. **Always say when a link is an affiliate link.** US rules require it, and it's fair to readers everywhere.
 
-- **Amazon Associates** — low commission (1–10%) but near-universal product coverage, easy approval.
-- **SaaS affiliate programs** (Notion, ConvertKit, Bubble, hosting providers like Vercel/DigitalOcean) — often 20–30% recurring commission, much better $/click for niche tech content.
-- **Impact / PartnerStack / Rewardful** — platforms that host affiliate programs for many SaaS companies; one dashboard instead of dozens of separate signups.
+## 4. Subscriptions (SaaS)
 
-Implementation is just a tracked link (`?ref=yourhandle` or a redirect through the affiliate platform's URL) — no backend needed. Disclose affiliate relationships; it's an FTC requirement in the US and good practice everywhere.
+### Finding an Idea
 
----
+A good idea passes four tests:
 
-## 3. SaaS & Subscriptions
+1. The problem comes back every week, not once.
+2. The people who have it already pay for software.
+3. You can build a first version in about a month.
+4. You know where to find the first 100 customers.
 
-The highest-ceiling model: recurring revenue, compounding growth, and (if you get retention right) very defensible economics. Also the most work — you're building and maintaining a product, not just placing a script tag.
+Your real competitor is often a spreadsheet. Narrow beats broad: "scheduling for art studios" is easier to sell than "scheduling for everyone".
 
-### Picking a SaaS idea
+<details>
+<summary>Places to look for ideas</summary>
 
-The best SaaS ideas solve a **narrow, painful, recurring** problem for a **specific** audience who already spends money on tools. "Build something for everyone" is a trap — niche down.
+- **One trade:** quotes for landscapers, bookings for studios
+- **Glue:** connects two tools people already use
+- **Rules and reports:** paperwork a regulated industry has to do
+- **Something you built for yourself** that others in your job need too
+- **AI inside one specific task,** not only a chat box
 
-A prompt structure that works well when brainstorming with an AI model (Claude, etc.):
+</details>
+
+<details>
+<summary>A prompt for brainstorming with AI</summary>
 
 ```text
 I want to find a SaaS idea. Help me brainstorm using this filter:
 1. The problem must be recurring (weekly+), not a one-time task.
 2. The audience must already pay for software (freelancers, agencies,
-   small business owners — not "everyone" or "students").
+   small business owners, not "everyone" or "students").
 3. I should be able to build a v1 in under 4 weeks solo.
 4. There should be an obvious first 100 customers I could reach directly
    (a subreddit, a Discord, a niche forum, a LinkedIn audience).
 
 Give me 10 ideas across different niches, each with: the pain point,
-who feels it, how they solve it today (the real competitor is usually
-"a spreadsheet" or "doing it manually"), and a rough pricing model.
+who feels it, how they solve it today, and a rough pricing model.
 ```
 
-Good niches to point an AI brainstorm at (evergreen, underserved by big players):
+</details>
 
-- **Vertical tools for a specific trade** (e.g. scheduling for art studios, quoting software for landscapers) — less competition than horizontal tools, high willingness to pay.
-- **"Glue" tools** that connect two things people already use but that don't talk to each other well (e.g. syncing data between two niche platforms).
-- **Compliance / reporting** for a specific regulated industry — painful, recurring, budget already exists.
-- **Internal-tool-as-a-product** — something you built for your own job/side project that turns out other people in that role need too.
-- **AI-wrapper tools with a real workflow around them** — not just "ChatGPT with a UI," but AI embedded into a specific repeatable task (e.g. auto-drafting a specific document type from structured inputs).
+### Choosing a Price
 
-### Pricing models
+<Choose
+  caption="Offer a yearly plan too, about 15 to 20% cheaper. You get paid sooner, and fewer people leave."
+  rows={[
+    { when: "Not sure, just starting", pick: "One flat monthly price" },
+    { when: "Different customers need different amounts", pick: "Three tiers", why: "Most people pick the middle one" },
+    { when: "Each use costs you money, like AI", pick: "Pay for what you use" },
+    { when: "Whole teams use it", pick: "A price per person" },
+    { when: "It spreads by itself", pick: "Free plan with paid extras", why: "Risky: often only 1 to 5% ever pay" },
+  ]}
+/>
 
-| Model | When to use it |
-|---|---|
-| **Flat monthly/annual** | Simple, predictable. Good default for early-stage SaaS. |
-| **Usage-based** | Good when cost-to-serve scales with usage (API products, AI tools with inference cost). |
-| **Seat-based** | Good for team tools where value scales with number of users. |
-| **Freemium** | Good for viral/network-effect products; free tier is the acquisition channel. Riskier — most free users never convert (1–5% is typical). |
-| **Tiered (Good/Better/Best)** | Classic SaaS default — anchors people toward the middle tier. |
+**Keep the website and the app apart:** `yoursite.com` for the landing page and docs, `app.yoursite.com` for the product. They change at different speeds.
 
-Annual plans (discounted ~15–20% vs monthly) meaningfully improve cash flow and reduce churn — worth offering from day one even pre-launch.
+## 5. Taking Payments
 
-### Docusaurus/React implementation notes
+### Who Handles the Tax?
 
-If the SaaS front-end lives in a React app (not Docusaurus itself, which is really a docs/marketing site), the marketing site (Docusaurus) and the actual app are usually **separate deployments**:
+When you sell around the world, someone has to work out and pay each country's sales tax. A **merchant of record** is a company that sells on your behalf, so the tax is its job.
 
-- `docs.yoursite.com` or `yoursite.com` → Docusaurus marketing/docs site
-- `app.yoursite.com` → the actual product (separate React/Next.js app + backend)
+<Choose
+  caption="For one person selling software worldwide, paying extra to skip the tax work is often worth it."
+  rows={[
+    { when: "I'll deal with tax myself", pick: "Stripe", why: "About 2.9% + $0.30 per sale. The Stripe Tax add-on works out the tax, for an extra fee." },
+    { when: "I want Stripe, without the tax work", pick: "Stripe Managed Payments", why: "3.5% on top of Stripe's normal fee" },
+    { when: "I want a separate company to be the seller", pick: "Paddle", why: "About 5%, tax included" },
+  ]}
+/>
 
-Use Docusaurus for the landing page, docs, and blog; link out to the app subdomain for signup/login. Trying to cram a full SaaS app into Docusaurus itself fights the framework.
+:::caution Don't Start With Lemon Squeezy
+Older guides recommend it, and so did this page. It no longer takes new sign-ups and [shuts down on March 31, 2027](https://www.lemonsqueezy.com). It points sellers to Stripe Managed Payments.
+:::
 
----
+### How a Payment Works
 
-## 4. Payment integration (Stripe)
+<Flow
+  caption="Step 4 is the one that counts. Anyone can open your thank-you page without paying."
+  steps={[
+    { value: "1", title: "Click Subscribe" },
+    { value: "2", title: "Pay on Stripe's page", note: "You never see the card number" },
+    { value: "3", title: "Thank-you page", note: "Only for show" },
+    { value: "4", title: "Stripe tells your server", note: "This is the proof" },
+    { value: "5", title: "Unlock the product" },
+  ]}
+/>
 
-Stripe is the default choice unless there's a specific reason not to use it (e.g. platforms/marketplaces might want Stripe Connect specifically; some regions do better with a local processor like Paddle or Lemon Squeezy).
+That message in step 4 is called a **webhook**: Stripe calls *your* server when something happens.
 
-### Stripe vs "Merchant of Record" alternatives
+**Four rules that save trouble later**
 
-| | Stripe | Paddle / Lemon Squeezy |
-|---|---|---|
-| Sales tax / VAT | **You're responsible** (use Stripe Tax add-on) | **They're the Merchant of Record** — they handle global tax/VAT for you |
-| Fees | ~2.9% + $0.30 | ~5% (higher, but includes tax handling) |
-| Best for | Teams who want full control, or already have tax handling sorted | Solo devs / small teams who don't want to deal with global VAT compliance |
+- **Check the signature** on every webhook. Otherwise anyone can fake a "payment received" message.
+- **Expect repeats.** The same message can arrive twice, so handling it twice must do no harm.
+- **Test and live are separate,** with different keys. It's easy to mix them up.
+- **Turn on the Customer Portal.** People can change their card or cancel without emailing you.
 
-For a solo indie SaaS, **Lemon Squeezy or Paddle can save weeks of tax-compliance headache**. For anything with more custom billing logic (usage-based, complex plans, marketplaces), Stripe is more flexible.
-
-### Core Stripe building blocks
-
-- **Stripe Checkout** — hosted payment page, fastest to implement, least custom code. Good default for v1.
-- **Stripe Elements** — embeddable payment form components if you want the payment UI inside your own app instead of redirecting.
-- **Stripe Billing** — subscriptions, proration, invoicing, dunning (failed payment retries) — this is what actually makes SaaS billing work, not just one-off Checkout sessions.
-- **Stripe Customer Portal** — a pre-built page where customers can update their card, cancel, or change plans without you building that UI yourself. Turn this on — it saves enormous amounts of support time.
-- **Webhooks** — Stripe notifies your backend on events (`checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`, etc.). This is how you actually grant/revoke access — **never** gate access purely on the client-side redirect after checkout, always confirm via webhook.
-
-### Minimal subscription flow (conceptual)
-
-1. User clicks "Subscribe" → your backend creates a Stripe Checkout Session (`mode: 'subscription'`) with a `price_id` for the plan.
-2. User is redirected to Stripe-hosted checkout, pays.
-3. Stripe redirects back to a `success_url` on your site — **this is UX only, not proof of payment**.
-4. Stripe sends a `checkout.session.completed` webhook to your backend → this is where you actually mark the user as subscribed in your database.
-5. Ongoing: `invoice.paid` keeps access alive each billing cycle; `invoice.payment_failed` triggers dunning emails; `customer.subscription.deleted` revokes access on cancellation.
+<details>
+<summary>The code: starting a checkout and checking the webhook</summary>
 
 ```js
-// Example: creating a Checkout Session (Node/Express-style backend)
+// Create a checkout page and send the user to it
 const session = await stripe.checkout.sessions.create({
-  mode: "subscription",
+  mode: "subscription", // use "payment" for a one-time sale
   line_items: [{ price: "price_XXXXXXXX", quantity: 1 }],
   success_url: "https://app.yoursite.com/welcome?session_id={CHECKOUT_SESSION_ID}",
   cancel_url: "https://yoursite.com/pricing",
@@ -379,68 +297,82 @@ const session = await stripe.checkout.sessions.create({
 ```
 
 ```js
-// Example: verifying a webhook (always verify the signature!)
+// Your webhook: this throws an error if the signature is wrong
 const event = stripe.webhooks.constructEvent(
   req.rawBody,
   req.headers["stripe-signature"],
   process.env.STRIPE_WEBHOOK_SECRET
 );
 
-if (event.type === "checkout.session.completed") {
-  // mark user as paid in your DB
+const paid =
+  event.type === "checkout.session.async_payment_succeeded" ||
+  (event.type === "checkout.session.completed" &&
+    event.data.object.payment_status !== "unpaid");
+
+if (paid) {
+  // mark the user as paid in your database
 }
 ```
 
-### Things that bite people later
+Some payments, such as bank debits, take days to arrive. Then `completed` comes first with the status `unpaid`, and `async_payment_succeeded` comes when the money does.
 
-- **Always verify webhook signatures** — otherwise anyone can POST a fake "payment succeeded" event to your endpoint.
-- **Idempotency** — webhooks can be delivered more than once; design your handler so processing the same event twice is harmless.
-- **Test mode vs live mode** use completely separate API keys and data — easy to accidentally build against test keys in "production."
-- **Proration** on plan upgrades/downgrades is handled by Stripe Billing automatically, but decide up front whether you want immediate proration or "apply at next cycle."
-- **Local currency / regional payment methods** (iDEAL, SEPA, etc.) can meaningfully increase conversion in non-US markets — Stripe Checkout can auto-enable these.
+</details>
 
----
+<details>
+<summary>Stripe's parts and messages by name</summary>
 
-## 5. One-time purchases / digital products
+| Part | What it does |
+|---|---|
+| **Checkout** | A ready-made payment page. Start here. |
+| **Elements** | Payment fields inside your own page |
+| **Billing** | Repeat payments, invoices and plan changes |
+| **Customer Portal** | Where customers manage their own plan |
 
-Simpler than subscriptions — sell a template, ebook, plugin, license key, or lifetime-deal version of a tool.
+| Message | What you do |
+|---|---|
+| `checkout.session.completed` | Give access, unless its status is `unpaid` |
+| `checkout.session.async_payment_succeeded` | A slow payment arrived: give access |
+| `invoice.paid` | Keep access going |
+| `invoice.payment_failed` | Ask them to update their card |
+| `customer.subscription.deleted` | Remove access |
 
-- **Gumroad / Lemon Squeezy** — fastest way to sell a digital product with zero backend work (hosted checkout, file delivery, VAT handled).
-- **Stripe Checkout in `mode: 'payment'`** — if you want it fully custom/embedded in your own site.
-- **License keys** for software/plugins — generate a key on successful payment (via webhook), email it, and validate it in the product itself.
+**Proration** means charging only the difference when someone changes plan mid-month. Stripe works it out, but you decide whether it applies now or at the next bill.
 
-Good complement to a SaaS: a "lifetime deal" tier can fund early development, though it trades away long-term recurring revenue — use sparingly (e.g. capped to first N customers).
+**Local payment methods,** such as iDEAL in the Netherlands, can bring in more sales. Checkout can switch them on for you.
 
----
+</details>
 
-## 6. Choosing a model for a given site
+## 6. One-Time Sales
 
-Quick decision guide:
+Sell a template, ebook, course or plugin.
 
-- **High-traffic content/blog, low purchase intent** → ads + affiliate links.
-- **Tool that solves a recurring problem for a specific professional audience** → SaaS subscription.
-- **One clear valuable asset (template, course, plugin)** → one-time purchase.
-- **Have an audience but no product yet** → start with affiliate + a newsletter, validate demand, then build the paid product once you know what people actually want.
+- **[Gumroad](https://gumroad.com):** the fastest start. It handles the payment page and sends the file.
+- **Stripe Checkout:** when you want it on your own site.
+- **Selling software?** Create a **license key** when the payment arrives, email it, and have the app check it.
 
-Most durable sites end up layering these: e.g. a SaaS product with a content/docs site (Docusaurus!) that also runs a few tasteful affiliate links and maybe a sponsor slot in a changelog/newsletter.
+A **lifetime deal** (pay once, use forever) brings in early money, but those people never pay again. Limit how many you sell.
 
----
+## 7. Before You Launch
 
-## 7. Legal & practical checklist
+- [ ] **Terms of Service** and **Privacy Policy** pages. Ad networks and payment companies expect them.
+- [ ] **Cookie banner** if you use ads or tracking with visitors in Europe, or in some US states.
+- [ ] **Tax:** decide who handles it *before* the first sale. It's painful to fix later.
+- [ ] **Refund policy,** and make refunds easy. A disputed charge costs you more than a refund.
+- [ ] **Business setup:** consider whether you need a registered company before real money comes in.
+- [ ] **Affiliate notes** on any page with affiliate links.
 
-- [ ] **Terms of Service** and **Privacy Policy** pages — required before processing payments or running ads (ad networks like AdSense require this).
-- [ ] **Cookie consent banner** if using ads/analytics in regions covered by GDPR/ePrivacy (EU) or similar (many US states now too).
-- [ ] **Sales tax / VAT** — decide Stripe Tax vs a Merchant-of-Record provider *before* launch; retrofitting tax handling later is painful.
-- [ ] **Refund policy** stated clearly — chargebacks are more expensive than refunds (fees + account risk), so make refunds easy.
-- [ ] **Business entity** — at minimum consider whether you need an LLC or equivalent before real revenue starts flowing, for liability separation.
-- [ ] **Affiliate disclosures** on any page with affiliate links (FTC requirement in the US).
+## Quick Check
 
----
+Answer from memory first, then look.
 
-## Further reading / references
+<QuickCheck
+  questions={[
+    { ask: "Your blog gets a few hundred visits a month. Are ads a good plan?", answer: "No. Ads need a lot of visitors. Try affiliate links, or sell something small." },
+    { ask: "Someone lands on your thank-you page. Have they paid?", answer: "You can't tell. Wait for the webhook from the payment company." },
+    { ask: "What does a merchant of record do for you?", answer: "It's the official seller, so it handles sales tax around the world." },
+    { ask: "What makes a good subscription idea?", answer: "A painful problem that keeps coming back, for people who already pay for software." },
+    { ask: "Why save space for an ad before it loads?", answer: "So the page doesn't jump. Jumping annoys readers and hurts your Google ranking." },
+  ]}
+/>
 
-- [Stripe Docs](https://docs.stripe.com)
-- [Stripe Billing docs](https://docs.stripe.com/billing)
-- [Google AdSense Help](https://support.google.com/adsense)
-- [Paddle vs Stripe comparison (Paddle's own, read critically)](https://www.paddle.com)
-- [Indie Hackers](https://www.indiehackers.com) — real revenue numbers and post-mortems from small SaaS/side-project founders
+**Go deeper:** [Stripe Docs](https://docs.stripe.com), [Stripe Managed Payments](https://stripe.com/managed-payments), [AdSense Help](https://support.google.com/adsense), and [Indie Hackers](https://www.indiehackers.com) for real stories and numbers.

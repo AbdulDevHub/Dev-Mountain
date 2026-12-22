@@ -2,167 +2,185 @@
 id: agile
 title: Agile & Other Methods
 sidebar_label: Agile
-description: Personal reference notes on Agile as an umbrella philosophy, and the frameworks/methods other than Scrum (Kanban, XP, Lean, etc.).
+description: "A plain-language refresher on Agile: what it means, how it differs from Waterfall, and how Scrum, Kanban, XP and Lean compare."
 tags: [agile, project-management]
 ---
 
-> Personal notes. Scrum is the method I actually use day-to-day, so it gets [its own dedicated page](./scrum.md). This page covers **Agile as the umbrella philosophy**, and the other frameworks/methods that fall under it (or alongside it) — mostly so I remember how they differ from Scrum and from each other.
+import { Flow, Choose, Compare, Nodes } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
----
+Agile means building something in small pieces and checking with real people after each one, instead of planning everything up front and hoping it was right.
 
-## What "Agile" actually is
+<Flow
+  caption="Each trip around the loop takes days or weeks, not months."
+  loop="Use what you learned to pick the next piece"
+  steps={[
+    { title: "Plan a little" },
+    { title: "Build a little" },
+    { title: "Show people" },
+    { title: "Learn", note: "What was wrong or missing?" },
+  ]}
+/>
 
-**Agile is not a methodology.** It's a **set of values and principles** for software (and other) development, defined in 2001 by 17 practitioners in the **Agile Manifesto**. Scrum, Kanban, XP, etc. are all *implementations* of Agile thinking — Agile itself prescribes no roles, no events, no artifacts.
+## If You Only Remember Four Things
 
-### The Agile Manifesto — 4 Values
+1. **Agile is a way of thinking, not a method.** It has no meetings, roles or rules of its own.
+2. **Scrum, Kanban and XP are methods.** They are ways to put Agile into practice.
+3. **Scrum works in fixed blocks of time. Kanban is a steady flow.**
+4. **Finding out early that you're wrong is the point.** Small mistakes are cheap to fix.
 
-> We are uncovering better ways of developing software by doing it and helping others do it. Through this work we have come to value:
+<Nodes
+  caption="Agile is the umbrella. The methods sit under it."
+  height={150}
+  nodes={[
+    { id: "Agile", x: 210, y: 30, on: true },
+    { id: "Scrum", x: 60, y: 115 },
+    { id: "Kanban", x: 165, y: 115 },
+    { id: "XP", x: 260, y: 115 },
+    { id: "Lean", x: 350, y: 115 },
+  ]}
+  edges={[["Agile", "Scrum"], ["Agile", "Kanban"], ["Agile", "XP"], ["Agile", "Lean"]]}
+/>
 
-1. **Individuals and interactions** over processes and tools
-2. **Working software** over comprehensive documentation
-3. **Customer collaboration** over contract negotiation
-4. **Responding to change** over following a plan
+## 1. Agile or Waterfall?
 
-> Important nuance: *"while there is value in the items on the right, we value the items on the left more"* — it's not that the right-hand items don't matter, just that they're secondary.
+**Waterfall** is the older way: finish one stage, then move to the next, like building a house. You can't easily move the kitchen once the walls are up.
 
-### The 12 Agile Principles (condensed)
+<Compare
+  caption="The big difference is when you find out something is wrong."
+  items={[
+    { level: "warn", title: "Waterfall", text: "Plan all of it\nDesign all of it\nBuild all of it\nTest all of it\nShow the customer", note: "Problems show up at the end" },
+    { level: "good", title: "Agile", text: "Small piece, show it\nSmall piece, show it\nSmall piece, show it", note: "Problems show up in the first few weeks" },
+  ]}
+/>
 
-1. Highest priority is satisfying the customer through **early and continuous delivery** of valuable software.
-2. **Welcome changing requirements**, even late in development.
-3. Deliver working software **frequently** (weeks, not months).
-4. Business people and developers must **work together daily**.
-5. Build projects around **motivated individuals**; give them the environment/support and trust them.
-6. **Face-to-face conversation** is the most efficient form of communication.
-7. **Working software** is the primary measure of progress.
-8. Agile promotes **sustainable development** — a constant, indefinite pace.
-9. **Continuous attention to technical excellence** and good design.
-10. **Simplicity** — maximizing the amount of work *not* done — is essential.
-11. Best architectures/requirements/designs emerge from **self-organizing teams**.
-12. Regularly **reflect and tune** behavior (this is where the Retrospective idea comes from).
+Waterfall still makes sense when the needs are clear and won't change, such as construction or hardware.
 
-Notice how many Scrum concepts trace directly back to these — the Sprint Retrospective (#12), self-managing Developers (#11), sustainable pace, frequent delivery, etc. Scrum is essentially one well-specified implementation of these principles.
+## 2. What Agile Values
 
----
+In 2001, 17 developers wrote the **Agile Manifesto**. It says both sides matter, but the left matters more:
 
-## Agile vs. Waterfall (the classic contrast)
+| More important | Less important |
+|---|---|
+| People talking to each other | Processes and tools |
+| Software that works | Thick documentation |
+| Working with the customer | Arguing over the contract |
+| Adapting to change | Sticking to the plan |
 
-| | Waterfall | Agile |
-|---|---|---|
-| Approach | Sequential phases (requirements → design → build → test → release) | Iterative, incremental |
-| Change | Expensive, discouraged once a phase is signed off | Expected and welcomed |
-| Customer feedback | Mostly at the end | Continuous, every iteration |
-| Documentation | Heavy, upfront | "Just enough," evolving |
-| Risk | Discovered late | Surfaced early and often |
-| Best for | Well-understood, stable requirements (e.g. construction, hardware) | Complex, evolving problem spaces |
+<details>
+<summary>The 12 principles, shortened</summary>
 
----
+1. Keep the customer happy by delivering useful software early and often.
+2. Welcome changes, even late.
+3. Deliver every few weeks, not every few months.
+4. Business people and developers work together daily.
+5. Give motivated people what they need, and trust them.
+6. Talk face to face when you can.
+7. Working software is the real measure of progress.
+8. Work at a pace you could keep up forever.
+9. Keep the code and design in good shape.
+10. Keep it simple: the best work is often the work you skip.
+11. The best designs come from teams that organize themselves.
+12. Stop regularly to ask what to improve.
 
-## The Other Frameworks/Methods
+</details>
 
-### Kanban
+## 3. The Methods Worth Knowing
 
-- Originated from Toyota's manufacturing system; adapted to knowledge work by David J. Anderson.
-- **Continuous flow**, not time-boxed iterations — no Sprints.
-- Core mechanics: a **visual board** (columns = workflow stages), **WIP (Work In Progress) limits** per column, and **pull system** (new work is pulled in only when capacity frees up).
-- Key metrics: **Cycle time** (time for one item to go start→finish) and **Throughput** (items completed per time period), rather than Scrum's velocity.
-- No prescribed roles — layers on top of whatever process already exists ("start with what you do now").
-- Great fit for support/ops/maintenance work where priorities shift constantly and fixed Sprints don't make sense.
+### Scrum: Work in Fixed Blocks
 
-### Extreme Programming (XP)
+Pick some work, finish it in a set time (often two weeks), show it, repeat. It has set roles and meetings. This is the one I use, so it has [its own page](./scrum.md).
 
-- Created by Kent Beck in the late 1990s. The most **engineering-practice-heavy** Agile method.
-- Adds concrete technical practices on top of Agile values:
-  - **Pair programming**
-  - **Test-Driven Development (TDD)**
-  - **Continuous Integration**
-  - **Collective code ownership**
-  - **Simple design / refactoring**
-  - **Small, frequent releases**
-- Very short iterations (often 1–2 weeks, similar to Scrum Sprints).
-- Where Scrum defines *process/management structure*, XP defines *how the code itself should be written*. Many teams combine "Scrum for process + XP for engineering practices."
+### Kanban: Work as a Steady Flow
 
-### Lean Software Development
+A board with columns, and cards that move across it. The key rule is a **limit on how many cards can be in progress**. When a column is full, you help finish something instead of starting something new.
 
-- Adapted from **Lean Manufacturing** (Toyota Production System) by Mary & Tom Poppendieck.
-- 7 principles: **Eliminate waste, Amplify learning, Decide as late as possible, Deliver as fast as possible, Empower the team, Build integrity in, See the whole.**
-- "Waste" in software = partially done work, extra features, task switching, waiting, defects, unnecessary movement/handoffs.
-- Kanban is often described as one practical application of Lean thinking.
+<Flow
+  caption="Like a kitchen: you don't start a new order while the counter is full."
+  steps={[
+    { title: "To Do" },
+    { title: "Doing", note: "Limit: 3 cards" },
+    { title: "Review", note: "Limit: 2 cards" },
+    { title: "Done" },
+  ]}
+/>
 
-### Crystal
+There are no fixed blocks of time and no set roles. It suits support and maintenance work, where priorities change every day.
 
-- Family of methods by Alistair Cockburn (Crystal Clear, Yellow, Orange, Red...), sized by **team size and criticality** of the project.
-- Philosophy: people > process. Prioritizes communication and lightweight rules over heavy documentation.
-- Less commonly used commercially today, but influential in Agile's early history (Cockburn was also a Manifesto co-author).
+### Extreme Programming (XP): How to Write the Code
 
-### Feature-Driven Development (FDD)
+Scrum says how to organize the *work*. XP says how to write the *code*: work in pairs, write tests first, merge often, keep the design simple. Many teams use both.
 
-- Model-driven, short-iteration method built around delivering **client-valued features**.
-- Process: build overall model → build feature list → plan by feature → design by feature → build by feature.
-- More structured/upfront-design-heavy than Scrum or XP; less common today outside large legacy enterprise contexts.
+### Lean: Cut the Waste
 
-### DSDM (Dynamic Systems Development Method)
+Remove anything that doesn't help the customer: half-finished work, features nobody asked for, waiting, and switching between tasks. It comes from Toyota's factories, and so does Kanban.
 
-- One of the oldest Agile frameworks (originated 1994, predates the Manifesto).
-- Known for the **MoSCoW prioritization** technique: **M**ust have, **S**hould have, **C**ould have, **W**on't have (this time).
-- Emphasizes fixed time/cost/quality with flexible scope — the inverse of traditional fixed-scope project management.
+## 4. Which One Fits?
 
-### Scrumban
+<Choose
+  caption="Most teams borrow from more than one."
+  rows={[
+    { when: "Building a product, with goals you can plan a couple of weeks ahead", pick: "Scrum" },
+    { when: "Support, fixes, or work that arrives without warning", pick: "Kanban" },
+    { when: "The code is buggy and hard to change", pick: "XP practices", why: "On top of whatever you use now" },
+    { when: "Scrum feels too rigid, but you like its meetings", pick: "Scrumban", why: "Scrum's meetings with Kanban's flow" },
+    { when: "Clear needs that won't change", pick: "Waterfall" },
+  ]}
+/>
 
-- Hybrid: Scrum's structure (roles, some events like Retro/Planning) + Kanban's continuous flow and WIP limits.
-- Popular for teams transitioning off Scrum, or maintenance-heavy teams that still want some Scrum ceremony/cadence.
+## Quick Check
 
----
+Answer from memory first, then look.
 
-## Scaling Frameworks (for multiple teams on one product)
+<QuickCheck
+  questions={[
+    { ask: "Is Agile a method?", answer: "No. It's a way of thinking. Scrum and Kanban are methods that follow it." },
+    { ask: "What is the biggest risk with Waterfall?", answer: "You find out what's wrong at the end, when it's expensive to fix." },
+    { ask: "What is Kanban's key rule?", answer: "Limit how much is in progress. Finish something before you start something new." },
+    { ask: "How do Scrum and XP fit together?", answer: "Scrum organizes the work. XP is about how to write the code." },
+  ]}
+/>
 
-These sit "above" whichever base framework (usually Scrum) each team uses:
+## Extra Details
 
-| Framework | Style | Notes |
-|---|---|---|
-| **Nexus** | Minimal, official Scrum.org extension | Best for 3–9 Scrum Teams; adds a "Nexus Integration Team" to manage cross-team dependencies. |
-| **LeSS (Large-Scale Scrum)** | Minimalist | Keeps a *single* Product Backlog and PO across all teams; "just enough" extra structure. |
-| **SAFe (Scaled Agile Framework)** | Heavy, prescriptive | Adds Portfolio/Program/Team layers, PI (Program Increment) Planning, RTEs. Widely adopted in large enterprises; often criticized by Agile purists as too top-down/waterfall-in-disguise. |
-| **Spotify Model** | Organizational, not a scaling framework per se | Squads, Tribes, Chapters, Guilds — describes team topology, not process. Note: Spotify itself has since moved away from parts of it. |
+<details>
+<summary>Two numbers Kanban teams watch</summary>
 
----
+- **Cycle time:** how long one card takes from start to finish.
+- **Throughput:** how many cards get finished in a week or month.
 
-## Quick Comparison Table
+Scrum teams usually watch **velocity** instead: how much they finish per Sprint.
 
-| Method | Iteration style | Roles defined? | Main focus |
-|---|---|---|---|
-| **Scrum** | Fixed Sprints | Yes (PO, SM, Developers) | Process/product delivery cadence |
-| **Kanban** | Continuous flow | No | Flow, WIP limits, visualizing work |
-| **XP** | Short iterations | Loosely | Engineering/technical practices |
-| **Lean** | N/A (philosophy) | No | Eliminating waste |
-| **Crystal** | Short iterations | Loosely, by team size | People-centric, lightweight |
-| **FDD** | Short iterations | Yes (feature teams, Chief roles) | Feature-by-feature modeling |
-| **DSDM** | Time-boxed | Yes | Fixed time/cost, flexible scope (MoSCoW) |
+</details>
 
----
+<details>
+<summary>Lean's seven principles</summary>
 
-## How These Relate (mental model)
+Eliminate waste, amplify learning, decide as late as possible, deliver as fast as possible, empower the team, build integrity in, and see the whole.
 
-```
-              AGILE (values & principles — the umbrella)
-                    |
-   ------------------------------------------------
-   |        |        |        |        |          |
- Scrum   Kanban     XP      Lean    Crystal   DSDM / FDD
-   |        |
-   -----------
-  Scrumban (hybrid)
-   |
-Scaled up via: Nexus / LeSS / SAFe / Spotify Model
-```
+</details>
 
----
+<details>
+<summary>Less common methods</summary>
 
-## See Also
+| Method | In one line |
+|---|---|
+| **DSDM** | Time and cost are fixed, and the features flex. Known for **MoSCoW**: Must have, Should have, Could have, Won't have this time. |
+| **Crystal** | A family of light methods, picked by team size and how serious a failure would be. |
+| **FDD** | Feature-Driven Development: list the features, then plan, design and build one at a time. More design up front. |
 
-- [Scrum — deep dive](./scrum.md) — the method I actually use at work.
+</details>
 
-## References
+<details>
+<summary>When many teams share one product</summary>
 
-- [Agile Manifesto](https://agilemanifesto.org/)
-- [12 Principles Behind the Agile Manifesto](https://agilemanifesto.org/principles.html)
-- [Scrum Guide](https://scrumguides.org/)
+| Name | In one line |
+|---|---|
+| **Nexus** | Scrum for 3 to 9 teams, plus one group that keeps their work fitting together. |
+| **LeSS** | Many teams, but still one to-do list and one Product Owner. |
+| **SAFe** | Heavy and detailed. Common in big companies, and often criticized as too top-down. |
+| **Spotify Model** | A way to arrange people (Squads, Tribes, Chapters, Guilds). Spotify itself has moved away from parts of it. |
+
+</details>
+
+**Go deeper:** [Agile Manifesto](https://agilemanifesto.org/) and its [12 principles](https://agilemanifesto.org/principles.html).

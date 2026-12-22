@@ -9,7 +9,7 @@
 
 ## 🧭 Project Overview
 
-Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into five "valleys": Code, Computer Science, AI, Tools, and Life & Career. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. The AI and Computer Science pages also have diagrams, step-by-step players, small tools to try, and quick checks for testing your memory. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
+Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into five "valleys": Code, Computer Science, AI, Tools, and Life & Career. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. The AI, Computer Science and Life & Career pages also have diagrams and quick checks for testing your memory, and some have step-by-step players and small tools to try. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
 
 ---
 

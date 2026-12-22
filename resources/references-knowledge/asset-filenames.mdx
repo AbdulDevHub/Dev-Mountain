@@ -4,94 +4,182 @@ description: Frequently used asset filenames for quick copy and paste
 tags: [assets, media, images, animations, reference]
 ---
 
-## Asset Filenames – Quick Copy
+The pictures and animations stored in this site's `static/assets/` folder. Find the one you want, then use the copy button on its path.
 
-This page visually showcases commonly used assets so you can **see them first** and **copy filenames quickly**.
+## Animations
 
----
-
-## 📁 Animation & Media
-
-### AnimeJS Header Animation (`animejs-v3-header-animation.gif`)
+### Anime.js Header Animation
 
 <img
   src="/assets/animejs-v3-header-animation.gif"
-  alt="AnimeJS Header Animation"
-  style={{ maxWidth: "100%", borderRadius: "8px" }}
+  alt="Anime.js header animation"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
 />
 
-### Cat Animation (`cat.webp`)
+```text
+/assets/animejs-v3-header-animation.gif
+```
+
+### Cat Animation
 
 <img
   src="/assets/cat.webp"
-  alt="Cat Animation"
-  style={{ maxWidth: "100%", borderRadius: "8px" }}
+  alt="Cat animation"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
 />
 
-### Rimuru Animation (`rimuru.gif`)
+```text
+/assets/cat.webp
+```
+
+### Loading Cat
+
+<img
+  src="/assets/loadcat.gif"
+  alt="Loading cat"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
+
+```text
+/assets/loadcat.gif
+```
+
+### Loading Player
+
+<img
+  src="/assets/loading-player.gif"
+  alt="Loading player"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
+
+```text
+/assets/loading-player.gif
+```
+
+### Rimuru Animation
 
 <img
   src="/assets/rimuru.gif"
-  alt="Rimuru Animation"
-  style={{ maxWidth: "100%", borderRadius: "8px" }}
+  alt="Rimuru animation"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
 />
 
----
+```text
+/assets/rimuru.gif
+```
 
-## 🎨 SVG Assets
+## Drawings (SVG)
 
-### Background Graphic (`background.svg`)
+### Background Graphic
 
-<img src="/assets/background.svg" alt="Background SVG" />
+<img
+  src="/assets/background.svg"
+  alt="Background graphic"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
 
----
+```text
+/assets/background.svg
+```
 
-### Custom Cursor Icon (`cursor.svg`)
+### Custom Cursor
 
-<img src="/assets/cursor.svg" alt="Custom Cursor SVG" />
+<img
+  src="/assets/cursor.svg"
+  alt="Custom cursor"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
 
----
+```text
+/assets/cursor.svg
+```
 
-### Dark Theme Illustration (`dark.svg`)
+### Dark Theme Picture
 
-<img src="/assets/dark.svg" alt="Dark Theme SVG" />
+<img
+  src="/assets/dark.svg"
+  alt="Dark theme picture"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
 
----
+```text
+/assets/dark.svg
+```
 
-### Floating Accent Graphic (`float.svg`)
+### Floating Accent
 
-<img src="/assets/float.svg" alt="Floating SVG" />
+<img
+  src="/assets/float.svg"
+  alt="Floating accent"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
 
----
+```text
+/assets/float.svg
+```
 
-### Light Theme Illustration (`light.svg`)
+### Light Theme Picture
 
-<img src="/assets/light.svg" alt="Light Theme SVG" />
+<img
+  src="/assets/light.svg"
+  alt="Light theme picture"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
 
----
+```text
+/assets/light.svg
+```
 
-### Loading Spinner (`loader.svg`)
+### Loading Spinner
 
-<!-- <img src="/assets/loader.svg" alt="Loader SVG" /> -->
+This one doesn't show as a picture. Open the file and paste its code into the page instead.
 
-See file in static/assets folder
+```text
+/assets/loader.svg
+```
 
----
+### Pointer
 
-### Pointer Indicator (`pointer.svg`)
+<img
+  src="/assets/pointer.svg"
+  alt="Pointer"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
+/>
 
-<img src="/assets/pointer.svg" alt="Pointer SVG" />
+```text
+/assets/pointer.svg
+```
 
----
+## Icons
 
-## 🖼️ Images & Icons
-
-### Application Favicon (`faviconV2.png`)
+### Site Icon (Favicon)
 
 <img
   src="/assets/faviconV2.png"
-  alt="Favicon"
-  style={{ width: "64px", height: "64px" }}
+  alt="Site icon (favicon)"
+  loading="lazy"
+  style={{ maxWidth: "100%", maxHeight: "240px", borderRadius: "8px" }}
 />
 
----
+```text
+/assets/faviconV2.png
+```
+
+## Using One on a Page
+
+```jsx
+<img src="/assets/cat.webp" alt="Cat animation" />
+```
+
+Leave out `static`: everything in that folder is served from the top of the site.

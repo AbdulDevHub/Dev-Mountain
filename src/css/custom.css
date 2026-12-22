@@ -131,3 +131,13 @@ h3 {
 .theme-doc-card-title.text--truncate {
   white-space: normal;
 }
+
+/* Infima underlines links inside note boxes; links here are never underlined, so use weight instead */
+.alert {
+  --ifm-link-decoration: none;
+  --ifm-link-hover-decoration: none;
+}
+.alert a {
+  font-weight: 700;
+  text-decoration: none;
+}

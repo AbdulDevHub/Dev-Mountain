@@ -6,89 +6,150 @@ description: A beginner's guide to stocks, ETFs and the S&P 500, what makes an i
 tags: [finance, investing, halal, islamic-finance, beginners]
 ---
 
-A plain-language starting point for growing money through investing while staying within Islamic rules. These are learning notes, **not financial or religious advice**. Where scholars disagree, it says so; ask a scholar you trust for rulings and check every fund's current details with its provider.
+import { Flow, Choose } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## 1. The Basics
+Investing means owning small pieces of real businesses and letting them grow for years. Halal investing is the same thing, with the businesses that break Islamic rules left out.
 
-| Term | What it is |
+:::note
+These are learning notes, **not financial or religious advice**. Where scholars disagree, it says so. Ask a scholar you trust for rulings, and check a fund's current details with its provider.
+:::
+
+<Flow
+  caption="The whole page in one line."
+  steps={[
+    { title: "Save first", note: "A few months of expenses in cash" },
+    { title: "Open an account", note: "Such as a TFSA" },
+    { title: "Buy a Halal fund", note: "The same amount on a schedule" },
+    { title: "Hold for years", note: "Don't panic when prices drop" },
+    { title: "Purify and pay Zakat", note: "Every year" },
+  ]}
+/>
+
+## If You Only Remember Six Things
+
+1. **Buy one broad Halal fund regularly and hold it for years.** Trying to get rich quickly usually loses money.
+2. **No interest (riba), earned or paid.** That rules out normal savings accounts, bonds and bond funds.
+3. **A normal S&P 500 fund is not Halal as it is.** It includes banks and alcohol makers.
+4. **Purify:** give the small non-Halal part of your dividends to charity. Some scholars include gains too.
+5. **The account isn't Halal or haram.** What you hold inside it is.
+6. **Avoid margin, options, short selling and day trading.**
+
+## 1. The Words You Need
+
+| Word | Plain meaning |
 | --- | --- |
-| **Stock (share)** | A small piece of ownership in one company. You earn if the price rises or the company pays **dividends** (a share of profit). |
-| **Index** | A list that tracks a group of companies, like the **S&P 500**: 500 of the largest US companies. |
-| **Index fund** | A fund that buys every company in an index, so you own a slice of all of them at once. |
-| **ETF** | Exchange-Traded Fund: a basket of investments that you buy and sell like a single stock. Many index funds are ETFs. |
-| **Expense ratio (MER)** | The yearly fee a fund charges, as a % of what you hold. Lower is better. |
-| **Sukuk** | Islamic bonds: you own part of a real asset and share its income, instead of lending money for interest. |
+| **Stock (share)** | A small piece of one company. You earn when its price rises, or when it pays you a share of its profit. |
+| **Dividend** | That share of profit, paid to you |
+| **Index** | A list of companies. The **S&P 500** lists 500 of the largest in the US. |
+| **Index fund** | One purchase that buys every company on a list |
+| **ETF** | A basket of investments you can buy and sell like one stock. Many index funds are ETFs. |
+| **Fee (MER or expense ratio)** | What the fund takes each year, as a percentage. Lower is better. |
+| **Sukuk** | The Islamic version of a bond: you own part of something real and share its income, instead of lending for interest |
 
-**How people actually make money investing:** buy a broad, diversified fund regularly (for example every payday), hold it for years, and let companies' growth compound. Trying to get rich quickly by timing the market usually loses money, and much short-term trading is also Islamically doubtful (see below).
+**Stock or fund?** One stock is one egg. A fund is a whole carton, so one broken egg doesn't ruin you.
 
-## 2. Why Normal Investing Can Be Non-Halal
+## 2. What Makes an Investment Not Halal
 
-- **Riba (interest)**: earning or paying interest is forbidden, so savings accounts, conventional bonds and bond funds are out. Companies that borrow or hold a lot of interest-earning cash are a problem too.
-- **Haram industries**: alcohol, pork, gambling, conventional banks and insurers, adult entertainment, and (in many screens) weapons and tobacco.
-- **Gharar and maysir (excessive uncertainty and gambling)**: options, futures, short selling and buying on **margin** (borrowed money) are widely considered impermissible.
-- **Day trading**: rapid speculation is considered doubtful or impermissible by many scholars. Long-term buying of real ownership is the safest approach.
+| Rule | What it leaves out |
+| --- | --- |
+| **Riba:** no earning or paying interest | Savings accounts, normal bonds, bond funds, and companies with a lot of debt or interest income |
+| **Haram business** | Alcohol, pork, gambling, conventional banks and insurance, adult entertainment. Many lists add weapons and tobacco. |
+| **Gharar and maysir:** no gambling or extreme uncertainty | Options, futures, short selling, and buying with borrowed money (**margin**). Widely considered not allowed. |
 
-A plain S&P 500 fund is **not** Halal as-is, because it holds banks, alcohol makers and heavily indebted companies.
+**Day trading** is considered doubtful or not allowed by many scholars. Owning real companies for the long term is the safest approach.
 
-## 3. How Stocks Get Screened
+## 3. How a Company Gets Checked
 
-A company must pass two kinds of checks.
+<Flow
+  caption="A company has to pass both checks."
+  steps={[
+    { title: "What does it do?", note: "Its main business must be allowed" },
+    { title: "How is its money?", note: "Not too much debt or interest" },
+    { title: "Halal to buy", note: "Then purify what you earn" },
+  ]}
+/>
 
-**Business screen:** its main business must be permissible.
+You don't have to do this yourself. A Halal fund or a screening app does it for you.
 
-**Financial screen (AAOIFI-style ratios)**, roughly:
+<details>
+<summary>The exact limits</summary>
+
+Roughly, following the AAOIFI standard:
 
 | Check | Common limit |
 | --- | --- |
-| Interest-bearing debt ÷ market value | Under 30% |
-| Interest-bearing cash and securities ÷ market value | Under 30% |
-| Income from non-permissible sources ÷ total revenue | Under 5% |
+| Debt with interest ÷ what the company is worth on the market | Under 30% |
+| Cash and investments that earn interest ÷ what the company is worth on the market | Under 30% |
+| Income that isn't allowed ÷ all income | Under 5% |
 
-:::note Scholarly and provider differences
-Index providers set these limits differently. S&P's Shariah indices use a 33% limit on a 36-month average market value; MSCI and FTSE measure against total assets with a one-third ceiling. A stock can be Halal under one standard and not another.
-:::
+**Not everyone uses the same limits.** S&P's Shariah indices use 33% of a 36-month average market value. MSCI and FTSE compare against total assets, with a limit of one third. So a stock can be Halal on one list and not on another.
+
+</details>
 
 ## 4. Purification
 
-Even a compliant company may earn a small slice (under 5%) of its income from impermissible sources. **Purification** means giving that share of your dividends (and, in some views, gains) to charity, without counting it as your own Sadaqah. Screening apps calculate the amount for you. Halal ETFs often state a yearly purification percentage.
+Even a company that passes may earn a little (under 5%) from something not allowed, such as interest on its cash. **Purification** means giving that part of your dividends to charity. Some scholars include gains too.
 
-## 5. Halal Options
+It doesn't count as your own Sadaqah. Screening apps work out the amount, and Halal funds often publish a yearly percentage.
 
-### ETFs (US-listed; buy through a Canadian broker in USD)
+## 5. Halal Options in Canada
 
-| Ticker | What it holds | Expense ratio |
+<Choose
+  caption="Start with how much you want to do yourself."
+  rows={[
+    { when: "I want it done for me", pick: "Wealthsimple Halal portfolio", why: "It picks and manages the investments" },
+    { when: "I'm happy to buy a fund myself", pick: "A Halal ETF", why: "Through a Canadian broker, in US dollars" },
+    { when: "I want to choose single companies", pick: "Check each one in Zoya or Musaffa first" },
+  ]}
+/>
+
+### Halal ETFs (Listed in the US)
+
+| Ticker | What it holds | Yearly fee |
 | --- | --- | --- |
-| **SPUS** | S&P 500 companies that pass Shariah screens | ~0.45% |
-| **HLAL** | US stocks from the FTSE Shariah index (Wahed) | ~0.50% |
-| **UMMA** | Global Islamic stocks, actively managed (Wahed) | ~0.65% |
-| **SPSK** | Global sukuk (Islamic bonds) | ~0.50% |
+| **SPUS** | S&P 500 companies that pass the checks | ~0.45% |
+| **HLAL** | US companies from the FTSE Shariah index (Wahed) | ~0.50% |
+| **UMMA** | Islamic stocks from around the world, chosen by managers (Wahed) | ~0.65% |
+| **SPSK** | Sukuk from around the world | ~0.50% |
 
-Approximate fees from [fund listings](https://etf.pionline.com/fund/SPUS) in late 2026. They change, so check each fund's own page before buying.
+Fees are approximate, from [fund listings](https://etf.pionline.com/fund/SPUS) in late 2026. Check the fund's own page before buying.
 
-### Canadian Platforms
+### Platforms and Apps
 
-- **[Wealthsimple Halal portfolio](https://help.wealthsimple.com/hc/en-ca/articles/360056584334)**: hands-off robo-advisor portfolio, available in a TFSA, RRSP or FHSA.
-- **[Manzil](https://manzil.ca)**: Canadian Islamic finance company, best known for Halal home financing, that also offers Halal investing (Manzil Invest). Check its current offering and fees.
+- **[Wealthsimple Halal portfolio](https://help.wealthsimple.com/hc/en-ca/articles/360056584334):** managed for you. Works in a TFSA, RRSP or FHSA.
+- **[Manzil](https://manzil.ca):** a Canadian Islamic finance company, best known for Halal home financing. It also offers investing (Manzil Invest). Check its current offering and fees.
+- **[Zoya](https://zoya.finance)** and **[Musaffa](https://musaffa.com):** look up whether a stock or ETF is Halal, and work out purification. Both have a limited free version.
 
-### Screening Apps
+## 6. Which Account?
 
-- **[Zoya](https://zoya.finance)** and **[Musaffa](https://musaffa.com)**: look up whether a stock or ETF is compliant and calculate purification. Both have limited free tiers; paid plans unlock more.
+An account is like a box. The box decides the tax. What you put inside decides whether it's Halal.
 
-## 6. Accounts and Zakat in Canada
+| Account | What it's good for |
+| --- | --- |
+| **TFSA** | Growth and withdrawals are tax-free. A good first account for long-term investing. |
+| **RRSP** | Less tax now, and you pay when you take it out in retirement |
+| **FHSA** | Tax-free saving for a first home |
 
-- **TFSA**: growth and withdrawals are tax-free. A good first account for long-term Halal ETFs.
-- **RRSP**: tax deduction now, taxed when withdrawn in retirement.
-- **FHSA**: tax-free saving toward a first home.
+## 7. Zakat on Investments
 
-These are just tax wrappers; what makes them Halal or not is what you hold inside them.
+Zakat is generally due on long-term investments once you meet the **nisab** (the minimum amount of wealth) for a lunar year. Scholars differ on the method:
 
-**Zakat on investments** is generally due on long-term holdings once you meet the nisab for a lunar year, but the method differs between scholars: some pay 2.5% of the full market value, others only on the company's zakatable assets per share. Ask a scholar which applies to you.
+- Some pay 2.5% of the full market value.
+- Others pay only on each share's part of what the company owns that Zakat applies to.
 
-## 7. A Simple Starting Plan
+Ask a scholar which applies to you.
 
-1. Keep an emergency fund (a few months of expenses) in cash first.
-2. Open a TFSA with a broker or robo-advisor that offers Halal options.
-3. Pick one broad Halal ETF or the Halal robo portfolio.
-4. Invest a fixed amount on a schedule and don't panic-sell when prices drop.
-5. Purify dividends and pay Zakat each year.
-6. Avoid margin, options, short selling and day trading.
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "Why isn't a normal S&P 500 fund Halal?", answer: "It includes banks, alcohol makers and companies with a lot of debt." },
+    { ask: "What is the difference between a stock and an ETF?", answer: "A stock is a piece of one company. An ETF is a basket of many investments that you buy as one." },
+    { ask: "What is purification?", answer: "Giving the small non-Halal part of your dividends to charity (some scholars include gains). It doesn't count as your own Sadaqah." },
+    { ask: "Is a TFSA Halal?", answer: "The account is just a box. It depends on what you hold inside it." },
+    { ask: "What should you have before you start investing?", answer: "An emergency fund: a few months of expenses in cash." },
+  ]}
+/>

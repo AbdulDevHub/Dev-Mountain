@@ -22,13 +22,14 @@
 - **2026-11-21 polish day (resume here).** Committed, built (`yarn build` passes) and pushed on 2026-12-22. Abdul audits the pages next.
   - To finish: audit the pages with Abdul, one at a time.
   - Live 404s on direct links (since the 2026-11-17 rebrand) fixed 2026-12-22: `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. All 364 sitemap URLs return 200.
+  - Not re-checked: salaries on SWE Roles, and ad network minimums on Web Monetization (from blogs, Dec 2026).
   - Unverified items worth a look: Halal Investing fund fees and Manzil's current offering; AI Factory page figures (as stated in the video); the Blind 75 link on the Big-O page.
   - Issue #20 is closed. Issue #33 ("Extract Data From Youtube Vids") is open and not planned yet.
 
 ## Next steps (need Abdul first)
 
 - [x] **j. Personal info**: pages cleaned 2026-12-22 with placeholders; About Me left as is. Abdul decided not to rewrite git history (no password or key was found in it).
-- [ ] **c. Readability review**: one valley at a time, following the writing style rule in `AGENTS.md` (plain words, visuals first, fold-outs for details). **AI and Computer Science valleys done 2026-12-22**, committed locally, waiting for Abdul's read-through. **Interactive pieces added to both valleys** (2026-12-22): a quick check on every page, step players (sorting, binary search, two pointers, sliding window, call stack), and a regex tester, Big-O slider and model-fit checker. Next: Life & Career, Code, Tools, with a quick check on each page. RAG & MCP is now two pages (old URL redirects through `vercel.json`; test it after the push). Database scaling and indexing moved from System Design Fundamentals to the new `system-design/scaling-databases`. Adding pages or reordering `sidebars-resources.ts` needs a dev server restart to show.
+- [ ] **c. Readability review**: one valley at a time, following the writing style rule in `AGENTS.md` (plain words, visuals first, fold-outs for details). **AI and Computer Science valleys done 2026-12-22**, committed locally, waiting for Abdul's read-through. **Interactive pieces added to both valleys** (2026-12-22): a quick check on every page, step players (sorting, binary search, two pointers, sliding window, call stack), and a regex tester, Big-O slider and model-fit checker. **Life & Career done 2026-12-22** (no quick check on the two look-up pages: Dev Resources & Tools, Asset Filenames). Next: Code, Tools, with a quick check on each page that teaches something. RAG & MCP is now two pages (old URL redirects through `vercel.json`; test it after the push). Database scaling and indexing moved from System Design Fundamentals to the new `system-design/scaling-databases`. Adding pages or reordering `sidebars-resources.ts` needs a dev server restart to show.
 - [x] **d. Valleys**: done locally 2026-12-22 (not built or pushed yet). Five valleys in the sidebar, navbar menu, homepage and `resources/index.md`; no folders or URLs moved. Next: review pages one valley at a time (item c).
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).
 - [x] **g. Learn Vim page**: [issue #14](https://github.com/AbdulDevHub/Dev-Mountain/issues/14). Done 2026-11-21: `resources/terminal-shell/vim.md` (5 videos in watch order + cheatsheet).
@@ -36,7 +37,6 @@
 
 ## Reminders
 
-- `static/assets/loading-player.gif` is not used by any page yet.
 - **Google Search Console**: verification tag added to `headTags` in `docusaurus.config.ts` (2026-12-22). Abdul still needs to click Verify and submit `sitemap.xml` under Sitemaps.
 
 ## Session log
