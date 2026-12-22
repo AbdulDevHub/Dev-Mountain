@@ -30,6 +30,14 @@ const config: Config = {
 
   headTags: [
     {
+      // Google Search Console ownership check: keep it, or the site loses verification.
+      tagName: "meta",
+      attributes: {
+        name: "google-site-verification",
+        content: "PbpFIeUc3HJ4rc6BuDxcwuYPf5G3Edn3kwVq9HHLPC4",
+      },
+    },
+    {
       tagName: "link",
       attributes: { rel: "preconnect", href: "https://fonts.googleapis.com" },
     },

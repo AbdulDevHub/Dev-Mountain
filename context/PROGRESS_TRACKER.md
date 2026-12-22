@@ -37,7 +37,7 @@
 ## Reminders
 
 - `static/assets/loading-player.gif` is not used by any page yet.
-- **Submit to Google Search Console**: add the property for https://dev-mountain.vercel.app (DNS or HTML-tag verification), then submit https://dev-mountain.vercel.app/sitemap.xml once the rebrand deploy is live. Needs Abdul's Google login.
+- **Google Search Console**: verification tag added to `headTags` in `docusaurus.config.ts` (2026-12-22). Abdul still needs to click Verify and submit `sitemap.xml` under Sitemaps.
 
 ## Session log
 
