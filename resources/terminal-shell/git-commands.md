@@ -335,7 +335,7 @@ git commit --amend -m "♻️ refactor: refactor label management script for cla
 
 ```
 [main fec9be9] ♻️ refactor: refactor label management script for clarity
- Author: Abdul Hadi Khan <ahkn63@gmail.com>
+ Author: Abdul Hadi Khan <you@example.com>
  Date: Thu Jun 25 20:19:00 2026 -0400
  1 file changed, 17 insertions(+), 4 deletions(-)
 ```

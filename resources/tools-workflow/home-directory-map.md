@@ -2,12 +2,12 @@
 id: home-directory-map
 title: What's in My Home Directory
 sidebar_label: Home Directory Map
-description: A reference for every folder and file living directly in C:\Users\kokok, so I remember what installed it and why it's there.
+description: A reference for every folder and file living directly in C:\Users\your-username, so I remember what installed it and why it's there.
 tags: [windows, powershell, environment, configuration, directory-structure]
 ---
 
 This page exists so that the next time I open PowerShell, run `ls` in
-`C:\Users\kokok`, and think *"wait, what is `.cagent` again?"* — I don't have
+`C:\Users\your-username`, and think *"wait, what is `.cagent` again?"* — I don't have
 to re-discover it from scratch. Every top-level folder and file gets AI
 tooling (config, cache, or state) folders dropped into `%USERPROFILE%` on
 Windows without asking, so this list will keep growing. Treat this as a

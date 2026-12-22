@@ -95,7 +95,7 @@ which group it belongs to) in the first place. `chmod` alone never changes
 ownership.
 
 ```bash
-chown kokok:kokok file.txt   # set owner and group
+chown your-username:your-username file.txt   # set owner and group
 chmod 644 file.txt            # then set permissions
 ```
 

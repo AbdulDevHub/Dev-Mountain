@@ -37,6 +37,7 @@ Verify-full: yarn build
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
 - Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference).
 - `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
+- Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).
 
 ## More
 

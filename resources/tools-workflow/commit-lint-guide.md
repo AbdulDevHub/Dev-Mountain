@@ -132,7 +132,7 @@ Once `.czrc` exists in the home directory, `git cz` works in any repo on the mac
 Verified working example run:
 
 ```
-PS C:\Users\kokok\Downloads\cz-emoji-demo> git cz
+PS C:\Users\your-username\Downloads\cz-emoji-demo> git cz
 cz-cli@4.3.2, cz-git@1.13.1
 
 ? Select the type of change that you're committing: ci:       Changes to our CI configuration files and scripts

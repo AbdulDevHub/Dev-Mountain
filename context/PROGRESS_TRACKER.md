@@ -26,7 +26,7 @@
 
 ## Next steps (need Abdul first)
 
-- [ ] **j. Personal info (do first, added 2026-12-21)**: replace the `User` value in the SSH Config section of `resources/tools-workflow/vscode-setup.md` with a placeholder such as `your-username`, and check the other pages for personal IDs. It is already in pushed commits, so ask Abdul whether to rewrite this repo's history too (Archive Mountain was cleaned this way on 2026-12-21).
+- [ ] **j. Personal info**: pages cleaned 2026-12-22 (school login and server, Gmail, Windows username replaced with placeholders; About Me left as is). Still open: the old values remain in pushed commits, so ask Abdul whether to rewrite history.
 - [ ] **c. Readability review**: go through each page and flag ones that are hard to follow; agent fixes the flagged ones.
 - [ ] **d. Valleys**: decide what a "Valley" is (likely navbar groups of categories) before restructuring folders/navbar. Abdul wants valleys to separate non-dev topics (e.g. the new Halal Investing page, which has `slug: /halal-investing` so its URL survives a move).
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).

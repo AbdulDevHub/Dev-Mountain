@@ -398,7 +398,7 @@ Custom overrides in `keybindings.json`:
 
 ```text
 user.name=Abdul Khan
-user.email=ahkn63@gmail.com
+user.email=you@example.com
 filter.lfs.required=true
 filter.lfs.clean=git-lfs clean -- %f
 filter.lfs.smudge=git-lfs smudge -- %f
@@ -411,9 +411,9 @@ init.defaultbranch=main
 ## SSH Config
 
 ```text
-Host cs.utm.utoronto.ca
-  HostName cs.utm.utoronto.ca
-  User khanab72
+Host server.example.edu
+  HostName server.example.edu
+  User your-username
 ```
 
 ---
@@ -513,7 +513,7 @@ Scopes: gist, read:org, repo, workflow
     "editor.defaultFormatter": "vscode.json-language-features"
   },
   "yaml.schemas": {
-    "file:///c%3A/Users/kokok/.vscode/extensions/atlassian.atlascode-3.0.10/resources/schemas/pipelines-schema.json": "bitbucket-pipelines.yml"
+    "file:///c%3A/Users/your-username/.vscode/extensions/atlassian.atlascode-3.0.10/resources/schemas/pipelines-schema.json": "bitbucket-pipelines.yml"
   },
   "code-runner.runInTerminal": true,
   "workbench.colorCustomizations": {
@@ -566,12 +566,12 @@ Scopes: gist, read:org, repo, workflow
   "terminal.integrated.suggest.enabled": true,
   "chat.instructionsFilesLocations": {
     ".github/instructions": true,
-    "C:\\Users\\kokok\\AppData\\Local\\Temp\\postman-collections-post-response.instructions.md": true,
-    "C:\\Users\\kokok\\AppData\\Local\\Temp\\postman-collections-pre-request.instructions.md": true,
-    "C:\\Users\\kokok\\AppData\\Local\\Temp\\postman-folder-post-response.instructions.md": true,
-    "C:\\Users\\kokok\\AppData\\Local\\Temp\\postman-folder-pre-request.instructions.md": true,
-    "C:\\Users\\kokok\\AppData\\Local\\Temp\\postman-http-request-post-response.instructions.md": true,
-    "C:\\Users\\kokok\\AppData\\Local\\Temp\\postman-http-request-pre-request.instructions.md": true
+    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-collections-post-response.instructions.md": true,
+    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-collections-pre-request.instructions.md": true,
+    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-folder-post-response.instructions.md": true,
+    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-folder-pre-request.instructions.md": true,
+    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-http-request-post-response.instructions.md": true,
+    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-http-request-pre-request.instructions.md": true
   },
   "workbench.secondarySideBar.defaultVisibility": "hidden"
 }

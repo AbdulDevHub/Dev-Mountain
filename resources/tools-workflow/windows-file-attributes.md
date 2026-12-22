@@ -105,7 +105,7 @@ granular system:
 Get-Acl .\myfile.txt | Format-List
 
 # View/modify via the classic command-line tool
-icacls .\myfolder /grant "kokok:(OI)(CI)F"   # grant full control, inherited
+icacls .\myfolder /grant "your-username:(OI)(CI)F"   # grant full control, inherited
 icacls .\myfolder /remove "Users"             # remove an entry
 ```
 
