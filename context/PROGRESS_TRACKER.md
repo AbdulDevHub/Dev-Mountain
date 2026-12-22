@@ -19,8 +19,8 @@
 
 ## In progress
 
-- **2026-11-21 polish day (resume here).** All of it was committed locally on 2026-12-22, **not yet pushed and not yet built**; Abdul audits the pages next. Last `yarn build` passed after the Issue #20 comment pages; untested since: the WSLg section, the 9 body-list pages (`nextjs`, `redux`, `react-native`, `firebase`, `big-o-coding-interviews`, `data-structures`, `sorting-algorithms`, `jenkins`, `swift`), their sidebar entries and the review fixes.
-  - To finish: audit the pages with Abdul, stop the dev server, run `yarn build` once (fix any broken links it throws), then push after his OK.
+- **2026-11-21 polish day (resume here).** Committed, built (`yarn build` passes) and pushed on 2026-12-22. Abdul audits the pages next.
+  - To finish: audit the pages with Abdul, one at a time.
   - Unverified items worth a look: Halal Investing fund fees and Manzil's current offering; AI Factory page figures (as stated in the video); the Blind 75 link on the Big-O page.
   - Issue #20 is closed. Issue #33 ("Extract Data From Youtube Vids") is open and not planned yet.
 
