@@ -43,10 +43,20 @@ Here is a curated list of platforms, tools, and reading for software development
 ### 🍎 Platform-Specific Development
 
 - [Apple Developer Documentation](https://developer.apple.com/)
+- [Unreal Engine Learning](https://dev.epicgames.com/community/unreal-engine/learning?sort_by=views_count) – Epic's tutorials and courses for Unreal Engine, sorted by most viewed
+- [Build Extensions With AI](https://developer.chrome.com/docs/extensions/ai/build-with-ai) – Chrome's guide to agent skills and the DevTools MCP for building and testing extensions
 
 ### 🔐 DevOps & Tooling
 
 - [Doppler](https://www.doppler.com/) – secrets/env manager
+- [Trendshift](https://trendshift.io/) – live ranking of trending GitHub repos
+- [REA: Reverse Engineer Anything](https://rea.tools/#what-is-re) – free, open-source toolkit that lets coding agents inspect how apps, games and sites work
+- [Wispr Flow](https://wisprflow.ai/) – voice dictation into any app on Mac, Windows, iOS and Android. [Pricing](https://wisprflow.ai/pricing): free tier with weekly word limits, Pro from $12/mo billed yearly
+
+### 🎬 Video From Code
+
+- [Remotion](https://www.remotion.dev/) – make videos with React; free for individuals and teams of up to 3
+- [HyperFrames](https://hyperframes.heygen.com/) – HeyGen's open-source framework for AI agents to make videos
 
 ### ✏️ Diagramming & Visualization
 
@@ -62,3 +72,4 @@ Here is a curated list of platforms, tools, and reading for software development
 ### 💼 Career & Jobs
 
 - [Hidden Jobs](https://hiddenjobs.dev/)
+- [Jobright](https://jobright.ai/) – AI job-search copilot: job matching, autofill and resume tailoring

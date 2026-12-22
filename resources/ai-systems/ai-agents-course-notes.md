@@ -6,7 +6,7 @@ description: Consolidated notes from the "Building Practical AI Agents" / OpenCl
 tags: [ai-agents, llm, openclaw, notes]
 ---
 
-Consolidated reference notes from *AI Agents For Beginners — OpenClaw Case Study* (Mumshad Mannambeth, freeCodeCamp / KodeKloud). Merged from three separate summary passes into a single non-redundant page.
+Consolidated reference notes from [*AI Agents For Beginners — OpenClaw Case Study*](https://www.youtube.com/watch?v=AZDSpS5v57w) (Mumshad Mannambeth, freeCodeCamp / KodeKloud). Merged from three separate summary passes into a single non-redundant page.
 
 ## 1. LLM Fundamentals
 

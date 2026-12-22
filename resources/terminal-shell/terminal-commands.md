@@ -148,6 +148,30 @@ Rename-Item -NewName { "Bob - $($_.Name)" }
 
 Prepend `"Bob - "` to every JPEG/PNG filename in the current directory.
 
+### Batch Rename Files in All Subfolders
+
+```powershell
+Get-ChildItem -Recurse -File -Include *.jpeg, *.png, *.webp | ForEach-Object {
+    Rename-Item -LiteralPath $_.FullName -NewName "Part Extra - $($_.Name)"
+}
+```
+
+Same idea, but recursive. `-Include` only works with `-Recurse` (or a wildcard path), and `-LiteralPath` stops names with `[` or `]` from being read as wildcards.
+
+### Zip a Project to Share With an AI
+
+Copies the project into a temporary folder without the bulky or useless parts (dependencies, build output, git history, secrets), then zips it so you can upload it to Claude or another chat AI.
+
+```powershell
+$exclude = 'node_modules', '.git', 'dist', 'build', '.next', '.docusaurus', '.venv', '__pycache__', 'coverage'
+$out = "$env:TEMP\project-for-ai"
+Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+robocopy . $out /E /XD $exclude /XF .env .env.* *.pem *.key *.zip *.log *.lock package-lock.json /NFL /NDL /NJH /NJS
+Compress-Archive -Path "$out\*" -DestinationPath .\project-for-ai.zip -Force
+```
+
+Edit `$exclude` and the `/XF` file patterns to fit the project. `robocopy` skips excluded folders at any depth, which `Copy-Item -Exclude` does not. `/XF` skips `.env` files, keys and old zips; still check the zip for secrets before uploading it.
+
 ### List All Files and Empty Directories
 
 ```powershell

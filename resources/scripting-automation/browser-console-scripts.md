@@ -345,6 +345,24 @@ Click any element on the page and get its computed font family, size, weight, te
 
 ---
 
+### 13. Move Local Storage to Another Site or Extension
+
+`localStorage` belongs to one origin, so a renamed site or a reinstalled extension (which gets a new extension ID) starts empty. This copies every key from the old one into the new one.
+
+**Step 1: copy from the old page.** Open DevTools on the old site or extension page, run this, and it puts a ready-made script on your clipboard:
+
+```javascript
+copy(`const data = ${JSON.stringify(localStorage)}; Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, v)); console.log('Successfully injected ' + Object.keys(data).length + ' items.');`);
+```
+
+**Step 2: paste into the new page.** Open DevTools on the new site or extension page, press `Ctrl+V` (`Cmd+V` on Mac) and then `Enter`. Reload the page to see the restored data.
+
+:::note
+For an extension, open its own page (popup, options or a tab like `chrome-extension://<id>/index.html`), not a normal website, so the console runs on the extension's origin. Data saved with `chrome.storage` instead of `localStorage` is not copied.
+:::
+
+---
+
 ## Limitations
 
 **Same-Origin Policy:** The console runs with the permissions of the current page. You can't fetch data from a different domain unless that domain explicitly allows it via CORS headers.

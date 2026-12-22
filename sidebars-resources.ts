@@ -49,6 +49,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "programming-languages/python-quick-reference" },
         { type: "doc", id: "programming-languages/java-quick-reference" },
         { type: "doc", id: "programming-languages/c-pointers" },
+        { type: "doc", id: "programming-languages/swift" },
         { type: "doc", id: "programming-languages/sql" },
         { type: "doc", id: "programming-languages/uv-python" },
       ],
@@ -63,6 +64,10 @@ const sidebars: SidebarsConfig = {
       collapsed: true,
       items: [
         { type: "doc", id: "frameworks-libraries/react" },
+        { type: "doc", id: "frameworks-libraries/nextjs" },
+        { type: "doc", id: "frameworks-libraries/redux" },
+        { type: "doc", id: "frameworks-libraries/react-native" },
+        { type: "doc", id: "frameworks-libraries/firebase" },
         { type: "doc", id: "frameworks-libraries/nestjs" },
         { type: "doc", id: "frameworks-libraries/electronjs" },
         { type: "doc", id: "frameworks-libraries/threejs" },
@@ -87,6 +92,10 @@ const sidebars: SidebarsConfig = {
       collapsed: true,
       items: [
         { type: "doc", id: "cs-concepts/recursion-fundamentals" },
+        { type: "doc", id: "cs-concepts/big-o-coding-interviews" },
+        { type: "doc", id: "cs-concepts/data-structures" },
+        { type: "doc", id: "cs-concepts/sorting-algorithms" },
+        { type: "doc", id: "cs-concepts/two-pointers-sliding-window" },
         { type: "doc", id: "cs-concepts/uml-diagrams" },
         { type: "doc", id: "cs-concepts/regex-cheatsheet" },
         { type: "doc", id: "cs-concepts/design-patterns" },
@@ -125,6 +134,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "terminal-shell/windows-cmd-commands" },
         { type: "doc", id: "terminal-shell/terminal-commands" },
         { type: "doc", id: "terminal-shell/terminal-themes" },
+        { type: "doc", id: "terminal-shell/vim" },
         { type: "doc", id: "terminal-shell/git-commands" },
       ],
     },
@@ -158,6 +168,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "tools-workflow/github-label-setup" },
         { type: "doc", id: "tools-workflow/wsl-dev-setup" },
         { type: "doc", id: "tools-workflow/git-cheatsheet" },
+        { type: "doc", id: "tools-workflow/github-agents-tab" },
         { type: "doc", id: "tools-workflow/tooling-config-cheatsheet" },
         { type: "doc", id: "tools-workflow/home-directory-map" },
         { type: "doc", id: "tools-workflow/chmod-and-file-mode-basics" },
@@ -190,6 +201,7 @@ const sidebars: SidebarsConfig = {
       items: [
         { type: "doc", id: "infrastructure-devops/nginx" },
         { type: "doc", id: "infrastructure-devops/aws" },
+        { type: "doc", id: "infrastructure-devops/jenkins" },
       ],
     },
 
@@ -208,6 +220,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "ai-systems/copying-network-requests-for-ai" },
         { type: "doc", id: "ai-systems/prompt-engineering-fundamentals" },
         { type: "doc", id: "ai-systems/ai-agents-for-beginners-openclaw" },
+        { type: "doc", id: "ai-systems/ai-factory-infrastructure" },
       ],
     },
 
@@ -238,6 +251,7 @@ const sidebars: SidebarsConfig = {
       items: [
         { type: "doc", id: "security-privacy/learn-cybersecurity" },
         { type: "doc", id: "security-privacy/ubol-custom-filters" },
+        { type: "doc", id: "security-privacy/android-private-dns" },
         { type: "doc", id: "security-privacy/network-chuck-hacking-guide" },
       ],
     },
@@ -270,6 +284,7 @@ const sidebars: SidebarsConfig = {
           id: "references-knowledge/swe-roles-and-specializations",
         },
         { type: "doc", id: "references-knowledge/web-monetization" },
+        { type: "doc", id: "references-knowledge/halal-investing" },
       ],
     },
   ],

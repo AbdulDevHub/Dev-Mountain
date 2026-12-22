@@ -436,6 +436,18 @@ Scopes: gist, read:org, repo, workflow
 
 ---
 
+## Everyday Tips
+
+| Command or action | What it does |
+| --- | --- |
+| `explorer .` | Opens the current folder in Windows File Explorer |
+| `code .` | Opens the current folder in VS Code |
+| `Ctrl+Shift+P` → **Simple Browser: Show** | Opens a web page (like `http://localhost:3000`) in a VS Code tab next to your code |
+| `Ctrl+Shift+P` → **Terminal: Create New Terminal in Editor Area** | Opens a terminal as a full editor tab instead of the bottom panel, which is roomier for an AI agent like Claude Code |
+| Drag a file from the Explorer into the terminal | Pastes the file's full path, so you can hand files to a CLI or agent without typing paths |
+
+---
+
 ## Full settings.json
 
 <details>

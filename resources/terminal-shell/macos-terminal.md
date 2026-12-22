@@ -130,6 +130,16 @@ shutdown -h now    # instantly shut down the Mac
 shutdown -r now    # instantly restart the Mac
 ```
 
+### Sleep After a Long Claude Code Task
+
+Run Claude Code headless (`-p` makes it exit when the task is done), then put the Mac to sleep. `&&` only sleeps if Claude finished without an error; use `;` to sleep either way.
+
+```bash
+claude -p "your prompt here" && pmset sleepnow
+```
+
+`pmset sleepnow` sleeps immediately. Don't confuse it with `pmset sleep <minutes>`, which sets the idle-sleep timer.
+
 ---
 
 ## Touch ID for sudo Authentication

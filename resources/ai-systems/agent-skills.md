@@ -33,6 +33,23 @@ See the [full skill list](https://github.com/AbdulDevHub/Agent-Skills-Factory#sk
 - [vercel-labs/skills](https://github.com/vercel-labs/skills): the `npx skills` CLI for installing skills into any agent.
 - [anthropics/skills](https://github.com/anthropics/skills): Anthropic's official example skills (documents, design, testing).
 
+## Skills Worth Knowing
+
+### Security
+
+- **Built-in `/security-review`** (Claude Code): a quick check of what you changed. Nothing to install. The same check also runs on pull requests as a [GitHub Action](https://github.com/anthropics/claude-code-security-review), but that needs a paid API key and is only safe on trusted PRs.
+- **[Cloudflare security-audit-skill](https://github.com/cloudflare/security-audit-skill)**: a deep, multi-agent audit of the whole repo with verified findings. It uses a lot of tokens, so keep it switched off and run it before launching something public.
+
+```bash
+npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit
+```
+
+They don't replace each other: one is a quick diff check, the other a full audit. Both work on any code, not only websites (C, CLIs, extensions, mobile, AI apps).
+
+### 3D and Blender
+
+- **[blender-skills](https://github.com/kevinbadi/blender-skills)**: Claude Code skills that drive Blender through the `blender-mcp` addon: photo-to-3D models (Meshy), turntables, camera moves and transparent ProRes video. Needs Blender 5, a Meshy API key and ffmpeg; copy the skills into `.claude/skills/`.
+
 ## Install basics
 
 ```bash

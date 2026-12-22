@@ -55,3 +55,19 @@ sudo apt install tmux
 ## 6. Terminal app
 
 - Use **Windows Terminal** (likely already installed) as the front door — it auto-detects WSL distros and gives you tabbed/split panes, which pairs naturally with tmux if you want persistent sessions.
+
+## 7. Linux GUI Apps (WSLg)
+
+WSL 2 can run Linux apps with windows, not just terminal tools. This is called **WSLg** and is built into Windows 11 (and Windows 10 build 19044+), so there is nothing extra to set up.
+
+- **Try it:** install an app inside WSL and launch it from the terminal. It opens in its own window and shows up in the Windows taskbar and Start menu.
+
+  ```bash
+  sudo apt install gedit x11-apps -y
+  gedit &        # Linux text editor in a normal window
+  xeyes          # tiny test app
+  ```
+
+- **Audio and GPU** work too, so Linux browsers, IDEs and GPU-accelerated apps run normally.
+- **Not working?** Run `wsl --update` in PowerShell, then `wsl --shutdown` and reopen your distro.
+- See Microsoft's [Run Linux GUI apps on WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps) guide.

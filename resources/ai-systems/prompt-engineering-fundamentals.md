@@ -371,6 +371,30 @@ data = response.content[0].input  # guaranteed to match your schema
 
 ---
 
+## Example: A Max-Effort Agent Prompt
+
+A prompt for an agentic coding tool (like Claude Code) that pushes for the highest quality by fanning work out to subagents, adding a strict reviewer, and looping until the reviewer is satisfied:
+
+```text
+I want you to build a first-person shooter at the level of the most recent Call of Duty games. It should be utterly perfect, visually beautiful, with every single thing done at AAA quality—from textures to physics to anything you could think of.
+
+Fan out sub-agents and have sub-agents tackle each one individually so that the game is utterly perfect. You should /loop on each item and have a separate sub-agent check it visually to ensure it looks triple A. That separate sub-agent should be a really harsh critic, and if it doesn't look triple A, it should keep going.
+
+Don't stop until each sub-agent is utterly wowed with the quality when compared with the actual Call of Duty game. It should literally compare them side by side blind and say which one looks better. Do this in ThreeJS. /loop until it's utterly perfect. Fan out sub-agents and ultracode.
+```
+
+What makes it work, and what to watch for:
+
+| Technique | In the prompt |
+| --- | --- |
+| **Split the work** | "Fan out sub-agents… tackle each one individually" |
+| **Separate builder and critic** | A different subagent reviews, so the builder is not grading its own work |
+| **A concrete bar** | A blind side-by-side comparison with a reference, not just "make it good" |
+| **A stop condition** | Loop until the critic is satisfied |
+| **Watch out** | It has no budget or time limit, so it can burn through usage. "Utterly perfect" never fully happens: add a maximum number of rounds. Copying a real game's look, name or assets is off-limits for most tools, so ask for an original game in the same genre. |
+
+---
+
 ## Quick Reference
 
 - **System prompt** → stable role/constraints, separate from variable task content

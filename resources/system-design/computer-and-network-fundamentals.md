@@ -2,6 +2,7 @@
 id: computer-and-network-fundamentals
 title: Computer & Network Fundamentals
 sidebar_label: Computer & Network Fundamentals
+description: Hardware, memory, IP addresses, ports, TCP vs. UDP, DNS and application protocols, plus the syllabus of a 12-hour networking course.
 tags: [system-design, interview-prep, networking]
 ---
 
@@ -67,3 +68,36 @@ DNS translates human-readable domain names (`example.com`) into IP addresses. Th
 | **RPC** | Lets a client call a function on a remote server as if it were local |
 
 > Where this connects to your other notes: HTTP is what REST APIs run on; AMQP/MQTT are the "message queue" idea (from *Message Queues and Rate Limiting*) implemented as actual wire protocols; WebSockets are the go-to when a message queue's async delivery isn't real-time *enough* and the client needs a live push channel instead.
+
+## Go Deeper: Computer Networking Fundamentals Course
+
+[Computer Networking Fundamentals Course](https://www.youtube.com/watch?v=fQbBPa0ADvs) (freeCodeCamp, taught by Shantam Sharma) is a 12-hour lecture that covers everything above in far more depth. Its syllabus:
+
+| Module | Topics |
+| --- | --- |
+| **1. IPv4 Addressing** | Logical vs. physical addresses, network and host IDs, Classes A–E, reserved ranges (`127.0.0.1` loopback), CIDR, VLSM, subnetting and supernetting, fast subnet math |
+| **2. Error Detection & Correction** | 1D and 2D parity, Internet checksum, CRC polynomial division, Hamming code |
+| **3. Flow Control** | Stop-and-Wait ARQ, sliding window protocols: Go-Back-N vs. Selective Repeat |
+| **4. Transport Layer** | UDP header and overhead, TCP 3-way handshake and 4-way teardown, sequence/ACK numbers, congestion control (Slow Start, Congestion Avoidance, Fast Retransmit, Fast Recovery) |
+| **5. Media Access Control** | Pure and Slotted ALOHA, CSMA/CD, CSMA/CA, reservation, polling, token passing, FDMA, TDMA, CDMA |
+| **6. Routing & Switching** | Circuit vs. packet switching, virtual circuits vs. datagrams, distance-vector (Bellman-Ford) and link-state (Dijkstra) routing, how `traceroute` uses TTL and ICMP |
+| **7. Application & Support Protocols** | DNS hierarchy (root, TLD, recursive vs. iterative lookup), DHCP, ARP, FTP, SMTP, HTTP/HTTPS, ICMP |
+| **8. OSI & TCP/IP Models** | What each of the 7 layers does, from bits and topologies up to the application layer |
+| **Bonus: Security Basics** | Encryption, authentication, protecting data in transit |
+
+### Common Port Numbers
+
+| Port | Protocol |
+| --- | --- |
+| 20 / 21 | FTP (data / control) |
+| 25 | SMTP |
+| 53 | DNS |
+| 80 / 443 | HTTP / HTTPS |
+| 110 | POP3 |
+| 143 | IMAP |
+
+### Textbooks the Course Uses
+
+- *Data Communications and Networking*, Behrouz A. Forouzan (main textbook)
+- *Computer Networks*, Andrew S. Tanenbaum
+- *Computer Networking: A Top-Down Approach*, Kurose & Ross

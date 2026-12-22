@@ -354,6 +354,11 @@ SECURITY.md
 .gitignore
 ```
 
+## GitHub Tips
+
+- **See who starred a repo**: add `/stargazers` to the repo URL, e.g. `https://github.com/AbdulDevHub/Dev-Mountain/stargazers`. `/watchers` and `/forks` work the same way.
+- **Agents tab**: run Copilot, Claude or Codex coding agents on a repo from GitHub itself. See [GitHub Agents Tab](./github-agents-tab.md).
+
 ## Further Reading
 
 - [Pro Git book (free)](https://git-scm.com/book/en/v2) — the canonical deep reference

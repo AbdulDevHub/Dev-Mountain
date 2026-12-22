@@ -110,6 +110,7 @@ Array.isArray(nums);          // true
 Array.from({ length: 5 }, (_, i) => i); // [0,1,2,3,4]
 Array.of(1, 2, 3);            // [1, 2, 3]
 nums.join(", ");               // "1, 2, 3, 4, 5"
+nums.concat([6, 7], 8);         // [1,2,3,4,5,6,7,8], new array (same as [...nums, 6, 7, 8])
 nums.reverse();                 // mutates, reverses in place
 nums.at(-1);                    // last element
 ```
