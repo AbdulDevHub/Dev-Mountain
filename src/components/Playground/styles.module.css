@@ -441,3 +441,24 @@
   margin: 0;
   padding-left: 20px;
 }
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  min-height: 190px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+}

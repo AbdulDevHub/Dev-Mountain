@@ -1,165 +1,135 @@
 ---
 title: macOS Terminal Commands
 sidebar_label: macOS Terminal
-description: Handy macOS-specific terminal commands for system utilities, clipboard, text-to-speech, Quick Look, local servers, and Touch ID sudo authentication.
+description: Terminal commands that only a Mac has, from the clipboard and staying awake to using Touch ID instead of your password.
 tags: [macos, terminal, cli, bash]
 ---
 
-Useful macOS-specific terminal commands that go beyond standard Unix/bash — things built into macOS or only available on Darwin-based systems.
+import { Choose } from "@site/src/components/Diagrams"
 
-:::tip Related
-For standard Unix commands that also work on macOS, see [Linux](./linux.md). For modern CLI productivity tools, see [Linux CLI Tools](./linux-terminal-tools.md).
-:::
+A page to look things up: commands you'll only find on a Mac. Most of the ones on the [Linux](./linux.md) page work here too.
 
----
+<Choose
+  rows={[
+    { when: "Open this folder in Finder", pick: "open ." },
+    { when: "Copy a result", pick: "command | pbcopy" },
+    { when: "Keep the Mac awake", pick: "caffeinate" },
+    { when: "Hear when a job is done", pick: "say \u0022Done\u0022" },
+    { when: "Peek at a file", pick: "qlmanage -p file.pdf" },
+    { when: "Find a saved Wi-Fi password", pick: "security find-generic-password" },
+    { when: "Use my fingerprint for sudo", pick: "Touch ID, at the bottom" },
+  ]}
+  caption="What do you want to do?"
+/>
 
-## Text-to-Speech
-
-### `say`
-
-Makes your Mac speak the entered text out loud using the built-in text-to-speech engine.
-
-```bash
-say "Hello, world"
-say "Build complete" && open .   # announce when a task finishes
-```
-
----
-
-## System Info & Utilities
-
-### Wi-Fi Password Retrieval
-
-Retrieves the saved password for a specific Wi-Fi network from the macOS Keychain.
+## Open Things
 
 ```bash
-security find-generic-password -wa "Wi-Fi Network Name"
+open .                              # this folder, in Finder
+open file.pdf                       # a file, in its usual app
+open -a "Visual Studio Code" .      # in the app you name
+open https://example.com            # in your browser
+qlmanage -p photo.png               # a quick peek, without opening an app
 ```
 
-### `pbcopy` & `pbpaste`
+## Copy and Paste
 
-Copy command output to your clipboard, or paste clipboard contents into a command.
+`pb` stands for **pasteboard**, the Mac's name for the clipboard.
 
 ```bash
-cat file.txt | pbcopy        # copy file contents to clipboard
-pwd | pbcopy                 # copy current path to clipboard
-pbpaste > file.txt           # paste clipboard into a file
+pwd | pbcopy              # copy where you are
+pbcopy < notes.txt        # copy a whole file
+pbpaste > notes.txt       # paste into a file (replaces what's there)
 ```
 
-### `caffeinate`
-
-Keeps your Mac awake and prevents it from sleeping until stopped (`Ctrl+C`). Useful when running long tasks.
+## Stay Awake, or Go to Sleep
 
 ```bash
-caffeinate                   # keep awake indefinitely
-caffeinate -t 3600           # keep awake for 1 hour (3600 seconds)
-caffeinate -i make build     # keep awake while a command runs
+caffeinate                # awake until you press Ctrl+C
+caffeinate -t 3600        # awake for an hour (in seconds)
+caffeinate -i make build  # awake until this command finishes
+pmset sleepnow            # sleep now
 ```
 
-### `uptime`
-
-Displays how long your Mac has been running without a reboot.
+Shutting down needs your password. It doesn't ask you to save, so save first:
 
 ```bash
-uptime
+sudo shutdown -h now
 ```
 
-### `qlmanage`
+Use `-r` instead of `-h` to restart.
 
-Opens a Quick Look preview of a file directly from the terminal, without opening the full application.
-
-```bash
-qlmanage -p file.pdf
-qlmanage -p image.png
-```
-
-### `diff`
-
-Compares two files line by line and highlights differences.
-
-```bash
-diff file1.txt file2.txt
-```
-
-### `leave`
-
-Sets a terminal alarm for a specified time. When the time arrives, the terminal reminds you to leave.
-
-```bash
-leave 1430        # set reminder for 2:30 PM
-leave +30         # set reminder 30 minutes from now
-```
-
-### `history`
-
-Displays a list of all previously executed terminal commands.
-
-```bash
-history
-history | grep ssh     # search history for ssh commands
-history | tail -20     # last 20 commands
-```
-
-### `open`
-
-Opens a file or application using its default system viewer, from the terminal.
-
-```bash
-open .                    # open current directory in Finder
-open file.pdf             # open PDF in Preview
-open -a "Visual Studio Code" .   # open directory in a specific app
-open https://example.com  # open URL in default browser
-```
-
----
-
-## Local Server & Power
-
-### Quick Local HTTP Server
-
-Spins up a local HTTP web server in the current directory on port 8000. Useful for testing static files.
-
-```bash
-python3 -m http.server 8000
-```
-
-### Shutdown & Restart
-
-```bash
-shutdown -h now    # instantly shut down the Mac
-shutdown -r now    # instantly restart the Mac
-```
-
-### Sleep After a Long Claude Code Task
-
-Run Claude Code headless (`-p` makes it exit when the task is done), then put the Mac to sleep. `&&` only sleeps if Claude finished without an error; use `;` to sleep either way.
+### Sleep When Claude Code Finishes
 
 ```bash
 claude -p "your prompt here" && pmset sleepnow
 ```
 
-`pmset sleepnow` sleeps immediately. Don't confuse it with `pmset sleep <minutes>`, which sets the idle-sleep timer.
+`-p` makes Claude stop when the task is done. `&&` means "only if that worked". Use `;` to sleep either way.
 
----
+## Get Told When It's Done
 
-## Touch ID for sudo Authentication
+```bash
+make build && say "Build complete"
+leave +30                 # a reminder in 30 minutes
+```
 
-By default, `sudo` on macOS requires you to type your password. You can configure it to accept Touch ID instead.
+`leave` only reminds you in that terminal, so keep it open.
 
-Edit the PAM configuration file for sudo:
+## Find a Wi-Fi Password
+
+```bash
+security find-generic-password -wa "Wi-Fi Name"
+```
+
+The Mac asks for your login first.
+
+## Search What You've Typed
+
+```bash
+history 1 | grep ssh
+```
+
+The `1` matters. On a Mac, plain `history` only shows the last few commands. **`Ctrl+R`** is quicker: start typing, and it finds the last match.
+
+## Share a Folder on Your Own Computer
+
+Handy for testing a simple website:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open `http://localhost:8000`. Without `--bind`, anyone on your Wi-Fi could open it too. The first time, your Mac may offer to install Apple's developer tools, which include Python.
+
+## Use Touch ID for sudo
+
+On macOS Sonoma (14) or newer, turn on the line Apple has already written for you:
+
+```bash
+sed "s/^#auth/auth/" /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+```
+
+Open a new terminal and try `sudo ls`. It should ask for your finger.
+
+- **Changed your mind?** `sudo rm /etc/pam.d/sudo_local`
+- **Still asks for a password?** Touch ID doesn't work over SSH, inside `tmux` or with the lid closed.
+
+<details>
+<summary>On an Older Mac</summary>
+
+Open the settings file:
 
 ```bash
 sudo nano /etc/pam.d/sudo
 ```
 
-Add the following line as the **first** `auth` line in the file:
+Add this as the first `auth` line, then save with `Ctrl+O`, `Enter`, `Ctrl+X`:
 
-```
+```text
 auth       sufficient     pam_tid.so
 ```
 
-Save and exit (`Ctrl+O`, `Enter`, `Ctrl+X`). Touch ID will now be accepted for `sudo` commands in the current terminal session.
+**Keep a second terminal open with `sudo -s` running** until you've tested it. A typo here can stop `sudo` from working. macOS updates also undo this version, so you'd have to add it again.
 
-:::note
-This change may be reset after macOS updates. Some terminal emulators (like VS Code's integrated terminal) don't support Touch ID via PAM — it works best in Terminal.app and iTerm2.
-:::
+</details>

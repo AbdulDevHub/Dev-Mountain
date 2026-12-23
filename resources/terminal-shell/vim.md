@@ -1,105 +1,129 @@
 ---
 title: Learn Vim
 sidebar_label: Learn Vim
-description: Learn Vim from scratch with a cheatsheet of the core modes, motions and edits, plus a 5-video path from a 100-second overview to a full beginner course.
+description: Vim in plain words - how to get out, how modes work, and a key picker that shows what each edit does, plus five videos in order.
 tags: [vim, neovim, editor, terminal, keyboard, cheatsheet]
 ---
 
-Vim is a keyboard-driven text editor that ships with almost every Linux and macOS machine. Learning its **motions** (the keys for moving and editing) pays off even if you never leave VS Code or JetBrains, because both have Vim modes.
+import { Choose, Compare } from "@site/src/components/Diagrams"
+import { VimPicker } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Related
-See [Linux](./linux.md) and [Terminal Commands](./terminal-commands.md) for the shell around it.
-:::
+Vim is a text editor you control entirely from the keyboard. It's on almost every Linux and Mac computer, so you'll meet it sooner or later.
 
-## Videos
+**Stuck in it right now?** Press `Esc`, type `:q!` and press `Enter`. That leaves without saving.
 
-Watch them in this order: start with a quick overview, then learn the motions, then take a full course.
+<Compare
+  items={[
+    { title: "Normal Mode", text: "Keys are commands: d deletes, u undoes", note: "Where you start. Press Esc to come back here", level: "good" },
+    { title: "Insert Mode", text: "Keys type letters, like any other editor", note: "Press i to get here", level: "ok" },
+  ]}
+  caption="The one idea that makes Vim confusing: the same key does different things"
+/>
 
-### 1. Overview
+## If You Only Remember Five Things
 
-- [Vim in 100 Seconds](https://www.youtube.com/watch?v=-txKSRn0qeA) (Fireship): what Vim is and why people use it.
+1. **`Esc` takes you back** to Normal mode. If in doubt, press it.
+2. **`i` starts typing.**
+3. **`:wq` saves and quits. `:q!` quits without saving.**
+4. **`u` undoes.**
+5. **Edits are little sentences:** a verb, then what to do it to. `d` + `w` is "delete to the next word".
 
-### 2. Motions
+## 1. Edits Are Sentences
 
-- [Vim Motions for Absolute Beginners](https://www.youtube.com/watch?v=lWTzqPfy1gE) (Dispatch): the first motions to learn, taught slowly.
-- [Give Me 20 Minutes and I'll Make You a Vim Motions Expert](https://www.youtube.com/watch?v=z4eA2eC28qg) (DevOps Toolbox): builds the "verb + motion" habit.
+Pick a verb and a target:
 
-### 3. Full Courses
+<VimPicker />
 
-- [Vim Tutorial for Beginners](https://www.youtube.com/watch?v=RZ4p-saaQkc) (freeCodeCamp): a long, complete beginner course.
-- [VIM Essentials Course for Beginners](https://www.youtube.com/watch?v=JYNA9j8SXs4) (freeCodeCamp): another complete course that focuses on the essentials.
+- **`i` means "inside".** `ci"` is "change inside the quotes". It works with `(`, `[`, `{` and `'` too.
+- **Double the verb for the whole line:** `dd`, `cc`, `yy`.
+- **A number repeats it:** `3dd` deletes three lines.
+- **`.` does your last edit again.**
 
-:::note Practice
-Run `vimtutor` in a terminal for a built-in 30-minute hands-on lesson.
-:::
+`y` is short for **yank**, Vim's word for copy.
 
-## Cheatsheet
-
-### Modes
-
-| Key | Mode | What it is for |
-| --- | --- | --- |
-| `Esc` | Normal | Moving and running commands (the default mode) |
-| `i` / `a` | Insert | Typing text before / after the cursor |
-| `v` / `V` / `Ctrl+v` | Visual | Selecting characters / lines / a block |
-| `:` | Command-line | Saving, quitting, search and replace |
-
-### Saving and Quitting
+## 2. Moving Around
 
 ```text
-:w        save
-:q        quit
-:wq       save and quit (also :x or ZZ)
-:q!       quit without saving
+h j k l     left, down, up, right (arrow keys work too)
+w / b       next word / back a word
+0 / $       start / end of the line
+gg / G      top / bottom of the file
+42G         line 42
+Ctrl+d / u  half a page down / up
 ```
 
-### Moving
+<details>
+<summary>More Ways to Move</summary>
 
 ```text
-h j k l   left, down, up, right
-w / b     next / previous word start
-e         end of word
-0 / ^ / $ start of line / first character / end of line
-gg / G    top / bottom of file
-42G       go to line 42
+e         end of the word
+^         first letter on the line
 { / }     previous / next paragraph
-%         jump to the matching bracket
-f<char>   jump to the next <char> on the line (; repeats)
-Ctrl+d    half page down (Ctrl+u up)
+%         the matching bracket
+fx        the next x on this line (; for the one after)
 ```
 
-### Editing
+</details>
 
-Most edits are **verb + motion**: `d` (delete), `c` (change), `y` (yank, i.e. copy), followed by where to act. Doubling the verb acts on the whole line.
+## 3. More Edits
 
 ```text
-x         delete the character under the cursor
-dw        delete to the next word
-dd        delete the line
-cw        change to the end of the word (opens Insert mode)
-ciw       change the whole word under the cursor
-ci"       change everything inside the quotes
-yy        copy the line
+x         delete one letter
 p / P     paste after / before the cursor
-o / O     new line below / above
+o / O     start a new line below / above
+a         type after the cursor (i types before it)
 u         undo
 Ctrl+r    redo
-.         repeat the last edit
-3dd       delete 3 lines (a number repeats a command)
 ```
 
-### Searching and Replacing
+**Prefer to select first?** Press `v` for letters, `V` for whole lines or `Ctrl+v` for a block. Move to stretch the selection, then press `d`, `c` or `y`.
+
+**Saving:** `:w` saves and stays, `:q` quits if there's nothing to save, and `:wq` does both.
+
+## 4. Find and Replace
 
 ```text
-/text           search forward (n next, N previous)
-?text           search backward
-*               search for the word under the cursor
-:%s/old/new/g   replace every match in the file
-:%s/old/new/gc  replace with a yes/no prompt for each match
+/word           find it (n for next, N for previous)
+*               find the word under the cursor
+:%s/old/new/g   replace every one in the file
+:%s/old/new/gc  the same, but ask each time
 ```
 
-### Vim in Other Editors
+In that last one, `%` is the whole file, `s` is swap, `g` is every match on the line and `c` is check with me.
 
-- **VS Code**: the [Vim extension](https://marketplace.visualstudio.com/items?itemName=vscodevim.vim).
-- **JetBrains IDEs**: the [IdeaVim plugin](https://plugins.jetbrains.com/plugin/164-ideavim).
-- **Neovim**: a modern fork of Vim with Lua config. See [neovim.io](https://neovim.io).
+## 5. When It Goes Wrong
+
+<Choose
+  rows={[
+    { when: "Typing does strange things", pick: "Press Esc, then u to undo", why: "You were in Normal mode" },
+    { when: "The screen froze", pick: "Press Ctrl+q", why: "Ctrl+s pauses some terminals" },
+    { when: "It says recording @q", pick: "Press q", why: "You started recording a macro" },
+    { when: "It won't let me quit", pick: ":wq to save, :q! to throw away" },
+    { when: "Git opened Vim for a message", pick: "i, type the message, Esc, :wq" },
+  ]}
+  caption="What happened?"
+/>
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "You type and the text jumps around instead. What do you press?", answer: "Esc, then u until it's back to normal. Then press i to type." },
+    { ask: "How do you change the words between two quotes?", answer: "Put the cursor inside them and press ci\u0022. The old words go, and you can type." },
+    { ask: "What does 2dd do?", answer: "Deletes two lines. You can paste them back with p." },
+    { ask: "How do you leave without saving?", answer: "Esc, then :q! and Enter." },
+  ]}
+/>
+
+## Practise and Watch
+
+Run `vimtutor` in a terminal for a 30-minute lesson you do by hand. Then watch these in order:
+
+1. [Vim in 100 Seconds](https://www.youtube.com/watch?v=-txKSRn0qeA) (Fireship): what it is and why people like it.
+2. [Vim Motions for Absolute Beginners](https://www.youtube.com/watch?v=lWTzqPfy1gE) (Dispatch): the first keys, taught slowly.
+3. [Give Me 20 Minutes and I'll Make You a Vim Motions Expert](https://www.youtube.com/watch?v=z4eA2eC28qg) (DevOps Toolbox): the "verb + target" habit.
+4. [Vim Tutorial for Beginners](https://www.youtube.com/watch?v=RZ4p-saaQkc) (freeCodeCamp): a long, full course.
+5. [VIM Essentials Course for Beginners](https://www.youtube.com/watch?v=JYNA9j8SXs4) (freeCodeCamp): another full course.
+
+**You can use these keys elsewhere:** [VS Code](https://marketplace.visualstudio.com/items?itemName=vscodevim.vim) and [JetBrains](https://plugins.jetbrains.com/plugin/164-ideavim) have Vim add-ons, and [Neovim](https://neovim.io) is a modern version of Vim.

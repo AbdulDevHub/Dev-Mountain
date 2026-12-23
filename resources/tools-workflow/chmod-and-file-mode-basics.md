@@ -2,129 +2,128 @@
 id: chmod-and-file-mode-basics
 title: "Chmod Fundamentals"
 sidebar_label: Chmod & File Permissions
-description: How chmod and Unix file permissions actually work — symbolic mode, numeric mode, and where chmod applies on a Windows machine.
+description: File permissions on Linux in plain words, with a calculator for the numbers, and when chmod works on a Windows computer.
 tags: [permissions, chmod, linux, cli, security, sysadmin]
 ---
 
-`chmod` ("change mode") is the standard Unix/Linux command for setting
-**permission bits** on a file or directory — who can read it, write to it,
-or execute it. I've used it a couple of times without fully having the model
-down, so this page is the reference for actually understanding it.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import { ChmodBuilder } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
----
+On Linux and Mac, every file has a guest list: who can read it, who can change it and who can run it. `chmod` ("change mode") edits that list.
 
-## The permission model
+<Flow
+  steps={[
+    { title: "rwx", value: "You", note: "Read, write and run" },
+    { title: "r-x", value: "Your Group", note: "Read and run" },
+    { title: "r--", value: "Everyone Else", note: "Read only" },
+  ]}
+  caption="How to read rwxr-xr--: three people, three letters each"
+/>
 
-Every file/directory has three permission **triads** and three permission
-**bits** per triad:
+## If You Only Remember Four Things
 
-```
--rwxr-xr--
- └┬┘└┬┘└┬┘
-  │  │  └── other (everyone else): r-- (read only)
-  │  └───── group:                 r-x (read + execute)
-  └──────── owner:                 rwx (read + write + execute)
-```
+1. **`chmod +x script.sh`** makes a script runnable. You'll use this one most.
+2. **Read is 4, write is 2, run is 1.** Add them up for each person.
+3. **`600` for secrets, `644` for files, `755` for folders and scripts.**
+4. **Never fix a problem with `777`.** It lets anyone on the computer change the file.
 
-| Bit | File meaning | Directory meaning |
-|---|---|---|
-| `r` (read) | Can view file contents | Can list directory contents (`ls`) |
-| `w` (write) | Can modify/overwrite the file | Can create/delete/rename files inside it |
-| `x` (execute) | Can run it as a program/script | Can `cd` into it / traverse it |
+## 1. Work Out the Number
 
-The very first character (before the triads) indicates file **type**, not
-permission — `-` for a regular file, `d` for directory, `l` for symlink,
-etc.
+<ChmodBuilder />
 
-## Symbolic mode
+The three digits are you, your group, then everyone else.
 
-```bash
-chmod u+x script.sh        # add execute for the owner (user)
-chmod g-w file.txt         # remove write for the group
-chmod o=r file.txt         # set "other" to exactly read-only
-chmod a+x script.sh        # add execute for everyone (a = all)
-chmod ug+rw shared.txt     # add read+write for owner and group
-```
+<Choose
+  rows={[
+    { when: "A script I want to run", pick: "chmod +x script.sh" },
+    { when: "A normal file", pick: "chmod 644 file" },
+    { when: "A folder", pick: "chmod 755 folder" },
+    { when: "An SSH key or .env file", pick: "chmod 600 file", why: "SSH refuses a key that others can read" },
+  ]}
+  caption="What are you setting?"
+/>
 
-`u` = user/owner, `g` = group, `o` = other, `a` = all.
-`+` adds a permission, `-` removes it, `=` sets it exactly (clearing
-anything not listed).
+## 2. Folders Are a Bit Different
 
-## Numeric (octal) mode
+| Letter | On a file | On a folder |
+| --- | --- | --- |
+| `r` read | See what's in it | List what's in it |
+| `w` write | Change it | Add, rename and delete things in it |
+| `x` run | Run it | Go into it |
 
-Each permission bit has a value: `r=4`, `w=2`, `x=1`. Add them up per triad:
+So a folder needs `x`, or nobody can open what's inside. And **deleting a file depends on the folder's `w`**, not the file's.
 
-| Number | Permissions | Meaning |
-|---|---|---|
-| `7` | `rwx` | read + write + execute |
-| `6` | `rw-` | read + write |
-| `5` | `r-x` | read + execute |
-| `4` | `r--` | read only |
-| `0` | `---` | nothing |
+## 3. Letters Instead of Numbers
 
-So a mode is three digits: owner, group, other.
+Letters change one thing and leave the rest alone:
 
 ```bash
-chmod 755 script.sh    # rwxr-xr-x — owner: full, everyone else: read+execute
-chmod 644 file.txt     # rw-r--r-- — owner: read+write, everyone else: read
-chmod 600 secrets.env  # rw-------  — owner only, nobody else
-chmod 777 folder/      # rwxrwxrwx — everyone, full access (rarely a good idea)
+chmod u+x script.sh     # you can also run it
+chmod g-w file.txt      # your group can no longer change it
+chmod o=r file.txt      # everyone else can read it, and only that
 ```
 
-**Cheat sheet for what I'll actually reach for:**
+- **Who:** `u` you, `g` group, `o` others, `a` all
+- **What:** `+` add, `-` take away, `=` set exactly
 
-- `chmod +x script.sh` → "make this script runnable" (the #1 real-world use)
-- `chmod 644 file` → "normal file, owner edits, everyone reads" (typical for
-  config files, source files)
-- `chmod 600 file` → "private, only I should read/write this" (SSH keys,
-  `.env` files with secrets)
-- `chmod 755 dir/` → "normal folder, owner manages, everyone can browse into
-  it" (typical default for directories)
+<details>
+<summary>Whole Folders, and the First Letter in a Listing</summary>
 
-:::caution Recursive changes
-`chmod -R` applies a mode to a folder *and everything inside it*. Be careful
-running `chmod -R 777` anywhere — it's a common "just make it work" hack
-that quietly turns off all real access control on everything underneath.
-:::
-
-## `chmod` vs. `chown`
-
-Worth noting since they're often used together: `chmod` changes **what**
-permissions exist; `chown` changes **who** owns the file (and optionally
-which group it belongs to) in the first place. `chmod` alone never changes
-ownership.
+`chmod -R` changes a folder and everything in it. A number is risky here, because files and folders need different ones. A capital `X` gives "run" only to folders, and to files that already have it:
 
 ```bash
-chown your-username:your-username file.txt   # set owner and group
-chmod 644 file.txt            # then set permissions
+chmod -R u=rwX,go=rX my-folder
 ```
 
-## Where `chmod` actually applies on this machine
+In `ls -l`, one more letter comes before the nine: `-` is a file, `d` is a folder and `l` is a link.
 
-Windows doesn't have `chmod` natively — its real access-control system is
-NTFS ACLs, not Unix permission bits (`icacls` / `Get-Acl` / `Set-Acl`, a
-separate topic). `chmod` only does something meaningful in environments with
-a genuine Unix-style filesystem underneath:
+</details>
 
-- **WSL** (Windows Subsystem for Linux) — a real Linux filesystem/kernel
-  interface, where `chmod` works exactly as it would on native Linux.
-- **Git Bash / MSYS2** on Windows — an emulation layer. `chmod` here
-  **partially** works: it can flip the "user execute" bit that Git tracks in
-  its own index (relevant for shebang scripts and git's own file-mode
-  tracking), but it can't grant true multi-user Unix permissions, since the
-  underlying filesystem is still NTFS.
-- **Docker containers** — the container's filesystem is a real Linux
-  filesystem (even on a Windows host, via the Linux VM backing Docker
-  Desktop/WSL2), so `chmod` inside a container behaves like real Linux.
-- **Any actual Linux server** — the genuine, unambiguous use case.
+## 4. Chmod or Chown?
 
-This is very likely where I actually used `chmod` before — most probably
-inside WSL, Git Bash, or a Docker container, with `chmod +x script.sh` being
-the most common trigger (making a shell script executable before running
-it).
+<Compare
+  items={[
+    { title: "chmod", text: "Changes what people can do", note: "chmod 644 file.txt" },
+    { title: "chown", text: "Changes who the owner is", note: "sudo chown your-username file.txt" },
+  ]}
+  caption="The rules, or the person?"
+/>
 
-:::note Not the same thing as a Windows file listing
-If a Windows file listing shows something like `d-r--` or `-a---`, that is
-**not** related to `chmod` at all — a completely different system, covered
-on its own page: [Windows File Attributes](./windows-file-attributes.md).
-:::
+**Still "Permission denied" after `chmod`?** Run `ls -l` and look at the owner. If it isn't you, `chown` is what you need.
+
+## 5. Does It Work on Windows?
+
+Windows has its own permission system, so it depends on where you are:
+
+<Choose
+  rows={[
+    { when: "A Linux server or Docker container", pick: "Yes" },
+    { when: "WSL, in your Linux home folder", pick: "Yes" },
+    { when: "WSL, in /mnt/c", pick: "Not by default", why: "Those are Windows files" },
+    { when: "Git Bash", pick: "Mostly no", why: "It runs without an error, but often changes nothing" },
+    { when: "PowerShell or CMD", pick: "No", why: "Windows uses icacls instead" },
+  ]}
+  caption="Where are you typing?"
+/>
+
+**Need a script to be runnable for Linux users, from Windows?** Tell Git instead:
+
+```bash
+git update-index --chmod=+x script.sh
+```
+
+Then commit it. The file has to be in Git already.
+
+A Windows listing such as `-a---` is something else: see [Windows File Attributes](./windows-file-attributes.md).
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "What does 640 let people do?", answer: "You can read and change it, your group can read it, and everyone else gets nothing." },
+    { ask: "Your script says Permission denied. What do you try first?", answer: "chmod +x script.sh" },
+    { ask: "Why does a folder need x?", answer: "On a folder, x means you can go into it. Without it, you can't open the files inside." },
+    { ask: "Why is 777 a bad fix?", answer: "Anyone on the computer can then change the file, including replacing it with something harmful." },
+  ]}
+/>

@@ -3,252 +3,179 @@ id: git-cheatsheet
 title: Git & GitHub
 sidebar_label: Git & GitHub
 sidebar_position: 1
-description: Personal reference on Git fundamentals, workflows, and GitHub-specific special files and features.
+description: How Git works in plain words, with a simulator to try it, plus branches, merging, and the special files GitHub looks for.
 tags: [git, github, version-control, ci-cd]
 ---
 
-Personal knowledge dump on Git and GitHub. Written so future-me doesn't have to relearn this from scratch.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import { GitTrip } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## What Git Actually Is
+**Git** saves versions of your project, like save points in a game. **GitHub** is a website that keeps a copy of them online.
 
-Git is a **distributed version control system (DVCS)**. Every clone of a repo is a full copy of the history, not just a pointer to a central server. This is why you can commit, branch, and view history entirely offline — the "remote" (e.g. GitHub) is just another copy you sync with, not a database you're constantly talking to.
+<Flow
+  steps={[
+    { title: "Edit", value: "Your Files", note: "Change things as usual" },
+    { title: "git add", value: "Staged", note: "Pack what you want to save" },
+    { title: "git commit", value: "Your Commits", note: "Seal the box and label it" },
+    { title: "git push", value: "GitHub", note: "Post a copy online" },
+  ]}
+  caption="Every change makes the same trip"
+/>
 
-Git tracks **snapshots**, not diffs. Every commit is a full snapshot of the tracked files (internally deduplicated via content hashing), which is different from older VCS tools (like SVN) that store changesets.
+## If You Only Remember Five Things
 
-## Core Concepts
+1. **A commit is a save point.** Make small ones, often.
+2. **`git add` packs the box, `git commit` seals it, `git push` posts it.**
+3. **`git status`** tells you where you are and usually what to type next.
+4. **A branch is a safe place to try things** without touching `main`.
+5. **Committed work is hard to lose.** Work you never committed is easy to lose.
 
-| Term | Meaning |
-|---|---|
-| **Working directory** | The actual files on disk you're editing |
-| **Staging area (index)** | A holding zone for changes you're about to commit (`git add`) |
-| **Repository (.git folder)** | The database of commits, branches, tags, config |
-| **Commit** | A snapshot + metadata (author, message, parent commit(s), hash) |
-| **Branch** | A movable pointer to a commit — lightweight, just a 41-byte file |
-| **HEAD** | Pointer to the commit/branch you currently have checked out |
-| **Remote** | A named reference to another copy of the repo (usually `origin`) |
+## 1. Try It
 
-Mental model: `working directory → (git add) → staging area → (git commit) → repository → (git push) → remote`
+Press the buttons and watch the files move:
 
-## Everyday Commands
+<GitTrip />
+
+- **Commits live on your computer** until you push, so you can work offline.
+- **Staging lets you choose.** You can save two files now and leave the third for later.
+
+Looking for a command? See [Git Commands](../terminal-shell/git-commands.md).
+
+<details>
+<summary>The Proper Names</summary>
+
+| Name | In plain words |
+| --- | --- |
+| **Repository** (repo) | The project and all its history, kept in a hidden `.git` folder |
+| **Working directory** | The files you see and edit |
+| **Staging area** (index) | The box you pack before a commit |
+| **HEAD** | "You are here": the commit you're on |
+| **Remote** | Another copy of the repo. `origin` is the usual name for the one on GitHub |
+| **Clone** | A full copy of a repo, history included |
+
+</details>
+
+## 2. Branches
+
+A branch is a separate line of work. Make one, try your idea, then bring it back if it's good.
+
+```mermaid
+gitGraph
+  commit id: "Start"
+  branch new-menu
+  commit id: "Add menu"
+  commit id: "Fix menu"
+  checkout main
+  commit id: "Fix typo"
+  merge new-menu id: "Merge"
+```
 
 ```bash
-git init                      # create a new repo
-git clone <url>                # copy a remote repo locally
-git status                     # what's changed / staged / untracked
-git add <file>                 # stage a file
-git add -p                     # stage interactively, hunk by hunk (very useful)
-git commit -m "message"        # commit staged changes
-git commit -am "message"       # stage + commit tracked files in one step (skips new files)
-git push                       # send commits to remote
-git pull                       # fetch + merge from remote
-git fetch                      # download remote changes WITHOUT merging (safer than pull)
+git switch -c new-menu    # make a branch and move to it
+git switch main           # go back
+git merge new-menu        # bring the work into main
 ```
 
-`git pull` = `git fetch` + `git merge`. When in doubt, prefer `fetch` then look at what changed before merging.
+You'll also see `git checkout -b new-menu`. That's the older way, and it does the same thing.
 
-## Branching & Merging
+On GitHub, you usually push the branch and open a **pull request**: a page where people can look at the change before it's merged.
 
-```bash
-git branch                     # list local branches
-git branch <name>              # create a branch
-git switch <name>               # move to a branch (modern replacement for checkout)
-git switch -c <name>            # create + switch in one step
-git checkout <name>             # older way to switch branches (also used for files)
-git merge <branch>               # merge <branch> into current branch
-git rebase <branch>              # replay current branch's commits on top of <branch>
-```
+## 3. Merge or Rebase?
 
-### Merge vs Rebase
+Both bring two lines of work together. They leave a different history behind.
 
-- **Merge** creates a new "merge commit" that ties two histories together. Non-destructive, preserves exact history, but the log gets messy with lots of merge commits.
-- **Rebase** rewrites your branch's commits so they appear to start from the tip of the target branch. Produces a clean, linear history, but it **rewrites commit hashes** — never rebase commits that have already been pushed and shared with others.
+<Compare
+  items={[
+    { title: "Merge", text: "Ties the two lines together, usually with an extra commit", note: "Shows what really happened. Always safe", level: "good" },
+    { title: "Rebase", text: "Replays your commits as if you had started from the latest main", note: "A tidy straight line, but your commits get new IDs", level: "warn" },
+  ]}
+  caption="Not sure? Merge"
+/>
 
-Rule of thumb: rebase your own local/feature branch to keep it tidy before opening a PR; merge (not rebase) once it's shared/public.
+**Only rebase commits that nobody else is using.** Their copy would still have the old ones.
 
-```bash
-git rebase -i HEAD~3            # interactive rebase: squash/reorder/edit last 3 commits
-```
+## 4. Merge Conflicts
 
-### Merge Conflicts
+A conflict means two people changed the same lines, and Git wants you to choose. It marks the spot:
 
-Happens when Git can't auto-merge because both sides changed the same lines. Git marks the file with conflict markers:
-
-```
+```text
 <<<<<<< HEAD
 your version
 =======
 their version
->>>>>>> branch-name
+>>>>>>> new-menu
 ```
 
-Edit the file to resolve, remove the markers, then:
+1. Edit the file until it reads the way you want.
+2. Delete the three marker lines.
+3. Run `git add` on the file, then `git merge --continue`.
 
-```bash
-git add <file>
-git commit          # (or `git rebase --continue` if mid-rebase)
-```
+**Want to back out?** `git merge --abort` puts everything back. In a rebase, use `git rebase --continue` or `git rebase --abort`.
 
-To bail out entirely: `git merge --abort` or `git rebase --abort`.
+During a rebase the two sides are swapped: the top part is the branch you're moving onto, and the bottom part is your commit.
 
-## Undoing Things
+## 5. Files Git Should Ignore
 
-This is the part everyone forgets and has to re-Google. Cheat sheet:
-
-| Situation | Command |
-|---|---|
-| Unstage a file (keep changes) | `git restore --staged <file>` |
-| Discard uncommitted changes to a file | `git restore <file>` |
-| Amend the last commit (message or add files) | `git commit --amend` |
-| Undo last commit, keep changes staged | `git reset --soft HEAD~1` |
-| Undo last commit, keep changes unstaged | `git reset HEAD~1` (mixed, default) |
-| Undo last commit, **discard** changes entirely | `git reset --hard HEAD~1` ⚠️ destructive |
-| Undo a commit that's already pushed/shared | `git revert <commit>` (creates a new "undo" commit — safe for shared history) |
-| Temporarily shelve changes | `git stash` then later `git stash pop` |
-| Recover a "lost" commit | `git reflog` (shows every HEAD movement, even after reset --hard) |
-
-**`reset` vs `revert`**: `reset` rewrites history (dangerous on shared branches). `revert` adds a new commit that undoes changes (safe anywhere, preferred once pushed).
-
-`git reflog` is the safety net — almost nothing in Git is truly lost until garbage collection runs, because the reflog remembers where HEAD has been.
-
-## Inspecting History
-
-```bash
-git log                        # commit history
-git log --oneline --graph --all   # compact visual history, very useful
-git diff                       # unstaged changes vs last commit
-git diff --staged              # staged changes vs last commit
-git show <commit>               # what a specific commit changed
-git blame <file>                # who last touched each line
-```
-
-## Remotes & Tags
-
-```bash
-git remote -v                  # list remotes
-git remote add origin <url>     # add a remote
-git tag v1.0.0                  # lightweight tag
-git tag -a v1.0.0 -m "message"  # annotated tag (preferred — stores author/date/message)
-git push origin v1.0.0          # tags don't push automatically, must be explicit
-git push --tags                # push all tags
-```
-
-Tags are typically used to mark release points (`v1.2.0`) and often trigger GitHub Actions release workflows.
-
-## .gitignore
-
-Tells Git which files to never track (build artifacts, `node_modules`, `.env`, OS junk files like `.DS_Store`). Patterns:
+List them in a file called `.gitignore`:
 
 ```gitignore
 node_modules/
+dist/
 *.log
 .env
-dist/
-!dist/keep-this.txt   # negate a pattern (un-ignore)
 ```
 
-If a file is already tracked, adding it to `.gitignore` won't untrack it — you need `git rm --cached <file>` first.
+- **Never commit `.env`** or anything with a password in it. If you did, change the password. Deleting the file later doesn't remove it from the history.
+- **Already committed the file?** `.gitignore` won't affect it until you run `git rm --cached file-name`.
+- [Ready-made lists](https://github.com/github/gitignore) exist for most languages.
 
-GitHub maintains a good set of starter templates: [github.com/github/gitignore](https://github.com/github/gitignore).
+## 6. Files GitHub Looks For
 
-## Commit Message Conventions
+Give a file one of these names, and GitHub does something with it:
 
-Loosely following [Conventional Commits](https://www.conventionalcommits.org/) makes history and changelogs much more useful:
+<Choose
+  rows={[
+    { when: "Explain the project", pick: "README.md", why: "Shown on the repo's front page" },
+    { when: "Let others use the code", pick: "LICENSE", why: "Without one, nobody else has permission to reuse it" },
+    { when: "Tell people how to help", pick: "CONTRIBUTING.md", why: "Linked when someone opens an issue or pull request" },
+    { when: "Say how to report a security problem", pick: "SECURITY.md", why: "Shown in the Security tab" },
+    { when: "Set rules for behaviour", pick: "CODE_OF_CONDUCT.md" },
+    { when: "Ask the right person for a review", pick: ".github/CODEOWNERS" },
+    { when: "Fill in new issues and pull requests", pick: ".github/ISSUE_TEMPLATE/", why: "And .github/pull_request_template.md" },
+    { when: "Keep packages up to date", pick: ".github/dependabot.yml" },
+    { when: "Run tests on every push", pick: ".github/workflows/", why: "This is GitHub Actions" },
+    { when: "Show a Sponsor button", pick: ".github/FUNDING.yml" },
+  ]}
+  caption="What do you want GitHub to do?"
+/>
 
-```
-feat: add user authentication
-fix: correct off-by-one error in pagination
-docs: update README install steps
-refactor: extract validation logic into helper
-chore: bump dependencies
-```
+<details>
+<summary>Examples to Copy</summary>
 
-Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`. Tools like `semantic-release` can auto-version and auto-changelog based on these prefixes.
+**CODEOWNERS**: asks these people for a review when matching files change. A team needs its organization's name in front.
 
-## Common Branching Workflows
-
-- **Feature branch workflow**: every change gets its own branch off `main`, merged via PR. Simple, works for most teams.
-- **Trunk-based development**: short-lived branches, merged into `main` very frequently (often daily), relies heavily on feature flags. Favored for CI/CD-heavy teams.
-- **Git Flow**: `main` + `develop` + `feature/*` + `release/*` + `hotfix/*` branches. More ceremony, common in projects with scheduled releases rather than continuous deployment.
-
-## Useful Config
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-git config --global init.defaultBranch main
-git config --global core.editor "code --wait"
-git config --global alias.st status
-git config --global alias.co checkout
-git config --global alias.lg "log --oneline --graph --all"
+```text title=".github/CODEOWNERS"
+*.js      @your-username
+/api/     @your-org/backend-team
 ```
 
----
+**Dependabot**: opens a pull request when a package has an update.
 
-## GitHub Special Files & Pages
-
-GitHub looks for certain filenames/paths in a repo and gives them special treatment in the UI or CI. None of these are "Git" features — they're **GitHub** (the platform) conventions layered on top.
-
-### README.md
-
-The front door of the repo. Rendered automatically on the repo's home page. Placed at the root (or `.github/`, or `docs/` as fallbacks). Good READMEs typically include:
-
-- What the project does (one paragraph, no fluff)
-- Install/setup instructions
-- Basic usage example
-- Badges (build status, coverage, npm version, license) — usually via [shields.io](https://shields.io)
-- Link to contribution guide / license
-
-### CONTRIBUTING.md
-
-Guidelines for contributors. When present, GitHub links to it automatically whenever someone opens an issue or PR ("By submitting this PR, you agree to follow our Contributing Guidelines"). Typically covers:
-
-- Dev environment setup
-- Branch naming / commit message conventions
-- How to run tests
-- PR review process / who to tag
-
-Can live at the root, in `.github/`, or in `docs/`.
-
-### CODE_OF_CONDUCT.md
-
-Community behavior expectations. GitHub surfaces it in a repo's "Community" tab and often auto-suggests the [Contributor Covenant](https://www.contributor-covenant.org/) template when creating one via the GitHub UI.
-
-### LICENSE (or LICENSE.md)
-
-Determines the legal terms for reuse. GitHub auto-detects common licenses (MIT, Apache-2.0, GPL-3.0, etc.) and displays a summary badge at the top of the repo. No LICENSE file = default copyright applies, meaning **no one else has legal permission to use the code**, even though it's publicly visible.
-
-### SECURITY.md
-
-Explains how to responsibly report vulnerabilities (rather than opening a public issue). GitHub surfaces a "Report a vulnerability" button in the Security tab when this exists, and can link to GitHub's private vulnerability reporting flow.
-
-### CODEOWNERS
-
-Path: `.github/CODEOWNERS`, `CODEOWNERS`, or `docs/CODEOWNERS`. Automatically requests review from the listed owner(s) when a PR touches matching paths.
-
-```
-# .github/CODEOWNERS
-*.js       @frontend-team
-/api/      @backend-team
-/docs/     @doc-writers
+```yaml title=".github/dependabot.yml"
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
 ```
 
-### FUNDING.yml
+**Issue form**: asks for what you need to know.
 
-Path: `.github/FUNDING.yml`. Adds a "Sponsor" button to the repo, linking to GitHub Sponsors, Open Collective, Patreon, Ko-fi, etc.
-
-```yaml
-github: [your-username]
-open_collective: your-project
-```
-
-### Issue & PR Templates
-
-Path: `.github/ISSUE_TEMPLATE/` (folder of `.md` or `.yml` files) and `.github/PULL_REQUEST_TEMPLATE.md`. Pre-fills the form when someone opens a new issue/PR. The `.yml` format supports structured forms (dropdowns, required fields) rather than plain markdown.
-
-```yaml
-# .github/ISSUE_TEMPLATE/bug_report.yml
+```yaml title=".github/ISSUE_TEMPLATE/bug_report.yml"
 name: Bug Report
-description: File a bug report
+description: Tell us what went wrong
 body:
   - type: textarea
     id: what-happened
@@ -258,109 +185,112 @@ body:
       required: true
 ```
 
-### Dependabot Config
+**Sponsor button**
 
-Path: `.github/dependabot.yml`. Automates dependency update PRs.
-
-```yaml
-version: 2
-updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
+```yaml title=".github/FUNDING.yml"
+github: [your-username]
 ```
 
-### GitHub Pages
+</details>
 
-Turns a repo (or a specific branch/folder, commonly `gh-pages` or `docs/`) into a static website hosted at `username.github.io/repo`. Can be configured under **Settings → Pages**, or built via a GitHub Action that deploys to the `gh-pages` branch — this is actually how Docusaurus sites are commonly published.
+## 7. GitHub Actions
 
-### GitHub Actions
+Actions is a robot that runs your commands when something happens, such as testing every push.
 
-Path: `.github/workflows/*.yml`. GitHub's built-in CI/CD — each `.yml` file is a **workflow** made of **jobs**, each job made of **steps**, each step either running a shell command or invoking a reusable **action** (from the Marketplace or your own repo).
+<Flow
+  steps={[
+    { title: "Trigger", value: "on", note: "A push, a pull request, a time or a button" },
+    { title: "Job", value: "jobs", note: "A fresh computer starts up" },
+    { title: "Steps", value: "steps", note: "Your commands run in order" },
+    { title: "Result", note: "A green tick or a red cross" },
+  ]}
+  caption="What happens in a workflow"
+/>
 
-```yaml
-# .github/workflows/ci.yml
-name: CI
+```yaml title=".github/workflows/test.yml"
+name: Test
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - run: npm ci
       - run: npm test
 ```
 
-Key building blocks:
+`uses` runs a step someone else made, and `run` types a command.
 
-| Concept | Notes |
-|---|---|
-| `on:` | Trigger — `push`, `pull_request`, `schedule` (cron), `workflow_dispatch` (manual button), `release`, etc. |
-| `jobs:` | Run in parallel by default; use `needs:` to sequence them |
-| `runs-on:` | The runner OS/image (`ubuntu-latest`, `macos-latest`, `windows-latest`, or self-hosted) |
-| `steps:` | Sequential within a job; either `uses:` (an action) or `run:` (shell command) |
-| `secrets.*` | Encrypted values set in **Settings → Secrets and variables**, referenced as `${{ secrets.MY_TOKEN }}` |
-| `matrix:` | Run the same job across multiple versions/OSes in parallel |
+<details>
+<summary>More You Can Do</summary>
 
-Example matrix build:
+| Write | To |
+| --- | --- |
+| `workflow_dispatch:` under `on:` | Add a Run button |
+| `schedule:` under `on:` | Run at set times |
+| `needs: test` in a job | Wait for the `test` job. Jobs run side by side otherwise |
+| `${{ secrets.MY_TOKEN }}` | Use a password saved in **Settings → Secrets and variables** |
+
+Test on several versions at once:
 
 ```yaml
 strategy:
   matrix:
-    node-version: [18, 20, 22]
+    node-version: [22, 24, 26]
 steps:
-  - uses: actions/setup-node@v4
+  - uses: actions/setup-node@v7
     with:
       node-version: ${{ matrix.node-version }}
 ```
 
-Common use cases: run tests/linters on every PR, auto-deploy on merge to `main`, publish a package on tag push, auto-label issues, close stale issues, build & deploy a Docusaurus site to GitHub Pages.
+**GitHub Pages** hosts a simple website for free from a repo. Turn it on under **Settings → Pages**.
 
-### .github/ folder summary
+</details>
 
-A tidy way to think about it — almost everything GitHub-specific lives under `.github/` to keep the repo root clean:
+## 8. Good Habits
 
-```
-.github/
-├── workflows/
-│   └── ci.yml
-├── ISSUE_TEMPLATE/
-│   ├── bug_report.yml
-│   └── feature_request.yml
-├── PULL_REQUEST_TEMPLATE.md
-├── CODEOWNERS
-├── FUNDING.yml
-└── dependabot.yml
-```
+- **Start commit messages with a type**: `feat: Add login`, `fix: Stop the menu flickering`. See the [Commit Lint Guide](./commit-lint-guide.md).
+- **Pull before you start**, so you're not working on an old copy.
+- **One change per branch** keeps pull requests easy to read.
 
-Root-level (also commonly checked by GitHub, don't need to be in `.github/`):
+<details>
+<summary>First-Time Setup and Ways Teams Work</summary>
 
-```
-README.md
-LICENSE
-CONTRIBUTING.md
-CODE_OF_CONDUCT.md
-SECURITY.md
-.gitignore
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global core.editor "code --wait"
+git config --global alias.lg "log --oneline --graph --all"   # now git lg works
 ```
 
-## GitHub Tips
+| Way of working | In plain words |
+| --- | --- |
+| **Feature branches** | Each change gets a branch and a pull request. Good for most teams |
+| **Trunk-based** | Tiny branches, merged into `main` every day |
+| **Git Flow** | Extra branches for releases. For software that ships on a schedule |
 
-- **See who starred a repo**: add `/stargazers` to the repo URL, e.g. `https://github.com/AbdulDevHub/Dev-Mountain/stargazers`. `/watchers` and `/forks` work the same way.
-- **Agents tab**: run Copilot, Claude or Codex coding agents on a repo from GitHub itself. See [GitHub Agents Tab](./github-agents-tab.md).
+</details>
 
-## Further Reading
+**On GitHub:** add `/stargazers` to a repo's address to see who starred it. The [Agents tab](./github-agents-tab.md) lets an AI work on a repo.
 
-- [Pro Git book (free)](https://git-scm.com/book/en/v2) — the canonical deep reference
-- [GitHub Docs: About .github](https://docs.github.com/en/communities) — community health files
-- [GitHub Actions documentation](https://docs.github.com/en/actions)
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "You ran git commit. Can your teammate see it?", answer: "Not yet. It's only on your computer until you run git push." },
+    { ask: "What is the staging area for?", answer: "Choosing what goes into the next commit. It's the box you pack with git add." },
+    { ask: "Why not rebase a branch other people are using?", answer: "It gives the commits new IDs, so their copy no longer matches yours." },
+    { ask: "You added .env to .gitignore, but Git still tracks it. Why?", answer: "It was already committed. Run git rm --cached .env, and change any password that was in it." },
+  ]}
+/>
+
+**Go deeper:** [Pro Git](https://git-scm.com/book/en/v2) (free book) and the [GitHub Actions docs](https://docs.github.com/en/actions).
