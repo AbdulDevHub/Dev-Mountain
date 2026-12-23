@@ -1,193 +1,79 @@
 ---
 title: Commit Lint & Conventional Commits
-description: A quick reference guide for writing consistent, meaningful Git commit messages
+description: How to write clear Git commit messages, with a message builder, the full emoji list, and a way to check messages automatically.
 tags: [git, commitlint, conventional-commits, workflow, tooling]
 ---
 
-## Commit Lint
+import { Choose, Flow } from "@site/src/components/Diagrams"
+import { CommitBuilder } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-Commit linting helps enforce **consistent and readable commit messages**, making project history easier to understand and automate.
+A commit message is the label on a box. A good one tells you what's inside without opening it.
 
-This guide follows **`commitlint-config-conventional`**, which is based on the **Angular commit convention**.
+<Flow
+  steps={[
+    { title: "🐛", value: "Emoji", note: "Optional. Quick to spot" },
+    { title: "fix", value: "Type", note: "What kind of change" },
+    { title: "(menu)", value: "Scope", note: "Optional. Which part" },
+    { title: "Stop it closing early", value: "Summary", note: "What changed" },
+  ]}
+  caption="The parts of 🐛 fix(menu): Stop it closing early"
+/>
 
----
+## If You Only Remember Four Things
 
-## ✍️ Commit Message Format
+1. **Start with a type:** `feat` for something new, `fix` for a bug.
+2. **Write it like an order:** "Add login", not "Added login".
+3. **Keep it short**, about 72 letters, with no full stop.
+4. **One change per commit** makes the message easy to write.
 
-A typical commit message looks like this:
+## 1. Build One
 
-```
+<CommitBuilder />
 
-<type>(optional scope): <short description>
+This style is called **Conventional Commits**. Because the first word is always the same few types, tools can read it too, and write your list of changes or choose the next version number.
 
-```
+## 2. Which Type?
 
----
+<Choose
+  rows={[
+    { when: "People can do something new", pick: "feat" },
+    { when: "Something broken now works", pick: "fix" },
+    { when: "Same behaviour, tidier code", pick: "refactor" },
+    { when: "Same behaviour, but faster", pick: "perf" },
+    { when: "Only words in the docs", pick: "docs" },
+    { when: "Only tests", pick: "test" },
+    { when: "Spacing, colours or formatting", pick: "style" },
+    { when: "Packages or the build", pick: "build" },
+    { when: "GitHub Actions and the like", pick: "ci" },
+    { when: "Undoing an earlier commit", pick: "revert" },
+    { when: "Anything else", pick: "chore" },
+  ]}
+  caption="What did you do?"
+/>
 
-## ✅ Real-World Examples
+- **Will it break things for people who use it?** Add `!`, as in `feat!: Remove the old login`.
+- **`style` officially means code formatting only.** I use it for how the page looks as well.
 
-```
+## 3. Emoji
 
-chore: run tests on travis ci
-fix(server): send cors headers
-feat(blog): add comment section
+Mine come from [Gitmoji](https://gitmoji.dev/). These cover most days:
 
-```
-
----
-
-## 🏷️ Common Commit Types
-
-Below are the most common commit types supported by  
-`commitlint-config-conventional`:
-
-- **build** — Changes that affect the build system or dependencies
-- **chore** — Maintenance tasks that don’t modify production code
-- **ci** — Changes to CI configuration or scripts
-- **docs** — Documentation-only changes
-- **feat** — A new feature
-- **fix** — A bug fix
-- **perf** — Performance improvements
-- **refactor** — Code changes that neither fix a bug nor add a feature
-- **revert** — Reverts a previous commit
-- **style** — Formatting changes (no code behavior change)
-- **test** — Adding or updating tests
-
----
-
-## 🧠 Why Use Commit Lint?
-
-- Improves **readability** of Git history
-- Enables **automated changelogs**
-- Helps teams stay **consistent**
-- Works well with **semantic versioning**
-
----
-
-## 🤖 Commitizen (Gitmoji + Conventional Commits)
-
-**Commitizen** (`cz-cli`) with the **`cz-git`** adapter gives an interactive prompt that walks you through building a commit message, so you don't have to remember the format by hand. It produces commits like:
-
-```
-:emoji: <type>: <subject>
-```
-
-e.g. `:bug: fix: fix cz-git configuration`
-
-### Project-local setup
-
-Two files, kept deliberately separate: `package.json` only tells Commitizen *where* the adapter lives, and `commitlint.config.js` holds `cz-git`'s actual prompt/style options. Splitting them this way avoided CLI resolution errors on Windows when everything lived in `package.json`.
-
-```json title="package.json"
-{
-  "scripts": {
-    "commit": "cz"
-  },
-  "devDependencies": {
-    "commitizen": "^4.3.2",
-    "cz-git": "^1.13.1"
-  },
-  "config": {
-    "commitizen": {
-      "path": "node_modules/cz-git"
-    }
-  }
-}
-```
-
-```js title="commitlint.config.js"
-module.exports = {
-  rules: {
-    // standard commitlint rules go here if you want them enforced
-  },
-  prompt: {
-    useEmoji: true,
-    emojiAlign: 'left',
-  },
-};
-```
-
-Usage: stage changes as normal (`git add <files>`), then run `npm run commit` instead of `git commit`. It walks you through several prompts in order, then shows the composed message for confirmation before committing.
-
-### Global setup (works in any repo, no per-project install)
-
-```powershell
-# Install once, globally
-npm install -g commitizen cz-git
-```
-
-```powershell
-# Create ~/.czrc so `git cz` works anywhere
-Set-Content -Path "$HOME\.czrc" -Value '{
-  "path": "cz-git",
-  "useEmoji": true,
-  "emojiAlign": "left"
-}'
-```
-
-Once `.czrc` exists in the home directory, `git cz` works in any repo on the machine — no local `cz-git` install or config file needed.
-
-### Walking through the prompts
-
-Verified working example run:
-
-```
-PS C:\Users\your-username\Downloads\cz-emoji-demo> git cz
-cz-cli@4.3.2, cz-git@1.13.1
-
-? Select the type of change that you're committing: ci:       Changes to our CI configuration files and scripts
-? Denote the SCOPE of this change (optional): empty
-? Write a SHORT, IMPERATIVE tense description of the change: add .gitignore
-? Provide a LONGER description of the change (optional). Use "|" to break new line:
-? Select the ISSUES type of change (optional): skip
-
-###--------------------------------------------------------###
-:ferris_wheel: ci: add .gitignore
-###--------------------------------------------------------###
-
-? Are you sure you want to proceed with the commit above? Yes
-[main 26b9e16] :ferris_wheel: ci: add .gitignore
- 1 file changed, 1 insertion(+)
- create mode 100644 .gitignore
-```
-
-Two of these prompts trip people up the first time through, since neither is required and it's not obvious what they're asking for:
-
-- **`? Denote the SCOPE of this change (optional):`** — the `(scope)` part of `type(scope): subject` (see "Commit Message Format" above). It names *which part* of the codebase the commit touches — a package, module, folder, or feature area, e.g. `server`, `blog`, `auth`, `api`. It's there so a changelog or `git log` reader can tell at a glance where a change landed without opening the diff. Press **Enter with nothing typed** to leave it out — that's what "empty" means in the example above. Skipping it is completely normal for changes that don't belong to one specific area (repo-wide config, CI, tooling), which is exactly the case in the `.gitignore` example.
-- **`? Select the ISSUES type of change (optional):`** — lets you link the commit to an issue tracker entry (GitHub Issues, Jira, Linear, etc.), producing a trailer like `Closes #123` or `Refs #123` at the bottom of the commit message. `cz-git` offers a few link *types* here, generally something like `closed` (closes/resolves the issue) or `related` (just references it, doesn't close it). Selecting **"skip"** — the default — means the commit isn't linked to any issue at all, which is the right call if you're not using an issue tracker, or this particular commit doesn't correspond to a tracked ticket. There's nothing to configure ahead of time to make "skip" valid; it's always a safe choice.
-
-In short: both prompts are safe to leave empty/skip unless you specifically want the extra metadata, and doing so (as in the example run) produces a perfectly valid conventional commit.
-
-### Where this fits with the rest of the stack
-
-This pairs naturally with `commitlint` (enforcing the conventional-commit *shape* on a commit-msg git hook, via `husky`) and with a `lint-staged` setup — `cz-git` produces well-formed messages interactively, while `commitlint` + a git hook is what actually *enforces* the format for commits that don't go through `cz`.
-
-Note: `git cz` fails silently-ish with "No files added to staging! Did you forget to run git add?" if nothing is staged first — easy to forget since it doesn't look like an error at first glance.
-
----
-
-## 🤖 AI-Assisted Commit Messages (Gitmoji + Conventional Commits)
-
-If you're using an AI assistant (e.g. a Claude Code hook, a Git alias, or an editor extension) to draft commit messages automatically, you can prompt it to follow the same Gitmoji + Conventional Commits style used by `cz-git` above. A typical system prompt for this looks like:
-
-**Format:**
-
-```
-<emoji> <type>: <summary>
-```
-
-**Requirements given to the model:**
-
-- Start with exactly one Gitmoji emoji.
-- Follow with a valid Conventional Commit type.
-- Write a concise summary in imperative mood (present tense).
-- Keep the summary under 72 characters whenever possible.
-- Don't end the summary with a period.
-- Don't include issue numbers, scope, body, footer, explanations, markdown, quotes, or code fences.
-- Return only the final commit message — no preamble.
-- When multiple categories apply, choose the emoji that best represents the primary purpose of the change.
+| Emoji | Type | For |
+| --- | --- | --- |
+| ✨ | `feat` | Something new |
+| 🐛 | `fix` | A bug |
+| 💄 | `style` | How it looks |
+| ♻️ | `refactor` | Tidier code |
+| 📝 | `docs` | Docs |
+| 🔧 | `chore` | Settings |
+| 🔥 | `chore` | Deleting things |
+| ⬆️ | `chore` | Updating packages |
 
 ### Gitmoji → Commit Type Mapping
+
+<details>
+<summary>The Full List</summary>
 
 | Emoji | Type(s) | Meaning |
 | --- | --- | --- |
@@ -267,26 +153,110 @@ If you're using an AI assistant (e.g. a Claude Code hook, a Git alias, or an edi
 | ✈️ | feat | Improve offline support |
 | 🦖 | refactor | Add backwards compatibility |
 
-### Example outputs
+</details>
 
+## 4. Get Help Writing Them
+
+### Ask an AI
+
+Give it these rules:
+
+```text
+Write one commit message for these changes.
+Format: <emoji> <type>: <summary>
+- Start with one Gitmoji that fits the main purpose.
+- Then a Conventional Commit type.
+- Then a short summary, written as an order, under 72 characters.
+- No full stop, issue numbers, quotes or explanation.
+Reply with only the message.
 ```
-✨ feat: add OAuth login
-🐛 fix: prevent null pointer when loading settings
-♻️ refactor: simplify authentication flow
-📝 docs: update installation guide
-⚡️ perf: optimize image loading
-🔧 chore: update eslint configuration
-🗃️ db: add user preferences table
-🦺 feat: validate email addresses before saving
+
+### Answer Questions Instead
+
+**Commitizen** asks you one question at a time and writes the message. Install it once for every project:
+
+```powershell
+npm install -g commitizen cz-git
+Set-Content "$HOME\.czrc" '{ "path": "cz-git", "useEmoji": true, "emojiAlign": "left" }'
 ```
 
----
+Then use `git cz` where you'd use `git commit`.
 
-## 🔗 Related Tools
+- **"No files added to staging"?** Run `git add` first.
+- **Scope and issues are optional.** Press Enter to leave them out.
+- It writes emoji as codes, such as `:bug:`. GitHub shows them as pictures.
 
-- [Gitmoji](https://gitmoji.dev/) — An interactive guide to using emojis on git commit messages
-- commitlint
-- Commitizen (`cz-cli` + `cz-git`)
-- Husky
-- Conventional Commits
-- Semantic Release
+<details>
+<summary>Set It Up for One Project</summary>
+
+```bash
+npm install -D commitizen cz-git
+```
+
+Add this to `package.json`, and everyone on the project can use `npm run commit`:
+
+```json title="package.json"
+{
+  "scripts": { "commit": "cz" },
+  "config": {
+    "commitizen": { "path": "node_modules/cz-git" }
+  }
+}
+```
+
+The emoji setting goes in the commitlint file in the next section, next to `rules`:
+
+```js
+prompt: { useEmoji: true, emojiAlign: "left" },
+```
+
+</details>
+
+## 5. Check Them Automatically
+
+**commitlint** refuses a commit whose message doesn't fit. **Husky** makes Git run it every time.
+
+```bash
+npm install -D @commitlint/cli @commitlint/config-conventional husky
+npx husky init
+```
+
+`husky init` also makes a `.husky/pre-commit` file that runs `npm test`. Change or delete it if you don't want that. Then add this file:
+
+```sh title=".husky/commit-msg"
+npx --no -- commitlint --edit "$1"
+```
+
+And the rules:
+
+```js title="commitlint.config.mjs"
+export default {
+  extends: ["@commitlint/config-conventional"],
+  // Allow an emoji at the front
+  parserPreset: {
+    parserOpts: {
+      headerPattern: /^(?:[^a-zA-Z\s]\S* )?(\w+)(?:\(([^)]*)\))?!?: (.+)$/,
+      headerCorrespondence: ["type", "scope", "subject"],
+    },
+  },
+  // Allow a capital letter at the start of the summary
+  rules: { "subject-case": [0] },
+}
+```
+
+**Without those two changes, it refuses my style.** The standard rules want no emoji, and a small letter after the colon.
+
+It still allows only the types in section 2. The full emoji list also has rarer ones, such as `deps` and `wip`, which it refuses. Use `chore` instead.
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "You fixed a typo in the README. Which type?", answer: "docs. Only words in the docs changed." },
+    { ask: "What's wrong with \u0022fix: Fixed the login bug.\u0022?", answer: "Write it as an order and drop the full stop: fix: Stop the login page freezing. Saying what was wrong helps too." },
+    { ask: "What does the ! mean in feat!: Remove the old login?", answer: "It will break things for people who still use the old way." },
+    { ask: "commitlint refuses ✨ feat: Add search. Why?", answer: "Its standard rules don't allow an emoji or a capital letter there. Change the settings to allow them." },
+  ]}
+/>
+
+**Go deeper:** the [Conventional Commits rules](https://www.conventionalcommits.org/), [commitlint](https://commitlint.js.org/) and [semantic-release](https://semantic-release.org/), which picks version numbers from your messages.

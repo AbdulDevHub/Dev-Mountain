@@ -1,359 +1,73 @@
 ---
 title: VS Code Setup
-description: My VS Code settings, themes, extensions, and customization preferences
+sidebar_label: VS Code Setup
+description: My VS Code setup - how to move it to a new computer, the shortcuts and tricks I use, and the settings worth copying.
 tags: [vscode, ide, editor, configuration, themes, extensions]
 ---
 
-This page documents my VS Code configuration, including editor preferences, formatting rules, themes, icons, terminal behavior, and custom color overrides.
+import { Choose, Swatches } from "@site/src/components/Diagrams"
 
----
+How my VS Code is set up, and how to get it back on a new computer.
 
-## Theme Overview
+**The one shortcut to remember is `Ctrl+Shift+P`.** It opens the Command Palette, a search box for everything VS Code can do.
 
-### Icon Themes
+<Choose
+  rows={[
+    { when: "Do anything at all", pick: "Ctrl+Shift+P", why: "Then type what you want" },
+    { when: "Open a file by name", pick: "Ctrl+P" },
+    { when: "Search in every file", pick: "Ctrl+Shift+F" },
+    { when: "Open the terminal", pick: "Ctrl+`" },
+    { when: "Rename something everywhere", pick: "F2" },
+    { when: "Edit several lines at once", pick: "Alt+Click", why: "Or Ctrl+D for the next match" },
+    { when: "Change a setting", pick: "Ctrl+," },
+  ]}
+  caption="What do you want to do?"
+/>
 
-```json
-{
-  "workbench.iconTheme": "material-icon-theme",
-  "workbench.productIconTheme": "material-product-icons"
-}
-```
+## Move to a New Computer
 
-**Extensions Used**
+**The easy way is Settings Sync.** Press `Ctrl+Shift+P`, run **Settings Sync: Turn On** and sign in with GitHub. Do the same on the new computer, and your settings, shortcuts and extensions follow you.
 
-* Material Icon Theme
-* Material Product Icons
-
----
-
-## Purple Accent Theme
-
-Primary accent color:
-
-```text
-#8500cc
-```
-
-Secondary accents:
-
-```text
-#7900bb
-#8700d3
-#c457ff
-#d485ff
-#a600ff44
-```
-
-### Custom UI Colors
-
-```json
-{
-  "button.background": "#8500cc",
-  "button.hoverBackground": "#7900bb",
-  "focusBorder": "#8500cc",
-  "badge.background": "#8500cc",
-  "progressBar.background": "#8500cc",
-  "activityBar.activeBorder": "#8500cc",
-  "activityBarBadge.background": "#8500cc",
-  "panelTitle.activeBorder": "#8500cc",
-  "menu.selectionBackground": "#8500cc",
-  "statusBar.debuggingBackground": "#8500cc"
-}
-```
-
-### Link Colors
-
-```json
-{
-  "textLink.foreground": "#d485ff",
-  "textLink.activeForeground": "#c457ff"
-}
-```
-
-### Selection Colors
-
-```json
-{
-  "editor.selectionBackground": "#44475A",
-  "list.activeSelectionBackground": "#a600ff44",
-  "pickerGroup.border": "#a600ff44"
-}
-```
-
-### Terminal Colors
-
-```json
-{
-  "terminal.ansiBrightGreen": "#00eea2",
-  "terminal.ansiBrightBlue": "#c457ff",
-  "terminalCommandDecoration.successBackground": "#00eea2"
-}
-```
-
----
-
-## Editor Preferences
-
-### Linked Editing
-
-Automatically rename matching HTML/JSX tags.
-
-```json
-{
-  "editor.linkedEditing": true
-}
-```
-
-### Inline Suggestions
-
-```json
-{
-  "editor.inlineSuggest.suppressSuggestions": true
-}
-```
-
-### Diff Editor
-
-```json
-{
-  "diffEditor.ignoreTrimWhitespace": false
-}
-```
-
----
-
-## Formatting
-
-### Prettier
-
-```json
-{
-  "prettier.semi": false
-}
-```
-
-### Default Formatters
-
-| Language         | Formatter                      |
-| ---------------- | ------------------------------ |
-| JavaScript       | esbenp.prettier-vscode         |
-| JavaScript React | esbenp.prettier-vscode         |
-| TypeScript       | esbenp.prettier-vscode         |
-| TypeScript React | esbenp.prettier-vscode         |
-| HTML             | esbenp.prettier-vscode         |
-| CSS              | esbenp.prettier-vscode         |
-| Vue              | esbenp.prettier-vscode         |
-| JSONC            | esbenp.prettier-vscode         |
-| JSON             | vscode.json-language-features  |
-| Markdown         | DavidAnson.vscode-markdownlint |
-| XML              | redhat.vscode-xml              |
-| Liquid           | sissel.shopify-liquid          |
-
----
-
-## Terminal Configuration
-
-### Send Keybindings to Shell
-
-```json
-{
-  "terminal.integrated.sendKeybindingsToShell": true
-}
-```
-
-### Terminal Suggestions
-
-```json
-{
-  "terminal.integrated.suggest.enabled": true
-}
-```
-
-### Code Runner
-
-```json
-{
-  "code-runner.runInTerminal": true
-}
-```
-
----
-
-## Vim Extension
-
-```json
-{
-  "vim.cursorStylePerMode.normal": "line",
-  "vim.startInInsertMode": true
-}
-```
-
----
-
-## AI & Productivity
-
-### Codeium
-
-```json
-{
-  "codeium.enableConfig": {
-    "*": true,
-    "plaintext": true,
-    "properties": true,
-    "markdown": true
-  }
-}
-```
-
-### Chat Instructions
-
-Automatically loads custom instruction files from:
-
-```text
-.github/instructions
-```
-
-Plus temporary Postman-generated instruction files.
-
----
-
-## Remote Development
-
-```json
-{
-  "remote.autoForwardPortsSource": "hybrid"
-}
-```
-
----
-
-## Sidebar Preferences
-
-```json
-{
-  "workbench.secondarySideBar.defaultVisibility": "hidden"
-}
-```
-
----
-
-## Prisma
-
-Disable Prisma Data Platform notifications:
-
-```json
-{
-  "prisma.showPrismaDataPlatformNotification": false
-}
-```
-
----
-
-## Custom Dictionary
-
-Words added to cSpell:
-
-```text
-COURSERA
-editability
-favourite
-Favourited
-freemium
-Hackathon
-Hadi
-INACTVE
-KAHOOT
-Matplotlib
-Photoshop
-pygame
-QUIZLET
-skyfall
-SOCRATIVE
-strech
-Studica
-Subpages
-Tkinter
-vercel
-Vuetify
-Wireframe
-```
-
----
-
-## YAML Schemas
-
-Bitbucket Pipelines schema:
-
-```json
-{
-  "yaml.schemas": {
-    "...pipelines-schema.json": "bitbucket-pipelines.yml"
-  }
-}
-```
-
----
-
-## Installed Extensions
-
-Full list via `code --list-extensions`:
-
-```text
-anthropic.claude-code
-bradlc.vscode-tailwindcss
-catppuccin.catppuccin-vsc
-codeium.codeium
-coderabbit.coderabbit-vscode
-davidanson.vscode-markdownlint
-dbaeumer.vscode-eslint
-dsznajder.es7-react-js-snippets
-esbenp.prettier-vscode
-formulahendry.auto-rename-tag
-github.codespaces
-github.remotehub
-mechatroner.rainbow-csv
-ms-azuretools.vscode-containers
-ms-python.debugpy
-ms-python.python
-ms-python.vscode-pylance
-ms-python.vscode-python-envs
-ms-vscode-remote.remote-containers
-ms-vscode-remote.remote-ssh
-ms-vscode-remote.remote-ssh-edit
-ms-vscode.remote-explorer
-ms-vscode.remote-repositories
-ms-vsliveshare.vsliveshare
-pkief.material-icon-theme
-pkief.material-product-icons
-postman.postman-for-vscode
-ritwickdey.liveserver
-saoudrizwan.claude-dev
-snyk-security.snyk-vulnerability-scanner
-streetsidesoftware.code-spell-checker
-tomoki1207.pdf
-usernamehw.errorlens
-```
-
-To restore on a new machine:
+**By hand**, save a list of extensions on the old computer:
 
 ```powershell
-code --list-extensions | % { code --install-extension $_ }
+code --list-extensions > extensions.txt
 ```
 
-(On macOS/Linux, save the list to a file and loop over it with `xargs -n 1 code --install-extension`.)
+Copy the file across, then on the new one:
 
----
+```powershell
+Get-Content extensions.txt | ForEach-Object { code --install-extension $_ }
+```
 
-## Keybindings
+Your settings and shortcuts are `settings.json` and `keybindings.json`, in `%APPDATA%\Code\User`. Copy those too.
 
-Custom overrides in `keybindings.json`:
+## Tricks I Use
 
-```json
+| Do this | To |
+| --- | --- |
+| `code .` in a terminal | Open this folder in VS Code |
+| `Ctrl+Shift+P` → **Browser: Open Integrated Browser** | See your website in a tab beside the code |
+| `Ctrl+Shift+P` → **Create New Terminal in Editor Area** | Get a full-size terminal, good for Claude Code |
+| Drag a file into the terminal | Paste its full path |
+
+## My Shortcuts
+
+| Keys | What it does | What it replaces |
+| --- | --- | --- |
+| `Ctrl+Shift+U` | Make the selection UPPERCASE | Show the Output panel |
+| `Ctrl+Shift+L` | Make it lowercase | Select every match |
+| `Ctrl+M` | Select the HTML tag around the cursor | Let Tab move between buttons |
+| `Ctrl+1` | Open a terminal as a tab | Go to the first editor group |
+
+<details>
+<summary>Copy the Shortcuts</summary>
+
+Press `Ctrl+Shift+P`, run **Preferences: Open Keyboard Shortcuts (JSON)** and paste:
+
+```json title="keybindings.json"
 [
-  {
-    "key": "ctrl+m",
-    "command": "editor.emmet.action.balanceOut"
-  },
+  { "key": "ctrl+m", "command": "editor.emmet.action.balanceOut" },
   {
     "key": "ctrl+shift+u",
     "command": "editor.action.transformToUppercase",
@@ -363,97 +77,64 @@ Custom overrides in `keybindings.json`:
     "key": "ctrl+shift+l",
     "command": "editor.action.transformToLowercase",
     "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+1",
+    "command": "workbench.action.createTerminalEditor",
+    "when": "terminalProcessSupported"
   }
 ]
 ```
 
----
+</details>
 
-## MCP Servers
+## The Look
 
-### Claude Code (`~/.claude.json`)
+Purple accents, with Material icons for files and buttons.
 
-| Server | Type | Notes |
-| --- | --- | --- |
-| wmux | local (node) | bundled with wmux app install |
-| context7 | http | needs `CONTEXT7_API_KEY` env var — stored separately, not here |
-| github | stdio (npx) | needs `GITHUB_PERSONAL_ACCESS_TOKEN` env var — stored separately, not here |
-| chrome-devtools | stdio (npx) | `chrome-devtools-mcp@latest` |
-| playwright | stdio (npx) | `@playwright/mcp@latest` |
+<Swatches
+  items={[
+    { name: "#8500cc", color: "#8500cc", note: "The main one: buttons, badges and borders" },
+    { name: "#7900bb", color: "#7900bb", note: "Buttons when you point at them" },
+    { name: "#d485ff", color: "#d485ff", note: "Links" },
+    { name: "#c457ff", color: "#c457ff", note: "Clicked links, and bright blue in the terminal" },
+    { name: "#00eea2", color: "#00eea2", note: "Bright green in the terminal" },
+  ]}
+  caption="My colours"
+/>
 
-> Secrets for context7 and github were rotated after being pasted into chat on 2026-07-18 — re-generate fresh ones and store in a password manager, not in this doc.
+You change colours with `workbench.colorCustomizations`, whichever theme you use. Mine are in the full settings below.
 
-### VS Code (`%APPDATA%\Code\User\mcp.json`)
+## Settings Worth Copying
 
-| Server | Type | Version |
-| --- | --- | --- |
-| context7 (Upstash) | stdio (npx) | 1.0.31 |
-| chrome-devtools | stdio (npx) | 1.6.0 |
-| github-mcp-server | http | 1.6.0 |
-| playwright | stdio (npx) | latest |
-
----
-
-## Git Config
-
-```text
-user.name=Abdul Khan
-user.email=you@example.com
-filter.lfs.required=true
-filter.lfs.clean=git-lfs clean -- %f
-filter.lfs.smudge=git-lfs smudge -- %f
-filter.lfs.process=git-lfs filter-process
-init.defaultbranch=main
+```json title="settings.json"
+{
+  "editor.linkedEditing": true,
+  "prettier.semi": false,
+  "code-runner.runInTerminal": true,
+  "terminal.integrated.sendKeybindingsToShell": true,
+  "diffEditor.ignoreTrimWhitespace": false,
+  "workbench.secondarySideBar.defaultVisibility": "hidden"
+}
 ```
 
----
-
-## SSH Config
-
-```text
-Host server.example.edu
-  HostName server.example.edu
-  User your-username
-```
-
----
-
-## Node / Package Managers
-
-* **Node:** v22.22.3 (via nvm) — other versions installed: 22.0.0, 18.14.2
-* **uv:** 0.11.21
-* Python: not installed as a standalone binary (Store alias only)
-
----
-
-## GitHub CLI
-
-```text
-Logged in to github.com as AbdulDevHub
-Protocol: https
-Scopes: gist, read:org, repo, workflow
-```
-
----
-
-## Everyday Tips
-
-| Command or action | What it does |
+| Setting | In plain words |
 | --- | --- |
-| `explorer .` | Opens the current folder in Windows File Explorer |
-| `code .` | Opens the current folder in VS Code |
-| `Ctrl+Shift+P` → **Simple Browser: Show** | Opens a web page (like `http://localhost:3000`) in a VS Code tab next to your code |
-| `Ctrl+Shift+P` → **Terminal: Create New Terminal in Editor Area** | Opens a terminal as a full editor tab instead of the bottom panel, which is roomier for an AI agent like Claude Code |
-| Drag a file from the Explorer into the terminal | Pastes the file's full path, so you can hand files to a CLI or agent without typing paths |
+| `linkedEditing` | Rename an opening tag, and the closing one changes too |
+| `prettier.semi` | No semicolons at the ends of lines |
+| `runInTerminal` | Code Runner uses the terminal, so programs can ask you questions |
+| `sendKeybindingsToShell` | Shortcuts go to the terminal when you're in it, not to VS Code |
+| `ignoreTrimWhitespace` | Show changes even when only spaces changed |
+| `secondarySideBar` | Keep the right-hand panel closed |
 
----
-
-## Full settings.json
+**Formatting** is done by Prettier for web files. JSON uses the built-in formatter, Markdown uses markdownlint, and XML uses Red Hat's extension.
 
 <details>
-<summary>Expand settings.json</summary>
+<summary>All My Settings</summary>
 
-```json
+Everything except my spell-check words, which Settings Sync brings along.
+
+```json title="settings.json"
 {
   "terminal.integrated.sendKeybindingsToShell": true,
   "editor.inlineSuggest.suppressSuggestions": true,
@@ -482,38 +163,11 @@ Scopes: gist, read:org, repo, workflow
   "[css]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "cSpell.userWords": [
-    "COURSERA",
-    "editability",
-    "favourite",
-    "Favourited",
-    "freemium",
-    "Hackathon",
-    "Hadi",
-    "INACTVE",
-    "KAHOOT",
-    "Matplotlib",
-    "Photoshop",
-    "pygame",
-    "QUIZLET",
-    "skyfall",
-    "SOCRATIVE",
-    "strech",
-    "Studica",
-    "Subpages",
-    "Tkinter",
-    "vercel",
-    "Vuetify",
-    "Wireframe"
-  ],
   "[typescript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[json]": {
     "editor.defaultFormatter": "vscode.json-language-features"
-  },
-  "yaml.schemas": {
-    "file:///c%3A/Users/your-username/.vscode/extensions/atlassian.atlascode-3.0.10/resources/schemas/pipelines-schema.json": "bitbucket-pipelines.yml"
   },
   "code-runner.runInTerminal": true,
   "workbench.colorCustomizations": {
@@ -565,13 +219,7 @@ Scopes: gist, read:org, repo, workflow
   },
   "terminal.integrated.suggest.enabled": true,
   "chat.instructionsFilesLocations": {
-    ".github/instructions": true,
-    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-collections-post-response.instructions.md": true,
-    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-collections-pre-request.instructions.md": true,
-    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-folder-post-response.instructions.md": true,
-    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-folder-pre-request.instructions.md": true,
-    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-http-request-post-response.instructions.md": true,
-    "C:\\Users\\your-username\\AppData\\Local\\Temp\\postman-http-request-pre-request.instructions.md": true
+    ".github/instructions": true
   },
   "workbench.secondarySideBar.defaultVisibility": "hidden"
 }
@@ -579,23 +227,93 @@ Scopes: gist, read:org, repo, workflow
 
 </details>
 
----
+## Extensions
 
-## Notes
+| For | Extensions |
+| --- | --- |
+| **AI** | Claude Code, Cline, Codeium (now Windsurf), CodeRabbit |
+| **Web** | Prettier, ESLint, Tailwind CSS, React snippets, Live Server |
+| **Python** | Python, Pylance, Debugger, Environments |
+| **Spotting mistakes** | Error Lens, Code Spell Checker, markdownlint, Snyk |
+| **Other computers** | Remote SSH, Dev Containers, Codespaces, Live Share |
+| **Reading files** | Rainbow CSV, PDF viewer |
+| **Looks** | Catppuccin, Material Icon Theme, Material Product Icons |
 
-### Things I Like About This Setup
+You don't need **Auto Rename Tag** any more: `editor.linkedEditing` does that job.
 
-* Purple-accented UI
-* Material icons
-* Prettier everywhere
-* Vim insert-mode startup
-* Terminal-focused workflow
-* Codeium enabled across most file types
-* Minimal secondary sidebar usage
+<details>
+<summary>Install Them All</summary>
 
-### Future Improvements
+Save this as `extensions.txt`, then use the command at the top of the page:
 
-* Export extensions list
-* Add keyboard shortcuts
-* Add snippets collection
-* Add favorite VS Code extensions page
+```text title="extensions.txt"
+anthropic.claude-code
+bradlc.vscode-tailwindcss
+catppuccin.catppuccin-vsc
+codeium.codeium
+coderabbit.coderabbit-vscode
+davidanson.vscode-markdownlint
+dbaeumer.vscode-eslint
+dsznajder.es7-react-js-snippets
+esbenp.prettier-vscode
+github.codespaces
+github.remotehub
+mechatroner.rainbow-csv
+ms-azuretools.vscode-containers
+ms-python.debugpy
+ms-python.python
+ms-python.vscode-pylance
+ms-python.vscode-python-envs
+ms-vscode-remote.remote-containers
+ms-vscode-remote.remote-ssh
+ms-vscode-remote.remote-ssh-edit
+ms-vscode.remote-explorer
+ms-vscode.remote-repositories
+ms-vsliveshare.vsliveshare
+pkief.material-icon-theme
+pkief.material-product-icons
+postman.postman-for-vscode
+ritwickdey.liveserver
+saoudrizwan.claude-dev
+snyk-security.snyk-vulnerability-scanner
+streetsidesoftware.code-spell-checker
+tomoki1207.pdf
+usernamehw.errorlens
+```
+
+</details>
+
+## Around VS Code
+
+<details>
+<summary>MCP Servers</summary>
+
+[MCP servers](../ai-systems/mcp-fundamentals.md) give an AI extra tools. Claude Code keeps its list in `~/.claude.json`, and VS Code keeps its own in `%APPDATA%\Code\User\mcp.json`.
+
+| Server | What it adds |
+| --- | --- |
+| context7 | Up-to-date docs for libraries |
+| github | Issues, pull requests and repos |
+| chrome-devtools | Looking inside a running web page |
+| playwright | Clicking through a website |
+
+Keep their keys in environment variables, never in a file you commit.
+
+</details>
+
+<details>
+<summary>SSH: Connect With a Short Name</summary>
+
+Put this in `~/.ssh/config`:
+
+```text
+Host school
+  HostName server.example.edu
+  User your-username
+```
+
+Now `ssh school` works, and Remote SSH in VS Code lists it too.
+
+</details>
+
+For Git's own settings, see [Git & GitHub](./git-cheatsheet.md).

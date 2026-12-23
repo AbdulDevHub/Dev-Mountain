@@ -360,3 +360,37 @@ export function Nest({ boxes, caption }: { boxes: Box[]; caption: string }): JSX
     </figure>
   )
 }
+
+/** Coloured labels with a note beside each. `color` is a hex value such as "#d93f0b". */
+export function Swatches({
+  items,
+  caption,
+}: {
+  items: { name: string; color: string; note?: string }[]
+  caption: string
+}): JSX.Element {
+  return (
+    <figure className={styles.figure}>
+      <ul className={styles.swatches}>
+        {items.map(({ name, color, note }) => (
+          <li key={name}>
+            <span className={styles.swatch} style={{ background: color, color: readable(color) }}>
+              {name}
+            </span>
+            {note && <span className={styles.note}>{note}</span>}
+          </li>
+        ))}
+      </ul>
+      <figcaption className={styles.caption}>{caption}</figcaption>
+    </figure>
+  )
+}
+
+/** Black or white, whichever is easier to read on this colour. */
+function readable(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const part = parseInt(hex.slice(i, i + 2), 16) / 255
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#000" : "#fff"
+}

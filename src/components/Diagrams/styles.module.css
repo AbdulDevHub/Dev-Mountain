@@ -433,3 +433,27 @@
   border-color: var(--dm-accent);
   background: color-mix(in oklab, var(--dm-accent) 22%, var(--dm-surface));
 }
+
+.swatches {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatches li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.swatch {
+  min-width: 170px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

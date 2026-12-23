@@ -1,40 +1,81 @@
 ---
 title: GitHub Agents Tab
 sidebar_label: GitHub Agents Tab
-description: What the Agents tab on a GitHub repo does, how to start and steer Copilot, Claude and Codex coding agent sessions, and what they cost.
+description: How to give a coding task to an AI on GitHub itself, what happens next, and what it costs.
 tags: [github, ai, agents, copilot, workflow]
 ---
 
-The **Agents** tab sits next to Code, Issues and Pull requests on a GitHub repo (added January 2026). It is where you hand a task to a cloud coding agent, watch it work, and pick up the pull request it opens. It only shows up once the **Copilot coding agent** is enabled for that repo. Details below are as of November 2026 and the feature is still changing, so check the linked docs.
+import { Choose, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## What You Can Do There
+The **Agents** tab on a GitHub repo lets you hand a job to an AI. It works on GitHub's computers, so you can close your laptop, and it comes back with a pull request.
 
-- **Start a task**: open the repo, click **Agents**, type what you want done, and pick the agent under the prompt box.
-- **Pick an agent**: GitHub Copilot, **Claude** (built on the Claude Agent SDK) or **OpenAI Codex**. Claude and Codex are in public preview and run on your Copilot plan; enabling one installs its GitHub App.
-- **Watch the session**: the log groups tool calls, shows command output and expandable diffs, and lists token usage, run time and which tests and linters ran.
-- **Steer or stop**: send follow-up instructions mid-run (Copilot only; costs AI credits) or press **Stop**, which keeps any commits already pushed.
-- **Review the result**: the agent pushes to a branch and opens a PR. Commits are authored by the agent with you as co-author.
-- **Move elsewhere**: **Continue in Copilot CLI** gives a command to resume the session in your terminal; sessions also open in the GitHub app, mobile and github.com.
-- **Tidy up**: archive old sessions (they cannot be deleted) or share a session link.
+<Flow
+  steps={[
+    { title: "You ask", note: "Say what you want in a sentence or two" },
+    { title: "It works", note: "On its own branch, on GitHub's computers" },
+    { title: "Pull request", note: "It shows you what it changed" },
+    { title: "You decide", note: "Merge it, ask for changes or close it" },
+  ]}
+  caption="Like leaving a note for a colleague and finding the work done"
+/>
 
-## Costs and Plans
+## If You Only Remember Three Things
 
-- Each session uses **GitHub Actions minutes** and **Copilot AI credits**.
-- Copilot Pro, Pro+ and Max users turn the agents on in their own Copilot settings; on Business and Enterprise an org or enterprise admin controls it.
+1. **It never changes `main` by itself.** You get a pull request to check.
+2. **You need a paid Copilot plan**, and each job uses some of it up.
+3. **Small, clear jobs work best.** "Fix the broken link in the footer" beats "Improve the site".
 
-## Custom Agents
+## 1. Start a Job
 
-Custom agents are Markdown files with YAML frontmatter (a name, a description and instructions) that you can share at repo, org or enterprise level. Pick one from the agent menu to run a task with your own rules. Repo-wide instructions for Copilot go in `.github/copilot-instructions.md`.
+1. Open the repo and click **Agents**.
+2. Type what you want done.
+3. Choose who does it: **Copilot**, **Claude** or **Codex**.
 
-## Official Docs
+**Can't see the tab, or Claude and Codex?** Turn them on in your Copilot settings, under cloud agent. In a company, an admin does this. Claude and Codex are still a public preview.
 
-- [Introducing the Agents tab](https://github.blog/changelog/2026-01-26-introducing-the-agents-tab-in-your-repository) (GitHub changelog)
-- [Manage agent sessions](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/manage-agents)
-- [Track Copilot sessions](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/track-copilot-sessions)
-- [Third-party agents (Claude, Codex)](https://docs.github.com/en/copilot/concepts/agents/about-third-party-agents)
+## 2. While It Works
+
+<Choose
+  rows={[
+    { when: "See what it's doing", pick: "Open the session", why: "It lists each command and change" },
+    { when: "Change its mind", pick: "Send a message", why: "Copilot only" },
+    { when: "Call it off", pick: "Stop", why: "Work it already pushed stays on the branch" },
+    { when: "Carry on in my terminal", pick: "Continue in Copilot CLI" },
+    { when: "Clear old jobs away", pick: "Archive", why: "You can't delete them" },
+  ]}
+  caption="What do you want to do?"
+/>
+
+## 3. What It Costs
+
+Each job uses two things from your plan:
+
+- **GitHub Actions minutes**, for the computer it runs on
+- **AI credits**, for the thinking
+
+## 4. Give It Your Rules
+
+- **For every Copilot job in the repo:** write them in `.github/copilot-instructions.md` or `AGENTS.md`.
+- **For one kind of job:** make a **custom agent**, a Markdown file with a name, a description and instructions. You can then pick it from the menu.
+
+[Agent Skills](../ai-systems/agent-skills.md) are a similar idea for Claude Code.
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "Can the agent break your main branch?", answer: "Not by itself. It works on its own branch, and nothing reaches main until you merge the pull request." },
+    { ask: "You press Stop halfway. Is the work gone?", answer: "Anything it already pushed is still on its branch." },
+    { ask: "Which is the better job to give it: \u0022clean up the code\u0022 or \u0022add a test for the login form\u0022?", answer: "The test. It's small, clear and easy for you to check." },
+  ]}
+/>
+
+## Look It Up
+
+This feature changes often, and this page was last checked in December 2026.
+
+- [Manage your jobs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/manage-agents)
+- [Claude and Codex on GitHub](https://docs.github.com/en/copilot/concepts/agents/about-third-party-agents)
 - [Custom agents](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents)
-- [Agents panel](https://github.blog/changelog/2025-08-19-agents-panel-launch-copilot-coding-agent-tasks-anywhere-on-github): start tasks from any github.com page
-
-:::tip Related
-See [Git & GitHub](./git-cheatsheet.md) and [Agent Skills](../ai-systems/agent-skills.md).
-:::
+- [When the tab was added](https://github.blog/changelog/2026-01-26-introducing-the-agents-tab-in-your-repository)

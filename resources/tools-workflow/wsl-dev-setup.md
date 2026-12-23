@@ -2,72 +2,147 @@
 id: wsl-dev-setup
 title: The Ideal WSL Dev Setup (When You Need It)
 sidebar_label: WSL Dev Setup
-description: A 20-minute setup guide for a clean, fast WSL2 development environment on Windows.
+description: How to run Linux inside Windows with WSL - when it's worth it, where to keep your files, and how to use it with VS Code.
 tags: [wsl, windows, linux, vscode, python, tmux]
 ---
 
-## 1. Distro & install
+import { Choose, Compare, Nest } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-- `wsl --install -d Ubuntu` (default choice, best support/docs). This gets you WSL2 automatically on modern Windows.
+WSL (Windows Subsystem for Linux) runs a real Linux computer inside Windows. You get Linux tools without giving up your Windows apps.
 
-## 2. Filesystem rule (the one that matters most)
+<Nest
+  boxes={[
+    {
+      label: "Windows",
+      note: "Your apps, your browser and VS Code",
+      inside: [{ label: "WSL", note: "Linux, with its own files, its own Python and its own Node.js", on: true }],
+    },
+  ]}
+  caption="Think of a flat inside your house: same building, separate kitchen"
+/>
 
-- All active project files live inside Linux: `~/projects/...`
-- Never work on `/mnt/c/...` from inside WSL for anything beyond quick one-off edits — it's slow and defeats half the point of WSL.
-- Windows Explorer shortcut to `\\wsl$\Ubuntu\home\<you>\projects` (or the newer `\\wsl.localhost\...` path) so you can still drag-and-drop or double-click files from the Windows side.
+## If You Only Remember Four Things
 
-## 3. Python — isolated via uv
+1. **`wsl --install`** sets it up. **`wsl`** takes you in, and `exit` brings you back.
+2. **Keep projects in Linux**, in `~/projects`. Working in `/mnt/c` is slow.
+3. **Nothing is shared.** Python on Windows isn't Python in WSL, so install tools again inside.
+4. **`code .` inside WSL** opens your normal VS Code, working on the Linux files.
 
-- Install `uv` *inside* WSL separately from your Windows uv — they don't share anything, no conflicts possible since they're different OS binaries entirely.
+## 1. Do You Need It?
+
+<Choose
+  rows={[
+    { when: "A tool only works on Linux", pick: "Yes" },
+    { when: "Your code will run on a Linux server", pick: "Yes", why: "You'll meet problems early" },
+    { when: "You use Docker Desktop", pick: "You probably have it", why: "It usually runs on WSL" },
+    { when: "A normal website in Node.js or Python", pick: "Not really", why: "Windows is fine" },
+  ]}
+  caption="What are you doing?"
+/>
+
+## 2. Set It Up
+
+In PowerShell, opened **as administrator**:
+
+```powershell
+wsl --install
+```
+
+Restart if it asks. Then open **Ubuntu** from the Start menu and choose a username and password. They're only for Linux, and nothing shows while you type the password.
+
+Bring Linux up to date:
+
+```bash
+sudo apt update && sudo apt upgrade
+mkdir -p ~/projects
+```
+
+## 3. Where Files Go
+
+This one matters most:
+
+<Compare
+  items={[
+    { title: "~/projects", text: "Linux files, used by Linux tools", note: "Fast", level: "good" },
+    { title: "/mnt/c/Users/...", text: "Windows files, reached from Linux", note: "Slow for anything big. Fine for copying one file", level: "warn" },
+  ]}
+  caption="Keep the project on the same side as the tools"
+/>
+
+**To see Linux files in Windows**, run `explorer.exe .` inside WSL, or type `\\wsl.localhost\Ubuntu\home` in File Explorer. Pin your projects folder there for next time.
+
+## 4. Use It With VS Code
+
+1. Install the **WSL** extension in the VS Code you already have.
+2. Inside WSL, go to your project and run `code .`
+3. The corner of the window says **WSL: Ubuntu**. The terminal in it is now Linux.
+
+**Extensions:** themes and icons carry over. Others, such as Python and ESLint, need one click on **Install in WSL**.
+
+## 5. Add Your Tools
+
+Python, with [uv](../programming-languages/uv-python.md):
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-- From there, `uv` manages Python versions and venvs per-project as usual. Nothing about your Windows Python setup changes at all.
+This doesn't touch your Python on Windows.
 
-## 4. Shell — tmux + a decent shell config
+**tmux** splits one terminal into several, and keeps them running if you close the tab by accident:
 
 ```bash
 sudo apt install tmux
+tmux                 # start
+tmux attach          # come back later
 ```
 
-- Optional but common pairing: swap default bash for `zsh` + a framework like Oh My Zsh, or keep bash and just add a solid `.bashrc`/`.tmux.conf`. This is taste, not necessity.
-- Basic `~/.tmux.conf` tweaks people usually want: mouse mode on, saner prefix key, maybe `tpm` (tmux plugin manager) if you want persistent sessions across reboots.
+Press `Ctrl+B` then `D` to leave it running. **Keep another WSL window open**, because Linux switches itself off soon after the last one closes, and tmux goes with it.
 
-> 💡 **Note on [cmux](https://cmux.com/):** If you ever work across platforms or pair your WSL environment with a macOS host machine, check out `cmux`. It is a modern, UI-driven alternative built on Ghostty that functions like a visual multiplexer with native tabs and status alerts—ideal for tracking multiple parallel terminal sessions or running AI coding agents simultaneously. While it's macOS-only for now, it supports natively attaching to remote `tmux` sessions running on your Linux environments.
+To use your mouse wheel in it, put `set -g mouse on` in `~/.tmux.conf`.
 
-## 5. VS Code — no reinstall needed
+**Use Windows Terminal** to open it all. It lists Ubuntu in the `v` menu beside the tabs.
 
-- Install the **WSL extension** (`ms-vscode-remote.remote-wsl`) in your *existing* Windows VS Code.
-- Open a WSL folder two ways:
-  - From Windows Terminal/WSL shell:
+<details>
+<summary>Linux Apps With Windows and Buttons</summary>
 
-    ```bash
-    cd ~/projects/myapp && code .
-    ```
+On Windows 11, Linux apps can open their own windows. There's nothing to set up:
 
-    This launches your normal Windows VS Code, connected to WSL, editing Linux files.
-  - Or `Ctrl+Shift+P` → **"WSL: Connect to WSL"** from within VS Code.
-- **Extensions:** UI extensions (themes, icon packs) stay shared. Workspace-relevant extensions (language servers, linters) get auto-prompted to install "on WSL" the first time — one-time thing per extension, not a full re-setup.
-- **Integrated terminal:** once connected to a WSL window, the integrated terminal *is* a WSL/bash terminal automatically. For terminal profiles in a normal (non-WSL-connected) window, VS Code also lets you add a "WSL" terminal profile in `settings.json` alongside your Git Bash one — same dropdown, just another option.
+```bash
+sudo apt install x11-apps
+xeyes            # a tiny test: two eyes that follow your mouse
+```
 
-## 6. Terminal app
+They show up in the Start menu too. Microsoft has a [longer guide](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps).
 
-- Use **Windows Terminal** (likely already installed) as the front door — it auto-detects WSL distros and gives you tabbed/split panes, which pairs naturally with tmux if you want persistent sessions.
+</details>
 
-## 7. Linux GUI Apps (WSLg)
+## 6. When It Breaks
 
-WSL 2 can run Linux apps with windows, not just terminal tools. This is called **WSLg** and is built into Windows 11 (and Windows 10 build 19044+), so there is nothing extra to set up.
+These run in PowerShell:
 
-- **Try it:** install an app inside WSL and launch it from the terminal. It opens in its own window and shows up in the Windows taskbar and Start menu.
+<Choose
+  rows={[
+    { when: "Something is stuck or odd", pick: "wsl --shutdown", why: "Restarts Linux. Save your work in it first" },
+    { when: "Linux apps won't open", pick: "wsl --update, then wsl --shutdown" },
+    { when: "Which Linux do I have?", pick: "wsl --list --verbose" },
+    { when: "Everything is slow", pick: "Move the project out of /mnt/c" },
+    { when: "command not found, but it works in Windows", pick: "Install it inside WSL too" },
+  ]}
+  caption="What's wrong?"
+/>
 
-  ```bash
-  sudo apt install gedit x11-apps -y
-  gedit &        # Linux text editor in a normal window
-  xeyes          # tiny test app
-  ```
+**Careful:** `wsl --unregister Ubuntu` deletes that Linux and every file in it.
 
-- **Audio and GPU** work too, so Linux browsers, IDEs and GPU-accelerated apps run normally.
-- **Not working?** Run `wsl --update` in PowerShell, then `wsl --shutdown` and reopen your distro.
-- See Microsoft's [Run Linux GUI apps on WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps) guide.
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "Your project installs very slowly in WSL. What do you check?", answer: "Where it is. If it's under /mnt/c, move it to ~/projects." },
+    { ask: "You have Python on Windows. Is it in WSL too?", answer: "Not the same one. WSL has its own programs, so install what you need inside it." },
+    { ask: "How do you open a WSL project in VS Code?", answer: "Go to its folder inside WSL and run code ." },
+  ]}
+/>
+
+**On a Mac?** You don't need WSL: the Mac terminal is close to Linux already. [cmux](https://cmux.com/) is a Mac terminal made for running several AI agents side by side.
