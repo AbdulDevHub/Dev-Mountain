@@ -2,8 +2,8 @@ import type { SidebarsConfig } from "@docusaurus/plugin-content-docs"
 
 /**
  * Pages are grouped as valley > category > page. Each valley gets its own landing page at
- * /resources/valleys/<slug>, and the homepage list is built from this file.
- * The "Valleys" navbar menu in docusaurus.config.ts lists them by hand: keep it in step.
+ * /resources/valleys/<slug>.
+ * The homepage, its tabs and the phone menu are all built from this file.
  */
 const sidebars: SidebarsConfig = {
   resourcesSidebar: [
@@ -174,6 +174,8 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "systems-programming/how-a-cpu-works" },
             { type: "doc", id: "systems-programming/processes-and-pipes" },
             { type: "doc", id: "systems-programming/parallel-programming" },
+            { type: "doc", id: "systems-programming/openmp-and-mpi" },
+            { type: "doc", id: "systems-programming/gpu-programming" },
           ],
         },
         {
