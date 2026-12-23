@@ -7,7 +7,7 @@
 ## Current state
 
 - Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 95 resource pages in five valleys, all with `tags:` frontmatter.
-- "Relief Map" look (2026-12-22, second round 2026-12-23, committed locally, not pushed yet): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
+- "Relief Map" look (2026-12-22, second round and push 2026-12-23): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
 ## Done in item 27 polish pass (2026-11-17)
@@ -19,9 +19,9 @@
 
 ## In progress
 
-- **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. The whole site was then redesigned ("Relief Map"). Abdul liked the design; his first notes (2026-12-23) are done: tabs with a slider, one search box, picture tiles, guide merged into About, blog removed. **Next: Abdul reads the pages, one valley at a time, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
+- **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. The whole site was then redesigned ("Relief Map"). Abdul liked the design; his first notes (2026-12-23) are done: tabs with a slider, one search box, picture tiles, guide merged into About, blog removed. **Next: Abdul reads the pages, one valley at a time, starting with Code, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
   - Decided: the NetworkChuck hacking guide is skipped and stays in its old style. Unused course screenshots and `Snap Scrolling.png` were deleted.
-  - `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. It also redirects the old RAG & MCP URL.
+  - `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. It also redirects the old RAG & MCP, blog and guide URLs.
   - Dev server: `yarn start`. Restart it after adding pages, reordering `sidebars-resources.ts` or changing `docusaurus.config.ts`. Stop it before `yarn build`.
   - Never name two files so they differ only by capital letters (it crashed a page).
   - Facts to check with Abdul: Halal Investing fund fees and Manzil's current offering; AI Factory figures (as stated in the video); the Blind 75 link on the Big-O page; salaries on SWE Roles; ad network minimums on Web Monetization (from blogs, Dec 2026).
@@ -51,3 +51,4 @@
 - **2026-11-21**: Added `programming-languages/swift` (language cheatsheet + SwiftUI basics; notes that Swift runs on Windows, apps need Xcode). Issue #20 fully covered.
 - **2026-12-22**: Cleaned personal info, fixed live 404s, added the Google tag, valleys, and rewrote every resource page except the hacking guide. Each batch was tested where possible and checked by `reviewer-agent`.
 - **2026-12-22**: Redesigned the site as "Relief Map": generated 3D mountain, five trails, one marker per page, scroll-driven walk, search that points to pages, new page headers, valley pages, About page, footer, code colours, social card and README header. `TrailIndex` replaced by `Mountain` + the `page-index` plugin.
+- **2026-12-23**: Second design round from Abdul's notes: sliding tabs that open their pages (they do not scroll the mountain), one smaller navbar search, picture tiles on valley pages, GitHub logo, guide merged into About, blog removed (Zsh tips moved to `terminal-shell/linux-terminal-tools`), two-state theme button. Reviewed by `reviewer-agent` and `ui-checker-agent`. Not tested: frame rate on a real phone, Safari.
