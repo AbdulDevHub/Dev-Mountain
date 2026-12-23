@@ -40,6 +40,7 @@ Verify-full: yarn build
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
 - Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference).
 - `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
+- Pictures (Abdul, 2026-12-22): the terminal theme screenshots had his username, computer name and an open tab covered; do the same for any new screenshot.
 - Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).
 - Git history (Abdul, 2026-12-22): the old school login, server, Gmail and Windows username in past commits stay as they are; no history rewrite. Do not raise it again.
 
