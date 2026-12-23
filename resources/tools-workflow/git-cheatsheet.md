@@ -3,67 +3,77 @@ id: git-cheatsheet
 title: Git & GitHub
 sidebar_label: Git & GitHub
 sidebar_position: 1
-description: Learn Git by using it. A playground for branches, merge and rebase, a conflict to solve, fixes for when something goes wrong, and how GitHub fits in.
+description: Git in plain words. How saving works, what a branch is, merge or rebase, how to fix a mistake, and how pull requests work on GitHub.
 tags: [git, github, version-control, ci-cd]
 ---
 
-import { Choose, Flow } from "@site/src/components/Diagrams"
-import MergeOrRebase from "@site/src/components/Diagrams/MergeOrRebase"
-import GitPlayground from "@site/src/components/GitPlayground"
-import { ConflictDemo, GitTrip } from "@site/src/components/Playground"
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import GitFilm from "@site/src/components/GitFilm"
 import QuickCheck from "@site/src/components/QuickCheck"
 import SiteLinks from "@site/src/components/SiteLinks"
 
-**Git** saves versions of your project, a bit like save points in a game, so you can always go back to one that worked. **GitHub** is a website that keeps a copy of those versions online, where other people can see them and work on them with you.
+**Git** saves versions of your project, so you can always go back to one that worked. **GitHub** keeps a copy of those versions online, where other people can work on them with you.
 
-If something has already gone wrong, go straight to [When Something Goes Wrong](#5-when-something-goes-wrong). If you only need a command, look it up in [Git Commands](../terminal-shell/git-commands.md).
+Something broken right now? Go to [When Something Goes Wrong](#5-when-something-goes-wrong). Only need a command? Look in [Git Commands](../terminal-shell/git-commands.md).
 
 ## If You Only Remember Five Things
 
 1. **A commit is a save point.** Make small ones often, so there's always a recent one to go back to.
-2. **`git add` packs the box, `git commit` seals it, and `git push` posts it.**
-3. **A branch is only a label on a commit.** It moves along when you commit, and committing on one branch never moves another.
-4. **Merge joins two lines of work, and rebase moves yours to a new base.** If you're not sure which one to use, merge.
-5. **Committed work is hard to lose**, but work you never committed is easy to lose. When you're confused, run `git status` before anything else.
+2. **Saving takes three commands.** `git add` chooses the changes, `git commit` saves them, and `git push` sends them to GitHub.
+3. **A branch is a label on a commit.** Work on one branch never moves another.
+4. **Merge joins two lines of work, and rebase moves yours to the end of the other.** If you're not sure, merge.
+5. **Committed work is hard to lose, and uncommitted work is easy to lose.** When you're confused, run `git status` before anything else.
 
 ## 1. Save Your Work
 
-Every change makes the same trip, from your files to GitHub:
+<div className="lead">
+
+Git doesn't save anything until you tell it to. You choose the changes, save them with a message, and send them to GitHub.
+
+</div>
 
 <Flow
+  play
   steps={[
-    { title: "Edit", value: "Your Files", note: "Change things as usual" },
-    { title: "git add", value: "Staged", note: "Pack what you want to save" },
-    { title: "git commit", value: "Your Commits", note: "Seal the box and label it" },
-    { title: "git push", value: "GitHub", note: "Post a copy online" },
+    { title: "Your Files", note: "You change something" },
+    { title: "Staged", value: "git add", note: "Chosen for the next save" },
+    { title: "Your Commits", value: "git commit", note: "Saved on your computer" },
+    { title: "GitHub", value: "git push", note: "Saved online too" },
   ]}
-  caption="The four places your work can be"
+  caption="The trip every change makes"
 />
 
-Press the buttons and watch the files move from one place to the next:
+```bash
+git add menu.txt
+git commit -m "Add prices"
+git push
+```
 
-<GitTrip />
+Until you push, your commits exist only on this computer. You can keep saving without the internet and send them all later.
 
-- **Commits live on your computer** until you push them, so you can keep working and saving without the internet.
-- **Staging lets you choose what goes into a commit.** You can save two files now and leave the third for later.
+**Why choose first?** You may have changed three files for two different reasons. Choosing lets you save them as two commits, and each one is easier to understand and to undo.
 
 ### Files Git Should Ignore
 
-Some files don't belong in the history, such as downloaded packages, logs and passwords. List them in a file called `.gitignore`, and Git will leave them out:
+Some files don't belong in the history, such as downloaded packages, logs and passwords. List them in a file called `.gitignore`:
 
-```gitignore
+```gitignore title=".gitignore"
 node_modules/
 dist/
 *.log
 .env
 ```
 
-- **Never commit `.env`**, or anything else with a password in it. If you did, change the password, because deleting the file later doesn't remove it from the history.
-- **If you already committed the file**, `.gitignore` won't affect it until you run `git rm --cached file-name`.
-- **You don't have to write the list yourself.** There are [ready-made ones](https://github.com/github/gitignore) for most languages.
+You don't have to write the list yourself, because there are [ready-made ones](https://github.com/github/gitignore) for most languages. If a file was already committed, Git keeps tracking it until you run `git rm --cached file-name`.
+
+:::warning[Committed a Password?]
+
+Change the password. Deleting the file later doesn't remove it from the history.
+
+:::
 
 <details>
-<summary>The Proper Names</summary>
+<summary>Words You'll Meet</summary>
 
 | Name | In plain words |
 | --- | --- |
@@ -78,59 +88,74 @@ dist/
 
 ## 2. Branches
 
-A branch is a separate line of work. You make one, try your idea on it, and bring it back into `main` if it turns out well.
+<div className="lead">
 
-It helps to know how little a branch really is. **Each commit remembers the commit before it, and a branch is only a label that points at one of them.** When you commit, the label you're on moves to the new commit, and all the others stay where they are. Making a branch copies nothing, so it takes no time at all.
+A branch lets you try something while the version that works stays as it is. If it turns out well, you bring it into `main`, the branch your project starts with. If it doesn't, you delete it.
 
-<GitPlayground title="Practise Commits and Branches" goals={["save", "branch"]} />
+</div>
 
-These are the three commands you'll use the most:
+<GitFilm films={["branch"]} caption="Green circles are your commits, and the yellow label is the branch you're on." />
 
-```bash
-git switch -c new-menu    # make a branch and move to it
-git switch main           # go back
-git merge new-menu        # bring the work into main
-```
+**Why branches are so cheap:** each commit remembers the one before it, and a branch is only a label that points at a commit. When you commit, the label you're on moves forward and every other label stays where it is. Nothing gets copied, which is why making a branch is instant.
 
-You'll also see `git checkout -b new-menu`, which is the older way to do the same thing as `git switch -c`. The word **HEAD** means "you are here", and it's usually the branch you're on.
+You'll also meet `git checkout -b new-menu`, the older way to write `git switch -c new-menu`. The word **HEAD** means "you are here", which is usually the branch you're on.
 
 ## 3. Merge or Rebase?
 
-You start a branch, and while you're working on it, somebody else adds to `main`. Now there are two lines of work, and both commands can bring them together. The names tell you how:
+<div className="lead">
 
-- **Merge joins** your branch to `main` and leaves both lines as they were.
-- **Rebase** gives your branch a **new base**. It picks up your commits and puts them down again at the end of `main`.
+Your branch has new commits, and so does `main`. **Merge** ties the two together with an extra commit. **Rebase** moves your commits to the end of `main`.
 
-<MergeOrRebase />
+</div>
 
-| | Merge | Rebase |
-| --- | --- | --- |
-| **Your commits** | Stay exactly the same | Are copied, and the copies get new IDs |
-| **Extra commit** | Usually one, to join the lines | None |
-| **History afterwards** | Shows the fork, as it really happened | One straight line that's easier to read |
-| **Conflicts** | You fix them all in one go | You may have to fix them commit by commit |
-| **Use it when** | You're bringing finished work into `main`, or you're not sure | You're catching up with `main` on a branch only you use |
+<GitFilm films={["merge", "rebase"]} caption="Both start from the same place and end with the same work in main. Dashed circles are commits that Git left behind." />
 
-**Only rebase commits that nobody else is using.** Other people would still have the old copies, and their history would no longer match yours.
+**To remember which is which:** a merge *joins*, and a rebase gives your work a *new base*.
 
-After a rebase, `main` hasn't moved yet. To finish, switch to `main` and run `git merge new-menu`. Your commits already sit at the end of `main`, so Git only has to slide `main` forward and doesn't need an extra commit. That's called a **fast-forward**.
-
-Now do both yourself, starting from the same place each time:
-
-<GitPlayground title="Practise Merge and Rebase" goals={["merge", "rebase"]} />
+<Choose
+  rows={[
+    { when: "Your work is finished and should go into main", pick: "Merge" },
+    { when: "Your branch fell behind main, and only you use it", pick: "Rebase", why: "You get the latest work, and the history stays one straight line" },
+    { when: "Other people use your branch too", pick: "Merge", why: "Never rebase here: it would replace commits they already have" },
+    { when: "You're not sure", pick: "Merge", why: "It never changes an existing commit" },
+  ]}
+  caption="Which one should you use?"
+/>
 
 ## 4. Merge Conflicts
 
-A conflict means both sides changed the same lines, and Git wants you to decide what the result should be. It stops halfway and marks the spot in the file:
+<div className="lead">
 
-- Between `<<<<<<< HEAD` and `=======` is the version from the branch you're on.
-- Between `=======` and `>>>>>>> new-menu` is the version you're bringing in.
+A conflict means both sides changed the same line. Git can't know which version you want, so it stops and asks you.
 
-To solve it, edit the file until it reads the way you want, delete the three marker lines, and tell Git you're done with `git add` and `git merge --continue`. The answer is often a mix of both versions, as it is here:
+</div>
 
-<ConflictDemo />
+Say the menu used to list `Tea $3`:
 
-**You can always back out.** `git merge --abort` puts everything back the way it was before the merge.
+<Compare
+  items={[
+    { title: "On main", text: "Tea  $4", note: "Somebody raised the price", level: "ok" },
+    { title: "On your branch", text: "Green tea  $3", note: "You changed the name", level: "ok" },
+    { title: "What you want", text: "Green tea  $4", note: "Both changes survive", level: "good" },
+  ]}
+  caption="The right answer is often a mix of the two."
+/>
+
+Git puts both versions in the file. The top one is from the branch you're on, and the bottom one is from the branch you're bringing in:
+
+```text title="menu.txt"
+<<<<<<< HEAD
+Tea        $4
+=======
+Green tea  $3
+>>>>>>> new-menu
+```
+
+1. **Edit the file** until it says what you want, and delete the three marker lines.
+2. **Tell Git it's solved** with `git add menu.txt`.
+3. **Finish the merge** with `git merge --continue`.
+
+**Changed your mind?** `git merge --abort` puts everything back the way it was before the merge.
 
 <details>
 <summary>Conflicts During a Rebase</summary>
@@ -143,79 +168,112 @@ The two sides are also swapped. The top part is the branch you're moving onto, a
 
 ## 5. When Something Goes Wrong
 
-Almost everything in Git can be undone, as long as it was committed. Run `git status` first, and then find your problem here:
+<div className="lead">
 
-<Choose
-  caption="The commands that get you out of trouble."
-  rows={[
-    { when: "I'm lost, and I don't know what's going on", pick: "git status", why: "It says where you are, and often what to type next" },
-    { when: "I'm stuck halfway through a merge or a rebase", pick: "git merge --abort", why: "For a rebase, it's git rebase --abort" },
-    { when: "I committed to the wrong branch", pick: "git branch new-menu, then git reset --hard HEAD~1, then git switch new-menu", why: "If you have other edits, run git stash first, because the reset throws them away" },
-    { when: "My push was rejected", pick: "git pull --rebase, then git push", why: "GitHub has commits that you don't have yet" },
-    { when: "I pushed something that's broken", pick: "git revert with the commit's ID, then git push", why: "It adds a commit that undoes the bad one, so nobody else's history changes" },
-    { when: "Git says I'm in a \u0022detached HEAD\u0022", pick: "git switch -c my-work", why: "You're on a commit without a branch, and this gives it one" },
-    { when: "A commit has disappeared", pick: "git reflog", why: "Find its ID in the list, then run git branch rescue with that ID" },
-    { when: "Git opened a strange editor", pick: "Press i, type a message, press Esc, then type :wq and press Enter", why: "That's Vim, waiting for a commit message. If there's one already, :wq is enough" },
-    { when: "I committed a password", pick: "Change the password", why: "Deleting the file later doesn't remove it from the history" },
-    { when: "I want to undo something else", pick: [{ name: "The Undo Picker", to: "/resources/terminal-shell/git-commands#undo-something" }], why: "Say what you did, and it gives you the command" },
-  ]}
-/>
+Almost everything in Git can be undone, as long as it was committed. Run `git status` first, because it says where you are and often what to type next.
 
-It's calmer to practise these before you need them:
+</div>
 
-<GitPlayground title="Practise Getting Out of Trouble" goals={["wrong", "rejected", "undo", "lost"]} />
+### I'm Stuck
+
+<div className="stack">
+
+| What happened | What to do |
+| --- | --- |
+| **I'm halfway through a merge and want out** | `git merge --abort` |
+| **I'm halfway through a rebase and want out** | `git rebase --abort` |
+| **My push was rejected.** GitHub has commits that you don't have yet | `git pull --rebase`<br/>`git push` |
+| **I'm in a "detached HEAD".** You're on a commit without a branch, so give it one | `git switch -c my-work` |
+| **A strange editor opened.** That's Vim, waiting for a commit message. If there's one already, skip the first step | Press `i` and type a message<br/>Press `Esc`, type `:wq`, press `Enter` |
+
+</div>
+
+### I Made a Mistake
+
+<div className="stack">
+
+| What happened | What to do |
+| --- | --- |
+| **I committed to the wrong branch.** If you have other edits, run `git stash` first, because the reset throws them away, and `git stash pop` afterwards to get them back | `git branch new-menu`<br/>`git reset --hard HEAD~1`<br/>`git switch new-menu` |
+| **I pushed something broken.** This adds a commit that undoes the bad one, so nobody else's history changes | `git revert abc1234`<br/>`git push` |
+| **A commit disappeared.** Find its ID in the list, and put a branch on it | `git reflog`<br/>`git branch rescue abc1234` |
+
+</div>
+
+`abc1234` stands for a commit's ID, which `git log --oneline` and `git reflog` show in front of each commit. For anything else, the [undo picker](../terminal-shell/git-commands.md#undo-something) asks what you did and gives you the command.
+
+Here are two of those fixes, step by step:
+
+<GitFilm films={["wrong", "rejected"]} caption="origin/main is where GitHub's main was when you last looked." />
 
 ## 6. Work Together on GitHub
 
-On a shared project, you don't usually merge your own branch right away. You open a **pull request**, which is a page that says "here's my branch, please bring it into `main`". Other people can read the change, comment on it and test it first.
+<div className="lead">
+
+A **pull request** asks the team to bring your branch into `main`. Other people can read the change, comment on it and test it before that happens.
+
+</div>
 
 <Flow
+  play
   steps={[
-    { title: "Branch", note: "git switch -c new-menu, then commit" },
-    { title: "Push", note: "git push -u origin new-menu" },
-    { title: "Pull Request", note: "Open it on GitHub and say what changed" },
+    { title: "Branch", note: "Commit your work on a new branch" },
+    { title: "Push", note: "Send the branch to GitHub" },
+    { title: "Pull Request", note: "Open it and say what changed" },
     { title: "Review", note: "People comment, and tests run" },
     { title: "Merge", note: "Then delete the branch" },
   ]}
   caption="The life of a pull request"
 />
 
+```bash
+git switch -c new-menu
+git add menu.txt
+git commit -m "Add prices"
+git push -u origin new-menu
+```
+
+`origin` is Git's name for your copy on GitHub. The `-u` links your branch to the one on GitHub, so a plain `git push` is enough from then on.
+
 If somebody asks for changes, commit them on the same branch and push again. The pull request updates itself.
 
-When it's ready, GitHub offers up to three ways to merge it, and you've already met two of them:
+**When it's ready, GitHub has up to three merge buttons:**
 
-<Choose
-  caption="Which merge button?"
-  rows={[
-    { when: "Keep every commit, and show where the branch joined", pick: "Create a merge commit", why: "This is a normal merge that always adds the extra commit" },
-    { when: "Turn the whole branch into one tidy commit", pick: "Squash and merge", why: "Good when the branch is full of small \u0022fix typo\u0022 commits" },
-    { when: "Keep every commit, in one straight line", pick: "Rebase and merge", why: "Your commits are copied onto main with new IDs" },
-  ]}
-/>
+<div className="stack">
 
-**After a squash, start a new branch for your next idea.** `main` now has one new commit instead of yours, so Git doesn't know that the old branch was merged. That's also why it may refuse `git branch -d` when you delete your copy, and ask for `-D` instead.
+| Button | What ends up in `main` | When to use it |
+| --- | --- | --- |
+| **Create a merge commit** | All your commits, plus one that joins them | Good for showing where the branch came in |
+| **Squash and merge** | One new commit with everything in it | Good for a branch full of small "fix typo" commits |
+| **Rebase and merge** | Copies of your commits, in a straight line | Good for keeping every commit without the fork |
+
+</div>
+
+**After a squash, start a new branch for your next idea.** `main` has one new commit instead of yours, so Git can't tell that the old branch was merged. That's also why `git branch -d` may refuse to delete it, and you need `-D`.
 
 ## 7. Set Up Your Repo
 
 ### Files GitHub Looks For
 
-When a file has one of these names, GitHub recognizes it and does something with it:
+Give a file one of these names, and GitHub does something with it:
 
-<Choose
-  rows={[
-    { when: "Explain the project", pick: "README.md", why: "Shown on the repo's front page" },
-    { when: "Let others use the code", pick: "LICENSE", why: "Without one, nobody else has permission to reuse it" },
-    { when: "Tell people how to help", pick: "CONTRIBUTING.md", why: "Linked when someone opens an issue or pull request" },
-    { when: "Say how to report a security problem", pick: "SECURITY.md", why: "Shown in the Security tab" },
-    { when: "Set rules for behaviour", pick: "CODE_OF_CONDUCT.md" },
-    { when: "Ask the right person for a review", pick: ".github/CODEOWNERS" },
-    { when: "Fill in new issues and pull requests", pick: ".github/ISSUE_TEMPLATE/", why: "And .github/pull_request_template.md" },
-    { when: "Keep packages up to date", pick: ".github/dependabot.yml" },
-    { when: "Run tests on every push", pick: ".github/workflows/", why: "This is GitHub Actions" },
-    { when: "Show a Sponsor button", pick: ".github/FUNDING.yml" },
-  ]}
-  caption="What do you want GitHub to do?"
-/>
+<div className="stack">
+
+| File | What GitHub does |
+| --- | --- |
+| `README.md` | Shows it on the repo's front page |
+| `LICENSE` | Shows how others may use the code. Without one, they have no permission to reuse it |
+| `CONTRIBUTING.md` | Links to it when someone opens an issue or pull request |
+| `CODE_OF_CONDUCT.md` | Shows your rules for behaviour |
+| `SECURITY.md` | Shows in the Security tab how to report a problem |
+| `.github/CODEOWNERS` | Asks the right person for a review |
+| `.github/ISSUE_TEMPLATE/` | Gives new issues a form to fill in |
+| `.github/pull_request_template.md` | Fills in the text of new pull requests |
+| `.github/dependabot.yml` | Opens pull requests that update your packages |
+| `.github/workflows/` | Runs your tests on every push, with GitHub Actions |
+| `.github/FUNDING.yml` | Shows a Sponsor button |
+
+</div>
 
 <details>
 <summary>Examples to Copy</summary>
@@ -262,16 +320,17 @@ github: [your-username]
 
 ### GitHub Actions
 
-Actions is a robot that runs your commands when something happens. The most common use is testing the code on every push, so you find out right away when a change breaks something.
+Actions is a robot that runs your commands when something happens. Most people use it to test the code on every push, so they find out right away when a change breaks something.
 
 <Flow
+  play
   steps={[
     { title: "Trigger", value: "on", note: "A push, a pull request, a time or a button" },
     { title: "Job", value: "jobs", note: "A fresh computer starts up" },
     { title: "Steps", value: "steps", note: "Your commands run in order" },
     { title: "Result", note: "A green tick or a red cross" },
   ]}
-  caption="What happens in a workflow"
+  caption="What happens in a workflow. The green words are the ones you'll see in the file below."
 />
 
 ```yaml title=".github/workflows/test.yml"

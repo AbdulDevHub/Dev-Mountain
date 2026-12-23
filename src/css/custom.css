@@ -376,6 +376,34 @@ input {
   max-width: 72ch;
   text-wrap: pretty;
 }
+/* Tables inside .stack turn into a list on phones: the first cell above the others */
+@media (max-width: 600px) {
+  .markdown .stack :is(table, tbody, tr, td) {
+    display: block;
+  }
+  .markdown .stack table {
+    width: 100%;
+  }
+  .markdown .stack thead {
+    display: none;
+  }
+  .markdown .stack td {
+    padding: 0 15px 12px;
+    border: 0;
+  }
+  .markdown .stack td:first-child {
+    padding: 12px 15px 6px;
+  }
+  .markdown .stack tr + tr td:first-child {
+    border-top: 1px solid var(--dm-line);
+  }
+}
+/* The answer to a section, right under its heading */
+.markdown .lead {
+  max-width: 62ch;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
 /* Links are never underlined here, so weight marks them as well as colour */
 .markdown p a:is(:not([class]), [class=""]),
 .markdown li a:is(:not([class]), [class=""]),

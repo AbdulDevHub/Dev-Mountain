@@ -33,6 +33,7 @@
   border-radius: 10px;
   background: var(--dm-surface);
   line-height: 1.35;
+  transition: background 200ms var(--dm-ease);
 }
 
 .step:not(:last-child)::after {
@@ -45,6 +46,55 @@
   border: solid var(--dm-accent);
   border-width: 2px 2px 0 0;
   transform: translate(calc(50% - 2px), -50%) rotate(45deg);
+}
+
+/* The step that a playing Flow is at */
+.stepNow {
+  border-color: var(--dm-sign-ink);
+  background: color-mix(in oklab, var(--dm-sign) 30%, var(--dm-surface));
+}
+
+[data-theme="dark"] .stepNow {
+  border-color: var(--dm-sign);
+}
+
+.playing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.play {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* The same for Play and Pause, so the caption never wraps differently */
+  min-width: 100px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dm-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play:hover {
+    background: var(--dm-tint);
+  }
 }
 
 .value {

@@ -1,6 +1,7 @@
 import { Fragment, type JSX } from "react"
 import Link from "@docusaurus/Link"
 import styles from "./styles.module.css"
+import { useFilm } from "./useFilm"
 
 /**
  * Small diagrams for resource pages, drawn with HTML so they follow the theme and stay readable
@@ -10,21 +11,27 @@ import styles from "./styles.module.css"
 
 type Step = { title: string; value?: string; note?: string }
 
-/** Steps joined by arrows. `loop` adds a return line from the last step back to the first. */
+/**
+ * Steps joined by arrows. `loop` adds a return line from the last step back to the first.
+ * `play` lights up the steps in turn, by itself.
+ */
 export function Flow({
   steps,
   caption,
   loop,
+  play = false,
 }: {
   steps: Step[]
   caption: string
   loop?: string
+  play?: boolean
 }): JSX.Element {
+  const { box, at, started, button } = useFilm(steps.length - 1, play)
   return (
-    <figure className={styles.figure}>
+    <figure className={styles.figure} ref={box}>
       <ol className={styles.flow}>
-        {steps.map((step) => (
-          <li key={step.title} className={styles.step}>
+        {steps.map((step, i) => (
+          <li key={step.title} className={`${styles.step} ${started && at === i ? styles.stepNow : ""}`}>
             {step.value && <span className={styles.value}>{step.value}</span>}
             <span className={styles.stepTitle}>{step.title}</span>
             {step.note && <span className={styles.note}>{step.note}</span>}
@@ -36,7 +43,14 @@ export function Flow({
           <span>{loop}</span>
         </p>
       )}
-      <figcaption className={styles.caption}>{caption}</figcaption>
+      {play ? (
+        <figcaption className={`${styles.caption} ${styles.playing}`}>
+          <span>{caption}</span>
+          {button}
+        </figcaption>
+      ) : (
+        <figcaption className={styles.caption}>{caption}</figcaption>
+      )}
     </figure>
   )
 }

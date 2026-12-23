@@ -1,0 +1,190 @@
+.figure {
+  --rope: color-mix(in oklab, var(--dm-contour) 70%, var(--dm-ink));
+  container-type: inline-size;
+  margin: 24px 0 32px;
+}
+
+.films {
+  display: grid;
+  gap: 12px;
+}
+
+.film {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dm-line);
+  border-radius: 18px;
+  background: var(--dm-surface);
+}
+
+.film .title {
+  margin: 0;
+  font-family: var(--dm-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.graph {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.line {
+  fill: none;
+  stroke: var(--rope);
+  stroke-width: 3;
+  animation: appear 250ms 250ms both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.commit,
+.label {
+  transition: transform 500ms var(--dm-ease);
+}
+
+.graph text {
+  fill: var(--dm-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.commit circle {
+  fill: var(--dm-surface);
+  stroke: var(--rope);
+  stroke-width: 2.5;
+}
+
+.yours circle {
+  fill: var(--dm-accent);
+  stroke: var(--dm-accent);
+}
+
+.yours text {
+  fill: var(--dm-surface);
+}
+
+.line.gone,
+.gone circle {
+  stroke: var(--rope);
+  stroke-dasharray: 5 4;
+  stroke-width: 2;
+}
+
+.gone circle {
+  fill: var(--dm-surface);
+}
+
+.gone text {
+  fill: var(--dm-muted);
+}
+
+.pop {
+  animation: pop 400ms var(--dm-ease);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.label rect {
+  fill: var(--dm-surface);
+  stroke: var(--rope);
+  stroke-width: 1.5;
+}
+
+.label text {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12.5px;
+}
+
+/* Yellow means "here" on this site */
+.here rect {
+  fill: var(--dm-sign);
+  stroke: var(--dm-sign-ink);
+}
+
+.here text {
+  fill: var(--dm-sign-ink);
+}
+
+.steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  transition: background 200ms var(--dm-ease);
+}
+
+.steps code {
+  padding: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.steps .now {
+  background: var(--dm-mark);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+  color: var(--dm-muted);
+  font-size: 0.875rem;
+}
+
+@container (min-width: 600px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* One film: the steps go beside the picture */
+  .films:not(.pair) .film {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .films:not(.pair) .title {
+    grid-column: 1 / -1;
+  }
+  .films:not(.pair) .graph {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commit,
+  .label,
+  .steps li {
+    transition: none;
+  }
+  .pop,
+  .line {
+    animation: none;
+  }
+}
