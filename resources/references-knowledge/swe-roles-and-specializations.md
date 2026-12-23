@@ -26,7 +26,7 @@ Two jobs cover the whole line: **testing** checks it works, and **security** kee
 ## If You Only Remember Four Things
 
 1. **Titles are loose.** Two companies can use the same title for different jobs, so read the posting.
-2. **More building usually means more pay.** That's the main gap between a QA Engineer and an SDET.
+2. **On the testing path, more coding usually means more pay.** An SDET builds the test tools; a QA Engineer uses them.
 3. **"Software Engineer" keeps the most doors open.** You can specialize later.
 4. **DevOps ships it, SRE keeps it up, Cloud designs what it runs on.**
 
@@ -100,35 +100,29 @@ The topic itself is covered in [Software Testing](../quality-testing-performance
 
 ## 4. Rough Pay
 
-:::caution
-These are **rough national averages, most likely US,** from when this page was first written. They haven't been re-checked since. Pay depends on place, experience, company and stock. Use them to compare roles, not to negotiate.
+:::note
+These are **US medians from May 2025**: half of people earn more, half earn less. Pay depends on place, experience and company. Use them to compare roles, not to negotiate.
 :::
 
 <Bars
-  caption="Yearly pay, drawn to scale. Where the source gave a range, the bar shows the middle."
+  caption="Middle yearly pay in the US, in US dollars, drawn to scale."
   bars={[
-    { label: "ML / AI", value: 155, display: "$140-170k" },
-    { label: "Cloud Architect", value: 147.5, display: "$135-160k" },
-    { label: "SRE", value: 142.5, display: "$130-155k" },
-    { label: "Data Engineer", value: 135, display: "$125-145k" },
-    { label: "DevOps", value: 132.5, display: "$120-145k" },
-    { label: "Back-End", value: 130, display: "$120-140k" },
-    { label: "Integration", value: 127.3, display: "$127k" },
-    { label: "SDET", value: 125, display: "$115-135k" },
-    { label: "Mobile", value: 125, display: "$115-135k" },
-    { label: "Full-Stack", value: 120, display: "$115-125k" },
-    { label: "Embedded", value: 120, display: "$110-130k" },
-    { label: "Front-End", value: 113.2, display: "$113k" },
-    { label: "Software Eng.", value: 110.6, display: "$111k" },
-    { label: "Test Automation", value: 105, display: "$95-115k" },
-    { label: "UI/UX", value: 105, display: "$95-115k" },
-    { label: "Game Developer", value: 92.9, display: "$93k" },
-    { label: "Security", value: 82.5, display: "$82k" },
-    { label: "QA", value: 60.1, display: "$60k" },
+    { label: "Database Architect", value: 139.5, display: "$140k" },
+    { label: "Software Developer", value: 135.98, display: "$136k" },
+    { label: "Network Architect", value: 134.05, display: "$134k" },
+    { label: "Security Analyst", value: 129.18, display: "$129k" },
+    { label: "Data Scientist", value: 120.23, display: "$120k" },
+    { label: "QA / Tester", value: 104.3, display: "$104k" },
+    { label: "UI Designer", value: 104, display: "$104k" },
+    { label: "Web Developer", value: 92.65, display: "$93k" },
   ]}
 />
 
-**Coming from QA?** Test Automation is the natural next step, then SDET. Each step adds more coding, and more pay.
+**Your title isn't here?** The US government counts broader groups than job ads do, so there is no official number for SRE, DevOps, SDET or ML Engineer. Check [Levels.fyi](https://www.levels.fyi) for those.
+
+**Coming from QA?** Test Automation is the natural next step, then SDET. Each step adds more coding, and usually more pay.
+
+**Source:** US Bureau of Labor Statistics pages for [software and QA](https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm), [web and UI design](https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm), [security](https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm), [networks](https://www.bls.gov/ooh/computer-and-information-technology/computer-network-architects.htm), [databases](https://www.bls.gov/ooh/computer-and-information-technology/database-administrators.htm) and [data science](https://www.bls.gov/ooh/math/data-scientists.htm).
 
 ## Quick Check
 

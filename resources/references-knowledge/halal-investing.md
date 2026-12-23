@@ -99,26 +99,27 @@ It doesn't count as your own Sadaqah. Screening apps work out the amount, and Ha
   caption="Start with how much you want to do yourself."
   rows={[
     { when: "I want it done for me", pick: "Wealthsimple Halal portfolio", why: "It picks and manages the investments" },
-    { when: "I'm happy to buy a fund myself", pick: "A Halal ETF", why: "Through a Canadian broker, in US dollars" },
+    { when: "I'm happy to buy a fund myself", pick: "A Halal ETF", why: "Through a Canadian broker. WSHR trades in Canada, the others in US dollars." },
     { when: "I want to choose single companies", pick: "Check each one in Zoya or Musaffa first" },
   ]}
 />
 
-### Halal ETFs (Listed in the US)
+### Halal ETFs
 
-| Ticker | What it holds | Yearly fee |
-| --- | --- | --- |
-| **SPUS** | S&P 500 companies that pass the checks | ~0.45% |
-| **HLAL** | US companies from the FTSE Shariah index (Wahed) | ~0.50% |
-| **UMMA** | Islamic stocks from around the world, chosen by managers (Wahed) | ~0.65% |
-| **SPSK** | Sukuk from around the world | ~0.50% |
+| Ticker | Listed in | What it holds | Yearly fee |
+| --- | --- | --- | --- |
+| **WSHR** | Canada | Islamic stocks from around the world (Wealthsimple) | ~0.56% |
+| **SPUS** | US | S&P 500 companies that pass the checks | ~0.45% |
+| **HLAL** | US | US companies from the FTSE Shariah index (Wahed) | ~0.50% |
+| **UMMA** | US | Islamic stocks from around the world, chosen by managers (Wahed) | ~0.65% |
+| **SPSK** | US | Sukuk from around the world | ~0.50% |
 
-Fees are approximate, from [fund listings](https://etf.pionline.com/fund/SPUS) in late 2026. Check the fund's own page before buying.
+Fees were checked in December 2026 on the [SP Funds](https://www.sp-funds.com/spus/) and [Wahed](https://wahed.com/hlal) pages. WSHR's is from a [fund listing](https://etf.pionline.com/fund/WSHR): a [0.50% management fee](https://wealthsimple.com/en-ca/magazine/wshr) plus small running costs. Check again before buying.
 
 ### Platforms and Apps
 
 - **[Wealthsimple Halal portfolio](https://help.wealthsimple.com/hc/en-ca/articles/360056584334):** managed for you. Works in a TFSA, RRSP or FHSA.
-- **[Manzil](https://manzil.ca):** a Canadian Islamic finance company, best known for Halal home financing. It also offers investing (Manzil Invest). Check its current offering and fees.
+- **[Manzil](https://www.manzil.co/ca):** a Canadian Islamic finance company, best known for Halal home financing. It also offers online Islamic wills and [managed investing](https://www.manzil.co/ca/halal-invest), where a company called Corex runs the portfolios. Its investing page shows no fee (December 2026), so ask before you sign up.
 - **[Zoya](https://zoya.finance)** and **[Musaffa](https://musaffa.com):** look up whether a stock or ETF is Halal, and work out purification. Both have a limited free version.
 
 ## 6. Which Account?

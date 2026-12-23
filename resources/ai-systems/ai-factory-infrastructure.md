@@ -224,6 +224,12 @@ Answer from memory first, then look.
 | Cable loss at 100 kW | 434 W with 480 V AC, 312.5 W with 800 V DC |
 | Fiber reach | 50 m (multimode) or 500 m (single-mode) |
 
+**Checked since (December 2026)**
+
+- **Abilene:** Oracle now says the campus is [finished and fully running](https://www.datacenterdynamics.com/en/news/oracle-completes-openais-abilene-stargate-campus-in-texas-ahead-of-schedule/).
+- **Gas:** the permit filing says [up to 360.5 MW](https://datacenterdynamics.com/en/news/natural-gas-plant-planned-for-stargate-ai-data-center-campus-report).
+- **Rack power:** Lenovo lists short peaks of [up to 155 kW](https://lenovopress.lenovo.com/lp2357).
+
 </details>
 
 <details>
@@ -241,4 +247,4 @@ Answer from memory first, then look.
 
 </details>
 
-**Source:** [Inside an AI Factory: Power, Cooling, and GPUs Explained](https://www.youtube.com/watch?v=QKNsHZatiWU) (freeCodeCamp.org). Figures are as stated in the video.
+**Source:** [Inside an AI Factory: Power, Cooling, and GPUs Explained](https://www.youtube.com/watch?v=QKNsHZatiWU) (freeCodeCamp.org). Figures are as stated in the video, unless a link says otherwise.

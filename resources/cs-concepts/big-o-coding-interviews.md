@@ -206,6 +206,7 @@ Most problems are a known pattern in disguise.
 
 - [NeetCode 150](https://neetcode.io/practice): grouped by pattern, with videos. Best place to start.
 - [Blind 75](https://leetcode.com/discuss/general-discussion/460599/blind-75-leetcode-questions): the short list, for when you have 2 to 4 weeks.
+- [Grind 75](https://www.techinterviewhandbook.org/grind75/): a newer list from the person who made Blind 75. You can fit it to the time you have.
 - [LeetCode](https://leetcode.com/): the site where you solve them.
 
 **What works:** learn patterns instead of single problems. Try for 20 to 30 minutes, read the answer, then solve it again from scratch a few days later.

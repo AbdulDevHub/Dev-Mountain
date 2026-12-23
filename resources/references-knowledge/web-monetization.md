@@ -47,13 +47,13 @@ You put a small piece of code on your page, and an ad network fills it with ads.
 | Network | Rough minimum | Good to know |
 |---|---|---|
 | **Google AdSense** | None, but you need approval | The easiest start, and the lowest pay |
-| **Journey by Mediavine** | About 1,000 visits a month | For smaller sites |
-| **Raptive** | About 25,000 page views a month | Pays well. You apply to join. |
-| **Mediavine** | Sources disagree: check its site | Pays well, and is picky about sites |
+| **Journey by Mediavine** | 5,000 visits a month from the US, UK, Canada, Australia, Germany, France or the Netherlands | For smaller sites, at least 4 months old |
+| **Raptive** | 25,000 page views a month | Pays well. You apply to join. |
+| **Mediavine** | $5,000 a year in ad income | Pays well. Judged by what you earn, not by visits. |
 | **Carbon Ads** | They choose the sites | One clean ad. A good fit for developer sites. |
 | **Your own sponsor** | None | Usually the best pay per view, if you can find one |
 
-These minimums change often. These were looked up in December 2026 on blogs and news sites, not the networks' own pages, so check before applying. Ezoic used to suit small sites, but it now reportedly wants 250,000 or more users a month from new ones.
+These minimums change often. The Mediavine, Journey and Raptive ones were checked in December 2026 on [Mediavine's](https://www.mediavine.com/mediavine-requirements/) and [Raptive's](https://help.raptive.com/hc/en-us/articles/360032840891-Who-is-eligible-for-Raptive) own pages. Ezoic used to suit small sites, but it now [wants 250,000 or more users a month](https://support.ezoic.com/kb/article/getting-started-ezoics-requirements) from new ones.
 
 **Three things to watch**
 

@@ -24,7 +24,7 @@
   - `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. It also redirects the old RAG & MCP, blog and guide URLs.
   - Dev server: `yarn start`. Restart it after adding pages, reordering `sidebars-resources.ts` or changing `docusaurus.config.ts`. Stop it before `yarn build`.
   - Never name two files so they differ only by capital letters (it crashed a page).
-  - Facts to check with Abdul: Halal Investing fund fees and Manzil's current offering; AI Factory figures (as stated in the video); the Blind 75 link on the Big-O page; salaries on SWE Roles; ad network minimums on Web Monetization (from blogs, Dec 2026).
+  - Facts checked 2026-12-23 and updated with sources: Halal Investing, AI Factory, Big-O, SWE Roles (pay chart now uses only official US medians, Abdul's choice), Web Monetization. Not confirmed: Manzil's investing fee (none published), the Blind 75 link by script (LeetCode blocks it).
   - Examples read but never run: Java, Swift, React Native on a phone, Electron, Firebase code and rules, Jenkins, chaiNNer, a real npm publish, WSL steps, macOS and Windows power commands, the uBOL and private DNS steps.
   - Issue #33 ("Extract Data From Youtube Vids"): on hold, Abdul is adding more videos first.
 
