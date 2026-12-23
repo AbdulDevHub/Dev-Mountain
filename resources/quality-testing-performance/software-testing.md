@@ -1,272 +1,312 @@
 ---
 id: software-testing
-title: Software Testing — Fundamentals, Playwright & AI-Powered Testing
+title: Software Testing
 sidebar_label: Software Testing
+description: "A testing refresher in plain words: what to test, unit, integration and end-to-end tests, Playwright, and where AI tools help."
 tags: [testing, playwright, qa, ai, automation]
 ---
 
-Personal notes from a course on modern software testing — covering *why* testing matters, hands-on browser automation with **Playwright**, and the emerging role of **AI-powered testing tools** like KaneAI.
+import { Bars, Choose, Compare, Flow, Tiers } from "@site/src/components/Diagrams"
+import { BugHunt } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Why this page exists
-Testing knowledge decays fast if it isn't written down. This page is meant to be the thing I re-read in six months instead of re-learning from scratch.
-:::
+A test is code that runs your code and checks the answer. It's like insurance: a small cost now, to avoid a big one later.
 
----
+<Flow
+  caption="Every test has the same three steps."
+  steps={[
+    { title: "Set up", note: "A cart with one item" },
+    { title: "Do it", note: "Click Add to cart" },
+    { title: "Check", note: "The cart says 2" },
+  ]}
+/>
 
-## 1. Why Testing Matters
+## If You Only Remember Five Things
 
-Testing is best thought of as **insurance for your code** — you pay a small, predictable cost upfront (writing tests) to avoid a large, unpredictable cost later (production failures, lost revenue, reputational damage, or worse).
+1. **Test the edges, not just the normal case.** That's where bugs hide.
+2. **Many small tests, a few big ones.** Small ones are fast and point at the problem.
+3. **Start with what would hurt most:** logging in, paying, saving.
+4. **Test what people see,** not how the code is built inside.
+5. **See a test fail once.** A test that can't fail is worth nothing.
 
-Two case studies drive this home:
+## 1. Catch the Bugs
 
-### Knight Capital (2012)
+Here are four bugs in the same bit of code. Pick which tests to write, and see which bugs they catch.
 
-A deployment error left old, dormant code active on one of eight production servers. That leftover code was accidentally triggered, causing the system to execute unintended trades at a massive scale. The result: roughly **$440 million lost in 45 minutes**, nearly bankrupting the firm. The root cause wasn't a single "bug" in the traditional sense — it was a **deployment/testing process failure**: no reliable way to verify that all servers were running the correct, current code before going live.
+<BugHunt />
 
-**Lessons:**
+The two ordinary orders miss half the bugs. For anything you test, try these edges:
 
-- Deployment configuration is part of your system under test — verify it.
-- Dead/legacy code paths are latent risk; remove or explicitly test them.
-- Fast systems need fast *safety nets* (kill switches, monitoring, canary releases), not just fast pipelines.
+- **Nothing:** empty box, zero, an empty list
+- **Exactly on the line:** 100 when the rule says "from 100"
+- **Too much:** a huge number, a very long name
+- **Odd:** a negative number, emoji, a double click
 
-### Boeing 737 MAX (MCAS)
+## 2. Three Sizes of Test
 
-The Maneuvering Characteristics Augmentation System (MCAS) was designed to automatically push the aircraft's nose down under certain conditions, based on input from a single angle-of-attack sensor. Faulty sensor readings triggered MCAS incorrectly, and the system lacked adequate safeguards, redundancy, or pilot documentation. This contributed to two fatal crashes.
+Think of building a car.
 
-**Lessons:**
+<Compare
+  caption="Bigger tests prove more, but they're slower and break more easily."
+  items={[
+    { level: "good", title: "Unit", text: "One small piece alone", note: "Does the brake pad work? Write many" },
+    { level: "ok", title: "Integration", text: "A few pieces together", note: "Does the pedal move the brake? Write some" },
+    { level: "warn", title: "End-to-end (E2E)", text: "The whole app, like a real person", note: "Drive it and stop. Write a few" },
+  ]}
+/>
 
-- **Single points of failure** (one sensor, no redundancy/cross-check) are a testing and design smell — test for sensor/input failure, not just the happy path.
-- Safety-critical systems need **failure-mode testing**: what happens when an input is *wrong*, not just *missing*?
-- Documentation and training are part of the "system" — untested assumptions about what operators know are still bugs.
+This is the **testing pyramid**: wide at the bottom, narrow at the top. The mix below is an example, not a rule.
 
-:::note Takeaway
-Both cases share a pattern: the failure wasn't in the "obvious" logic, it was in an **edge case, an untested interaction, or an unverified assumption**. Good testing strategy specifically hunts for these.
-:::
+<Bars
+  caption="Example: 100 tests in a healthy project"
+  bars={[
+    { label: "Unit", value: 70, display: "70" },
+    { label: "Integration", value: 20, display: "20" },
+    { label: "End-to-end", value: 10, display: "10" },
+  ]}
+/>
 
----
+**The upside-down version** is mostly end-to-end tests. Everything takes ages, tests fail at random, and people stop trusting them.
 
-## 2. The Testing Pyramid
+## 3. Your First Unit Test
 
-A mental model for how to *allocate effort* across test types, balancing speed, confidence, and cost.
-
-```
-        /\
-       /  \        E2E Tests (few)
-      /----\       — slow, expensive, high confidence
-     /      \
-    / Integ. \     Integration Tests (some)
-   /----------\    — medium speed, verifies components work together
-  /            \
- /  Unit Tests  \  Unit Tests (many)
-/----------------\ — fast, cheap, isolated
-```
-
-| Layer | Scope | Speed | Cost | Purpose |
-|---|---|---|---|---|
-| **Unit tests** | A single function/class/module, in isolation (mocks/stubs for dependencies) | Very fast (ms) | Low | Catch logic errors close to the source; fast feedback loop |
-| **Integration tests** | Multiple components/modules working together (e.g., service + database, frontend + API) | Medium | Medium | Catch issues in the *seams* — where units are individually correct but don't work together |
-| **E2E tests** | Full system, simulating real user behavior through the actual UI/API | Slow (seconds–minutes) | High | Catch issues only visible when the whole system runs together; highest confidence, most brittle |
-
-**Practical rule of thumb:** write *many* unit tests, a *reasonable number* of integration tests, and a *small, high-value set* of E2E tests focused on critical user journeys (login, checkout, search) rather than trying to E2E-test everything.
-
-:::caution Anti-pattern: the "Ice Cream Cone"
-A common failure mode is the pyramid flipped upside down — teams rely heavily on slow, flaky E2E tests and skip unit tests. This leads to slow CI pipelines, flaky builds, and low confidence about *why* something failed.
-:::
-
----
-
-## 3. Hands-on Automation with Playwright
-
-Practiced against a sample app called **TechMart** (e-commerce style: search, cart, login, checkout, APIs).
-
-### 3.1 Setup
-
-```bash
-npm init playwright@latest
-```
-
-This scaffolds:
-
-- `playwright.config.ts` — browser projects (Chromium, Firefox, WebKit), base URL, timeouts, retries
-- `tests/` — example test files
-- Config for running headless/headed, in parallel, and across multiple browsers/viewports
+[Vitest](https://vitest.dev/) is a common choice for JavaScript. Install it with `npm install -D vitest` and run it with `npx vitest`.
 
 ```ts
-// playwright.config.ts (key options worth remembering)
+// shipping.test.ts
+import { expect, test } from "vitest";
+import { shipping } from "./shipping";
+
+test("costs $10 under $100", () => {
+  expect(shipping(50)).toBe(10);
+});
+
+test("is free from exactly $100", () => {
+  expect(shipping(100)).toBe(0);
+});
+
+test("refuses a negative total", () => {
+  expect(() => shipping(-5)).toThrow();
+});
+```
+
+## 4. Test Like a Person With Playwright
+
+Playwright opens a real browser, clicks around and checks what's on the page.
+
+```bash
+npm init playwright@latest     # sets everything up
+npx playwright test            # run the tests
+npx playwright test --ui       # watch them, step by step
+npx playwright codegen         # click around, and it writes the test
+```
+
+```ts
+import { expect, test } from "@playwright/test";
+
+test("adding an item updates the cart", async ({ page }) => {
+  await page.goto("/products/headphones");
+  await page.getByRole("button", { name: "Add to cart" }).click();
+
+  await expect(page.getByTestId("cart-count")).toHaveText("1");
+});
+```
+
+**It waits for you.** Playwright waits for the button to be ready, and keeps checking until the text appears or time runs out. So never write "sleep 3 seconds".
+
+### How Should I Find Things on the Page?
+
+<Tiers
+  caption="Pick the highest one that works."
+  tiers={[
+    { level: "good", range: "getByRole", title: "\"button\", \"Add to cart\"", note: "How people and screen readers find it" },
+    { level: "good", range: "getByLabel, getByText", title: "\"Email\"", note: "Words on the page" },
+    { level: "ok", range: "getByTestId", title: "\"cart-count\"", note: "A name you added just for tests" },
+    { level: "bad", range: "CSS classes", title: "\".btn-2 > span\"", note: "Breaks when the design changes" },
+  ]}
+/>
+
+## 5. Pretend Things Went Wrong
+
+You can't wait for your server to break. So fake it:
+
+```ts
+test("shows a message when the server fails", async ({ page }) => {
+  await page.route("**/api/products", (route) => route.fulfill({ status: 500 }));
+
+  await page.goto("/products");
+  await expect(page.getByText("Something went wrong")).toBeVisible();
+});
+```
+
+This is called **mocking**: a stand-in plays the part of the real thing.
+
+## 6. Where AI Helps
+
+<Compare
+  caption="AI is a fast helper. You still decide what matters."
+  items={[
+    { level: "good", title: "Let AI", text: "Write the boring parts, suggest edges, fix a test after a button moved" },
+    { level: "warn", title: "You check", text: "Does the test check the right thing, or only that the page opened?" },
+  ]}
+/>
+
+Two ways to do it:
+
+- **Playwright's own agents:** one plans the tests, one writes them, one repairs them. Set them up for Claude Code with `npx playwright init-agents --loop=claude`.
+- **KaneAI:** you describe a test in plain English and it builds it. You can export it as Playwright code. Its maker, LambdaTest, is now called TestMu AI.
+
+**Watch out for "self-healing".** If a button vanished by mistake, a tool that quietly changes the test to pass has hidden a real bug.
+
+## 7. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "Passes sometimes, fails other times", pick: "Look for a fixed wait or shared data", why: "This is called a flaky test" },
+    { when: "Passes alone, fails with the others", pick: "Give each test its own data", why: "One test is leaving a mess for the next" },
+    { when: "Works here, fails on GitHub", pick: "Open the trace", why: "npx playwright show-trace trace.zip replays every step" },
+    { when: "Every small change breaks tests", pick: "Test what people see", why: "They're tied to how the code is built" },
+    { when: "Everything's green but users find bugs", pick: "Add the edges", why: "And write a test for each bug you fix" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "A rule says \"free from $100\". Which test matters most?", answer: "Exactly $100. Mixing up > and >= is a classic mistake, and only that number shows it." },
+    { ask: "Why not make every test end-to-end?", answer: "They're slow, they break easily, and when one fails you don't know which part is wrong." },
+    { ask: "What does mocking mean?", answer: "Using a stand-in for the real thing, like a fake server answer, so you control what happens." },
+    { ask: "Why is getByRole better than a CSS class?", answer: "It finds the button the way a person does, so a new design doesn't break the test." },
+    { ask: "You fixed a bug. What next?", answer: "Write a test that fails without the fix, so the bug can't come back quietly." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Two famous failures</summary>
+
+**Knight Capital, 2012.** New trading code went to seven of eight servers. The eighth still had old, forgotten code, which woke up and made millions of trades nobody wanted. It lost about $440 million in 45 minutes.
+
+- Check that every server really got the new version.
+- Delete code you don't use.
+- Have an off switch.
+
+**Boeing 737 MAX.** A system called MCAS could push the plane's nose down by itself, trusting a single sensor. When that sensor was wrong, so was the plane. Two crashes killed 346 people.
+
+- Ask what happens when an input is **wrong**, not just missing.
+- Don't rely on one source with nothing to compare it to.
+- What people were told is part of the system too.
+
+</details>
+
+<details>
+<summary>A Playwright settings file</summary>
+
+```ts
+// playwright.config.ts
+import { defineConfig, devices } from "@playwright/test";
+
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
   fullyParallel: true,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 2 : 0,       // try again, but only on the build server
   use: {
-    baseURL: 'https://techmart.example.com',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
+    baseURL: "http://localhost:3000",    // so tests can say goto("/")
+    trace: "on-first-retry",             // record what happened
+    screenshot: "only-on-failure",
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
 });
 ```
 
-### 3.2 Core Test Writing
+</details>
 
-Core scenarios practiced on TechMart:
-
-- **Search** — typing a query, verifying result count/content, handling "no results" state.
-- **Shopping cart** — add/remove items, quantity updates, price recalculation, persistence across navigation.
-- **Login forms** — valid/invalid credentials, validation messages, redirect behavior.
-- **API endpoints** — testing backend responses directly via Playwright's `request` fixture, independent of the UI.
+<details>
+<summary>Test the server without opening a page</summary>
 
 ```ts
-import { test, expect } from '@playwright/test';
-
-test('user can search for a product', async ({ page }) => {
-  await page.goto('/');
-  await page.getByPlaceholder('Search products').fill('headphones');
-  await page.keyboard.press('Enter');
-
-  await expect(page.getByTestId('search-results')).toContainText('headphones');
-});
-
-test('adding an item updates the cart badge', async ({ page }) => {
-  await page.goto('/products/wireless-headphones');
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-
-  await expect(page.getByTestId('cart-count')).toHaveText('1');
-});
-
-test('API: fetching product list returns 200', async ({ request }) => {
-  const response = await request.get('/api/products');
+test("the product list loads", async ({ request }) => {
+  const response = await request.get("/api/products");
   expect(response.status()).toBe(200);
+
   const body = await response.json();
-  expect(Array.isArray(body.products)).toBeTruthy();
+  expect(Array.isArray(body.products)).toBe(true);
 });
 ```
 
-**Key Playwright concepts to remember:**
+</details>
 
-- **Locators are lazy** — `page.getByRole(...)` doesn't query the DOM until an action/assertion is performed, and it auto-waits.
-- **Auto-waiting** — Playwright retries assertions like `expect(locator).toHaveText(...)` until they pass or time out, which reduces flaky tests compared to manual `sleep()`/`wait()` calls.
-- **Fixtures** (`page`, `request`, `context`) are dependency-injected per test — no manual browser lifecycle management needed.
-- Prefer **role/text/testid-based locators** over CSS selectors tied to implementation details (classes, DOM structure) — they're more resilient to UI refactors.
-
-### 3.3 Advanced Techniques
-
-#### Edge case & security testing (XSS)
-
-Testing isn't just "does the happy path work" — it's "does the system behave safely when it *shouldn't* work."
+<details>
+<summary>Test a slow connection</summary>
 
 ```ts
-test('search input is sanitized against XSS', async ({ page }) => {
-  await page.goto('/');
-  await page.getByPlaceholder('Search products').fill('<script>alert(1)</script>');
-  await page.keyboard.press('Enter');
-
-  // The payload should render as inert text, not execute
-  await expect(page.locator('body')).not.toContainText('alert(1)');
-  const dialogFired = await page
-    .waitForEvent('dialog', { timeout: 1000 })
-    .then(() => true)
-    .catch(() => false);
-  expect(dialogFired).toBe(false);
-});
-```
-
-Other edge cases worth covering: empty inputs, extremely long strings, unicode/emoji, negative quantities, race conditions from double-clicking "Add to cart", and boundary values (0, max int, etc.).
-
-#### API mocking (simulating network failures)
-
-Playwright can intercept network calls to simulate slow networks, downtime, or malformed responses — without touching the real backend.
-
-```ts
-test('shows an error message when the API fails', async ({ page }) => {
-  await page.route('**/api/products', route =>
-    route.fulfill({ status: 500, body: 'Internal Server Error' })
-  );
-
-  await page.goto('/products');
-  await expect(page.getByText(/something went wrong/i)).toBeVisible();
-});
-
-test('handles a slow network gracefully', async ({ page }) => {
-  await page.route('**/api/products', async route => {
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    route.continue();
+test("shows a spinner while loading", async ({ page }) => {
+  await page.route("**/api/products", async (route) => {
+    await new Promise((done) => setTimeout(done, 2000));
+    await route.continue();              // now let it through
   });
 
-  await page.goto('/products');
-  await expect(page.getByTestId('loading-spinner')).toBeVisible();
+  await page.goto("/products");
+  await expect(page.getByTestId("loading-spinner")).toBeVisible();
 });
 ```
 
-This is essential for testing **resilience** — most bugs users hit in production come from the network being imperfect, not perfect.
+</details>
 
-#### Accessibility testing with Axe Core
+<details>
+<summary>Test that typed code doesn't run (XSS)</summary>
 
-Using `@axe-core/playwright` to automatically scan pages for WCAG violations.
-
-```bash
-npm install -D @axe-core/playwright
-```
+XSS is when someone types code into a box and your page runs it. Showing it as plain text is fine. Running it isn't.
 
 ```ts
-import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+test("search doesn't run code someone typed", async ({ page }) => {
+  let ran = false;
+  page.on("dialog", async (dialog) => {  // listen before you do anything
+    ran = true;
+    await dialog.dismiss();
+  });
 
-test('homepage has no detectable accessibility violations', async ({ page }) => {
-  await page.goto('/');
+  const nasty = "<img src=x onerror=alert(1)>";
+  await page.goto("/");
+  await page.getByPlaceholder("Search products").fill(nasty);
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByText(nasty)).toBeVisible();   // shown as plain text
+  expect(ran).toBe(false);
+});
+```
+
+This assumes your page shows what was searched for, like "No results for ...".
+
+</details>
+
+<details>
+<summary>Check accessibility in a test</summary>
+
+Install it with `npm install -D @axe-core/playwright`.
+
+```ts
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("the homepage has no obvious accessibility problems", async ({ page }) => {
+  await page.goto("/");
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
 ```
 
-Axe catches things like missing alt text, insufficient color contrast, missing form labels, and improper ARIA usage — issues that are easy to miss manually but block real users (e.g., screen reader users) from using the product.
+It finds only some of the problems. See [Accessibility](./accessibility-tools.md) for the rest.
 
-:::info Good practice
-Automated accessibility scans (Axe) catch ~30-50% of accessibility issues. They're a great baseline, but manual testing (keyboard-only navigation, screen readers) is still needed for full coverage.
-:::
+</details>
 
----
-
-## 4. AI-Powered Testing
-
-### 4.1 KaneAI
-
-KaneAI represents a newer generation of AI-driven testing tools. Key capabilities explored:
-
-- **Natural language test generation** — describe a test scenario in plain English (e.g., "search for headphones and verify results appear"), and the tool generates the corresponding automated test steps.
-- **Auto-healing** — when the underlying UI changes (a button's selector or layout shifts), traditional automated tests break because locators no longer match. Auto-healing tools attempt to detect the change and automatically update the test's locator/logic, reducing maintenance overhead.
-- **API testing support** — using natural language or AI assistance to construct and validate API requests, similar in spirit to tools like Postman but with AI-assisted test generation.
-
-### 4.2 Exporting to Professional Frameworks
-
-A key workflow: use AI tools like KaneAI to *rapidly prototype* test scenarios, then **export the generated tests into Playwright** (or similar frameworks) so they can run inside standard **CI/CD pipelines** — version controlled, code-reviewed, and integrated with the rest of the engineering workflow, rather than living only inside a proprietary AI tool.
-
-```mermaid
-flowchart LR
-    A[Describe scenario in natural language] --> B[AI generates test steps]
-    B --> C[Review & refine generated test]
-    C --> D[Export to Playwright/Selenium code]
-    D --> E[Commit to repo]
-    E --> F[Run in CI/CD pipeline]
-```
-
-### 4.3 AI as a Multiplier, Not a Replacement
-
-The consistent framing across the course: AI tools are a **productivity multiplier**, not a substitute for testing judgment.
-
-- AI is good at: generating boilerplate quickly, suggesting edge cases you might not think of, healing brittle selectors, and lowering the barrier for non-engineers (manual QA, PMs) to write automated checks.
-- Humans are still needed for: deciding *what's actually business-critical* to test, designing test strategy (what belongs in unit vs. integration vs. E2E), catching subtle logic/UX issues AI won't flag, and validating that AI-generated tests actually assert the right thing (not just "the page loaded").
-
----
-
-## 5. Final Takeaways
-
-1. **Start testing early** — retrofitting tests onto an untested codebase is far more expensive than writing them alongside the code.
-2. **Focus on business-critical paths first** — login, checkout, payment, search — not 100% coverage for its own sake.
-3. **Respect the pyramid** — lots of fast unit tests, some integration tests, few but meaningful E2E tests.
-4. **Test failure modes, not just success** — XSS, network failures, bad input, single points of failure. This is where Knight Capital and the 737 MAX both failed.
-5. **Accessibility is a testable, automatable requirement**, not an afterthought — bake it into the pipeline with tools like Axe Core.
-6. **Treat AI testing tools as an accelerant** for coverage and maintenance (auto-healing, natural language generation) — while still owning the strategy and judgment calls yourself.
+**Go deeper:** [Playwright best practices](https://playwright.dev/docs/best-practices), [Playwright agents](https://playwright.dev/docs/test-agents), [Vitest](https://vitest.dev/guide/) and [Testing Library](https://testing-library.com/).

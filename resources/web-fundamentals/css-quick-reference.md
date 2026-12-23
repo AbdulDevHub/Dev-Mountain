@@ -209,6 +209,24 @@ a, button      /* both */
 
 **Keep a visible focus style.** `:focus-visible` shows it for keyboard users, who can't tell where they are without it.
 
+<details>
+<summary>Rules inside rules (nesting)</summary>
+
+You used to need Sass for this. All major browsers have understood it since the end of 2023.
+
+```css
+.card {
+  padding: 1rem;
+
+  .title { font-weight: 600; }        /* .card .title */
+  &:hover { box-shadow: 0 2px 8px #0002; }   /* .card:hover */
+}
+```
+
+`&` means "the thing I'm inside". You need it when there's no space, as in `.card:hover`.
+
+</details>
+
 ## 7. Sizes, Colours and Text
 
 | Unit | Means | Good for |

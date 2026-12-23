@@ -1,158 +1,197 @@
 ---
 id: accessibility-tools
-title: Accessibility Tools & Web Accessibility (a11y) Testing Reference
-sidebar_label: Accessibility Tools
+title: Web Accessibility (a11y)
+sidebar_label: Accessibility
+description: "An accessibility refresher in plain words: the fixes that matter most, a five-minute check, and which tool to use when."
 tags: [accessibility, a11y, testing, qa, screen-readers, wcag]
 ---
 
-A consolidated reference of tools for building and verifying accessible digital experiences — from the assistive technology real users rely on, to the linters, browser extensions, and CI/CD tools that catch issues before they ship.
+import { Choose, Compare, Flow, Tiers } from "@site/src/components/Diagrams"
+import { ContrastChecker } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Big picture
-Accessibility tooling splits into two families that are easy to conflate but serve different purposes:
+Accessibility means everyone can use your site: people who can't see the screen, can't use a mouse, or can't hear the video. It's like a ramp at a door. Someone needs it, and it helps the person with a suitcase too.
 
-1. **Assistive technology (AT)** — what disabled users actually use to interact with your product (screen readers, magnifiers, voice control). Testing with these is the closest you get to the real user experience.
-2. **Developer/QA tooling** — linters, browser extensions, and automated test libraries that catch a *subset* of accessibility issues automatically, early, and repeatedly.
+It's often written **a11y**: "a", 11 letters, "y".
 
-Neither family is a substitute for the other — see the [recommended workflow](#4-recommended-accessibility-testing-workflow) below.
-:::
+<Flow
+  caption="A screen reader reads your HTML, not how it looks."
+  steps={[
+    { title: "Your HTML", note: "<button>Save</button>" },
+    { title: "The browser", note: "A button named Save" },
+    { title: "The screen reader", note: "\"Save, button\"" },
+    { title: "The person", note: "Knows what it does" },
+  ]}
+/>
 
----
+## If You Only Remember Five Things
 
-## 1. Assistive Technology (Manual Testing)
+1. **Use the right HTML tag.** A real `<button>` works with a keyboard. A clickable `<div>` doesn't.
+2. **Give everything a name:** `alt` for pictures, `<label>` for boxes, words for icon buttons.
+3. **Try it with only the keyboard.** You should always see where you are.
+4. **Make text dark enough,** and never use colour alone to say something.
+5. **Tools find only some of the problems.** You have to try it yourself too.
 
-Testing with real assistive technology is the most reliable way to know whether an experience is actually usable, since automated tools only catch a fraction of real-world issues.
+## 1. Can People Read It?
 
-### 1.1 Screen Readers
+**Contrast** compares how bright two colours are, from 1 (the same) to 21 (black on white).
 
-Screen readers matter most for manual testing because they represent the direct experience of users who are blind or have severe visual impairments.
+<ContrastChecker />
 
-| Tool | Platforms | License | Key Features |
-| :--- | :--- | :--- | :--- |
-| **JAWS** | Windows | Commercial | Enterprise-standard; industry-leading ARIA support, advanced keyboard navigation, Braille display support |
-| **JAWS Inspect** | Windows | Commercial | Companion tool that converts JAWS's spoken output into readable text logs — useful for debugging and writing bug reports |
-| **NVDA** (NonVisual Desktop Access) | Windows | Free / Open-source | Lightweight, frequently updated, excellent standards compliance — the default choice for most manual testing on Windows |
-| **VoiceOver** | macOS, iOS, iPadOS | Free (built-in) | Native Apple screen reader; gesture-based navigation; essential for Safari/iOS testing |
-| **TalkBack** | Android | Free (built-in) | Gesture-based spoken feedback; essential for Android testing |
-| **ChromeVox** | ChromeOS, Chrome browser | Free | Optimized specifically for ChromeOS and web apps |
+"Large" means about 24px, or about 19px in bold.
 
-:::note Practical tip
-NVDA + Firefox and VoiceOver + Safari are the two combinations most commonly recommended for baseline manual testing, since they're free, well-supported, and reasonably representative of real-world usage.
-:::
+## 2. The Fixes That Matter Most
 
-### 1.2 Screen Magnifiers & Low Vision Tools
+<Compare
+  caption="Before and after."
+  items={[
+    { level: "bad", title: "A div that looks like a button", text: "<div onclick=\"save()\">Save</div>", note: "Tab skips it" },
+    { level: "good", title: "A real button", text: "<button onclick=\"save()\">Save</button>", note: "Works with Tab, Enter and Space" },
+    { level: "bad", title: "A box with no label", text: "<input placeholder=\"Email\">", note: "The hint vanishes when you type" },
+    { level: "good", title: "A labelled box", text: "<label>Email <input type=\"email\"></label>", note: "Clicking the word works too" },
+    { level: "bad", title: "An icon button with no words", text: "<button>✕</button>", note: "Might be read as \"times\" or nothing" },
+    { level: "good", title: "An icon button with a name", text: "<button aria-label=\"Close\">✕</button>", note: "Read as \"Close, button\"" },
+  ]}
+/>
 
-For users with low vision who rely on enlarging content rather than (or in addition to) a screen reader.
+**For pictures:** say what matters, like `alt="Sales doubled in May"`. If it's only decoration, use `alt=""`, so it's skipped.
 
-| Tool | Platforms | License | Key Features |
-| :--- | :--- | :--- | :--- |
-| **ZoomText** | Windows | Commercial | Advanced magnification integrated with screen reading |
-| **Windows Magnifier** | Windows | Free (built-in) | Native zoom with multiple magnification modes |
-| **macOS Zoom** | macOS | Free (built-in) | System-wide zoom, picture-in-picture, customizable magnification |
+**Hiding things:** `display: none` hides something from everyone, screen readers included.
 
-### 1.3 Voice Recognition & Hands-Free Navigation
+**ARIA** attributes like `aria-label` add information for screen readers. They only change what's **said**, not what **works**. So reach for the right HTML tag first.
 
-For users who interact with a computer entirely through voice.
+## 3. A Five-Minute Check
 
-| Tool | Platforms | License | Key Features |
-| :--- | :--- | :--- | :--- |
-| **Dragon NaturallySpeaking** | Windows | Commercial | Industry-leading speech recognition and full computer control |
-| **Apple Voice Control** | macOS, iOS, iPadOS | Free (built-in) | Full device navigation, dictation, voice commands |
+No tools to install. Do this on any page you make:
 
-### 1.4 AI-Powered Visual Assistance
+1. **Put the mouse away.** Press `Tab` through the page. Can you reach everything, in a sensible order, and see where you are?
+2. **Open a menu or pop-up.** Does `Esc` close it, and do you land back where you were?
+3. **Zoom to 200%** with `Ctrl` and `+`. Is anything cut off or overlapping?
+4. **Imagine it in black and white.** Can you still tell an error from a success?
+5. **Run Lighthouse** in Chrome: `F12`, then the Lighthouse tab.
 
-Newer AI-driven tools that help users interpret their surroundings and on-screen/real-world content.
+## 4. What Tools Can and Can't Find
 
-| Tool | Platforms | License | Key Features |
-| :--- | :--- | :--- | :--- |
-| **Be My Eyes** | iOS, Android | Free | Live volunteer video assistance plus AI-powered image descriptions |
-| **Google Lookout** | Android | Free | Uses AI to recognize text, labels, objects, currency, and surroundings |
+<Compare
+  caption="A perfect score doesn't mean people can use it."
+  items={[
+    { level: "good", title: "A tool can find", text: "Missing alt text, faint text, boxes with no label" },
+    { level: "warn", title: "Only a person can find", text: "Alt text that's wrong, a confusing order, a menu you can't escape" },
+  ]}
+/>
 
----
+How much do they catch? A UK government test in 2017 found the best tool caught [about 40%](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/) of the problems. The company behind axe [says 57%](https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues), counting in a different way. Either way, a lot is left for you.
 
-## 2. Developer & QA Tooling (Automated Testing)
+## 5. Which Tool Do I Pick?
 
-Automated tools can't fully validate accessibility, but they're excellent at catching common, well-defined issues cheaply and repeatedly — ideally *before* a human ever needs to test manually.
+<Choose
+  caption="Start with the first two. They're free."
+  rows={[
+    { when: "Check the page I'm looking at", pick: "axe DevTools", why: "Browser extension. Says what's wrong and how to fix it" },
+    { when: "See the problems marked on the page", pick: "WAVE", why: "Browser extension, or paste an address" },
+    { when: "Get a quick score", pick: "Lighthouse", why: "Already in Chrome" },
+    { when: "Be walked through a full check", pick: "Accessibility Insights", why: "Step by step, by Microsoft" },
+    { when: "Get warned while I type", pick: "eslint-plugin-jsx-a11y", why: "For React" },
+    { when: "Check every change on GitHub", pick: "@axe-core/playwright or Pa11y", why: "Fails the build when something breaks" },
+    { when: "Check colours before I build", pick: "Stark", why: "Works inside Figma" },
+    { when: "Hear what a blind person hears", pick: "NVDA or VoiceOver", why: "See the next section" },
+  ]}
+/>
 
-### 2.1 IDE Linters (catch issues while coding)
+## 6. Try a Screen Reader
 
-Shifting detection as early as possible — right into the editor — is the cheapest place to catch a defect.
+A screen reader reads the page out loud. Ten minutes with one teaches you more than any article.
 
-| Tool | Target Users | Environment | License | Key Features |
-| :--- | :--- | :--- | :--- | :--- |
-| **axe DevTools Linter** | Developers | VS Code, JetBrains, GitHub | Free & Paid | Flags missing labels, ARIA misuse, semantic HTML issues |
-| **eslint-plugin-jsx-a11y** | React/Next.js developers | Node.js / JS IDEs | Open-source | Static AST analysis of JSX for accessibility issues |
+<Choose
+  caption="Which one, for your device?"
+  rows={[
+    { when: "Windows", pick: "NVDA", why: "Free. Often tested with Firefox or Chrome" },
+    { when: "Mac or iPhone", pick: "VoiceOver", why: "Built in. Test with Safari" },
+    { when: "Android", pick: "TalkBack", why: "Built in" },
+    { when: "Chromebook", pick: "ChromeVox", why: "Built in" },
+    { when: "Windows at a big company", pick: "JAWS", why: "Paid, and very common at work" },
+  ]}
+/>
 
-### 2.2 Browser-Based Testing Tools (inspect rendered pages)
+**First steps with NVDA:** press `Tab` to move through links and buttons, `H` to jump between headings, the down arrow to read on, and `Ctrl` to make it stop talking.
 
-These run against the actual rendered DOM, which catches issues that static analysis can't (e.g., computed color contrast, dynamic ARIA states).
+## 7. When to Check
 
-| Tool | Primary Use | Browsers | License | Key Features |
-| :--- | :--- | :--- | :--- | :--- |
-| **axe DevTools** | Developer auditing | Chrome, Firefox, Edge | Free & Paid | Low false-positive rate; actionable, specific remediation guidance |
-| **Accessibility Insights** | Manual assessments | Chrome, Edge | Open-source | "FastPass" automated checks, a guided Assessment mode, keyboard-navigation visualization |
-| **WAVE** | Visual inspection | Chrome, Firefox, Edge | Free | In-page overlays highlighting errors and page structure directly on the page |
-| **Google Lighthouse** | Automated auditing | Chrome DevTools | Open-source | Accessibility score alongside SEO, performance, and best-practices scores |
-| **Stark** | Design/dev collaboration | Chrome, Firefox, Safari, Edge, Figma | Free & Paid | Contrast analysis, color suggestions, vision simulators, touch-target inspection — useful *before* code is even written |
+<Flow
+  caption="Earlier is cheaper. Don't leave it all for the end."
+  loop="Every change goes through it again."
+  steps={[
+    { title: "Designing", note: "Colours: Stark" },
+    { title: "Coding", note: "Warnings as you type" },
+    { title: "In the browser", note: "axe, then the keyboard" },
+    { title: "Before release", note: "A screen reader and zoom" },
+    { title: "On every push", note: "Automatic checks" },
+  ]}
+/>
 
-### 2.3 Test Automation & CI/CD Tools
+## Quick Check
 
-These bake accessibility checks into the development pipeline so regressions are caught automatically, the same way a linter or unit test suite would.
+Answer from memory first, then look.
 
-| Tool | Target Users | Stack | License | Key Features |
-| :--- | :--- | :--- | :--- | :--- |
-| **Pa11y** | DevOps engineers | CLI, Node.js | Open-source | Scriptable, CI/CD-friendly command-line accessibility testing |
-| **cypress-axe** | Front-end QA | Cypress | Open-source | Integrates axe-core into Cypress E2E test suites |
-| **playwright-axe** | Front-end QA | Playwright | Open-source | Cross-browser automated accessibility testing inside Playwright |
-| **Guidepup** | Advanced automation engineers | JavaScript, TypeScript | Open-source | Automates *actual* screen reader behavior inside automated test suites — closer to real AT testing than DOM-based scanners |
+<QuickCheck
+  questions={[
+    { ask: "Why is a clickable div a problem?", answer: "The keyboard can't reach it, and a screen reader doesn't say it's a button. A real button does both for free." },
+    { ask: "Lighthouse gives you 100. Are you done?", answer: "No. Tools miss a lot. Try it with the keyboard and a screen reader." },
+    { ask: "What contrast does normal text need?", answer: "At least 4.5. Large text and icons need 3." },
+    { ask: "What alt text does a decorative swirl need?", answer: "An empty one: alt=\"\". Then the screen reader skips it. Leaving alt out can make it read the file name." },
+    { ask: "What's the quickest check you can do right now?", answer: "Put the mouse away and press Tab through the page." },
+  ]}
+/>
 
-:::caution Limits of automated scanners
-Tools built on axe-core (axe DevTools, cypress-axe, playwright-axe, Pa11y) typically catch **only 30–50% of real accessibility issues** — things like missing alt text, poor contrast, and unlabeled form fields. Issues around logical reading order, meaningful focus management, and whether content actually *makes sense* read aloud require manual testing with real screen readers.
-:::
+## Extra Details
 
----
+<details>
+<summary>What is WCAG?</summary>
 
-## 3. Tool Selection Guide
+The official rules for accessible websites. Many laws point to them.
 
-Quick lookup by goal:
+<Tiers
+  caption="There are three levels. Aim for AA."
+  tiers={[
+    { level: "bad", range: "A", title: "The least", note: "Without it, some people can't use the site at all" },
+    { level: "good", range: "AA", title: "The usual goal", note: "What most laws and companies ask for" },
+    { level: "ok", range: "AAA", title: "The strictest", note: "Great for some pages, not realistic for all" },
+  ]}
+/>
 
-| Goal | Recommended Tools |
-| :--- | :--- |
-| Test the actual screen reader experience | JAWS, NVDA, VoiceOver, TalkBack |
-| Test Chromebook accessibility | ChromeVox |
-| Test low-vision usability | ZoomText, Windows Magnifier, macOS Zoom |
-| Test voice-only interaction | Dragon NaturallySpeaking, Apple Voice Control |
-| Evaluate AI-assisted accessibility | Be My Eyes, Google Lookout |
-| Catch issues while coding | axe DevTools Linter, eslint-plugin-jsx-a11y |
-| Inspect rendered web pages | axe DevTools, WAVE, Accessibility Insights, Lighthouse, Stark |
-| Automate accessibility testing in CI/CD | Pa11y, cypress-axe, playwright-axe, Guidepup |
+The rules group into four ideas. People must be able to **notice** it, **use** it, **understand** it, and open it with **whatever tool they have**.
 
----
+</details>
 
-## 4. Recommended Accessibility Testing Workflow
+<details>
+<summary>Other tools people use</summary>
 
-A mature accessibility process layers multiple tool categories across the development lifecycle, rather than relying on any single tool:
+These aren't testing tools. They're what some of your visitors rely on.
 
-```mermaid
-flowchart TD
-    A[1. During development<br/>axe DevTools Linter, eslint-plugin-jsx-a11y] --> B[2. During browser testing<br/>axe DevTools, Accessibility Insights, WAVE, Lighthouse]
-    B --> C[3. Manual validation<br/>JAWS, NVDA, VoiceOver, TalkBack]
-    C --> D[4. Low-vision testing<br/>ZoomText, Windows Magnifier, macOS Zoom]
-    D --> E[5. Automation in CI/CD<br/>Pa11y, cypress-axe, playwright-axe, Guidepup]
-    E -->|Regressions caught automatically on every build| A
-```
+| Need | Tools |
+|---|---|
+| Making things bigger | Windows Magnifier and macOS Zoom (built in), ZoomText (paid) |
+| Controlling it by voice | Voice Access on Windows and Voice Control on Apple (built in), Dragon (paid) |
+| Describing the world | Be My Eyes (volunteers and AI, free), Google Lookout (Android, free) |
 
-1. **During development** — `axe DevTools Linter`, `eslint-plugin-jsx-a11y` catch issues before code is even committed.
-2. **During browser testing** — `axe DevTools`, `Accessibility Insights`, `WAVE`, `Lighthouse` validate the rendered page.
-3. **Manual validation** — `JAWS`, `NVDA`, `VoiceOver`, `TalkBack` confirm the experience actually works for real AT users.
-4. **Low-vision testing** — `ZoomText`, `Windows Magnifier`, `macOS Zoom` confirm usability at high zoom levels.
-5. **Automation & CI/CD** — `Pa11y`, `cypress-axe`, `playwright-axe`, `Guidepup` lock in gains and prevent regressions on every build.
+**For voice control,** the name should match the words people see. If a button shows "Send" but its `aria-label` is "Submit form", saying "click Send" may do nothing.
 
-:::info Why this layering matters
-No single stage catches everything. Linters catch structural mistakes early and cheaply; browser tools catch computed/rendered issues; manual AT testing catches usability and comprehension issues no scanner can detect; and CI/CD automation ensures none of the above regresses silently over time.
-:::
+</details>
 
----
+<details>
+<summary>More tools for automatic checks</summary>
 
-## 5. Related Notes
+| Tool | Use it when |
+|---|---|
+| `@axe-core/playwright` | You already test with [Playwright](./software-testing.md) |
+| `cypress-axe` | You already test with Cypress |
+| Pa11y | You want one command that checks a list of pages |
+| Guidepup | You want a test to drive a real screen reader |
+| axe DevTools Linter | You want warnings in VS Code or on pull requests |
+| JAWS Inspect | You want what JAWS says as text, for a bug report (paid) |
 
-See also: [Software Testing — Fundamentals, Playwright & AI-Powered Testing](./software-testing.md) for how `axe-core` (via `@axe-core/playwright`) fits into a broader Playwright-based test suite, and where accessibility testing sits within the wider testing pyramid.
+Many of these use the same engine underneath, called **axe-core**, so running three of them won't find three times as much.
+
+</details>
+
+**Go deeper:** [WCAG quick reference](https://www.w3.org/WAI/WCAG22/quickref/), [how to build menus, tabs and pop-ups properly](https://www.w3.org/WAI/ARIA/apg/), [axe DevTools](https://www.deque.com/axe/devtools/), [WAVE](https://wave.webaim.org/), [Accessibility Insights](https://accessibilityinsights.io/), [NVDA](https://www.nvaccess.org/), [Stark](https://www.getstark.co/), [Pa11y](https://pa11y.org/) and [Guidepup](https://www.guidepup.dev/).

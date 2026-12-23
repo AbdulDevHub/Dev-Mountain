@@ -61,7 +61,7 @@ Resources are the core of this site. Each `.md` file in `resources/` becomes a p
 | File                            | Content                                         |
 | ------------------------------- | ----------------------------------------------- |
 | `learning-platforms.md`         | Coding tutorials, AI/ML courses, practice sites |
-| `ui-libraries-and-animation.md` | React component libraries, CSS frameworks       |
+| `ui-libraries-and-animation.md` | Component libraries, icons and how to pick one  |
 | `ui-motion-and-inspiration.md`  | Animation libraries, CodePen demos, inspiration |
 | `frontend-snippets.md`          | Copy-paste frontend code snippets               |
 | `terminal-commands.md`          | CLI reference — git, file navigation, etc.      |

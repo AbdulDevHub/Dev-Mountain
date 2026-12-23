@@ -374,3 +374,55 @@
   background: color-mix(in oklab, var(--ifm-color-danger) 22%, var(--dm-surface));
   font-weight: 600;
 }
+
+/* ContrastChecker */
+.sample {
+  display: grid;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+}
+
+.sampleBig {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.field input[type="color"] {
+  padding: 4px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: var(--dm-paper);
+  cursor: pointer;
+}
+
+/* SharePreview */
+.card {
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: var(--dm-paper);
+}
+
+.cardImage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1200 / 630;
+  background: color-mix(in oklab, var(--dm-accent) 18%, var(--dm-paper));
+  color: var(--dm-muted);
+  font-size: 0.875rem;
+}
+
+.cardText {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.cardLink {
+  color: var(--dm-accent);
+}
