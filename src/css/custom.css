@@ -394,6 +394,9 @@ input {
   .markdown .stack td:first-child {
     padding: 12px 15px 6px;
   }
+  .markdown .stack td code {
+    white-space: normal;
+  }
   .markdown .stack tr + tr td:first-child {
     border-top: 1px solid var(--dm-line);
   }

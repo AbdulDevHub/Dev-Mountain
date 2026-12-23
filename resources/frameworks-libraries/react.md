@@ -2,51 +2,47 @@
 id: react
 title: React
 sidebar_label: React
-description: "A React refresher in plain words: components, props, state, effects and keys, with live demos of the parts that surprise people."
+description: "React in plain words: components, props, state, keys, effects and hooks, with moving pictures of the parts that surprise people."
 tags: [react, javascript, frontend]
 ---
 
-import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
-import { StateDemo, KeysDemo } from "@site/src/components/Playground"
+import { Choose, Compare, Flow, Nest, Nodes } from "@site/src/components/Diagrams"
+import { KeysFilm, StateFilm } from "@site/src/components/ReactFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 import SiteLinks from "@site/src/components/SiteLinks"
 
-React builds pages out of small pieces called **components**. You describe what the screen should look like for the current data, and when that data changes, React works out which parts of the page are different and updates them for you.
+React builds pages out of small pieces called **components**. You describe what the screen should look like for the current data, and React keeps the page up to date when that data changes.
 
 <Flow
+  play
   caption="You never edit the page yourself. You change the data."
   loop="And again, each time something changes"
   steps={[
-    { title: "Something happens", note: "A click, some typing" },
-    { title: "State changes", note: "setCount(1)" },
-    { title: "Your function runs again", note: "A render" },
-    { title: "React updates the page", note: "Only the parts that differ" },
+    { title: "Something Happens", note: "A click, some typing" },
+    { title: "State Changes", note: "setCount(1)" },
+    { title: "Your Function Runs Again", note: "This is called a render" },
+    { title: "React Updates the Page", note: "Only the parts that differ" },
   ]}
 />
+
+Know the basics already? These are the parts that surprise people: [state is a snapshot](#state-is-a-snapshot), [keys](#3-lists-and-keys) and [effects](#6-useeffect-talking-to-the-outside).
 
 ## If You Only Remember Six Things
 
 1. **A component is a function that returns what to show**, and React calls it again whenever its data changes.
 2. **Props come from the parent, and state belongs to the component.** A component can change its own state, but it can only read its props.
-3. **Never change state directly.** Make a new list or object and pass it to the setter, because that's how React notices that something is different.
+3. **Never change state directly.** Make a new list or object and hand that to React, because that's how React notices that something is different.
 4. **State doesn't change until the next render**, so if you read it right after setting it, you still get the old value.
-5. **Every item in a list needs a `key`** that stays with it, such as its id. Its position won't do, because positions shift when the list changes.
+5. **Every item in a list needs a `key`** that stays with it, such as its id.
 6. **You probably don't need `useEffect`.** It's for keeping up with things outside React, such as a timer or a chat server.
 
 ## 1. Components and Props
 
-<Nest
-  caption="A page is a tree of components. Data goes down as props, and news comes back up through functions."
-  boxes={[
-    { label: "App", note: "holds the cart", inside: [
-      { label: "Header", note: "gets the number of items" },
-      { label: "ProductList", row: true, inside: [
-        { label: "Product", note: "gets a name and onAdd", on: true },
-        { label: "Product ", note: "gets a name and onAdd", on: true },
-      ] },
-    ] },
-  ]}
-/>
+<div className="lead">
+
+A component is a function that returns a piece of the page. You use it like an HTML tag, and you hand it data through **props**.
+
+</div>
 
 ```jsx
 function Product({ name, onAdd }) {
@@ -59,65 +55,126 @@ function Product({ name, onAdd }) {
 }
 
 function App() {
-  return <Product name="Tea" onAdd={(name) => console.log(name)} />;
+  const add = (name) => console.log(name);
+  return <Product name="Tea" onAdd={add} />;
 }
 ```
 
-JSX is the part that looks like HTML, and it has a few rules of its own:
+Components go inside other components, so a page becomes a tree. **Data goes down as props, and news comes back up through functions** such as `onAdd`:
 
-- Curly brackets `{ }` hold any JavaScript value.
-- Some names differ from HTML, so write `className` instead of `class`, and `htmlFor` instead of `for`.
-- A component returns one outer element. When you don't want an extra box on the page, wrap everything in `<>...</>`.
-- Every tag has to be closed, even the ones HTML leaves open, such as `<img />`.
-- Component names start with a capital letter, which is how React tells them apart from ordinary tags.
-- Whatever you put between a component's tags arrives as a prop called `children`, as in `<Card>this part</Card>`.
+<Nest
+  caption="App holds the cart, and hands each part only what it needs."
+  boxes={[
+    { label: "App", note: "holds the cart", inside: [
+      { label: "Header", note: "gets the number of items" },
+      { label: "ProductList", row: true, inside: [
+        { label: "Product", note: "gets a name and onAdd", on: true },
+        { label: "Product ", note: "gets a name and onAdd", on: true },
+      ] },
+    ] },
+  ]}
+/>
 
-## 2. State: What a Component Remembers
+### How JSX Differs From HTML
+
+The part that looks like HTML is called **JSX**, and it has a few rules of its own:
+
+<div className="stack">
+
+| You write | What to know |
+| --- | --- |
+| `{name}` | Curly brackets hold any JavaScript value |
+| `className`, `htmlFor` | `class` and `for` already mean something in JavaScript |
+| `<>...</>` | A component returns one outer element, and this wraps several without adding a box to the page |
+| `<img />` | Every tag has to be closed, even the ones HTML leaves open |
+| `<Product />` | A capital letter tells React that it's a component and not an HTML tag |
+| `<Card>this part</Card>` | Whatever is between the tags arrives as a prop called `children` |
+
+</div>
+
+## 2. State
+
+<div className="lead">
+
+State is what a component remembers, such as a count or the text in a box. `useState` gives you the value and a **setter**, the function that changes it. When you call the setter, React runs the component again and shows the new value.
+
+</div>
 
 ```jsx
 import { useState } from "react";
 
 function Counter() {
-  const [count, setCount] = useState(0);   // the value, and how to change it
-  return <button onClick={() => setCount(count + 1)}>Clicked {count}</button>;
+  // The value, and the setter that changes it
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Clicked {count}
+    </button>
+  );
 }
 ```
 
-### The Surprise: State Is a Snapshot
+### State Is a Snapshot
 
-Try making three updates in a row, both ways, and compare where the count ends up. This is real React running on the page.
+During one render, `count` never changes, not even after you call `setCount`. The new value only arrives with the next render. That's why three updates in a row give 1 if you pass a value, but 3 if you pass a function:
 
-<StateDemo />
+<StateFilm />
 
-**If the new value depends on the old one, pass a function**, as in `setCount((c) => c + 1)`. React then gives each update the latest value, instead of the one your component saw when it last rendered.
+**If the new value depends on the old one, pass a function**, as in `setCount((c) => c + 1)`.
 
 ### Make a New One, Don't Change the Old One
 
-React decides whether to update by checking if you handed it a **different** list or object. When you change the old one, it's still the same list as far as React can tell, so the screen may stay as it was.
+React checks whether you handed it a **different** list or object. If you change the old one, it's still the same list to React, so the screen may stay as it was.
 
 <Compare
-  caption="The same goes for objects: setUser({ ...user, name: 'Ada' })."
+  caption="Adding x to a list of items."
   items={[
     { level: "bad", title: "React may not notice", text: "items.push(x);\nsetItems(items);" },
-    { level: "good", title: "A new list each time", text: "setItems([...items, x]);\nsetItems(items.filter(\n  (i) => i.id !== id));" },
+    { level: "good", title: "A new list each time", text: "setItems([...items, x]);" },
   ]}
 />
 
+These are the other changes you'll make most often:
+
+```jsx
+// Remove one
+setItems(items.filter((item) => item.id !== id));
+
+// Change one
+setItems(
+  items.map((item) =>
+    item.id === id ? { ...item, done: true } : item
+  )
+);
+
+// Change one part of an object
+setUser({ ...user, name: "Ada" });
+```
+
 ### Where Should State Live?
 
+Keep it as close as you can to where it's used:
+
 <Choose
-  caption="Keep it as close as you can to where it's used."
+  caption="Start at the top of this list, and only move down when you have to."
   rows={[
+    { when: "You can work it out from other state", pick: "Nowhere", why: "Just calculate it: const total = items.length" },
+    { when: "It came from a server", pick: [{ name: "TanStack Query", to: "https://tanstack.com/query/latest" }], why: "It handles loading and saved copies" },
     { when: "Only one component needs it", pick: "In that component" },
     { when: "Two neighbours need it", pick: "In their shared parent", why: "This is called lifting state up" },
-    { when: "Many components, far apart", pick: "Context", why: "Theme, language, who's logged in" },
+    { when: "Many components need it, far apart", pick: "Context", why: "Theme, language, who's logged in" },
     { when: "Lots of shared state that changes often", pick: [{ name: "Zustand", to: "https://zustand.docs.pmnd.rs" }, { name: "Redux", to: "/resources/frameworks-libraries/redux" }] },
-    { when: "It came from a server", pick: [{ name: "TanStack Query", to: "https://tanstack.com/query/latest" }], why: "It handles loading and saved copies" },
-    { when: "You can work it out from other state", pick: "Nowhere", why: "Just calculate it: const total = items.length" },
   ]}
 />
 
 ## 3. Lists and Keys
+
+<div className="lead">
+
+A `key` is a name tag that tells React which item is which, so it can follow each one when the list changes.
+
+</div>
 
 ```jsx
 <ul>
@@ -125,39 +182,60 @@ React decides whether to update by checking if you handed it a **different** lis
 </ul>
 ```
 
-A `key` is a name tag that tells React which item is which. In this demo, add something to the top of the list and watch what goes wrong when the tag is only the item's position.
+It's tempting to use the item's position, but positions shift. Here each row remembers a note, and then Tea is added at the top:
 
-<KeysDemo />
+<KeysFilm />
+
+**Use something that belongs to the item, such as its id.** The position is only safe when the list never changes.
 
 ## 4. Showing Something, or Not
 
-```jsx
-{isLoggedIn ? <Dashboard /> : <Login />}
-{error && <p>{error}</p>}
-{count > 0 && <Badge />}
-```
+<div className="lead">
 
-Write `count > 0 &&` rather than `count &&`, because the second one puts a 0 on the page when there's nothing to count.
+You can't write an `if` inside JSX. Use `?` to choose between two things, and `&&` to show something or nothing.
 
-An `if` doesn't work inside JSX, so when you need one, put it above the `return`:
+</div>
 
-```jsx
-if (!user) return <Login />;
-return <Dashboard user={user} />;
-```
+<div className="stack">
+
+| You want | You write |
+| --- | --- |
+| One thing or the other | `{isLoggedIn ? <Dashboard /> : <Login />}` |
+| Something or nothing | `{error && <p>{error}</p>}` |
+| A different screen altogether | `if (!user) return <Login />;` above the main `return` |
+
+</div>
+
+:::warning[Watch Out for Zero]
+
+`{count && <Badge />}` puts a 0 on the page when there's nothing to count. Write `{count > 0 && <Badge />}`.
+
+:::
 
 ## 5. Forms
+
+<div className="lead">
+
+Either React holds what's typed, or the browser does. Let React hold it when you need to react to every letter, and let the browser hold it when you only need the answers at the end.
+
+</div>
+
+### React Holds the Text
+
+This suits a search box that filters a list while someone types. It's called a **controlled** input, because the box always shows what's in state.
 
 ```jsx
 function Search() {
   const [text, setText] = useState("");
-  return <input value={text} onChange={(e) => setText(e.target.value)} />;
+  return (
+    <input value={text} onChange={(e) => setText(e.target.value)} />
+  );
 }
 ```
 
-This is a **controlled** input, which means React holds the text and the box shows whatever is in state. It's the usual choice when you need to react to every letter, such as filtering a list while someone types.
+### The Browser Holds the Text
 
-**For a simple form**, you can let the browser hold the values and read them all together when the form is sent:
+This suits a simple form. You read all the values together when the form is sent:
 
 ```jsx
 function SignUp() {
@@ -177,26 +255,46 @@ Passing a function to `action` needs React 19. If you also want to show errors o
 
 ## 6. useEffect: Talking to the Outside
 
-An effect runs **after** the page updates. Use one to connect to something React doesn't control, such as a timer, the browser window or a chat server, and return a function that disconnects it again.
+<div className="lead">
+
+An effect connects a component to something React doesn't control, such as a timer, the browser window or a chat server. It runs after the page updates. If it starts something, return a function that stops it again.
+
+</div>
 
 ```jsx
 useEffect(() => {
-  const id = setInterval(() => console.log("tick"), 1000);
-  return () => clearInterval(id);     // clean up after yourself
-}, []);
+  const chat = connect(roomId);      // start
+  return () => chat.disconnect();    // clean up
+}, [roomId]);                        // again when this changes
 ```
 
-| The list at the end | When it runs |
-|---|---|
+Say somebody opens room 1, moves to room 2 and then leaves the page:
+
+<Flow
+  play
+  caption="React always cleans up the old connection before it starts a new one."
+  steps={[
+    { title: "The Chat Appears", note: "Connect to room 1" },
+    { title: "roomId Changes", note: "Disconnect from room 1" },
+    { title: "Right After That", note: "Connect to room 2" },
+    { title: "The Chat Goes Away", note: "Disconnect from room 2" },
+  ]}
+/>
+
+The list at the end decides when the effect runs:
+
+| The list | The effect runs |
+| --- | --- |
 | `[]` | Once, when the component appears |
-| `[userId]` | When the component appears, and again whenever `userId` changes |
+| `[roomId]` | When the component appears, and again whenever `roomId` changes |
 | Left out | After every render, which is rarely what you want |
 
-**List everything you use inside the effect.** If you leave something out, the effect keeps working with an old value, which is called a **stale closure**. The React lint rules warn you when you forget one.
-
-**If your effect runs twice while you're developing, that's on purpose.** Strict Mode starts it, cleans it up and starts it again to check that your cleanup works. On the live site it only runs once.
+- **List everything you use inside the effect.** If you leave something out, the effect keeps working with an old value, which is called a **stale closure**. The React lint rules warn you when you forget one.
+- **Running twice during development is on purpose.** Strict Mode, a check that many new projects turn on, starts the effect, cleans it up and starts it again to see whether your cleanup works. The live site doesn't do that.
 
 ### Do I Need an Effect?
+
+Often you don't, because React has a simpler way:
 
 <Choose
   caption="Most effects in beginner code can be deleted."
@@ -211,20 +309,31 @@ useEffect(() => {
 
 ## 7. The Other Hooks
 
-A **hook** is a function starting with `use` that gives a component an extra power.
+<div className="lead">
+
+A **hook** is a function starting with `use` that gives a component an extra power. You've met `useState` and `useEffect`, and these are the others you'll see most.
+
+</div>
+
+<div className="stack">
 
 | Hook | Use it to |
-|---|---|
+| --- | --- |
 | `useRef` | Reach an element on the page, or remember something without rendering again |
 | `useContext` | Read a value shared from far above |
 | `useReducer` | Keep complicated state changes in one place |
-| `useMemo`, `useCallback` | Avoid redoing slow work, as explained in the next section |
+| `useMemo`, `useCallback` | Avoid redoing slow work, as explained in [the next section](#8-when-it-feels-slow) |
 | `useTransition` | Keep typing smooth while something slow updates |
 
-**Hooks have two rules.** Call them only at the top of a component, never inside an `if` or a loop, because React tells them apart by the order they run in. And call them only from a component or from another hook.
+</div>
+
+**Hooks have two rules:**
+
+1. Call them at the top of a component, never inside an `if` or a loop, because React tells them apart by the order they run in.
+2. Call them only from a component or from another hook.
 
 <details>
-<summary>useRef: reach an element</summary>
+<summary>useRef: Reach an Element</summary>
 
 ```jsx
 function SearchBox() {
@@ -243,7 +352,7 @@ Changing `ref.current` doesn't make the component render again, so anything you 
 </details>
 
 <details>
-<summary>useContext: skip the middle</summary>
+<summary>useContext: Skip the Middle</summary>
 
 Without context, you'd have to pass the same prop through every layer in between, even the ones that never use it. That's called **prop drilling**.
 
@@ -259,7 +368,8 @@ function App() {
 }
 
 function Toolbar() {
-  const theme = useContext(ThemeContext);   // "dark", however deep this is
+  // "dark", however deep this component is
+  const theme = useContext(ThemeContext);
   return <div className={theme}>...</div>;
 }
 ```
@@ -269,7 +379,7 @@ Before React 19, you had to write `<ThemeContext.Provider value="dark">`. Everyt
 </details>
 
 <details>
-<summary>useReducer: rules in one place</summary>
+<summary>useReducer: Rules in One Place</summary>
 
 ```jsx
 function reducer(state, action) {
@@ -291,7 +401,7 @@ function Counter() {
 </details>
 
 <details>
-<summary>Making your own hook</summary>
+<summary>Make Your Own Hook</summary>
 
 When two components need the same hook code, move it into a function whose name starts with `use`, and call that function from both.
 
@@ -313,18 +423,55 @@ Each component that uses it gets its own copy of the state, so they share the co
 
 ## 8. When It Feels Slow
 
-A component renders again when **its state changes**, when **its parent renders**, or when **a context it reads changes**. That's usually fast, because React only touches the parts of the page that are different.
+<div className="lead">
 
-If it really is slow, measure first with the Profiler in React DevTools, so you know which component to fix. Then try these in order:
+When a component's state changes, that component and everything inside it render again. That's usually fast, so only change something when you notice a delay.
+
+</div>
+
+<Nodes
+  caption="ProductList's state changed, so it and both Products render again. App and Header don't."
+  height={210}
+  nodes={[
+    { id: "App", x: 210, y: 28 },
+    { id: "Header", x: 100, y: 104 },
+    { id: "ProductList", x: 300, y: 104, on: true },
+    { id: "p1", label: "Product", x: 240, y: 180, on: true },
+    { id: "p2", label: "Product", x: 360, y: 180, on: true },
+  ]}
+  edges={[["App", "Header"], ["App", "ProductList"], ["ProductList", "p1"], ["ProductList", "p2"]]}
+/>
+
+A component also renders again when a context it reads changes.
+
+**If it really is slow, measure first** with the Profiler in React DevTools, so you know which component to fix. Then try these in order:
 
 1. **Move state down** into the component that uses it, so fewer components render when it changes.
-2. **Turn on the React Compiler**, which skips unneeded work for you, so you rarely have to write `useMemo` yourself.
-3. **Skip the work by hand.** `memo(Component)` skips a component whose props are the same, `useMemo` saves a slow result, and `useCallback` keeps the same function between renders.
+2. **Turn on the React Compiler**, which skips unneeded work for you, so you rarely need `useMemo` or `useCallback`.
+3. **Skip the work by hand** with the tools below.
+
+<details>
+<summary>memo, useMemo and useCallback</summary>
+
+<div className="stack">
+
+| Tool | What it skips |
+| --- | --- |
+| `memo(Component)` | Rendering a component whose props are the same |
+| `useMemo` | Working out a slow result again |
+| `useCallback` | Making a new function on every render |
+
+</div>
 
 ```jsx
-const sorted = useMemo(() => sortItems(items), [items]);      // redo only when items changes
-const save = useCallback(() => onSave(id), [onSave, id]);     // the same function each time
+// Sort again only when items changes
+const sorted = useMemo(() => sortItems(items), [items]);
+
+// Keep the same function until onSave or id changes
+const save = useCallback(() => onSave(id), [onSave, id]);
 ```
+
+</details>
 
 ## Quick Check
 
@@ -343,7 +490,7 @@ Try to answer each one from memory before you look.
 ## Extra Details
 
 <details>
-<summary>Popular helpers</summary>
+<summary>Popular Helpers</summary>
 
 | For | Look at |
 |---|---|
@@ -357,13 +504,15 @@ Try to answer each one from memory before you look.
 </details>
 
 <details>
-<summary>Words you'll hear</summary>
+<summary>Words You'll Hear</summary>
 
-- **Virtual DOM:** React's own sketch of the page. After each render, it compares the new sketch with the old one to find what changed.
-- **Reconciliation:** the name for that comparing step.
-- **Hydration:** when the server has already sent ready-made HTML, this is React attaching the clicks to it.
-- **Class component:** the older way to write a component, with `this.state`. You'll see it in old code, but you don't need to write new ones.
-- **Server Component:** a component that runs on the server and sends only the result, as explained in [Next.js](./nextjs.md).
+| Word | In plain words |
+| --- | --- |
+| **Virtual DOM** | React's own sketch of the page. After each render, it compares the new sketch with the old one to find what changed |
+| **Reconciliation** | The name for that comparing step |
+| **Hydration** | When the server has already sent ready-made HTML, this is React attaching the clicks to it |
+| **Class component** | The older way to write a component, with `this.state`. You'll see it in old code, but you don't need to write new ones |
+| **Server Component** | A component that runs on the server and sends only the result, as explained in [Next.js](./nextjs.md) |
 
 </details>
 

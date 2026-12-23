@@ -1,6 +1,6 @@
 import type { CSSProperties, JSX } from "react"
 import clsx from "clsx"
-import { useFilm } from "../Diagrams/useFilm"
+import Player from "../Film"
 import { films, type Film, type Picture } from "./films"
 import styles from "./styles.module.css"
 
@@ -82,38 +82,18 @@ function Graph({ all, at }: { all: Picture[]; at: number }): JSX.Element {
 }
 
 /**
- * A Git picture that plays by itself, with every step written next to it. Two films play side by side.
+ * Commits and branch labels moving, one Git command at a time.
  * The films are in films.ts: `<GitFilm films={["merge", "rebase"]} caption="..." />`
  */
 export default function GitFilm({ films: names, caption }: { films: (keyof typeof films)[]; caption: string }): JSX.Element {
-  const shown = names.map((name): Film => films[name])
-  const { box, at, started, button } = useFilm(Math.max(...shown.map((film) => film.steps.length)))
-
   return (
-    <figure className={styles.figure} ref={box}>
-      <div className={clsx(styles.films, shown.length > 1 && styles.pair)}>
-        {shown.map((film) => {
-          const now = Math.min(at, film.steps.length)
-          return (
-            <div key={film.title} className={styles.film}>
-              <p className={styles.title}>{film.title}</p>
-              <Graph all={frames(film)} at={now} />
-              <ol className={styles.steps}>
-                {film.steps.map((step, i) => (
-                  <li key={i} className={started && now === i + 1 ? styles.now : undefined}>
-                    <code>{step.run}</code>
-                    <span>{step.say}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )
-        })}
-      </div>
-      <figcaption className={styles.caption}>
-        <span>{caption}</span>
-        {button}
-      </figcaption>
-    </figure>
+    <Player
+      caption={caption}
+      parts={names.map((name) => {
+        const film: Film = films[name]
+        const all = frames(film)
+        return { title: film.title, steps: film.steps, picture: (at) => <Graph all={all} at={at} /> }
+      })}
+    />
   )
 }

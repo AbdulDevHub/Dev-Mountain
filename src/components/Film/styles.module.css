@@ -1,0 +1,94 @@
+.figure {
+  container-type: inline-size;
+  margin: 24px 0 32px;
+}
+
+.films {
+  display: grid;
+  gap: 12px;
+}
+
+.film {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dm-line);
+  border-radius: 18px;
+  background: var(--dm-surface);
+}
+
+.film > * {
+  min-width: 0;
+}
+
+.film .title {
+  margin: 0;
+  font-family: var(--dm-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  transition: background 200ms var(--dm-ease);
+}
+
+.steps code {
+  padding: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.steps .now {
+  background: var(--dm-mark);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+  color: var(--dm-muted);
+  font-size: 0.875rem;
+}
+
+@container (min-width: 600px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* One film: the steps go beside the picture */
+  .films:not(.pair) .film {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .films:not(.pair) .title {
+    grid-column: 1 / -1;
+  }
+  .films:not(.pair) .picture {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps li {
+    transition: none;
+  }
+}

@@ -1,0 +1,87 @@
+.queue {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.queue dt {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.queue dd {
+  margin: 0;
+}
+
+.count {
+  font-family: var(--dm-font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* One line tall, whether it's empty or full */
+.waiting {
+  display: flex;
+  gap: 6px;
+  height: 32px;
+  align-items: center;
+}
+
+.waiting em {
+  color: var(--dm-muted);
+  font-style: normal;
+}
+
+.waiting span {
+  padding: 2px 9px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: var(--dm-paper);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  animation: pop 300ms var(--dm-ease);
+}
+
+/* Room for four rows */
+.rows {
+  display: grid;
+  align-content: start;
+  height: 176px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+  margin: 0;
+  border-bottom: 1px solid var(--dm-line);
+}
+
+.rows li:last-child {
+  border-bottom: 0;
+}
+
+.rows .wrong {
+  color: color-mix(in oklab, var(--ifm-color-danger) 70%, var(--dm-ink));
+  font-weight: 600;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting span {
+    animation: none;
+  }
+}
