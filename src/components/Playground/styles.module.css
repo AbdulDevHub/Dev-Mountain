@@ -426,3 +426,18 @@
 .cardLink {
   color: var(--dm-accent);
 }
+
+/* PipeDemo: the longest output fits, so the page does not jump */
+.tall {
+  min-height: 190px;
+  margin: 0;
+}
+
+.tallTable {
+  min-height: 312px;
+}
+
+.jobs {
+  margin: 0;
+  padding-left: 20px;
+}

@@ -1,365 +1,324 @@
 ---
 title: PowerShell
 sidebar_label: PowerShell
+description: "A PowerShell refresher in plain words: how commands are named, passing results along, your own shortcuts, and a lookup list."
 tags: [powershell, windows, cli, sysadmin]
 ---
 
-Personal reference notes on PowerShell: core concepts, syntax, and the cmdlets I reach for most often. For copy-paste project/file scripts I actually use, see [Terminal Commands](./terminal-commands.md).
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import { PipeDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Related
-See [Linux](./linux.md) for the Unix/bash equivalent of this page.
-:::
+PowerShell is how you control Windows by typing. Its commands read like short instructions: a verb, a dash and a thing.
 
-## Core Concepts
+<Flow
+  caption="Get-ChildItem C:\Projects -Recurse"
+  steps={[
+    { title: "Verb", value: "Get", note: "What to do" },
+    { title: "Thing", value: "ChildItem", note: "Files and folders" },
+    { title: "Where", value: "C:\\Projects" },
+    { title: "Option", value: "-Recurse", note: "Inside folders too" },
+  ]}
+/>
 
-- **Object pipeline** — unlike bash, PowerShell pipes pass full **.NET objects**, not plain text. `Get-Process | Sort-Object CPU` sorts on the actual `CPU` property, no text parsing needed.
-- **Verb-Noun naming** — cmdlets follow a `Verb-Noun` pattern (`Get-Item`, `Set-Location`, `Remove-Item`). Verbs are standardized; run `Get-Verb` to see the approved list.
-- **Case-insensitive** — commands, parameters, and most comparisons are case-insensitive by default.
-- **Editions** — **Windows PowerShell** (5.1, built into Windows, `powershell.exe`) vs. **PowerShell 7+** (cross-platform, `pwsh.exe`, actively developed). New scripts should target 7+.
-- **Providers** — PowerShell exposes things like the filesystem, registry, and certificate store as navigable "drives" (`cd HKLM:\`, `cd Cert:\`).
+## If You Only Remember Six Things
 
-## Getting Help
+1. **Verb-Noun.** `Get-Process`, `Stop-Process`, `Start-Process`: guess, and you're often right.
+2. **`|` passes things on, not text.** Each thing keeps its details, like a name and a size.
+3. **`$_` means "this one"** when you go through a list.
+4. **Compare with `-eq`, `-gt` and `-like`,** not `==` or `>`.
+5. **`"$name"` fills in the value. `'$name'` doesn't.**
+6. **Add `-WhatIf`** to see what a command would delete or change, without doing it.
+
+## 1. Which PowerShell Do I Have?
+
+<Compare
+  caption="Two versions can live on the same computer."
+  items={[
+    { level: "warn", title: "Windows PowerShell 5.1", text: "powershell", note: "Comes with Windows. No new features" },
+    { level: "good", title: "PowerShell 7", text: "pwsh", note: "You install it. Newer, and works on Mac and Linux" },
+  ]}
+/>
+
+Check with `$PSVersionTable.PSVersion`. Get version 7 with `winget install Microsoft.PowerShell`.
+
+## 2. The Everyday Ones
+
+Most have short names you may know from Linux.
+
+| I want to... | Short | Full name |
+|---|---|---|
+| See what's here | `ls` | `Get-ChildItem` |
+| Go somewhere | `cd` | `Set-Location` |
+| Read a file | `cat` | `Get-Content` |
+| Copy | `cp` | `Copy-Item` |
+| Move or rename | `mv` | `Move-Item` |
+| Delete | `rm` | `Remove-Item` |
+| Make a folder | `mkdir` | `New-Item -ItemType Directory` |
+| Find words in files | `sls` | `Select-String` |
+| Clear the screen | `cls` | `Clear-Host` |
+
+**Only the names match Linux, not the options.** `ls -la` doesn't work. Use `ls -Force` to see hidden files.
+
+**`rm` skips the Recycle Bin.** Try `rm *.log -WhatIf` first.
+
+## 3. Passing Things Along
+
+On Linux, `|` passes text. Here it passes real things, so you can sort by size without cutting up any text.
+
+<PipeDemo shell="powershell" />
+
+A few commands do most of the work:
+
+<Choose
+  caption="Say them out loud: where, sort, select."
+  rows={[
+    { when: "Keep only some", pick: "Where-Object Length -gt 1MB" },
+    { when: "Put them in order", pick: "Sort-Object Length -Descending" },
+    { when: "Pick the first few, or some columns", pick: "Select-Object Name, Length -First 5" },
+    { when: "Do something to each one", pick: "ForEach-Object { $_.Name }", why: "$_ is the one you're on" },
+    { when: "See what details a thing has", pick: "Get-Member", why: "Add it at the end" },
+  ]}
+/>
+
+## 4. Comparing
+
+<Choose
+  caption="A dash and a few letters."
+  rows={[
+    { when: "The same, or not", pick: "-eq  -ne" },
+    { when: "Bigger, smaller", pick: "-gt  -lt" },
+    { when: "At least, at most", pick: "-ge  -le" },
+    { when: "Matches a pattern with *", pick: "-like \"*.log\"" },
+    { when: "Matches a regex", pick: "-match \"^\\d+$\"" },
+    { when: "Is it in this list?", pick: "$x -in $list" },
+    { when: "And, or, not", pick: "-and  -or  -not" },
+  ]}
+/>
+
+Why not `>`? It already means "save to a file", so `5 > 3` makes a file called `3`.
+
+Capitals don't matter: `"A" -eq "a"` is true. Use `-ceq` when they should.
+
+## 5. Your Own Short Names
+
+Say you often check your public address. Make it a command:
 
 ```powershell
-Get-Help Get-Process              # help for a cmdlet
-Get-Help Get-Process -Examples     # just usage examples
-Get-Help Get-Process -Full          # full help incl. parameters
-Update-Help                          # refresh local help files (run as admin)
-Get-Command                           # list all available commands
-Get-Command -Verb Get                  # list commands with a given verb
-Get-Command -Noun Process                # list commands with a given noun
-Get-Member                                # inspect an object's properties/methods
+function myip { curl.exe checkip.amazonaws.com }
 ```
 
+It's gone when you close the window. To keep it, put it in your **profile**, a script that runs each time PowerShell opens:
+
 ```powershell
-Get-Process | Get-Member    # see what properties/methods a Process object exposes
+if (!(Test-Path $PROFILE)) { New-Item $PROFILE -ItemType File -Force }
+notepad $PROFILE
 ```
 
-## Variables & Types
+Paste the function, save, and open a new window.
+
+## 6. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "\"running scripts is disabled\"", pick: "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser", why: "Lets your own scripts run" },
+    { when: "My script isn't found", pick: ".\\script.ps1", why: "The .\\ means \"in this folder\"" },
+    { when: "A quoted path only prints itself", pick: "& \"C:\\Program Files\\app.exe\"", why: "& means \"run this\"" },
+    { when: "$name shows up as $name", pick: "Use double quotes" },
+    { when: "curl acts strangely in 5.1", pick: "curl.exe", why: "There, curl is a nickname for something else" },
+    { when: "[ ] in a file name breaks it", pick: "Use -LiteralPath", why: "They're seen as a pattern" },
+    { when: "\"Access is denied\"", pick: "Open it as administrator" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "How do you check that a is bigger than b?", answer: "$a -gt $b. Writing > would save to a file." },
+    { ask: "What does $_ mean?", answer: "The item you're on right now, inside ForEach-Object or Where-Object." },
+    { ask: "How is | different from Linux?", answer: "It passes real things with details, like a name and size. Linux passes text." },
+    { ask: "How do you try a delete safely?", answer: "Add -WhatIf. It says what it would delete, and deletes nothing." },
+    { ask: "Where do you put shortcuts you want to keep?", answer: "In your profile. Open it with notepad $PROFILE." },
+  ]}
+/>
+
+## Look It Up
+
+<details>
+<summary>Getting help</summary>
 
 ```powershell
-$name = "Alice"             # string
-$count = 5                    # int
-$items = @("a", "b", "c")      # array
-$map = @{ key = "value" }       # hashtable
-$true / $false                   # booleans
-$null                              # null
-
-$name.GetType()                     # inspect the underlying .NET type
-[int]"42"                            # cast to int
-[string]42                            # cast to string
+Get-Help Copy-Item -Examples     # just the examples
+Get-Command *process*            # every command with "process" in it
+Get-Process | Get-Member         # what details does this have?
+Get-Alias ls                     # what is ls short for?
+Update-Help                      # download the full help
 ```
 
-String interpolation uses double quotes only:
+</details>
+
+<details>
+<summary>Files</summary>
 
 ```powershell
-"Hello, $name!"          # interpolates
-'Hello, $name!'            # literal — single quotes do not interpolate
+Get-ChildItem -Recurse -File            # every file, in folders too
+New-Item notes.txt                      # an empty file
+Copy-Item src backup -Recurse           # a whole folder
+Remove-Item old -Recurse -Force         # a folder and all in it. No undo
+Rename-Item old.txt new.txt
+Test-Path notes.txt                     # does it exist?
+
+Get-Content app.log -Tail 20 -Wait      # watch a log
+Set-Content notes.txt "hello"           # replace what's in it
+Add-Content notes.txt "more"            # add to the end
+Select-String "error" *.log             # find words in files
+(Get-Content a.txt) -replace "old", "new" | Set-Content a.txt
 ```
 
-## Comparison & Logical Operators
+The brackets in the last one matter. They finish reading the file before writing to it.
 
-PowerShell doesn't use `==`, `!=`, `<`, `>` for comparisons — it uses named operators:
+</details>
 
-| Operator | Meaning |
-|---|---|
-| `-eq` | equal |
-| `-ne` | not equal |
-| `-gt` / `-lt` | greater / less than |
-| `-ge` / `-le` | greater-or-equal / less-or-equal |
-| `-like` | wildcard match (`*`, `?`) |
-| `-match` | regex match |
-| `-contains` | collection contains value |
-| `-in` | value is in collection |
-| `-and` / `-or` / `-not` | logical operators |
+<details>
+<summary>Variables, lists and loops</summary>
 
 ```powershell
-if ($count -gt 3 -and $name -eq "Alice") { "match" }
-Get-ChildItem | Where-Object { $_.Name -like "*.log" }
-```
+$name = "Sam"
+$items = @("a", "b", "c")        # a list
+$ages = @{ Sam = 30; Ali = 25 }  # names and values
+"$name is $($ages.Sam)"          # $( ) for anything longer than a name
 
-## Control Flow
+if ($items.Count -gt 2) { "many" } elseif ($items) { "some" } else { "none" }
 
-```powershell
-if ($x -eq 1) { "one" } elseif ($x -eq 2) { "two" } else { "other" }
+foreach ($item in $items) { $item }
+for ($i = 0; $i -lt 3; $i++) { $i }
 
-foreach ($item in $items) { Write-Host $item }
-
-for ($i = 0; $i -lt 5; $i++) { Write-Host $i }
-
-$i = 0
-while ($i -lt 5) { $i++ }
-
-switch ($value) {
-    1 { "one" }
-    2 { "two" }
-    default { "other" }
+switch ($name) {
+  "Sam" { "Hi Sam" }
+  default { "Who?" }
 }
 ```
 
-## Functions & Scripts
+`@( )` is a list, and `@{ }` is names with values.
+
+</details>
+
+<details>
+<summary>Functions and scripts</summary>
 
 ```powershell
 function Get-Square {
-    param([int]$Number)
-    return $Number * $Number
+  param([int]$Number)
+  $Number * $Number
 }
 
-Get-Square -Number 4     # 16
+Get-Square -Number 4             # 16
 ```
+
+Options go after the name, with no brackets or commas. `Get-Square(4, 5)` passes one list, not two numbers.
+
+A script is the same thing saved in a `.ps1` file. Run it with `.\script.ps1`.
+
+</details>
+
+<details>
+<summary>Programs and services</summary>
 
 ```powershell
-# Run a script
-.\script.ps1
-
-# Pass arguments
-.\script.ps1 -Path "C:\data" -Verbose
+Get-Process chrome
+Stop-Process -Name chrome        # close it without asking
+Start-Process notepad
+Get-Service
+Restart-Service Spooler          # as administrator
 ```
 
-## Execution Policy
-
-Controls whether scripts are allowed to run (a safety feature, not real security).
+What has a port, such as 3000?
 
 ```powershell
-Get-ExecutionPolicy                                # check current policy
-Set-ExecutionPolicy RemoteSigned -Scope CurrentUser # common dev-friendly setting
+Get-NetTCPConnection -LocalPort 3000 | Select-Object OwningProcess
 ```
 
-Common values: `Restricted` (default, no scripts), `RemoteSigned` (local scripts run, downloaded ones need a signature), `Unrestricted`, `Bypass`.
+</details>
 
-## Profile (like `.bashrc`)
+<details>
+<summary>Internet</summary>
 
 ```powershell
-$PROFILE                    # path to your profile script
-Test-Path $PROFILE            # check if it exists
-notepad $PROFILE                # edit it
-. $PROFILE                       # reload it in the current session
+Test-Connection example.com                 # ping
+Test-NetConnection example.com -Port 443    # is this port open?
+Resolve-DnsName example.com                 # look up a domain
+Invoke-RestMethod https://api.github.com    # get JSON, ready to use
+Invoke-WebRequest https://example.com/a.zip -OutFile a.zip
 ```
 
-Use it for aliases, functions, and env vars you want in every session.
+</details>
 
-## Common Cmdlets by Category
-
-### Filesystem
+<details>
+<summary>About this computer</summary>
 
 ```powershell
-Get-ChildItem                 # list directory contents (alias: ls, dir, gci)
-Get-ChildItem -Recurse -File    # list files recursively
-Set-Location C:\path              # change directory (alias: cd)
-Get-Location                        # print working directory (alias: pwd)
-New-Item -ItemType Directory name      # mkdir
-New-Item -ItemType File name.txt          # touch
-New-Item -Path . -Name "data.json" -ItemType "File"   # create a named file in current dir
-Copy-Item src dest -Recurse                 # cp
-Move-Item old new                             # mv / rename
-Remove-Item path -Recurse -Force                # rm -rf
-Test-Path path                                    # check if a path exists
-Rename-Item old.txt new.txt                         # rename a file
+Get-ComputerInfo
+Get-Volume                                  # disks, and how full
+Get-CimInstance Win32_OperatingSystem
+Get-WinEvent -LogName System -MaxEvents 20  # recent events
 ```
 
-### Content / Text
+</details>
 
-```powershell
-Get-Content file.txt                    # cat
-Get-Content file.txt -Tail 20             # tail
-Get-Content file.txt -Wait -Tail 20         # tail -f (follow)
-Set-Content file.txt "text"                   # overwrite file contents
-Add-Content file.txt "text"                     # append to file
-Select-String "pattern" file.txt                  # grep
-Select-String "pattern" -Path *.log -Recurse        # recursive grep
-(Get-Content file.txt) -replace "foo","bar" |
-    Set-Content file.txt                              # sed-style replace
-```
+<details>
+<summary>Saving results</summary>
 
-### Processes & Services
-
-```powershell
-Get-Process                       # ps aux
-Get-Process -Name chrome            # filter by name
-Stop-Process -Name chrome              # kill by name
-Stop-Process -Id 1234                    # kill by PID
-Start-Process notepad.exe                  # launch a process
-Get-Service                                  # list services
-Get-Service -Name wuauserv                     # filter by name
-Start-Service / Stop-Service / Restart-Service   # control a service
-```
-
-### Filtering, Sorting, Selecting (the real power of the pipeline)
-
-```powershell
-Get-Process | Sort-Object CPU -Descending
-Get-Process | Where-Object { $_.CPU -gt 100 }
-Get-Process | Select-Object Name, Id, CPU -First 10
-Get-ChildItem | Group-Object Extension
-Get-ChildItem | Measure-Object -Property Length -Sum
-Get-Process | ForEach-Object { $_.Name }
-```
-
-### System Info
-
-```powershell
-Get-ComputerInfo                  # OS/hardware summary
-$PSVersionTable                     # PowerShell version info
-Get-CimInstance Win32_OperatingSystem  # detailed OS info (modern replacement for Get-WmiObject)
-Get-Disk / Get-Volume                    # disk info
-Get-EventLog -LogName System -Newest 20    # recent system events (Windows PowerShell)
-Get-WinEvent -LogName System -MaxEvents 20   # recent system events (PS7+)
-```
-
-### Networking
-
-```powershell
-Test-Connection host             # ping
-Test-NetConnection host -Port 443  # test a specific port
-Resolve-DnsName domain.com           # DNS lookup
-Get-NetIPAddress                       # show IP addresses
-Get-NetAdapter                           # list network adapters
-Invoke-WebRequest https://example.com      # curl-like HTTP request
-Invoke-RestMethod https://api.example.com    # fetch + auto-parse JSON
-```
-
-### Modules & Packages
-
-```powershell
-Get-Module -ListAvailable       # list installed modules
-Install-Module ModuleName         # install from PowerShell Gallery
-Import-Module ModuleName            # load a module into the session
-Find-Module keyword                   # search the gallery
-```
-
-### Remoting
-
-```powershell
-Enter-PSSession -ComputerName remotehost      # interactive remote session
-Invoke-Command -ComputerName remotehost -ScriptBlock { Get-Process }
-New-PSSession -ComputerName remotehost           # persistent session object
-```
-
-## Aliases Cheat Sheet
-
-Many familiar Unix/cmd names are actually aliases for PowerShell cmdlets:
-
-| Alias | Real Cmdlet |
+| Write this | What it does |
 |---|---|
-| `ls`, `dir` | `Get-ChildItem` |
-| `cd` | `Set-Location` |
-| `pwd` | `Get-Location` |
-| `cat`, `type` | `Get-Content` |
-| `cp`, `copy` | `Copy-Item` |
-| `mv`, `move` | `Move-Item` |
-| `rm`, `del`, `erase` | `Remove-Item` |
-| `ps` | `Get-Process` |
-| `kill` | `Stop-Process` |
-| `curl`, `wget` | `Invoke-WebRequest` |
-| `echo` | `Write-Output` |
-| `cls`, `clear` | `Clear-Host` |
-| `history` | `Get-History` |
-| `man`, `help` | `Get-Help` |
+| `> file` | Saves, replacing what was there |
+| `>> file` | Adds to the end |
+| `2> file` | Only the errors |
+| `*> file` | Everything |
+| `\| Out-Null` | Throws it away |
+| `\| Tee-Object file` | Saves it and shows it |
+| `\| Set-Clipboard` | Copies it |
+| `\| Export-Csv file.csv` | Saves a table for Excel |
+
+</details>
+
+<details>
+<summary>Adding modules, and other computers</summary>
 
 ```powershell
-Get-Alias ls          # see what an alias actually maps to
-Get-Alias -Definition Get-ChildItem   # find all aliases for a cmdlet
+Find-Module *excel*
+Install-Module ImportExcel -Scope CurrentUser
+
+Enter-PSSession -ComputerName server1                           # work on it
+Invoke-Command -ComputerName server1 -ScriptBlock { hostname }  # one command
 ```
 
-## Redirection & Pipes
+The other computer has to allow this first, with `Enable-PSRemoting`.
 
-```powershell
-command > file          # redirect output, overwrite
-command >> file            # append
-command 2> file               # redirect errors (stream 2)
-command 2>&1                    # merge error stream into output
-command | Out-Null                # discard output
-command | Tee-Object file.txt        # write to file AND pass through
-```
+</details>
 
-## Creating Aliases & Shortcuts
+<details>
+<summary>What the execution policy is for</summary>
 
-Learn how to map long, complex commands to short keywords using CMD and PowerShell.
+It stops you running a downloaded script by accident. It isn't a lock, since anyone at your computer can get around it.
 
-### Method 1: Command Prompt (CMD)
+- **Restricted:** no scripts. The normal setting for 5.1 on Windows 10 and 11
+- **RemoteSigned:** your own scripts run, and downloaded ones must be signed. The normal setting for version 7
 
-In CMD, command aliases are called **macros** and are managed using the `doskey` tool.
+If you trust a downloaded script, `Unblock-File script.ps1` lets it run.
 
-#### Temporary Alias (Current Session Only)
+</details>
 
-```cmd
-doskey lol=curl checkip.amazonaws.com
-```
+<details>
+<summary>PowerShell can open more than folders</summary>
 
-#### Make Aliases Permanent in CMD
+`cd HKCU:\Software` walks through the Windows registry as if it were folders, and `cd Env:\` your environment variables. `Get-PSDrive` lists them all.
 
-CMD clears macros when closed. To automatically load them every time CMD opens:
+</details>
 
-1. Create a script file named `macros.cmd` (e.g., at `C:\Users\YourUsername\macros.cmd`).
-2. Add your custom macros line-by-line:
+**Ready-made scripts:** [Terminal Commands](./terminal-commands.md). **The older Command Prompt:** [Windows CMD Commands](./windows-cmd-commands.md). **The same on Linux:** [Linux](./linux.md).
 
-   ```cmd
-   doskey lol=curl checkip.amazonaws.com
-   doskey wifi=netsh wlan show profile * key=clear
-   ```
-
-3. Open **Registry Editor** (`Win + R` → `regedit`).
-4. Navigate to: `HKEY_CURRENT_USER\Software\Microsoft\Command Processor`
-5. Right-click → **New** → **String Value**.
-6. Name it **`AutoRun`**.
-7. Set the Value Data to your file's path: `C:\Users\YourUsername\macros.cmd`.
-
-### Method 2: Windows PowerShell
-
-In PowerShell, aliases for full command lines with flags or parameters are best created using **functions**.
-
-#### Quick Syntax
-
-- **Simple command mapping:**
-
-  ```powershell
-  Set-Alias -Name lol -Value Get-Location
-  ```
-
-- **Complex/chained command mapping (recommended):**
-
-  ```powershell
-  function lol { curl.exe checkip.amazonaws.com }
-  ```
-
-#### Make Aliases Permanent in PowerShell
-
-To keep your shortcuts across sessions, save them to your PowerShell profile script:
-
-1. Open PowerShell and run:
-
-   ```powershell
-   notepad $PROFILE
-   ```
-
-2. If prompted to create a new file, click **Yes**.
-3. Paste your function definitions into the file:
-
-   ```powershell
-   function lol { curl.exe checkip.amazonaws.com }
-   function wifi { netsh wlan show profile * key=clear }
-   ```
-
-4. Save and close Notepad.
-
-If PowerShell shows a script execution error on startup, run this once:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-## Things I Keep Forgetting
-
-- Single quotes `'...'` never interpolate; double quotes `"..."` do.
-- `-Force` is needed to see hidden files with `Get-ChildItem` (and to remove read-only/system files with `Remove-Item`).
-- Comparisons use `-eq`/`-gt`/etc., not `==`/`>` — those have different meanings in PowerShell (`>` is redirection).
-- `$_` refers to the current pipeline object inside `Where-Object` / `ForEach-Object` blocks.
-- Arrays are `@()`, hashtables are `@{}` — easy to mix up when typing fast.
-- `Get-ChildItem` doesn't recurse by default; you need `-Recurse` explicitly.
-- Check `$PSVersionTable.PSVersion` before assuming a cmdlet/parameter exists — behavior differs between Windows PowerShell 5.1 and PowerShell 7+.
-
-## Further Reading
-
-- [Microsoft PowerShell Docs](https://learn.microsoft.com/en-us/powershell/)
-- [PowerShell Gallery](https://www.powershellgallery.com/) — community modules
-- [about_* conceptual help topics](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_language_keywords) — run `Get-Help about_Operators`, `Get-Help about_Pipelines`, etc.
+**Go deeper:** [Microsoft's PowerShell docs](https://learn.microsoft.com/en-us/powershell/) and the [PowerShell Gallery](https://www.powershellgallery.com/).

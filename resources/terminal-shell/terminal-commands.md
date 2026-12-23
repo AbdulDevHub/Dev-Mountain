@@ -1,368 +1,184 @@
 ---
 title: Useful Terminal Commands
-description: Collection of useful PowerShell, Node.js, and file management commands.
+description: "Ready-made PowerShell commands to copy: finding files, renaming many at once, removing duplicates and packing a project for an AI."
 sidebar_label: Terminal Commands (PowerShell)
 tags: [powershell, windows, cli, nodejs, file-management]
 ---
 
-A collection of terminal commands I frequently use for project maintenance, file management, dependency analysis, and PowerShell automation.
+import { Choose } from "@site/src/components/Diagrams"
 
-:::tip Related
-For PowerShell syntax, variables, and pipeline concepts, see [PowerShell](./powershell.md). For the Unix/bash equivalents, see [Linux](./linux.md). For git-specific commands, see [Git Commands](./git-commands.md).
+Commands to copy and paste, for PowerShell on Windows. To understand how they work, see [PowerShell](./powershell.md).
+
+<Choose
+  caption="What do you need?"
+  rows={[
+    { when: "Rename lots of files", pick: "Section 1" },
+    { when: "Find big, new or duplicate files", pick: "Section 2" },
+    { when: "Give my project to an AI", pick: "Section 3" },
+    { when: "Clean up a JavaScript project", pick: "Section 4" },
+    { when: "Run a .sh file, or find my history", pick: "Section 5" },
+  ]}
+/>
+
+:::warning[Before Anything That Deletes or Renames]
+Add `-WhatIf` to the end of `Remove-Item` or `Rename-Item`. It shows what would happen and changes nothing. Take it off when the list looks right.
 :::
 
----
+## 1. Rename Many Files
 
-## Project Analysis
-
-### Run ESLint
-
-```bash
-npx eslint .
-```
-
-Lint the current project.
-
-### Find Unused Imports
-
-```bash
-npx unimport
-```
-
-Detect unused imports in the project.
-
-### Find Unused Dependencies
-
-```bash
-npx depcheck
-```
-
-Identify dependencies that are not being used.
-
----
-
-## Package Manager Maintenance
-
-### Update Global Package Managers
+**Add words to the front of every picture here:**
 
 ```powershell
-npm install -g npm@latest pnpm@latest yarn; bun upgrade
+(Get-ChildItem -File | Where-Object Extension -in '.jpg', '.jpeg', '.png') |
+  Rename-Item -NewName { "Holiday - $($_.Name)" } -WhatIf
 ```
 
-Updates npm, pnpm, and yarn to their latest versions globally, then upgrades Bun itself.
-
----
-
-## Running Bash Scripts from PowerShell
-
-### Run a Bash Script Using Git's Bundled Bash
+**The same, in every folder below too:**
 
 ```powershell
-"C:\Program Files\Git\bin\bash.exe" update-all-labels.sh
+(Get-ChildItem -Recurse -File -Include *.jpg, *.jpeg, *.png) |
+  Rename-Item -NewName { "Holiday - $($_.Name)" } -WhatIf
 ```
 
-Runs a `.sh` script from PowerShell using the bash executable bundled with Git for Windows. Useful when a script relies on bash-only syntax that PowerShell can't interpret natively.
-
----
-
-## Directory Tree Commands
-
-### Display Source Tree
+**Swap one word for another:**
 
 ```powershell
-tree src /F
+(Get-ChildItem -File) | Rename-Item -NewName { $_.Name.Replace("draft", "final") } -WhatIf
 ```
 
-Show the complete file tree under `src`.
+The brackets make the list first. Without them, a file could be renamed twice.
 
-### Display Current Directory Tree (ASCII)
+## 2. Find Files
+
+**The 10 biggest:**
 
 ```powershell
-tree . /F /A
+Get-ChildItem -Recurse -File | Sort-Object Length -Descending |
+  Select-Object -First 10 @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } }, FullName
 ```
 
-Generate an ASCII-compatible tree.
-
-### Save Directory Tree to a File
-
-```powershell
-tree . /F /A > tree.txt
-```
-
-Export the tree structure to `tree.txt`.
-
----
-
-## File Operations
-
-### Delete a File
-
-```powershell
-Remove-Item src\components\drink_utilities\defaultData.js
-```
-
-Delete a specific file.
-
-### Rename a File
-
-```powershell
-Rename-Item nelitfy.toml netlify.toml
-```
-
-Rename a file.
-
-### Create a New File
-
-```powershell
-New-Item pnpm-guide.md
-New-Item -Path . -Name "data.json" -ItemType "File"
-```
-
-Create a new file.
-
-### Get All File Extensions in a Directory
-
-```powershell
-Get-ChildItem -File | Select-Object -ExpandProperty Extension | Sort-Object -Unique
-```
-
-List every unique file extension present in the current directory.
-
-### Count Files by Extension
-
-```powershell
-Get-ChildItem -File -Recurse |
-    Group-Object Extension |
-    Sort-Object Count -Descending |
-    Select-Object Count, Name
-```
-
-Shows how many files of each extension exist, sorted by count descending.
-
-### Batch Rename Files by Pattern
-
-```powershell
-Get-ChildItem -File | Where-Object { $_.Extension -in '.jpeg', '.jpg', '.png' } |
-Rename-Item -NewName { "Bob - $($_.Name)" }
-```
-
-Prepend `"Bob - "` to every JPEG/PNG filename in the current directory.
-
-### Batch Rename Files in All Subfolders
-
-```powershell
-Get-ChildItem -Recurse -File -Include *.jpeg, *.png, *.webp | ForEach-Object {
-    Rename-Item -LiteralPath $_.FullName -NewName "Part Extra - $($_.Name)"
-}
-```
-
-Same idea, but recursive. `-Include` only works with `-Recurse` (or a wildcard path), and `-LiteralPath` stops names with `[` or `]` from being read as wildcards.
-
-### Zip a Project to Share With an AI
-
-Copies the project into a temporary folder without the bulky or useless parts (dependencies, build output, git history, secrets), then zips it so you can upload it to Claude or another chat AI.
-
-```powershell
-$exclude = 'node_modules', '.git', 'dist', 'build', '.next', '.docusaurus', '.venv', '__pycache__', 'coverage'
-$out = "$env:TEMP\project-for-ai"
-Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-robocopy . $out /E /XD $exclude /XF .env .env.* *.pem *.key *.zip *.log *.lock package-lock.json /NFL /NDL /NJH /NJS
-Compress-Archive -Path "$out\*" -DestinationPath .\project-for-ai.zip -Force
-```
-
-Edit `$exclude` and the `/XF` file patterns to fit the project. `robocopy` skips excluded folders at any depth, which `Copy-Item -Exclude` does not. `/XF` skips `.env` files, keys and old zips; still check the zip for secrets before uploading it.
-
-### List All Files and Empty Directories
-
-```powershell
-Get-ChildItem -Recurse | Where-Object { $_.Attributes -ne 'Directory' -or (Get-ChildItem $_.FullName -Force).Count -eq 0 } | Select-Object FullName
-```
-
-Lists all files and any empty directories, by full path.
-
----
-
-## Recently Modified Files
-
-### Sort Files by Last Modified Date
+**The newest first:**
 
 ```powershell
 Get-ChildItem | Sort-Object LastWriteTime -Descending
 ```
 
-Display files ordered by most recently modified.
-
----
-
-## List Directories and Subdirectories
+**How many of each type?**
 
 ```powershell
-Get-ChildItem -Directory | ForEach-Object {
-    Write-Host "`n $($_.Name)" -ForegroundColor Cyan
-    Get-ChildItem $_.FullName -Directory | ForEach-Object {
-        Write-Host "    $($_.Name)"
+Get-ChildItem -Recurse -File | Group-Object Extension -NoElement | Sort-Object Count -Descending
+```
+
+**Draw the folders, and save the drawing:**
+
+```powershell
+tree . /F /A > tree.txt
+```
+
+`/F` adds the files, and `/A` uses plain characters.
+
+**Empty folders:**
+
+```powershell
+Get-ChildItem -Recurse -Directory | Where-Object { !(Get-ChildItem -LiteralPath $_.FullName -Force) }
+```
+
+### Duplicates
+
+This reads every file, so two copies match even with different names.
+
+```powershell
+$copies = Get-ChildItem -Recurse -File | Get-FileHash | Group-Object Hash | Where-Object Count -gt 1
+
+# See them, one group at a time
+$copies | ForEach-Object { $_.Group.Path; "" }
+
+# Keep the first of each group, and delete the rest
+$copies | ForEach-Object { $_.Group | Select-Object -Skip 1 } |
+  ForEach-Object { Remove-Item -LiteralPath $_.Path -WhatIf }
+```
+
+**Never run this inside a code project.** Projects have identical files on purpose, such as empty ones.
+
+## 3. Give a Project to an AI
+
+**Just the list of files,** to paste into a chat:
+
+```powershell
+Get-ChildItem -Recurse -File |
+  Where-Object FullName -notmatch '\\(node_modules|\.git|dist|build|\.next|\.cache)\\' |
+  Resolve-Path -Relative | Set-Clipboard
+```
+
+It's now copied. To save it instead, end with `Out-File structure.txt`.
+
+**The whole project as a zip,** without the bulky and secret parts:
+
+```powershell
+$skip = 'node_modules', '.git', 'dist', 'build', '.next', '.docusaurus', '.venv', '__pycache__', 'coverage'
+$out = "$env:TEMP\project-for-ai"
+Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+$secret = '.env', '.env.*', '*.pem', '*.key', '*.pfx', '*.p12', 'id_rsa*', 'id_ed25519*', '.npmrc', 'credentials*'
+robocopy . $out /E /XD $skip /XF $secret *.zip *.log *.lock package-lock.json /NFL /NDL /NJH /NJS
+Compress-Archive -Path "$out\*" -DestinationPath .\project-for-ai.zip -Force
+```
+
+- `/XD` skips folders, and `/XF` skips files
+- **Look inside the zip before you upload it.** `$secret` lists the names it leaves out. A secret in any other file, or typed into your code, still goes in
+
+## 4. Clean Up a JavaScript Project
+
+```powershell
+npx eslint .        # find mistakes in the code
+npx knip            # find files, packages and exports you don't use
+npx depcheck        # the older way to find unused packages. No longer updated
+```
+
+Read the list before you delete anything. A tool can miss something that's used in an unusual way.
+
+**Update the package managers themselves:**
+
+```powershell
+npm install -g npm@latest pnpm@latest yarn
+bun upgrade
+```
+
+If you installed pnpm or Yarn through Corepack, update them there instead.
+
+## 5. Handy Extras
+
+**Run a `.sh` file with the Bash that comes with Git:**
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" script.sh
+```
+
+The `&` matters. Without it, PowerShell sees a piece of text and an error.
+
+**Open every command you've ever typed:**
+
+```powershell
+notepad (Get-PSReadLineOption).HistorySavePath
+```
+
+Anything secret you typed may be in there too.
+
+**Pictures 1280 pixels wide or less:**
+
+```powershell
+Add-Type -AssemblyName System.Drawing
+Get-ChildItem -File -Recurse -Include *.jpg, *.jpeg, *.png | ForEach-Object {
+  $file = $_
+  try {
+    $picture = [System.Drawing.Image]::FromFile($file.FullName)
+    if ($picture.Width -le 1280) {
+      [pscustomobject]@{ Name = $file.Name; Width = $picture.Width; Height = $picture.Height }
     }
+    $picture.Dispose()      # let go of the file
+  } catch {
+    Write-Warning "Couldn't open $($file.Name)"
+  }
 }
 ```
 
-Output top-level directories and their immediate subdirectories.
-
----
-
-## Feeding Project Structure to AI
-
-Handy for grabbing a clean snapshot of a project's file/folder structure — e.g. to paste into an AI prompt — while excluding noise like `node_modules`, `.git`, and build output.
-
-### List All Files Recursively, Excluding Common Junk Folders
-
-```powershell
-Get-ChildItem -Recurse -File -Exclude node_modules |
-Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|dist|build|\.next|\.cache)\\' } |
-Select-Object -ExpandProperty FullName
-```
-
-Recursively lists every file's full path, filtering out anything inside `node_modules`, `.git`, `dist`, `build`, `.next`, or `.cache`.
-
-### Same, but Relative Paths Only
-
-```powershell
-Get-ChildItem -Recurse -File |
-Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|dist|build|\.next|\.cache)\\' } |
-Resolve-Path -Relative
-```
-
-Same filtering, but outputs paths relative to the current directory — cleaner for pasting into a prompt.
-
-### Save the Filtered Structure to a File
-
-```powershell
-Get-ChildItem -Recurse -File |
-Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|dist|build|\.next|\.cache)\\' } |
-Resolve-Path -Relative |
-Out-File structure.txt
-```
-
-Writes the filtered file list to `structure.txt` for easy copy-pasting.
-
-### Tree View Excluding node_modules
-
-```powershell
-Get-ChildItem -Recurse -Directory |
-Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|dist|build|\.next|\.cache)\\' } |
-Select-Object -ExpandProperty FullName
-```
-
-Lists only directories (not files), still excluding common junk folders — useful for a quick high-level structure overview.
-
----
-
-## PowerShell History
-
-### Locate PowerShell History File
-
-```powershell
-(Get-PSReadLineOption).HistorySavePath
-```
-
-Returns the path where PowerShell command history is stored.
-
----
-
-## Image Utilities
-
-### Find Images Smaller Than or Equal to 1280px Wide
-
-```powershell
-Get-ChildItem -File | ForEach-Object {
-    try {
-        $img = [System.Drawing.Image]::FromFile($_.FullName)
-
-        if ($img.Width -le 1280) {
-            [PSCustomObject]@{
-                FileName = $_.Name
-                Width    = $img.Width
-                Height   = $img.Height
-            }
-        }
-
-        $img.Dispose()
-    }
-    catch {
-        # Skip files that aren't valid images
-    }
-}
-```
-
-Useful for identifying images that may be too small for certain use cases.
-
----
-
-## Duplicate File Detection
-
-### Show Duplicate Files
-
-```powershell
-Get-ChildItem -Recurse -File |
-Get-FileHash -Algorithm MD5 |
-Group-Object Hash |
-Where-Object { $_.Count -gt 1 } |
-ForEach-Object {
-    $_.Group | Select-Object Path, Length
-}
-```
-
-Displays duplicate files grouped by MD5 hash.
-
-### Display Paths of Duplicate Files
-
-```powershell
-Get-ChildItem -Recurse -File |
-Get-FileHash -Algorithm MD5 |
-Group-Object Hash |
-Where-Object { $_.Count -gt 1 } |
-ForEach-Object { $_.Group.Path }
-```
-
-Outputs only duplicate file paths.
-
----
-
-## Duplicate File Cleanup
-
-### Delete All Duplicate Files
-
-```powershell
-Get-ChildItem -Recurse -File |
-Get-FileHash -Algorithm MD5 |
-Group-Object Hash |
-Where-Object { $_.Count -gt 1 } |
-ForEach-Object { $_.Group.Path } |
-Remove-Item -Force
-```
-
-Deletes every file belonging to a duplicate group.
-
-### Keep One Copy and Remove Remaining Duplicates
-
-```powershell
-Get-ChildItem -Recurse -File |
-Get-FileHash -Algorithm MD5 |
-Group-Object Hash |
-Where-Object { $_.Count -gt 1 } |
-ForEach-Object {
-    $_.Group | Select-Object -Skip 1 | ForEach-Object {
-        Remove-Item $_.Path -Force
-    }
-}
-```
-
-Preserves the first file in each duplicate set and removes the rest.
-
----
-
-## Notes
-
-* Most commands are designed for **PowerShell**.
-* Duplicate detection uses **MD5 hashes**.
-* Always review files before running deletion commands.
-* Consider committing changes to Git before performing bulk file operations.
+**See also:** [Windows CMD Commands](./windows-cmd-commands.md) for shutdown timers and Wi-Fi passwords, [Git Commands](./git-commands.md), and [Linux](./linux.md) for the same jobs in Bash.

@@ -1,71 +1,39 @@
 ---
-# --- Front Matter ---
-# id: unique identifier for this doc.
 id: docusaurus-react-mdx-reference
-
-# title: the page's <h1> and browser tab title.
-title: React & MDX Capabilities
-
-# sidebar_label: text shown in the sidebar nav.
-sidebar_label: Docusaurus React & MDX Capabilities
-
-# sidebar_position: ordering among sibling pages.
+title: React & MDX in Docusaurus
+sidebar_label: Docusaurus React & MDX
 sidebar_position: 2
-
-# description: used for the page's meta description tag.
-description: A reference for using React components and JSX/MDX expressions directly inside Docusaurus pages.
+description: "How to put buttons, live demos and your own React components inside a Docusaurus page."
 tags: [docusaurus, react, mdx, frontend, documentation]
 ---
 
-# React & MDX Capabilities
-
-This page is the companion to
-[Docusaurus Syntax Reference](./docusaurus-syntax-reference.md). Where that
-page covers Markdown/MDX _syntax extensions_ (admonitions, tabs, code
-blocks, etc.), this page covers Docusaurus's ability to use **actual React**
-inside a doc — importing your own components, inline JS expressions, and
-Docusaurus's own built-in themed components.
-
-This file uses the `.mdx` extension rather than `.md`. Both are compiled
-through the same MDX pipeline, but naming it `.mdx` makes explicit that the
-file relies on real JSX/React, not just Markdown extensions.
-
----
-
-## Custom React Components
-
-Any React component can be imported into an MDX file and used like a normal
-JSX tag. The component itself lives as a separate file under
-`src/components/` — it is **not** defined inline in the MDX file — and is
-imported at the top of the doc.
-
-### Static example (props + children)
-
-Assume a component exists at `src/components/Highlight.js` that accepts a
-`color` prop and renders its children with that background color.
-
-**MDX source (import + usage):**
-
-```mdx
+import CodeBlock from "@theme/CodeBlock"
+import Counter from "@site/src/components/Counter"
 import Highlight from "@site/src/components/Highlight"
+import { Choose, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-<Highlight color="#25c2a0">Docusaurus green</Highlight> is the brand color.
-```
+**MDX** is Markdown that can hold React components. Think of a page as a letter: Markdown writes the words, and MDX lets you glue in something that works, like a button.
 
-**Rendered:**
+<Flow
+  caption="Three steps to put anything on a page."
+  steps={[
+    { title: "Make it", note: "src/components/Counter.js" },
+    { title: "Import it", note: "At the top of the page" },
+    { title: "Use it", note: "<Counter />" },
+  ]}
+/>
 
-import Highlight from "@site/src/components/Highlight"
+Every live demo on this site works this way.
 
-<Highlight color="#25c2a0">Docusaurus green</Highlight> is the brand color.
+## If You Only Remember Four Things
 
-### Interactive example (stateful)
+1. **Import first,** then write it like an HTML tag.
+2. **Names start with a capital letter:** `<Counter />`, not `<counter />`.
+3. **`{ }` means "work this out".** Everything outside is just text.
+4. **Leave blank lines** around Markdown that sits inside a component.
 
-Assume a second component exists at `src/components/Counter.js` that uses
-`useState` internally to track and increment a click count. Because MDX
-pages are real React under the hood, the component stays interactive — no
-special configuration needed.
-
-**MDX source (import + usage):**
+## 1. Use a Component
 
 ```mdx
 import Counter from "@site/src/components/Counter"
@@ -73,96 +41,132 @@ import Counter from "@site/src/components/Counter"
 <Counter />
 ```
 
-**Rendered:**
-
-import Counter from "@site/src/components/Counter"
-
 <Counter />
 
----
+It's a real React component, so it remembers its own number. `@site` means the main folder of the project, so the import works from any page.
 
-## MDX Inline JS Expressions
+## 2. Give It Something
 
-Inside an MDX file, `{...}` lets you drop arbitrary JavaScript expressions
-directly into prose, the same way you would inside JSX.
-
-**Source:**
-
-```mdx
-Two plus two is {2 + 2}.
-
-Today's year is {new Date().getFullYear()}.
-```
-
-**Rendered:**
-
-Two plus two is {2 + 2}.
-
-Today's year is {new Date().getFullYear()}.
-
-:::note
-This works for any valid JS expression — arithmetic, function calls,
-ternaries, or values pulled from an imported module (e.g. site config).
-Statements (like `if` blocks or variable declarations) are not allowed
-inline this way; only expressions are.
-:::
-
----
-
-## Passing Props & Children
-
-Components used in MDX accept props exactly like they would in any JSX
-file, and can also receive rich children — not just plain strings.
-
-**Source:**
+Settings go inside the tag. Content goes between the tags.
 
 ```mdx
 import Highlight from "@site/src/components/Highlight"
 
-<Highlight color="#ff6b6b">
-  This highlight wraps **bold Markdown** and even a [link](/).
-</Highlight>
+<Highlight color="#0b6b46">Words with **bold** in them</Highlight>
 ```
 
-**Rendered:**
+<Highlight color="#0b6b46">Words with **bold** in them</Highlight>
 
-<Highlight color="#ff6b6b">
-  This highlight wraps **bold Markdown** and even a [link](/).
-</Highlight>
+- `color="..."` is a **prop**: a setting you pass in
+- The words in the middle are its **children**, and Markdown works in them
 
-:::info
-Markdown syntax inside a component's children (like `**bold**` above) is
-still parsed by MDX before being passed down — you're not limited to plain
-text just because it's inside a JSX tag.
-:::
+Text goes in quotes. Anything else goes in braces: `<Player speed={2} loop={true} />`.
 
----
+## 3. Work Something Out
 
-## Docusaurus Built-in Components
+```mdx
+Two plus two is {2 + 2}.
 
-Beyond your own custom components, Docusaurus's classic theme ships several
-ready-made React components you can import directly with `@theme/...`.
+A day has {24 * 60} minutes.
+```
 
-### CodeBlock
+Two plus two is {2 + 2}.
 
-The same code-block renderer used under the hood for fenced code blocks is
-also usable directly as a component — useful when the code content is
-dynamic (e.g. built from a variable) rather than static text.
+A day has {24 * 60} minutes.
 
-**Source:**
+Only things that give an answer work here. An `if` or a `const` doesn't, so put those in a component.
+
+**Careful with dates.** `{new Date().getFullYear()}` is worked out when the site is built, and again in the reader's browser. If the two don't match, React complains.
+
+## 4. Use What's Already There
+
+Docusaurus comes with parts you can import from `@theme`. `CodeBlock` is handy when the code comes from a variable:
 
 ```mdx
 import CodeBlock from "@theme/CodeBlock"
 
-<CodeBlock language="jsx" title="Dynamic example">
-  {`function hello() {\n  console.log('Hi!');\n}`}
+<CodeBlock language="js" title="hello.js">
+  {`console.log("Hi!");`}
 </CodeBlock>
 ```
 
-**Rendered:**
-
-import CodeBlock from "@theme/CodeBlock"
-
-<CodeBlock language="jsx" title="Dynamic example">
-  {`function hello() {\n  console.log('Hi!');\n}`}
+<CodeBlock language="js" title="hello.js">
+  {`console.log("Hi!");`}
 </CodeBlock>
+
+`Tabs` works the same way. See the [syntax reference](./docusaurus-syntax-reference.md#4-tabs).
+
+## 5. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "\"window is not defined\" when building", pick: "Move it into useEffect", why: "There's no browser while the site is being built" },
+    { when: "**bold** shows its stars", pick: "Add blank lines around it", why: "Inside the component" },
+    { when: "Nothing shows, and no error", pick: "Check the capital letter", why: "Lowercase means a plain HTML tag" },
+    { when: "\"Could not parse expression\"", pick: "Look for a stray { or <", why: "Put it in backticks" },
+    { when: "class or style doesn't work", pick: "className, and style={{ color: \"red\" }}", why: "It's React, not HTML" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What does @site mean in an import?", answer: "The main folder of the project, so the path works from any page." },
+    { ask: "Why does <counter /> do nothing?", answer: "Lowercase names are treated as plain HTML tags. Components need a capital letter." },
+    { ask: "When do you use braces instead of quotes?", answer: "For anything that isn't plain text: numbers, true or false, lists and sums." },
+    { ask: "Why can \"window\" break the build?", answer: "The pages are built on a computer with no browser open, so window doesn't exist yet." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Something that only works in a browser</summary>
+
+Wrap it in `BrowserOnly`, so it's skipped while the site is built:
+
+```mdx
+import BrowserOnly from "@docusaurus/BrowserOnly"
+
+<BrowserOnly fallback={<p>Loading...</p>}>
+  {() => <p>Your window is {window.innerWidth}px wide.</p>}
+</BrowserOnly>
+```
+
+</details>
+
+<details>
+<summary>Show a real file as code</summary>
+
+This keeps the example on the page the same as the file:
+
+```mdx
+import CodeBlock from "@theme/CodeBlock"
+import source from "!!raw-loader!./example.js"
+
+<CodeBlock language="js">{source}</CodeBlock>
+```
+
+You need to add the `raw-loader` package first. This site doesn't have it.
+
+</details>
+
+<details>
+<summary>Use a component without importing it</summary>
+
+Add it to `src/theme/MDXComponents.js`, and it works on every page:
+
+```js
+import MDXComponents from "@theme-original/MDXComponents";
+import Highlight from "@site/src/components/Highlight";
+
+export default { ...MDXComponents, Highlight };
+```
+
+</details>
+
+**Go deeper:** [MDX and React in Docusaurus](https://docusaurus.io/docs/markdown-features/react) and the [React page](../frameworks-libraries/react.md) here.

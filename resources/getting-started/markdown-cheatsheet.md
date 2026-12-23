@@ -2,255 +2,189 @@
 id: markdown-cheatsheet
 title: Markdown Cheat Sheet
 sidebar_label: Markdown Cheat Sheet
-description: A quick reference for Markdown syntax, including Docusaurus-flavored extras.
+description: "Markdown in plain words: what to type and what you get, side by side, plus the mistakes that catch everyone."
 keywords: [markdown, cheatsheet, reference, syntax, docusaurus]
 tags: [markdown, cheatsheet, reference, syntax, docusaurus]
 ---
 
-Quick reference for Markdown syntax. Bookmark this so you never have to Google
-"how to do a table in markdown" again.
+import { Choose, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## Headers
+Markdown is plain text with a few symbols that turn into formatting. GitHub, Discord, Notion and this site all use it.
+
+<Flow
+  caption="You write symbols, and people see formatting."
+  steps={[
+    { title: "You type", note: "**hello**" },
+    { title: "It's converted", note: "By GitHub, Docusaurus, ..." },
+    { title: "People see", note: "hello, in bold" },
+  ]}
+/>
+
+## If You Only Remember Five Things
+
+1. **`#` makes a heading.** More `#`, smaller heading.
+2. **Leave a blank line** between different things. It fixes many problems.
+3. **Links are `[words](address)`.** Pictures are the same with a `!` in front.
+4. **One backtick for a word of code, three for a block.**
+5. **A backslash `\` shows a symbol as it is.**
+
+## 1. Words
+
+| Type this | Get this |
+|---|---|
+| `**bold**` | **bold** |
+| `*italic*` | *italic* |
+| `***both***` | ***both*** |
+| `~~crossed out~~` | ~~crossed out~~ |
+| `` `code` `` | `code` |
+| `[a link](/)` | [a link](/) |
+| `\*not italic\*` | \*not italic\* |
+
+**Headings** start a line, with a space after the `#`:
 
 ```md
-# H1
-## H2
-### H3
-#### H4
-##### H5
-###### H6
+# The page title
+## A section
+### Part of a section
 ```
 
-## Emphasis
+Use one `#` title per page. On this site, the `title` at the top of the file is that title, so start with `##`.
+
+## 2. Lists
 
 ```md
-*italic* or _italic_
-**bold** or __bold__
-***bold italic*** or ___bold italic___
-~~strikethrough~~
-```
+- Milk
+- Fruit
+  - Apples        (two spaces make it an inside item)
 
-Renders as: *italic*, **bold**, ***bold italic***, ~~strikethrough~~
-
-## Line Breaks & Paragraphs
-
-- A blank line starts a new paragraph.
-- Two trailing spaces at the end of a line force a line break `  `.
-- Alternatively use `<br />` for an explicit break.
-
-## Lists
-
-**Unordered:**
-
-```md
-- Item 1
-- Item 2
-  - Nested item
-* Also works with asterisks
-+ Or plus signs
-```
-
-**Ordered:**
-
-```md
 1. First
 2. Second
-   1. Nested
-3. Third
+
+- [x] Done
+- [ ] Not done
 ```
 
-**Task lists (GitHub-flavored, supported by Docusaurus):**
+- Milk
+- Fruit
+  - Apples
+
+1. First
+2. Second
+
+- [x] Done
+- [ ] Not done
+
+## 3. Links and Pictures
 
 ```md
-- [x] Done thing
-- [ ] Not done thing
+[Another website](https://example.com)
+[Another page here](./docusaurus-syntax-reference.md)
+![A cat asleep on a keyboard](./cat.png)
 ```
 
-## Links
+The words in a picture's `[ ]` are read to people who can't see it, so say what's in it.
 
-```md
-[Link text](https://example.com)
-[Link with title](https://example.com "Tooltip text")
-[Reference link][ref]
+## 4. Code
 
-[ref]: https://example.com
-```
-
-**Internal Docusaurus links (relative, to another doc):**
-
-```md
-[See the intro](./intro.md)
-[See the guide](../guides/getting-started.md)
-```
-
-## Images
-
-```md
-![Alt text](https://example.com/image.png)
-![Alt text with title](./img/local-image.png "Title text")
-```
-
-## Blockquotes
-
-```md
-> Single line quote
-
-> Multi-line quote
-> continues here
->
-> > Nested quote
-```
-
-## Code
-
-**Inline:** `` `code` `` → `code`
-
-**Fenced block with language (enables syntax highlighting):**
+Three backticks, then the language, so it gets coloured:
 
 ````md
 ```js
 const x = 1;
-console.log(x);
 ```
 ````
 
-**Fenced block with a title (Docusaurus extension):**
-
-````md
-```js title="src/index.js"
-console.log("hello");
+```js
+const x = 1;
 ```
-````
 
-**Line highlighting (Docusaurus extension):**
+**Need to show backticks inside a block?** Use four on the outside.
 
-````md
-```js {1,3-4}
-const a = 1;
-const b = 2;
-const c = 3;
-const d = 4;
-```
-````
-
-## Tables
+## 5. Tables
 
 ```md
-| Left | Center | Right |
-| :--- | :----: | ----: |
-| a    | b      | c     |
-| 1    | 2      | 3     |
+| Fruit | Colour | Price |
+| :---- | :----: | ----: |
+| Apple | Red    | $1    |
+| Plum  | Purple | $2    |
 ```
 
-Colon placement controls alignment: `:---` left, `:---:` center, `---:` right.
+| Fruit | Colour | Price |
+| :---- | :----: | ----: |
+| Apple | Red    | $1    |
+| Plum  | Purple | $2    |
 
-## Horizontal Rule
+The colons choose the side: `:---` left, `:---:` middle, `---:` right. The columns don't have to line up when you type them.
+
+## 6. Quotes, Lines and Notes
 
 ```md
+> Someone said this.
+
 ---
-***
-___
+
+This needs a source.[^1]
+
+[^1]: The source goes here.
 ```
 
-## Footnotes
+> Someone said this.
 
-```md
-Here's a claim that needs a citation.[^1]
+`---` draws a line across the page. A footnote puts a small number in the text and the source at the bottom.
 
-[^1]: This is the footnote text.
-```
+## 7. When It Breaks
 
-## Escaping Characters
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "My list shows as plain text", pick: "Put a space after the -" },
+    { when: "My table shows as plain text", pick: "Check the row of dashes", why: "It needs the same number of columns as the top row" },
+    { when: "Two lines join into one", pick: "Add a blank line between them", why: "Or end the first with two spaces" },
+    { when: "The line above --- became a heading", pick: "Add a blank line before ---" },
+    { when: "A | breaks my table", pick: "Write \\| instead" },
+    { when: "Text inside <details> isn't formatted", pick: "Add a blank line after </summary>" },
+    { when: "This site breaks on { or <", pick: "Put it in backticks, or add a \\", why: "They start code on Docusaurus pages" },
+  ]}
+/>
 
-Prefix with a backslash to show a literal character:
+## Quick Check
 
-```md
-\* not a bullet
-\# not a header
-```
+Answer from memory first, then look.
 
-## Front Matter (Docusaurus page metadata)
+<QuickCheck
+  questions={[
+    { ask: "How do you write a link?", answer: "[words](address). The square brackets come first." },
+    { ask: "What turns a link into a picture?", answer: "A ! in front: ![what it shows](address)." },
+    { ask: "You typed -Milk, and it isn't a list. Why?", answer: "It needs a space after the dash: - Milk." },
+    { ask: "How do you show a real * without making italics?", answer: "Put a backslash before it: \\*." },
+  ]}
+/>
 
-Goes at the very top of the file:
+## Extra Details
 
-```md
----
-id: my-doc
-title: My Doc Title
-sidebar_label: Short Label
-sidebar_position: 2
-description: Shown in meta tags and search results.
-tags: [tag1, tag2]
----
-```
-
-## Docusaurus Admonitions
-
-```md
-:::note
-Some **content** with markdown syntax.
-:::
-
-:::tip
-A helpful tip.
-:::
-
-:::info
-Just some info.
-:::
-
-:::warning
-Be careful here.
-:::
-
-:::danger
-Take extreme care.
-:::
-
-:::note[Custom Title]
-Admonition with a custom title.
-:::
-```
-
-## Details / Collapsible Sections
-
-```md
 <details>
-<summary>Click to expand</summary>
+<summary>Less common things</summary>
 
-Hidden content goes here. Remember the blank line above
-so Markdown parses the content inside correctly.
+| Type this | What it does |
+|---|---|
+| `<br />` | A new line, such as inside a table |
+| `<kbd>Ctrl</kbd>` | Shows a key: <kbd>Ctrl</kbd> |
+| `[words][ref]` and later `[ref]: https://...` | Keeps a long address out of the way |
+| `[words](https://example.com "Hint")` | Shows a hint when you hover |
+| `> >` | A quote inside a quote |
+
+`_` works like `*`, and `*` or `+` work like `-` for lists. Pick one and stick with it.
 
 </details>
-```
 
-## Importing Code from Files (Docusaurus extension)
+<details>
+<summary>What works only in some places</summary>
 
-```md
-\```mdx-code-block
-import CodeBlock from '@theme/CodeBlock';
-import MyComponent from '!!raw-loader!./myComponent';
+Task lists, tables, footnotes and `~~crossed out~~` are extras that GitHub added. Most tools have copied them, but not all.
 
-<CodeBlock language="jsx">{MyComponent}</CodeBlock>
-\```
-```
+Coloured boxes, tabs and code titles belong to Docusaurus. See the [Docusaurus Syntax Reference](./docusaurus-syntax-reference.md).
 
-## Embedding JSX / Components (MDX only)
+</details>
 
-If the file is `.mdx`, you can drop in React components directly:
-
-```mdx
-import MyButton from '@site/src/components/MyButton';
-
-<MyButton>Click me</MyButton>
-```
-
-## Quick Gotchas
-
-- Docusaurus docs use `.md` or `.mdx` — use `.mdx` when you need JSX/components.
-- Curly braces `{ }` are special in `.mdx` files (JSX expressions) — escape them
-  as `\{` `\}` or wrap in a code span if you just want literal braces.
-- Relative links between docs should point to the source `.md`/`.mdx` file,
-  not the built URL.
-- HTML tags work in both `.md` and `.mdx`, but self-closing tags like `<br />`
-  need the closing slash in `.mdx`.
+**Go deeper:** the [Markdown Guide](https://www.markdownguide.org/basic-syntax/) and [GitHub's version](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax).

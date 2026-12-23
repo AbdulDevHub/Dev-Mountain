@@ -1,332 +1,363 @@
 ---
 title: Linux
 sidebar_label: Linux
+description: "A Linux refresher in plain words: moving around, joining commands together, permissions, and a lookup list for everything else."
 tags: [linux, cli, sysadmin, devops]
 ---
 
-Personal reference notes on Linux: core concepts, the filesystem, permissions, and the commands I actually reach for day to day.
+import { Choose, Flow, Nest } from "@site/src/components/Diagrams"
+import { ChmodBuilder, PipeDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Related
-Working on Windows instead? See [PowerShell](./powershell.md) for the shell fundamentals, or [Terminal Commands](./terminal-commands.md) for ready-to-use PowerShell / Node.js scripts (project linting, file management, duplicate detection, etc.).
-:::
+Linux is the system behind most websites, Android phones and cloud servers. You mostly use it by typing commands.
 
-## Core Concepts
+<Flow
+  caption="Almost every command has the same shape."
+  steps={[
+    { title: "What to do", value: "ls", note: "List files" },
+    { title: "How", value: "-la", note: "All of them, with details" },
+    { title: "To what", value: "/var/log", note: "This folder" },
+  ]}
+/>
 
-- **Everything is a file** — devices, sockets, and pipes are all represented as files under `/dev`, `/proc`, etc.
-- **Kernel vs. distro** — the kernel is the core (process/memory/device management); a *distribution* (Ubuntu, Debian, Fedora, Arch, Alpine...) bundles the kernel with a package manager, init system, and userland tools.
-- **Shell** — the command interpreter. Most distros default to `bash`; `zsh` and `fish` are popular alternatives. Check with:
+## If You Only Remember Six Things
+
+1. **`pwd` says where you are, `ls` what's here, `cd` moves you.**
+2. **Press `Tab`** to finish a name, and the up arrow for your last command.
+3. **`|` passes the result on** to the next command.
+4. **`sudo` means "as the boss".** Use it only when you're refused.
+5. **`rm` has no bin.** What it deletes is gone.
+6. **Stuck?** `Ctrl+C` stops a command, and `q` leaves a viewer.
+
+## 1. Moving Around
+
+Everything lives inside one folder, called `/`. There's no `C:` drive.
+
+<Nest
+  caption="The folders you'll meet most."
+  boxes={[
+    { label: "/", note: "The top. Everything is in here", inside: [
+      { label: "/home/you", note: "Your files. Its nickname is ~", on: true },
+      { label: "/etc", note: "Settings" },
+      { label: "/var/log", note: "Logs: what happened, and when" },
+      { label: "/tmp", note: "Scratch space, cleared now and then" },
+      { label: "/usr/bin", note: "Programs" },
+    ] },
+  ]}
+/>
 
 ```bash
-echo $SHELL
+pwd                  # where am I?
+ls -la               # what's here? Hidden files too
+cd projects          # go in
+cd ..                # go up one
+cd ~                 # go home
+cd -                 # go back to where I just was
 ```
 
-- **Init system** — most modern distros use `systemd` to manage services/boot. Older or minimal systems may use `SysVinit` or `OpenRC`.
+A name starting with a dot, like `.env`, is hidden. That's what the `a` in `ls -la` is for.
 
-## Filesystem Hierarchy Standard (FHS)
+## 2. Files
 
-| Path | Purpose |
+```bash
+mkdir -p notes/2026          # make a folder, and any it sits in
+touch todo.txt               # make an empty file
+cp todo.txt copy.txt         # copy (add -r for a folder)
+mv todo.txt done.txt         # move, or rename
+rm done.txt                  # delete for good
+rm -r notes                  # delete a folder and everything in it
+
+cat file.txt                 # show it all
+less file.txt                # scroll through it, q to leave
+tail -f app.log              # watch new lines arrive
+nano file.txt                # edit it, Ctrl+X to leave
+```
+
+**Before `rm` with a `*`, try the same thing with `ls`.** It shows what would go.
+
+## 3. Joining Commands Together
+
+This is what makes Linux powerful. Each command does one small job, and `|` hands the result to the next, like stations on an assembly line.
+
+<PipeDemo shell="bash" />
+
+You can also send the result to a file:
+
+| Write this | What it does |
 |---|---|
-| `/` | Root of the filesystem |
-| `/bin`, `/usr/bin` | Essential user binaries |
-| `/sbin`, `/usr/sbin` | System admin binaries |
-| `/etc` | System-wide configuration files |
-| `/home` | User home directories |
-| `/root` | Root user's home directory |
-| `/var` | Variable data — logs, caches, spool files |
-| `/var/log` | Log files |
-| `/tmp` | Temporary files (often cleared on reboot) |
-| `/opt` | Optional/third-party software |
-| `/proc` | Virtual filesystem exposing kernel/process info |
-| `/dev` | Device files |
-| `/mnt`, `/media` | Mount points for filesystems/removable media |
-| `/lib`, `/usr/lib` | Shared libraries |
-| `/boot` | Bootloader files, kernel images |
+| `ls > list.txt` | Saves to a file, **replacing** what was there |
+| `ls >> list.txt` | Adds to the end |
+| `command 2> errors.txt` | Saves only the errors |
+| `command &> all.txt` | Saves both |
 
-## File Permissions
+## 4. Finding Things
 
-Permissions shown by `ls -l` look like `-rwxr-xr--`:
+<Choose
+  caption="Looking for a file, or for words inside one?"
+  rows={[
+    { when: "A file by its name", pick: "find . -name \"*.log\"", why: "The dot means \"from here down\"" },
+    { when: "Words inside files", pick: "grep -rn \"error\" .", why: "Shows the file and line number" },
+    { when: "A command I typed before", pick: "Ctrl+R", why: "Then type part of it" },
+    { when: "What's filling the disk", pick: "du -sh * | sort -h", why: "Biggest at the bottom. Skips hidden files" },
+    { when: "What a command does", pick: "man ls", why: "Or ls --help for the short version" },
+  ]}
+/>
 
-- Position 1: file type (`-` file, `d` directory, `l` symlink)
-- Next 3: owner permissions (rwx)
-- Next 3: group permissions (rwx)
-- Next 3: other permissions (rwx)
+## 5. Permissions: Who Can Do What?
 
-Numeric (octal) shorthand: `r=4`, `w=2`, `x=1`, summed per group.
+Every file has three answers: one for you, one for your group and one for everyone else. Tick the boxes to see the number:
 
-```bash
-chmod 755 script.sh      # rwxr-xr-x
-chmod u+x script.sh      # add execute for owner
-chown user:group file    # change owner and group
-chgrp group file         # change group only
-```
+<ChmodBuilder />
 
-Special bits:
+Add them up: read is 4, write is 2, run is 1. So 7 is everything, and 5 is read and run.
 
-- **setuid (4000)** — run as file owner
-- **setgid (2000)** — run as group owner / inherit group on new files in a dir
-- **sticky bit (1000)** — only owner can delete files in a shared dir (e.g. `/tmp`)
+**"Permission denied" when you run your own script?** Use `chmod +x script.sh`. For more, see [Chmod & File Permissions](../tools-workflow/chmod-and-file-mode-basics.md).
 
-```bash
-chmod 4755 binary   # setuid example
-chmod 1777 /tmp      # sticky bit example
-```
+## 6. Installing Programs
 
-## Popular Commands
-
-### Navigation & File Management
-
-```bash
-pwd                     # print working directory
-ls -la                  # list all files, long format, incl. hidden
-ls -lh                  # human-readable file sizes (KB, MB, GB)
-cd /path/to/dir         # change directory
-cd -                    # jump to previous directory
-cd ~                    # navigate to user home directory
-cp -r src/ dest/        # copy recursively
-mv old new              # move/rename
-rm -rf dir/             # remove recursively, force (careful!)
-rmdir empty_folder      # remove an empty directory
-mkdir -p a/b/c          # create nested dirs
-touch file.txt          # create empty file / update timestamp
-find . -name "*.log"    # find files by name
-find . -mtime -7        # files modified in last 7 days
-find . -type d -name "src"  # find directories only
-locate filename         # fast file search (needs updatedb / mlocate)
-tree -L 2               # show directory tree, 2 levels deep
-```
-
-### Viewing & Editing Files
-
-```bash
-cat file.txt              # print whole file
-less file.txt             # paginated viewer (q to quit)
-head -n 20 file.txt       # first 20 lines
-tail -n 20 file.txt       # last 20 lines
-tail -f app.log           # follow file live (logs)
-nano file.txt             # simple terminal editor
-vim file.txt              # modal editor
-echo "Hello World"
-echo "Text" > file.txt    # overwrite file with text
-echo "Text" >> file.txt   # append text to end of file
-```
-
-### Text Processing
-
-```bash
-grep "pattern" file.txt         # search for pattern
-grep -i "pattern" file.txt      # case-insensitive search
-grep -r "pattern" ./dir         # recursive search through directory
-grep -n "pattern" file.txt      # display line numbers with matches
-grep -v "pattern" file          # invert match (exclude)
-sed 's/foo/bar/g' file          # find & replace
-awk '{print $1}' file           # print first column
-sort file | uniq -c             # sort + count duplicates
-sort file.txt                   # sort file contents alphabetically
-wc -l file                      # count lines
-cut -d',' -f2 file.csv          # extract 2nd CSV column
-diff file1 file2                # show exactly what is different between two files
-cmp file1 file2                 # compare two files (byte-level)
-xargs                           # build/execute commands from stdin
-bc                              # perform math calculations in the terminal
-```
-
-### Piping & Redirection
-
-```bash
-command1 | command2              # send output of command1 as input to command2
-cat access.log | grep "404"      # filter log lines containing "404"
-ls -la > directory_structure.txt # save directory listing to file
-command > file                  # redirect stdout, overwrite
-command >> file                 # redirect stdout, append
-command 2> file                 # redirect stderr
-command &> file                 # redirect both stdout and stderr
-command < file                  # use file as stdin
-command &                       # run in background
-```
-
-### Permissions & Ownership
-
-```bash
-chmod 644 file
-chmod +x script.sh              # make script executable
-chmod 755 script.sh             # rwxr-xr-x (owner full, others read/execute)
-chown -R user:group dir/
-umask                           # view default permission mask
-```
-
-### Process Management
-
-```bash
-ps aux                     # list all running processes
-ps aux | grep nginx         # find a specific process
-top                         # live process viewer
-htop                        # nicer live process viewer (if installed)
-kill PID                    # terminate a process (SIGTERM)
-kill -9 PID                 # force kill (SIGKILL)
-killall processname         # kill by name
-pkill -f pattern            # kill by matched command line
-bg / fg                     # background/foreground a job
-jobs                        # list background jobs
-nohup command &             # run immune to hangup, in background
-disown                      # detach job from shell
-nice -n 10 command          # run with lower priority
-renice 10 -p PID            # change priority of running process
-reboot                      # restart the machine
-shutdown -h now             # power off the machine
-```
-
-### Disk & Storage
-
-```bash
-df -h                     # disk free space, human-readable
-du -sh *                  # size of each item in current dir
-du -sh dir/               # total size of a directory
-lsblk                     # list block devices
-mount /dev/sdb1 /mnt      # mount a device
-umount /mnt               # unmount
-fdisk -l                  # list partitions (needs sudo)
-mkfs.ext4 /dev/sdb1       # format a partition
-```
-
-### Networking
-
-```bash
-ip a                        # show IP addresses / interfaces
-ip r                        # show routing table
-ping host                   # test connectivity
-curl -I https://example.com # fetch headers
-curl -o file.zip URL        # download a file
-curl checkip.amazonaws.com  # retrieve your public IP address
-curl wttr.in/<location>     # display a text-based weather forecast
-curl qrenco.de/<url>        # generate an ASCII QR code for a URL
-curl -Is <url>              # check the HTTP response status header of a website
-wget URL                    # download a file
-ssh user@host               # remote shell
-ssh -i key.pem user@host    # remote shell with key
-scp file user@host:/path    # copy file over SSH
-rsync -avz src/ user@host:/dest/  # efficient sync (local or remote)
-ss -tulpn                   # show listening ports (modern netstat)
-netstat -tulpn              # legacy version of the above
-dig domain.com              # DNS lookup
-nslookup domain.com         # DNS lookup, simpler output
-traceroute host             # trace network path
-```
-
-### Package Management
-
-```bash
-# Debian/Ubuntu (APT)
-apt update && apt upgrade
-apt install package
-apt remove package
-apt search keyword
-
-# RHEL/Fedora (DNF/YUM)
-dnf install package
-dnf update
-
-# Arch (Pacman)
-pacman -S package
-pacman -Syu
-
-# Universal / language-agnostic
-snap install package
-flatpak install package
-```
-
-### Users & Groups
-
-```bash
-whoami                    # current user
-id                        # current user's UID/GID/groups
-sudo command              # run as root
-su - username             # switch user
-adduser username          # create a user (interactive, Debian-style)
-useradd -m username       # create a user with home dir
-passwd username           # set/change password
-usermod -aG groupname username  # add user to a group
-groups username           # list groups a user belongs to
-```
-
-### System Info & Monitoring
-
-```bash
-uname -a                  # kernel/system info
-hostnamectl               # hostname & OS info
-uptime                    # how long system has been running + load avg
-free -h                   # memory usage
-lscpu                     # CPU info
-dmesg | tail              # recent kernel messages
-journalctl -xe            # recent systemd logs
-journalctl -u service_name  # logs for a specific service
-history                   # command history
-history | grep ssh        # search command history
-whatis ls                 # get a brief description of a command
-```
-
-### systemd Services
-
-```bash
-systemctl status service_name
-systemctl start service_name
-systemctl stop service_name
-systemctl restart service_name
-systemctl enable service_name    # start on boot
-systemctl disable service_name
-systemctl list-units --type=service
-```
-
-### Archiving & Compression
-
-```bash
-tar -czvf archive.tar.gz dir/    # create gzip tarball
-tar -xzvf archive.tar.gz         # extract gzip tarball
-tar -tzvf archive.tar.gz         # list contents without extracting
-zip -r archive.zip dir/          # create zip
-unzip archive.zip                # extract zip
-shred -u -n 3 secret.pem         # securely overwrite and delete a file
-```
-
-### Environment & Shell
-
-```bash
-export VAR=value           # set env var for session
-echo $VAR                  # print env var
-env                        # list all env vars
-alias ll='ls -la'          # create a shortcut
-which command              # locate a command's binary
-type command               # show how shell resolves a command
-man command                # manual page (press 'q' to exit)
-command --help             # quick usage help
-clear                      # clear the terminal screen
-```
-
-## Useful Shortcuts (Bash)
-
-| Shortcut | Action |
+| System | Command |
 |---|---|
-| `Ctrl+C` | Kill current foreground process |
-| `Ctrl+Z` | Suspend current process (resume with `fg`) |
-| `Ctrl+R` | Reverse search command history |
-| `Ctrl+A` / `Ctrl+E` | Jump to start / end of line |
-| `Ctrl+L` | Clear screen |
-| `Ctrl+D` | Exit shell / EOF |
-| `!!` | Repeat last command |
-| `!$` | Last argument of previous command |
-| `sudo !!` | Re-run last command with sudo |
+| Ubuntu, Debian | `sudo apt update`, then `sudo apt install name` |
+| Fedora | `sudo dnf install name` |
+| Arch | `sudo pacman -S name` |
+| Alpine (common in Docker) | `apk add name` |
 
-## Things I Keep Forgetting
+`apt update` only refreshes the list of what's available. `sudo apt upgrade` is what installs the updates.
 
-- `chmod -R` and `chown -R` apply recursively — double check the target directory before running.
-- `rm -rf` has no undo. Consider `rm -i` for confirmation prompts, or `trash-cli` as a safer alternative.
-- `sudo !!` re-runs the last command with `sudo` prepended — handy after a `Permission denied`.
-- Symlinks: `ln -s target linkname` (target first, link name second — easy to mix up).
-- `du -sh *` doesn't include hidden files; add `.[!.]*` or use `du -sh .[!.]* *` to catch dotfiles too.
-- `ss` is the modern replacement for `netstat` on most current distros.
-- Exit status of the last command: `echo $?` (`0` = success).
+To remove a program, swap `install` for `remove` (on Arch, `-S` for `-R`, and on Alpine, `add` for `del`). `which name` shows where a program is, or nothing if you don't have it.
 
-## Further Reading
+## 7. When Something Is Running
 
-- [Linux man pages online](https://man7.org/linux/man-pages/)
-- [Arch Wiki](https://wiki.archlinux.org/) — excellent even if not using Arch
-- [explainshell.com](https://explainshell.com/) — breaks down what a shell command does, piece by piece
+```bash
+top                          # what's using the computer? q to leave
+ps aux | grep node           # find a program and its number (PID)
+kill 1234                    # ask it to stop
+kill -9 1234                 # force it, if it won't listen
+
+systemctl status nginx       # is this service OK?
+sudo systemctl restart nginx
+journalctl -u nginx -f       # watch its log
+```
+
+Try plain `kill` first. `-9` gives the program no chance to save.
+
+## 8. When It Breaks
+
+<Choose
+  caption="Match the message."
+  rows={[
+    { when: "command not found", pick: "Check the spelling, or install it" },
+    { when: "Permission denied", pick: "sudo !!", why: "Runs the last command again as the boss. Be sure you want to" },
+    { when: "No such file or directory", pick: "pwd, then ls", why: "You may not be where you think" },
+    { when: "No space left on device", pick: "df -h", why: "Shows which disk is full" },
+    { when: "Address already in use", pick: "sudo ss -tulpn", why: "Shows what has the port" },
+    { when: "bad interpreter: ^M", pick: "sed -i 's/\\r$//' script.sh", why: "The file was saved on Windows" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What's the difference between > and >>?", answer: "> replaces the file. >> adds to the end." },
+    { ask: "Why does uniq need sort before it?", answer: "It only merges repeats that are next to each other." },
+    { ask: "What does chmod 755 mean?", answer: "You can do everything (4+2+1). Everyone else can read and run it (4+1), but not change it." },
+    { ask: "How do you get back something you deleted with rm?", answer: "Usually you can't. There's no bin, so check with ls first." },
+    { ask: "What do you type to see hidden files?", answer: "ls -a. Hidden files start with a dot." },
+  ]}
+/>
+
+## Look It Up
+
+<details>
+<summary>Text</summary>
+
+```bash
+grep -i "error" file         # ignore capitals
+grep -v "debug" file         # every line without it
+sed 's/old/new/g' file       # show it with words swapped (add -i to save)
+awk '{print $1}' file        # the first column
+cut -d',' -f2 file.csv       # the second column of a CSV
+wc -l file                   # count the lines
+sort file | uniq             # remove repeats
+diff old.txt new.txt         # what changed?
+head -n 20 file              # the first 20 lines
+tail -n 20 file              # the last 20
+```
+
+</details>
+
+<details>
+<summary>Finding files</summary>
+
+```bash
+find . -type d -name "src"   # only folders
+find . -mtime -7             # changed in the last 7 days
+find . -size +100M           # bigger than 100 MB
+tree -L 2                    # draw the folders, 2 levels deep
+```
+
+</details>
+
+<details>
+<summary>Internet and other computers</summary>
+
+```bash
+ping example.com             # can I reach it?
+curl -I https://example.com  # only the headers
+curl -o file.zip https://example.com/file.zip   # download
+curl checkip.amazonaws.com   # my public address
+curl wttr.in/London          # the weather
+ip a                         # my addresses on this network
+ss -tulpn                    # which ports are open?
+dig example.com              # look up a domain
+
+ssh you@server.example.com                      # work on another computer
+scp file you@server.example.com:~               # copy a file there
+rsync -av src/ you@server.example.com:~/src/    # copy only what changed
+```
+
+With `rsync`, `src/` copies what's **inside** the folder, and `src` copies the folder itself.
+
+</details>
+
+<details>
+<summary>Disks</summary>
+
+```bash
+df -h                        # how full is each disk?
+du -sh folder                # how big is this?
+lsblk                        # list the disks
+sudo mount /dev/sdb1 /mnt    # open a disk at /mnt
+sudo umount /mnt             # close it before unplugging
+```
+
+Formatting a disk erases it. Check its name with `lsblk` before you run anything that writes to `/dev/...`.
+
+</details>
+
+<details>
+<summary>Zipping</summary>
+
+```bash
+tar -czvf backup.tar.gz folder/     # pack
+tar -tzvf backup.tar.gz             # look inside
+tar -xzvf backup.tar.gz             # unpack
+zip -r backup.zip folder/
+unzip backup.zip
+```
+
+To remember `tar`: **c**reate, e**x**tract or lis**t**, then **z**ip, **v**erbose and **f**ile.
+
+</details>
+
+<details>
+<summary>Users</summary>
+
+```bash
+whoami                       # who am I?
+id                           # my groups
+sudo adduser sam             # add someone
+sudo passwd sam              # set their password
+sudo usermod -aG docker sam  # add them to a group
+sudo chown sam:sam file      # give them a file
+```
+
+- Don't forget the `a` in `-aG`. Without it, they're **removed** from their other extra groups.
+- A new group works after they log in again.
+
+</details>
+
+<details>
+<summary>Services and background jobs</summary>
+
+```bash
+sudo systemctl start nginx
+sudo systemctl stop nginx
+sudo systemctl enable nginx  # also start it when the computer starts
+command &                    # run it in the background
+jobs                         # what's in the background?
+fg                           # bring it back
+nohup command &              # keep it going after I log out
+```
+
+`Ctrl+Z` pauses what's running. `bg` lets it carry on in the background.
+
+</details>
+
+<details>
+<summary>About this computer</summary>
+
+```bash
+uname -a                     # the kernel version
+cat /etc/os-release          # which Linux is this?
+free -h                      # memory
+lscpu                        # processor
+uptime                       # how long has it been on?
+```
+
+</details>
+
+<details>
+<summary>Keyboard shortcuts</summary>
+
+| Keys | What they do |
+|---|---|
+| `Ctrl+C` | Stop the command |
+| `Ctrl+D` | Leave the shell |
+| `Ctrl+L` | Clear the screen |
+| `Ctrl+A`, `Ctrl+E` | Start or end of the line |
+| `Ctrl+W` | Delete a word |
+| `!!` | The last command |
+| `!$` | The last word of the last command |
+
+</details>
+
+<details>
+<summary>Shortcuts and settings that last</summary>
+
+```bash
+export API_URL=https://example.com   # only for this window
+echo $API_URL
+alias ll='ls -la'                    # your own short name
+```
+
+Put them in `~/.bashrc` (or `~/.zshrc`) to keep them. Then run `source ~/.bashrc`, or open a new window.
+
+</details>
+
+<details>
+<summary>Words you'll hear</summary>
+
+| Word | Meaning |
+|---|---|
+| Kernel | The core, which talks to the hardware |
+| Distro | The kernel plus programs, as one package: Ubuntu, Fedora, Arch |
+| Shell | The program that reads what you type, often `bash` or `zsh` |
+| Root | The boss account, which can do anything |
+| systemd | What starts and watches services on most distros |
+| Symlink | A shortcut: `ln -s target shortcut` |
+| Exit code | How a command ended. `echo $?` shows it, and 0 means fine |
+
+"Everything is a file" means even a disk or a keyboard shows up as a file, under `/dev`.
+
+</details>
+
+<details>
+<summary>Three rarer permissions</summary>
+
+They go in front of the usual three digits, as in `chmod 1777 folder`.
+
+| Number | What it does |
+|---|---|
+| 1 (sticky) | In a shared folder, you can only delete your own files. `/tmp` uses this |
+| 2 (setgid) | New files in the folder get the folder's group |
+| 4 (setuid) | The program runs as its owner, whoever starts it. Risky |
+
+</details>
+
+**On Windows?** See [PowerShell](./powershell.md) for the same ideas.
+
+**Go deeper:** [explainshell.com](https://explainshell.com/) takes a command apart piece by piece, the [Arch Wiki](https://wiki.archlinux.org/) is good for any distro, and the [man pages](https://man7.org/linux/man-pages/) are online.

@@ -1,462 +1,251 @@
 ---
-# --- Front Matter ---
-# id: a unique identifier for this doc, used internally for linking.
-#     Defaults to the filename if omitted.
 id: docusaurus-syntax-reference
-
-# title: the page's <h1> title and browser tab title.
-#        If omitted, Docusaurus uses the first Markdown heading instead.
 title: Docusaurus Syntax Reference
-
-# sidebar_label: text shown in the sidebar nav. Defaults to `title` if omitted.
 sidebar_label: Docusaurus Syntax Reference
-
-# sidebar_position: controls ordering among sibling pages in the sidebar
-#                    (lower numbers appear first).
 sidebar_position: 1
-
-# description: used for the page's meta description tag (SEO / link previews).
-description: A living reference of Docusaurus-specific Markdown/MDX syntax and components.
-
-# slug: overrides the page's URL path. Optional — omit to use the default
-#       based on file path.
-# slug: /syntax-reference
-
-# tags: optional taxonomy tags, if your site uses the tags feature.
+description: "The extras Docusaurus adds to Markdown: coloured boxes, tabs, code titles and diagrams, with the source and the result for each."
 tags: [docusaurus, markdown, mdx, reference, syntax]
 ---
 
-This page is a living reference for the special Markdown/MDX syntax and
-built-in components Docusaurus supports, beyond standard Markdown. For each
-feature below, the **raw source** is shown first, followed by the **live
-rendered output**.
+import Tabs from "@theme/Tabs"
+import TabItem from "@theme/TabItem"
+import { Choose, Flow } from "@site/src/components/Diagrams"
 
-:::info A note on file type
-This file has a `.md` extension, but Docusaurus compiles all Markdown files
-through its MDX pipeline by default. That's why JSX imports (like the
-`Tabs`/`TabItem` components used further down) work here even without
-renaming the file to `.mdx`. A dedicated `.mdx` page will separately cover
-embedding full custom React components.
-:::
+Docusaurus is the tool that builds this site. It understands normal [Markdown](./markdown-cheatsheet.md), plus the extras on this page. Each one shows **what to type**, then **what you get**.
 
----
+<Flow
+  caption="What happens to a page like this one."
+  steps={[
+    { title: "A Markdown file", note: "In docs, blog or resources" },
+    { title: "Docusaurus builds it", note: "yarn build" },
+    { title: "Plain web pages", note: "Ready to publish" },
+  ]}
+/>
 
-## Admonitions
+## Which One Do I Need?
 
-Admonitions are callout blocks created with triple-colon syntax. Docusaurus
-ships five types out of the box: `note`, `tip`, `info`, `warning`, and
-`danger`.
+<Choose
+  caption="Jump to the one you want."
+  rows={[
+    { when: "Something people must not miss", pick: "A coloured box" },
+    { when: "The same steps for npm, Yarn and pnpm", pick: "Tabs" },
+    { when: "Detail that most people can skip", pick: "A fold-out" },
+    { when: "Point at one line of code", pick: "A highlighted line" },
+    { when: "Boxes and arrows", pick: "Mermaid" },
+    { when: "A button or anything that moves", pick: "A React component", why: "It has its own page" },
+  ]}
+/>
 
-### Basic syntax
+## 1. The Top of the File
 
-**Source:**
+Settings go between two `---` lines, at the very top. This part is called **front matter**.
 
 ```md
-:::note
-This is a note. Use it for neutral, supplementary information.
-:::
+---
+title: My Page
+sidebar_label: Short Name
+description: One line for Google and link previews.
+tags: [tools, git]
+---
 ```
 
-**Rendered:**
+| Setting | What it does |
+|---|---|
+| `title` | The big heading, and the browser tab |
+| `sidebar_label` | A shorter name for the menu |
+| `sidebar_position` | The order, when the menu is made automatically |
+| `description` | The text under your link on Google |
+| `slug` | A different address for the page |
+| `id` | A different name for linking to it in the settings |
 
-:::note
-This is a note. Use it for neutral, supplementary information.
-:::
+**If a value has a colon in it, put quotes around it.** Without them, the whole site can fail to build: `description: "Git: the basics"`.
 
-### All five types
-
-**Source:**
+## 2. Coloured Boxes
 
 ```md
 :::tip
-A helpful suggestion or best practice.
+A helpful idea.
 :::
 
-:::info
-Neutral, informational context.
-:::
-
-:::warning
-Something the reader should be careful about.
-:::
-
-:::danger
-A critical warning — e.g. a destructive or irreversible action.
+:::danger[This Deletes Everything]
+You can choose your own title.
 :::
 ```
-
-**Rendered:**
 
 :::tip
-A helpful suggestion or best practice.
+A helpful idea.
 :::
 
-:::info
-Neutral, informational context.
+:::danger[This Deletes Everything]
+You can choose your own title.
 :::
 
-:::warning
-Something the reader should be careful about.
-:::
+There are five: `note`, `tip`, `info`, `warning` and `danger`. Use them sparingly, or people stop noticing them.
 
-:::danger
-A critical warning — e.g. a destructive or irreversible action.
-:::
+## 3. Better Code Blocks
 
-### Custom titles
-
-The default title (e.g. "note", "tip") can be overridden with bracket syntax.
-
-**Source:**
-
-```md
-:::note[Ephemeral by design]
-Any changes you make via the console are temporary. They live in the
-browser's in-memory DOM and disappear the moment you refresh or navigate
-away. Nothing you do here modifies the server or the original source files.
-:::
-```
-
-**Rendered:**
-
-:::note[Ephemeral by design]
-Any changes you make via the console are temporary. They live in the
-browser's in-memory DOM and disappear the moment you refresh or navigate
-away. Nothing you do here modifies the server or the original source files.
-:::
-
----
-
-## Code Blocks
-
-Standard fenced code blocks support extra metadata: titles, and highlighted
-lines.
-
-### Titles + line highlighting (range syntax)
-
-Add a title with `title="..."` and highlight specific lines with a range in
-curly braces.
-
-**Source:**
+A title, line numbers, and highlighted lines all go on the first line:
 
 ````md
-```js title="src/utils/greet.js" {2,4-5}
+```js title="greet.js" showLineNumbers {2}
 function greet(name) {
-  const trimmed = name.trim();
-  if (!trimmed) {
-    throw new Error('Name is required');
-  }
-  return `Hello, ${trimmed}!`;
+  return `Hello, ${name}!`;
 }
 ```
 ````
 
-**Rendered:**
-
-```js title="src/utils/greet.js" {2,4-5}
+```js title="greet.js" showLineNumbers {2}
 function greet(name) {
-  const trimmed = name.trim();
-  if (!trimmed) {
-    throw new Error('Name is required');
-  }
-  return `Hello, ${trimmed}!`;
+  return `Hello, ${name}!`;
 }
 ```
 
-### Highlighting via magic comments
+`{2}` is one line, `{2,4-5}` is line 2 and lines 4 to 5.
 
-Alternatively, highlight lines directly in the source using comments —
-useful when line numbers shift often and you don't want to keep
-recalculating a range.
-
-**Source:**
+**Will the lines move around?** Mark them with a comment, which won't show on the page:
 
 ````md
 ```js
 function greet(name) {
-  const trimmed = name.trim();
-  // highlight-start
-  if (!trimmed) {
-    throw new Error('Name is required');
-  }
-  // highlight-end
-  return `Hello, ${trimmed}!`;
+  // highlight-next-line
+  return `Hello, ${name}!`;
 }
 ```
 ````
 
-**Rendered:**
+For several lines, use `// highlight-start` and `// highlight-end`.
 
-```js
-function greet(name) {
-  const trimmed = name.trim();
-  // highlight-start
-  if (!trimmed) {
-    throw new Error('Name is required');
-  }
-  // highlight-end
-  return `Hello, ${trimmed}!`;
-}
-```
-
----
-
-## Tabs
-
-The `Tabs` and `TabItem` components let you group content — commonly used
-for showing the same instructions across multiple package managers,
-languages, or OSes.
-
-**Source:**
+## 4. Tabs
 
 ````md
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+import Tabs from "@theme/Tabs"
+import TabItem from "@theme/TabItem"
 
-<Tabs>
-  <TabItem value="npm" label="npm" default>
-    ```bash
-    npm install docusaurus-plugin-example
-    ```
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm">
+
+```bash
+npm install
+```
+
   </TabItem>
   <TabItem value="yarn" label="Yarn">
-    ```bash
-    yarn add docusaurus-plugin-example
-    ```
-  </TabItem>
-  <TabItem value="pnpm" label="pnpm">
-    ```bash
-    pnpm add docusaurus-plugin-example
-    ```
+
+```bash
+yarn
+```
+
   </TabItem>
 </Tabs>
 ````
 
-**Rendered:**
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm">
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+```bash
+npm install
+```
 
-<Tabs>
-  <TabItem value="npm" label="npm" default>
-    ```bash
-    npm install docusaurus-plugin-example
-    ```
   </TabItem>
   <TabItem value="yarn" label="Yarn">
-    ```bash
-    yarn add docusaurus-plugin-example
-    ```
-  </TabItem>
-  <TabItem value="pnpm" label="pnpm">
-    ```bash
-    pnpm add docusaurus-plugin-example
-    ```
+
+```bash
+yarn
+```
+
   </TabItem>
 </Tabs>
 
----
+With the same `groupId`, picking Yarn once picks it everywhere on the site.
 
-## Details / Collapsible Sections
-
-Standard HTML `<details>`/`<summary>` tags work directly in Markdown and are
-styled by Docusaurus's theme.
-
-### Basic collapsible
-
-**Source:**
+## 5. Fold-Outs
 
 ```md
 <details>
-  <summary>Click to expand</summary>
+<summary>Click to open</summary>
 
-  This content is hidden until the reader clicks the summary line above.
-  Useful for FAQs, optional deep-dives, or long stack traces.
+Hidden text, with **formatting**.
+
 </details>
 ```
-
-**Rendered:**
 
 <details>
-  <summary>Click to expand</summary>
+<summary>Click to open</summary>
 
-  This content is hidden until the reader clicks the summary line above.
-  Useful for FAQs, optional deep-dives, or long stack traces.
+Hidden text, with **formatting**.
+
 </details>
 
-### Nested inside an admonition
+Keep the blank lines, or the formatting inside may not work.
 
-Admonitions and `<details>` can be combined — handy for an optional
-"technical details" aside inside a callout.
-
-**Source:**
-
-```md
-:::tip
-Here's a quick tip.
-
-<details>
-  <summary>Why does this work?</summary>
-
-  Because Docusaurus's MDX pipeline allows HTML elements to be nested
-  inside admonition blocks, not just plain text.
-</details>
-:::
-```
-
-**Rendered:**
-
-:::tip
-Here's a quick tip.
-
-<details>
-  <summary>Why does this work?</summary>
-
-  Because Docusaurus's MDX pipeline allows HTML elements to be nested
-  inside admonition blocks, not just plain text.
-</details>
-:::
-
----
-
-## Line Numbers in Code Blocks
-
-Add `showLineNumbers` to a code fence to display line numbers alongside the
-code — combines with title and highlighting.
-
-**Source:**
-
-````md
-```js title="src/utils/greet.js" showLineNumbers {3}
-function greet(name) {
-  const trimmed = name.trim();
-  if (!trimmed) {
-    throw new Error('Name is required');
-  }
-  return `Hello, ${trimmed}!`;
-}
-```
-````
-
-**Rendered:**
-
-```js title="src/utils/greet.js" showLineNumbers {3}
-function greet(name) {
-  const trimmed = name.trim();
-  if (!trimmed) {
-    throw new Error('Name is required');
-  }
-  return `Hello, ${trimmed}!`;
-}
-```
-
-## Tables
-
-Docusaurus renders standard GitHub-flavored Markdown tables, with column
-alignment controlled by colon placement in the separator row.
-
-**Source:**
-
-```md
-| Feature      | Requires Plugin? | MDX Only? |
-| :----------- | :---------------: | --------: |
-| Admonitions  |         No         |        No |
-| Tabs         |         No         |       Yes |
-| Mermaid      |        Yes         |       Yes |
-```
-
-**Rendered:**
-
-| Feature      | Requires Plugin? | MDX Only? |
-| :----------- | :---------------: | --------: |
-| Admonitions  |         No         |        No |
-| Tabs         |         No         |       Yes |
-| Mermaid      |        Yes         |       Yes |
-
----
-
-## Footnotes
-
-Standard Markdown footnote syntax is supported out of the box.
-
-**Source:**
-
-```md
-Docusaurus is built on React.[^1] It also supports MDX.[^2]
-
-[^1]: React is a UI library maintained by Meta.
-[^2]: MDX lets you use JSX inside Markdown documents.
-```
-
-**Rendered:**
-
-Docusaurus is built on React.[^1] It also supports MDX.[^2]
-
-[^1]: React is a UI library maintained by Meta.
-[^2]: MDX lets you use JSX inside Markdown documents.
-
----
-
-## Mermaid Diagrams
-
-If the `@docusaurus/theme-mermaid` plugin is enabled, fenced code blocks
-labeled `mermaid` render as diagrams instead of plain code.
-
-**Source:**
+## 6. Diagrams
 
 ````md
 ```mermaid
 graph LR
-  A[Write Markdown] --> B[Docusaurus Build]
-  B --> C[Static Site]
+  A[Write] --> B[Build]
+  B --> C[Publish]
 ```
 ````
 
-**Rendered (requires the Mermaid plugin to be installed and enabled):**
-
 ```mermaid
 graph LR
-  A[Write Markdown] --> B[Docusaurus Build]
-  B --> C[Static Site]
+  A[Write] --> B[Build]
+  B --> C[Publish]
 ```
 
-:::warning Requires setup
-Same caveat as npm2yarn and KaTeX above — needs `theme-mermaid` enabled in
-config, and `markdown.mermaid: true` set.
-:::
+These need the `@docusaurus/theme-mermaid` package and `markdown: { mermaid: true }` in the settings. This site has both.
 
----
+## 7. When It Breaks
 
-## Keyboard Keys
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "The build fails on { or <", pick: "Put it in backticks", why: "Docusaurus thinks it's code" },
+    { when: "The build fails near the top of a page", pick: "Quote the value with a colon in it" },
+    { when: "Broken links stop the build", pick: "Fix the link", why: "Link to the .md file, not the web address" },
+    { when: "My new page isn't in the menu", pick: "Add it to the sidebar file, then restart", why: "sidebars-resources.ts here" },
+    { when: "A box shows as :::tip", pick: "Put ::: on its own line" },
+    { when: "Code isn't coloured", pick: "Add the language to additionalLanguages", why: "In docusaurus.config.ts, then restart" },
+  ]}
+/>
 
-The `<kbd>` HTML tag is supported and styled by the theme — handy for
-documenting shortcuts.
+## Extra Details
 
-**Source:**
+<details>
+<summary>Notes only you can see</summary>
 
 ```md
-Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy.
+<!-- This works here -->
+{/* This works in every MDX file */}
 ```
 
-**Rendered:**
+Neither one reaches the finished page. The first style works because this site leaves an older setting on, called `mdx1Compat.comments`.
 
-Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy.
+Your notes are still in the file, so anyone can read them if the repo is public.
 
----
+</details>
 
-## MDX Comments
+<details>
+<summary>Link straight to a heading</summary>
 
-Regular HTML comments (`<!-- -->`) get rendered into the output HTML source
-(just hidden visually). To leave a comment that's fully stripped at build
-time and never appears in page source, use JSX-style comments instead.
-
-**Source:**
+Every heading gets an address made from its words, such as `#4-tabs`. Change the words, and old links break. To fix the address:
 
 ```md
-<!-- This HTML comment ends up in the built page's HTML source, just hidden -->
-
-{/* This JSX comment is fully removed at build time — use this for author-only notes */}
+## Tabs {/* #tabs */}
 ```
 
-**Rendered:** nothing visible either way — the difference only shows up if
-you view the page's built HTML source.
+You may still see the older style, `{#tabs}`.
+
+</details>
+
+<details>
+<summary>.md or .mdx?</summary>
+
+Docusaurus treats both the same way unless you change a setting. People often pick `.mdx` as a hint that the page has React parts in it.
+
+</details>
+
+**Next:** [React & MDX](./docusaurus-react-mdx-reference.mdx) shows how to put buttons and live demos on a page.
+
+**Go deeper:** [Markdown features](https://docusaurus.io/docs/markdown-features), [code blocks](https://docusaurus.io/docs/markdown-features/code-blocks) and [front matter for docs](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-content-docs#markdown-front-matter).
