@@ -2,204 +2,101 @@
 id: uv-python
 title: UV (Python Package & Project Manager)
 sidebar_label: UV
-description: Notes on uv, the Rust-based all-in-one Python packaging and project tool by Astral.
+description: "A plain-language guide to uv, the fast all-in-one tool for Python: projects, packages, Python versions, scripts and command-line tools."
 tags: [python, tooling, packaging]
 ---
 
-## What is uv?
+import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-**uv** is an extremely fast Python package and project manager, written in Rust by [Astral](https://astral.sh) (the same team behind `ruff`). It aims to replace a whole pile of separate tools:
+uv is one tool that installs Python, creates projects, adds packages and runs your code. It replaces a drawer full of older tools, and it's very fast.
 
-- `pip` / `pip-tools` — installing & resolving packages
-- `virtualenv` / `venv` — creating virtual environments
-- `pyenv` — installing & managing Python versions
-- `poetry` / `pdm` — project & dependency management, lockfiles
-- `pipx` — installing & running CLI tools in isolated envs
-- `twine` — building & publishing packages (partial)
+<Compare
+  caption="It's made by Astral, who also make ruff."
+  items={[
+    { level: "warn", title: "Before", text: "pyenv: get Python\nvenv: make a sandbox\npip: install packages\npoetry: lock versions\npipx: install tools" },
+    { level: "good", title: "With uv", text: "uv" },
+  ]}
+/>
 
-The pitch: **one binary, no Python required to bootstrap it, 10–100x faster than pip**, with a unified workflow from "I need Python 3.12" all the way to "publish this package to PyPI."
+## If You Only Remember Five Things
 
-:::tip Why it matters
-Before uv, a typical setup involved pyenv + venv + pip + pip-tools (or poetry) — four tools, four mental models. uv collapses that into one CLI with consistent flags and a single lockfile format.
+1. **`uv init`** starts a project. **`uv add`** installs a package.
+2. **`uv run`** runs your code. There's no need to "activate" anything.
+3. **`uvx`** runs a tool once without installing it.
+4. **Commit `uv.lock`.** It makes sure everyone gets the same versions.
+5. **Don't mix in plain `pip`.** Let uv manage the project.
+
+## 1. The Everyday Loop
+
+<Flow
+  caption="This covers most days."
+  steps={[
+    { value: "uv init", title: "Start a project" },
+    { value: "uv add", title: "Add packages" },
+    { value: "uv run", title: "Run your code" },
+  ]}
+/>
+
+```bash
+uv init my-app
+cd my-app
+uv add requests          # add a package
+uv add pytest --dev      # only needed while developing
+uv run main.py           # run your code
+uv run pytest            # run a tool from the project
+```
+
+`uv init` creates a small folder:
+
+```text
+my-app/
+├── .python-version   which Python to use
+├── main.py           your code
+├── pyproject.toml    the packages you asked for
+└── README.md
+```
+
+After the first `uv add` or `uv run`, two more appear:
+
+- **`uv.lock`:** the exact version of everything. Commit it, but never edit it by hand.
+- **`.venv/`:** the project's own sandbox of packages. Don't commit it.
+
+**Why a sandbox?** Two projects may need different versions of the same package. Each gets its own copy, so they never fight.
+
+## 2. Which Command Do I Need?
+
+<Choose
+  caption="Match what you're trying to do."
+  rows={[
+    { when: "Use a package in my project", pick: "uv add requests" },
+    { when: "Remove one", pick: "uv remove requests" },
+    { when: "I just cloned a project", pick: "uv sync", why: "Installs everything in uv.lock" },
+    { when: "Try a tool once", pick: "uvx ruff check ." },
+    { when: "Keep a tool around for every project", pick: "uv tool install ruff" },
+    { when: "Get a newer version of every package", pick: "uv lock --upgrade", why: "Then uv sync" },
+    { when: "Install another Python", pick: "uv python install 3.13" },
+    { when: "See what depends on what", pick: "uv tree" },
+  ]}
+/>
+
+```bash
+uv tool list            # what you've installed
+uv tool upgrade ruff    # get the newest version
+uv tool uninstall ruff
+```
+
+:::caution A Common Mix-Up
+`uv add ruff` puts ruff in **this project**. `uv tool install ruff` puts it on **your computer**, ready anywhere.
 :::
 
-## Installation
+## 3. One File, No Project
 
-```bash
-# macOS / Linux
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Windows (PowerShell)
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-# Or via pipx / pip if you already have Python
-pipx install uv
-
-# Or via Homebrew
-brew install uv
-```
-
-Upgrade in place:
-
-```bash
-uv self update
-```
-
-Check version:
-
-```bash
-uv --version
-```
-
-## Core Concepts
-
-uv operates in two main "modes":
-
-1. **Project mode** — driven by `pyproject.toml` + `uv.lock`, similar to Poetry/PDM. Use this for apps, libraries, anything with real dependencies.
-2. **Script mode** — for standalone `.py` scripts with inline dependency metadata (PEP 723). No project needed.
-
-There's also a **global tool layer** (`uv tool`) for installing CLI apps like `pipx` does, and a **Python version manager layer** (`uv python`) like `pyenv`.
-
-## Managing Python Versions
-
-uv can download and manage its own Python builds (via the `python-build-standalone` project), independent of your OS Python.
-
-```bash
-# List available versions
-uv python list
-
-# Install a specific version
-uv python install 3.12
-uv python install 3.11 3.12 3.13   # multiple at once
-
-# Pin a project to a version (writes .python-version)
-uv python pin 3.12
-
-# Find where uv put it
-uv python find 3.12
-
-# Uninstall
-uv python uninstall 3.11
-```
-
-This means you don't need `pyenv` at all — `uv python install` + `.python-version` covers the same ground.
-
-## Project Workflow (the main one)
-
-### Starting a new project
-
-```bash
-uv init my-project
-cd my-project
-```
-
-This scaffolds:
-
-```
-my-project/
-├── .python-version
-├── pyproject.toml
-├── README.md
-└── src/
-    └── my_project/
-        └── __init__.py
-```
-
-Options I use often:
-
-```bash
-uv init --app          # application layout (default-ish)
-uv init --lib          # library layout (src/ with __init__.py, build backend set)
-uv init --package       # ensure it's installable/importable as a package
-uv init --python 3.12   # pin a specific Python
-```
-
-### Adding / removing dependencies
-
-```bash
-uv add requests
-uv add "fastapi[all]"
-uv add pytest --dev              # dev-only dependency group
-uv add "django>=5,<6"
-
-uv remove requests
-```
-
-This updates **both** `pyproject.toml` and `uv.lock`, and syncs the environment automatically. No separate "now run pip install" step.
-
-### Installing from an existing lockfile / pyproject
-
-```bash
-uv sync              # create/update .venv to match uv.lock exactly
-uv sync --frozen      # don't update the lockfile, just install what's locked
-uv sync --no-dev      # skip dev dependency group
-```
-
-### Running things
-
-```bash
-uv run python script.py
-uv run pytest
-uv run -- some-cli --flag
-```
-
-`uv run` automatically ensures the venv exists and is in sync with the lockfile **before** running — you basically never need to manually `activate` a venv again if you always go through `uv run`.
-
-### The lockfile — `uv.lock`
-
-- Auto-generated, **should be committed to git**.
-- Cross-platform by default (resolves for all OS/arch combos, not just the one you're on).
-- Human-readable TOML, but treat it as generated — don't hand-edit.
-- Regenerate explicitly with:
-
-```bash
-uv lock                 # recompute lockfile from pyproject.toml
-uv lock --upgrade        # upgrade all deps to latest allowed versions
-uv lock --upgrade-package requests   # upgrade just one
-```
-
-### Dependency groups
-
-Beyond the default `dev` group, you can define custom groups in `pyproject.toml`:
-
-```toml
-[dependency-groups]
-dev = ["pytest", "ruff"]
-docs = ["mkdocs", "mkdocs-material"]
-```
-
-```bash
-uv sync --group docs
-uv add mkdocs --group docs
-```
-
-## Virtual Environments (manual mode)
-
-If you don't want the full project workflow, uv still speeds up plain venv + pip usage:
-
-```bash
-uv venv                    # creates .venv in current dir
-uv venv --python 3.11      # with a specific version
-
-uv pip install requests    # pip-compatible interface, but fast
-uv pip list
-uv pip freeze > requirements.txt
-uv pip compile requirements.in -o requirements.txt   # like pip-tools
-uv pip sync requirements.txt                          # install exactly what's listed
-```
-
-Note: `uv pip` is a **drop-in-ish** replacement for `pip` commands — useful for gradually migrating a repo, or CI scripts already built around pip syntax.
-
-## Running Standalone Scripts (PEP 723)
-
-For one-off scripts you don't want to turn into a full project, uv supports inline dependency metadata:
+For a small script, list its packages at the top of the file. uv reads the list, sets everything up and runs it.
 
 ```python
 # /// script
-# dependencies = [
-#   "requests",
-#   "rich",
-# ]
+# dependencies = ["requests", "rich"]
 # ///
 
 import requests
@@ -210,113 +107,150 @@ print(requests.get("https://example.com").status_code)
 
 ```bash
 uv run script.py
+uv add --script script.py requests      # adds a line to that list for you
+uv run --with rich script.py            # borrow a package for one run
 ```
 
-uv reads the inline block, builds a throwaway environment with exactly those deps, and runs it — cached, so repeat runs are instant. You can add deps to the block automatically:
+## 4. Installing uv
+
+```powershell
+# Windows
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
 ```bash
-uv add --script script.py requests
+# Mac and Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv --version
+uv self update     # only if you installed it with a command above
 ```
 
-This is great for gists / quick utilities that need reproducibility without a whole `pyproject.toml`.
+You don't need Python first. uv can get it for you.
 
-## Installing CLI Tools Globally (`uv tool`, aka pipx replacement)
+## 5. Python Versions
 
 ```bash
-uv tool install ruff
-uv tool install httpie
-uv tool list
-uv tool uninstall ruff
-uv tool upgrade ruff
-
-# Run without installing (like `pipx run`)
-uvx ruff check .
-uvx black .
+uv python list               # what's available
+uv python install 3.12 3.13  # get one or more
+uv python pin 3.12           # use 3.12 in this project
 ```
 
-`uvx` is shorthand for `uv tool run` — spins up an ephemeral isolated env for the tool, caches it, runs the command. Handy for one-off usage of a CLI you don't want polluting your project venv.
+`pin` writes `.python-version`. To use a different one just once: `uv run --python 3.13 main.py`.
 
-## Building & Publishing Packages
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "You cloned a project with a uv.lock. What do you run?", answer: "uv sync. Or go straight to uv run, which syncs first." },
+    { ask: "What's the difference between uv add ruff and uv tool install ruff?", answer: "The first is for this project only. The second makes ruff available everywhere on your computer." },
+    { ask: "Why commit uv.lock?", answer: "So everyone, including future you, gets exactly the same versions." },
+    { ask: "Do you need to activate the virtual environment?", answer: "No. uv run uses it for you." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Using it like pip, in an older project</summary>
 
 ```bash
-uv build              # builds sdist + wheel into dist/
-uv publish            # uploads to PyPI (or a configured index)
+uv venv                               # make a .venv
+uv pip install -r requirements.txt    # same idea as pip, much faster
+uv pip freeze > requirements.txt
+uv pip compile requirements.in -o requirements.txt   # work out exact versions
+uv pip sync requirements.txt                         # install exactly that list
 ```
 
-Covers what `build` + `twine` used to do.
+It works like pip for everyday use, but isn't identical in rare cases.
 
-## Configuration
+</details>
 
-### `pyproject.toml` — uv-specific section
+<details>
+<summary>Install options for servers and automated builds</summary>
+
+```bash
+uv sync --locked     # stop with an error if uv.lock is out of date
+uv sync --frozen     # use uv.lock as it is, without checking
+uv sync --no-dev     # skip packages only needed for developing
+uv lock --upgrade-package requests   # update one package only
+```
+
+</details>
+
+<details>
+<summary>Groups of packages</summary>
+
+`--dev` puts a package in a group called `dev`. You can make your own:
 
 ```toml
-[tool.uv]
-dev-dependencies = ["pytest"]
-index-url = "https://pypi.org/simple"
-
-[[tool.uv.index]]
-name = "internal"
-url = "https://pypi.mycompany.com/simple"
+[dependency-groups]
+dev = ["pytest", "ruff"]
+docs = ["mkdocs"]
 ```
-
-### Global config
-
-- `uv.toml` (project-level, alternative to `[tool.uv]` in pyproject.toml)
-- `~/.config/uv/uv.toml` (user-level defaults)
-- Env vars: `UV_INDEX_URL`, `UV_PYTHON`, `UV_CACHE_DIR`, `UV_NO_CACHE`, etc.
-
-### Cache
-
-uv caches aggressively (wheels, builds, Python installs) under a shared cache dir. This is a big part of why repeated installs are near-instant.
 
 ```bash
-uv cache dir      # show cache location
-uv cache clean     # nuke it
+uv add mkdocs --group docs
+uv sync --group docs
 ```
 
-## Quick Command Cheat Sheet
+Older projects may have `dev-dependencies` under `[tool.uv]`. It still works, but the groups above replaced it.
 
-| Task | Command |
-|---|---|
-| New project | `uv init my-app` |
-| Add dependency | `uv add requests` |
-| Add dev dependency | `uv add pytest --dev` |
-| Remove dependency | `uv remove requests` |
-| Install from lock | `uv sync` |
-| Update lockfile | `uv lock --upgrade` |
-| Run something in the env | `uv run <cmd>` |
-| Install Python version | `uv python install 3.12` |
-| Pin project's Python | `uv python pin 3.12` |
-| Create bare venv | `uv venv` |
-| pip-style install | `uv pip install <pkg>` |
-| Install global CLI tool | `uv tool install <tool>` |
-| Run tool without installing | `uvx <tool>` |
-| Build package | `uv build` |
-| Publish package | `uv publish` |
+</details>
 
-## How It Compares
+<details>
+<summary>Making a package other people can install</summary>
+
+```bash
+uv init --lib my-library    # code goes in src/my_library/
+uv build                    # makes the files, in dist/
+uv publish                  # uploads them to PyPI
+```
+
+Use `uv init --package` for an app that others install and run as a command.
+
+</details>
+
+<details>
+<summary>A private package source</summary>
+
+```toml
+[[tool.uv.index]]
+name = "internal"
+url = "https://pypi.example.com/simple"
+default = true    # use this instead of PyPI
+```
+
+Leave out `default` to check it first and still fall back to PyPI. The setting for your terminal is `UV_DEFAULT_INDEX` (older guides say `UV_INDEX_URL`).
+
+</details>
+
+<details>
+<summary>Disk space and the cache</summary>
+
+uv keeps one copy of each download and shares it between projects, which is why a second install is nearly instant.
+
+```bash
+uv cache dir      # where it is
+uv cache prune    # remove what's no longer used
+uv cache clean    # remove everything
+```
+
+</details>
+
+<details>
+<summary>How it compares</summary>
 
 | | uv | pip + venv | Poetry | pyenv |
 |---|---|---|---|---|
-| Speed | Very fast (Rust) | Slow | Slow–moderate | N/A |
-| Manages Python versions | ✅ | ❌ | ❌ | ✅ |
-| Lockfile | ✅ (`uv.lock`) | ❌ (needs pip-tools) | ✅ (`poetry.lock`) | ❌ |
-| Standalone script deps (PEP 723) | ✅ | ❌ | ❌ | ❌ |
-| Global tool installs | ✅ (`uv tool`) | ❌ | ❌ | ❌ |
-| Build/publish | ✅ | ❌ (needs build/twine) | ✅ | ❌ |
-| Requires Python to install | ❌ (single binary) | N/A | ✅ | ✅ |
+| Installs packages | Yes | Yes | Yes | No |
+| Locks exact versions | Yes | No | Yes | No |
+| Installs Python itself | Yes | No | Partly | Yes |
+| Installs tools everywhere | Yes | No | No | No |
+| Speed | Very fast | Slower | Slower | Doesn't apply |
 
-## Gotchas / Things I Learned the Hard Way
+</details>
 
-- **Commit `uv.lock`.** It's the reproducibility guarantee — without it, `uv sync` just resolves fresh from `pyproject.toml` constraints.
-- **`uv run` auto-syncs.** If you manually edit `pyproject.toml` deps instead of using `uv add`, the next `uv run` or `uv sync` will pick up the change and update the lock — but prefer `uv add`/`uv remove` so both files stay in sync deliberately.
-- **`.python-version` vs `--python` flag.** `uv python pin` writes `.python-version`, which uv (and pyenv, if present) will respect. Explicit `--python` flags on a command override it for that invocation only.
-- **`uv pip` is not identical to `pip`.** It's compatible for common cases but doesn't share pip's exact resolver behavior or config files — don't assume 1:1 parity for edge cases (e.g., some legacy `--no-binary` behaviors).
-- **Global vs project tools.** `uv add` installs into the *project* env; `uv tool install` installs into an *isolated global* env for running as a CLI. Mixing these up is a common early mistake (e.g., trying to `uv add ruff` just to get the `ruff` CLI globally — should be `uv tool install ruff` instead).
-- **Cache is shared across projects.** Disk usage stays low because wheels are hardlinked/cached centrally — don't be surprised that a "fresh" `uv sync` on a new machine is still fast after the first project primes the cache.
-
-## Further Reading
-
-- [Official docs](https://docs.astral.sh/uv/)
-- [GitHub](https://github.com/astral-sh/uv)
-- [PEP 723 - Inline Script Metadata](https://peps.python.org/pep-0723/)
+**Go deeper:** the [uv docs](https://docs.astral.sh/uv/).

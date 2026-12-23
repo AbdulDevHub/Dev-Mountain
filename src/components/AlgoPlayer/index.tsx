@@ -40,9 +40,11 @@ export default function AlgoPlayer({ algo }: { algo: keyof typeof algos }): JSX.
       frames={examples[example]}
       draw={(frame) => <Boxes frame={frame} />}
       extraControl={
-        <button type="button" onClick={() => setExample((example + 1) % examples.length)}>
-          Another Example
-        </button>
+        examples.length > 1 && (
+          <button type="button" onClick={() => setExample((example + 1) % examples.length)}>
+            Another Example
+          </button>
+        )
       }
     />
   )

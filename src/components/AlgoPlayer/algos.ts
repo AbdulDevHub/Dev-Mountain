@@ -160,10 +160,42 @@ function factorial(n: number): AlgoFrame[] {
   return frames
 }
 
+function pointers(): AlgoFrame[] {
+  const frames: AlgoFrame[] = []
+  const boxes: Record<string, string | number> = { x: "?", y: "?", p: "?" }
+  const names = ["x", "y", "p"]
+  // `changed` is the box being written; `target` is the box p points to.
+  const add = (line: number, text: string, changed: string, target?: string): void => {
+    frames.push({
+      goal: "Three boxes in memory, each with its own address",
+      line,
+      text,
+      cells: names.map((name) => boxes[name]),
+      active: [names.indexOf(changed)],
+      settled: target && target !== changed ? [names.indexOf(target)] : [],
+      resting: [],
+      labels: { 0: "x at 100", 1: "y at 104", 2: "p at 200" },
+    })
+  }
+  boxes.x = 42
+  add(1, "x is a box at address 100. It holds 42.", "x")
+  boxes.y = 7
+  add(2, "y is another box, at address 104. It holds 7.", "y")
+  boxes.p = 100
+  add(3, "p holds x's address, 100. So p points to x.", "p", "x")
+  boxes.x = 50
+  add(4, "*p means \"the box p points to\". That's x, so x becomes 50.", "x", "x")
+  boxes.p = 104
+  add(5, "No star, so p itself changes. Now it points to y.", "p", "y")
+  boxes.y = 8
+  add(6, "The same *p now changes y. x is left alone.", "y", "y")
+  return frames
+}
+
 const sorted = [2, 5, 8, 12, 16, 23, 38]
 const pairs = [1, 2, 4, 6, 11]
 
-export const algos: Record<"binarySearch" | "twoPointers" | "slidingWindow" | "callStack", Algo> = {
+export const algos: Record<"binarySearch" | "twoPointers" | "slidingWindow" | "callStack" | "pointers", Algo> = {
   binarySearch: {
     title: "Binary Search, Step by Step",
     language: "python",
@@ -210,6 +242,17 @@ export const algos: Record<"binarySearch" | "twoPointers" | "slidingWindow" | "c
         inside.add(letter)
         best = max(best, right - left + 1)
     return best`,
+  },
+  pointers: {
+    title: "Pointers, Step by Step",
+    language: "c",
+    examples: [pointers()],
+    code: `int x = 42;
+int y = 7;
+int *p = &x;
+*p = 50;
+p = &y;
+*p = 8;`,
   },
   callStack: {
     title: "The Call Stack, Step by Step",

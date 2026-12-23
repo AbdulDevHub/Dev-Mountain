@@ -2,91 +2,59 @@
 id: java-quick-reference
 title: Java Quick Reference
 sidebar_label: Java Cheat Sheet
-description: A quick-refresher cheat sheet for Java syntax, collections, OOP, and common idioms.
+description: "A Java refresher in plain words: the basic shape, collections, classes, streams and the mistakes that catch everyone."
 tags: [java, cheatsheet, reference]
 ---
 
-# Java Quick Reference
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-A no-fluff refresher for when you've been away from Java for a while. Skim the headers, jump to what you forgot.
+Java makes you say what type everything is, and checks it before the program runs. It's more typing than Python, but many mistakes get caught early.
 
-## Basic Structure
+<Flow
+  caption="The same .class file runs on Windows, Mac and Linux."
+  steps={[
+    { title: "Main.java", note: "What you write" },
+    { value: "javac", title: "Compile", note: "Checks for mistakes" },
+    { title: "Main.class", note: "Code for the JVM" },
+    { value: "java", title: "Run", note: "The JVM runs it" },
+  ]}
+/>
+
+## If You Only Remember Six Things
+
+1. **Compare text with `.equals()`, never `==`.**
+2. **The file name must match the public class:** `Main` lives in `Main.java`.
+3. **`List`, `Map`, `Set`** hold groups of things. You'll use these far more than arrays.
+4. **`List<int>` isn't allowed.** Use the capital version: `List<Integer>`.
+5. **`static` belongs to the class,** not to one object.
+6. **Length is spelled three ways:** `array.length`, `text.length()`, `list.size()`.
+
+## 1. The Basic Shape
 
 ```java
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) {   // the program starts here
         System.out.println("Hello, world!");
     }
 }
 ```
 
-- File name **must** match the public class name (`Main.java`).
-- Entry point is always `public static void main(String[] args)`.
-
-## Variables & Types
+### Variables
 
 ```java
-int i = 10;
-long l = 10_000_000_000L;
-double d = 3.14;
-float f = 3.14f;
-boolean b = true;
-char c = 'A';
-String s = "hello";
+int count = 10;
+long big = 10_000_000_000L;    // needs the L
+double price = 3.14;
+boolean done = true;
+char letter = 'A';             // single quotes
+String name = "Ada";           // double quotes
 
-// Constants
-final double PI = 3.14159;
-
-// var (type inference, Java 10+)
-var list = new ArrayList<String>();
+final double PI = 3.14159;     // final: can't be changed
+var words = new ArrayList<String>();   // var: Java works out the type
 ```
 
-### Primitive Types & Defaults
-
-| Type | Size | Default |
-|---|---|---|
-| `byte` | 8-bit | 0 |
-| `short` | 16-bit | 0 |
-| `int` | 32-bit | 0 |
-| `long` | 64-bit | 0L |
-| `float` | 32-bit | 0.0f |
-| `double` | 64-bit | 0.0d |
-| `char` | 16-bit | '\u0000' |
-| `boolean` | 1-bit | false |
-
-### Wrapper Classes & Boxing
-
-```java
-Integer boxed = 5;         // autoboxing
-int unboxed = boxed;       // auto-unboxing
-Integer.parseInt("42");
-Integer.valueOf("42");
-String.valueOf(42);
-```
-
-## Operators
-
-```java
-// Arithmetic
-+ - * / % 
-
-// Increment/decrement
-i++ ; ++i ; i-- ; --i
-
-// Comparison
-== != > < >= <=
-
-// Logical
-&& || !
-
-// Bitwise
-& | ^ ~ << >> >>>
-
-// Ternary
-int max = (a > b) ? a : b;
-```
-
-## Control Flow
+### Decisions and Loops
 
 ```java
 if (x > 0) {
@@ -97,394 +65,272 @@ if (x > 0) {
     // ...
 }
 
+String mood = (x > 0) ? "good" : "bad";   // if / else in one line
+
 switch (day) {
-    case MONDAY, FRIDAY -> System.out.println("Busy");
-    case SATURDAY, SUNDAY -> System.out.println("Rest");
-    default -> System.out.println("Normal");
+    case "Sat", "Sun" -> System.out.println("Rest");
+    default -> System.out.println("Work");
 }
 
-// Traditional switch
-switch (day) {
-    case 1:
-        System.out.println("Mon");
-        break;
-    default:
-        System.out.println("Other");
-}
-```
-
-### Loops
-
-```java
 for (int i = 0; i < 10; i++) { }
-
-for (String item : list) { }   // enhanced for
-
-int i = 0;
-while (i < 10) { i++; }
-
-int j = 0;
-do {
-    j++;
-} while (j < 10);
-
-// break / continue with labels
-outer:
-for (int i = 0; i < 5; i++) {
-    for (int j = 0; j < 5; j++) {
-        if (j == 2) continue outer;
-        if (i == 3) break outer;
-    }
-}
+for (String word : words) { }             // each word in words
+while (count > 0) { count--; }
+do { count++; } while (count < 3);        // always runs at least once
 ```
 
-## Arrays
+Inside a loop, `break` stops it and `continue` skips to the next round.
 
-```java
-int[] arr = new int[5];
-int[] arr2 = {1, 2, 3, 4, 5};
-int[][] matrix = new int[3][3];
+**Old-style `switch`** uses `case 1:` with a colon, and needs `break;` after each case. Forget it, and Java runs the next case too.
 
-arr.length;                     // no parens, it's a field
-Arrays.sort(arr);
-Arrays.toString(arr);
-Arrays.fill(arr, 0);
-int[] copy = Arrays.copyOf(arr, arr.length);
-```
-
-## Strings
+## 2. Text
 
 ```java
 String s = "Hello";
-s.length();
-s.charAt(0);
-s.substring(1, 3);
-s.indexOf("l");
-s.contains("ell");
-s.replace("l", "L");
-s.split(",");
-s.trim();
-s.toUpperCase();
-s.toLowerCase();
-s.equals(other);          // never use == for content comparison
-s.equalsIgnoreCase(other);
-String.join(", ", list);
-"%d-%s".formatted(5, "x"); // Java 15+
 
-// StringBuilder for mutation
-StringBuilder sb = new StringBuilder();
-sb.append("a").append("b");
-sb.insert(0, "x");
-sb.reverse();
-sb.toString();
-
-// Text blocks (Java 15+)
-String block = """
-    Line 1
-    Line 2
-    """;
+s.length();                   // 5
+s.charAt(0);                  // 'H'
+s.substring(1, 3);            // "el"   the end is left out
+s.indexOf("l");               // 2, or -1 if it isn't there
+s.contains("ell");            // true
+s.replace("l", "L");          // "HeLLo"
+s.toUpperCase();              // "HELLO"   (and toLowerCase)
+s.equalsIgnoreCase("hello");  // true
+"a,b".split(",");             // {"a", "b"}
+"  hi ".trim();               // "hi"
+String.join(", ", words);     // joins a list with commas
+"%s is %d".formatted("Ada", 36);   // "Ada is 36"
 ```
 
-## Collections
+Text never changes in place: each of these gives you a **new** String. When you add to text in a loop, use a `StringBuilder`:
 
-### List
+```java
+StringBuilder sb = new StringBuilder();
+sb.append("a").append("b");
+sb.reverse();
+sb.toString();                // "ba"
+```
+
+## 3. Groups of Things
+
+<Choose
+  caption="Name the general type, then create a specific one: List<String> names = new ArrayList<>();"
+  rows={[
+    { when: "Things in order", pick: "List", why: "new ArrayList<>()" },
+    { when: "Look something up by name", pick: "Map", why: "new HashMap<>()" },
+    { when: "No repeats", pick: "Set", why: "new HashSet<>()" },
+    { when: "First in, first out", pick: "Queue", why: "new ArrayDeque<>()" },
+    { when: "Last in, first out", pick: "Deque, used as a stack", why: "new ArrayDeque<>()" },
+    { when: "Always take the smallest", pick: "PriorityQueue", why: "new PriorityQueue<>()" },
+  ]}
+/>
 
 ```java
 List<String> list = new ArrayList<>();
 list.add("a");
 list.get(0);
 list.set(0, "b");
-list.remove(0);
-list.remove("b");        // by object, watch overload w/ int index
-list.size();
+list.remove(0);               // by position
 list.contains("a");
+list.size();
 list.isEmpty();
 Collections.sort(list);
-List.of("a", "b", "c");  // immutable
-```
+List.of("a", "b");            // a fixed list: adding to it crashes
 
-### Map
+Map<String, Integer> ages = new HashMap<>();
+ages.put("ada", 36);
+ages.get("ada");              // 36, or null if it's missing
+ages.getOrDefault("zoe", 0);  // 0
+ages.containsKey("ada");
+ages.remove("ada");
+ages.merge("ada", 1, Integer::sum);   // add 1, or start at 1: handy for counting
 
-```java
-Map<String, Integer> map = new HashMap<>();
-map.put("a", 1);
-map.get("a");
-map.getOrDefault("z", 0);
-map.containsKey("a");
-map.remove("a");
-map.forEach((k, v) -> System.out.println(k + "=" + v));
-
-for (Map.Entry<String, Integer> entry : map.entrySet()) {
-    entry.getKey();
-    entry.getValue();
+for (Map.Entry<String, Integer> entry : ages.entrySet()) {
+    System.out.println(entry.getKey() + " " + entry.getValue());
 }
+Map.of("ada", 36);            // a fixed map: adding to it crashes
 
-map.merge("a", 1, Integer::sum);
-map.computeIfAbsent("b", k -> new ArrayList<>());
-Map.of("a", 1, "b", 2);   // immutable
+Set<String> seen = new HashSet<>();
+seen.add("a");                // true the first time, false after that
 ```
 
-### Set
-
-```java
-Set<String> set = new HashSet<>();
-set.add("a");
-set.contains("a");
-Set<String> ordered = new LinkedHashSet<>();
-Set<String> sorted = new TreeSet<>();
-```
-
-### Queue / Deque / Stack
+<details>
+<summary>Queues, stacks and sorted versions</summary>
 
 ```java
 Deque<Integer> stack = new ArrayDeque<>();
 stack.push(1);
-stack.pop();
-stack.peek();
+stack.peek();                 // look at the top
+stack.pop();                  // take the top off
 
-Queue<Integer> queue = new LinkedList<>();
-queue.offer(1);
-queue.poll();
-queue.peek();
+Queue<Integer> queue = new ArrayDeque<>();
+queue.offer(1);               // join the back
+queue.peek();                 // look at the front
+queue.poll();                 // take from the front, or null if empty
 
-PriorityQueue<Integer> pq = new PriorityQueue<>();       // min-heap
-PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+PriorityQueue<Integer> smallest = new PriorityQueue<>();
+PriorityQueue<Integer> biggest = new PriorityQueue<>(Collections.reverseOrder());
+
+Map<String, List<String>> groups = new HashMap<>();
+groups.computeIfAbsent("fruit", k -> new ArrayList<>()).add("apple");  // make the list if needed
 ```
 
-## Streams (java.util.stream)
+| Keep things... | Set | Map |
+|---|---|---|
+| In any order (fastest) | `HashSet` | `HashMap` |
+| In the order you added them | `LinkedHashSet` | `LinkedHashMap` |
+| Sorted | `TreeSet` | `TreeMap` |
+
+</details>
+
+<details>
+<summary>Arrays</summary>
+
+An array has a fixed size.
 
 ```java
-List<Integer> nums = List.of(1, 2, 3, 4, 5);
+int[] nums = {5, 2, 9};
+int[] empty = new int[5];         // five zeros
+int[][] grid = new int[3][4];     // 3 rows, 4 columns
 
-nums.stream()
-    .filter(n -> n % 2 == 0)
-    .map(n -> n * n)
-    .sorted()
-    .forEach(System.out::println);
-
-int sum = nums.stream().mapToInt(Integer::intValue).sum();
-List<Integer> squared = nums.stream().map(n -> n * n).toList();
-boolean anyMatch = nums.stream().anyMatch(n -> n > 3);
-Optional<Integer> max = nums.stream().max(Integer::compareTo);
-
-Map<Boolean, List<Integer>> partitioned =
-    nums.stream().collect(Collectors.partitioningBy(n -> n % 2 == 0));
-
-String joined = nums.stream()
-    .map(String::valueOf)
-    .collect(Collectors.joining(", "));
+nums.length;                      // no brackets
+Arrays.sort(nums);
+Arrays.toString(nums);            // "[2, 5, 9]": printing nums directly shows gibberish
+Arrays.fill(empty, 7);
+int[] copy = Arrays.copyOf(nums, nums.length);
 ```
 
-## OOP Basics
+</details>
+
+## 4. Classes
 
 ```java
 public class Animal {
-    private String name;         // field
+    private final String name;          // private: only this class sees it
 
-    public Animal(String name) { // constructor
+    public Animal(String name) {        // the constructor builds it
         this.name = name;
     }
 
-    public String getName() {    // getter
+    public String getName() {
         return name;
     }
 
-    public void speak() {        // method
+    public void speak() {
         System.out.println(name + " makes a sound");
     }
 }
 
-public class Dog extends Animal {
+public class Dog extends Animal {       // a Dog is a kind of Animal
     public Dog(String name) {
-        super(name);
+        super(name);                    // let Animal do its part first
     }
 
-    @Override
+    @Override                           // Java checks you really replaced something
     public void speak() {
         System.out.println(getName() + " barks");
     }
 }
 ```
 
-### Access Modifiers
+### Interface, Abstract Class or Record?
 
-| Modifier | Class | Package | Subclass | World |
-|---|---|---|---|---|
-| `public` | ✅ | ✅ | ✅ | ✅ |
-| `protected` | ✅ | ✅ | ✅ | ❌ |
-| (default) | ✅ | ✅ | ❌ | ❌ |
-| `private` | ✅ | ❌ | ❌ | ❌ |
-
-### Interfaces & Abstract Classes
+<Choose
+  caption="A class can have many interfaces, but only one parent."
+  rows={[
+    { when: "A promise: \"I can do this\"", pick: "interface" },
+    { when: "A half-finished parent that shares code", pick: "abstract class" },
+    { when: "Just holds some values", pick: "record" },
+    { when: "A fixed list of choices", pick: "enum" },
+  ]}
+/>
 
 ```java
 interface Shape {
-    double area();                       // abstract by default
+    double area();                      // no body: each shape writes its own
+}
 
-    default void describe() {            // default method
-        System.out.println("A shape with area " + area());
-    }
+record Circle(double radius) implements Shape {
+    public double area() { return Math.PI * radius * radius; }
+}
 
-    static Shape unit() {                // static method
-        return () -> 1.0;
-    }
+Circle c = new Circle(2);
+c.radius();                             // a record writes this, equals and toString for you
+
+enum Day {
+    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY;
+
+    boolean isWeekend() { return this == SATURDAY || this == SUNDAY; }
 }
 
 abstract class Vehicle {
-    abstract void move();                // must be implemented
+    abstract void move();               // each child must write this
+    void honk() { System.out.println("Beep"); }   // shared by all
+}
+```
 
-    void honk() {                        // concrete method
-        System.out.println("Beep");
+<details>
+<summary>Interfaces can hold some code too</summary>
+
+```java
+interface Greeter {
+    String name();
+
+    default void greet() {              // every class gets this for free
+        System.out.println("Hi, " + name());
+    }
+
+    static Greeter of(String name) {    // called as Greeter.of("Ada")
+        return () -> name;
     }
 }
 ```
 
-### Records (Java 16+)
+An interface can't hold changing data. Any value in it is a constant.
+
+</details>
+
+<details>
+<summary>Who can see it?</summary>
+
+| Word | Same class | Same package | Child classes | Everyone |
+|---|---|---|---|---|
+| `private` | Yes | No | No | No |
+| (nothing) | Yes | Yes | Only in the same package | No |
+| `protected` | Yes | Yes | Yes | No |
+| `public` | Yes | Yes | Yes | Yes |
+
+</details>
+
+<details>
+<summary>static: one shared copy</summary>
 
 ```java
-record Point(int x, int y) { }
+class Ticket {
+    static int sold = 0;     // one number, shared by all tickets
+    final int id;            // each ticket has its own
 
-Point p = new Point(1, 2);
-p.x();
-p.y();
-p.toString();   // auto-generated
-p.equals(other); // auto-generated
-```
-
-### Enums
-
-```java
-enum Day {
-    MONDAY, TUESDAY, WEDNESDAY;
-
-    boolean isWeekday() {
-        return this != SATURDAY && this != SUNDAY;
+    Ticket() {
+        sold++;
+        id = sold;
     }
 }
 
-Day d = Day.MONDAY;
-d.name();
-d.ordinal();
-Day.valueOf("MONDAY");
+Ticket.sold;                 // use the class name
 ```
 
-### Static vs Instance
+A static method can't use `this`, because it doesn't belong to any one object.
 
-```java
-class Counter {
-    static int count = 0;      // shared across instances
-    int id;                    // per-instance
+</details>
 
-    Counter() {
-        id = ++count;
-    }
+<details>
+<summary>Writing equals, hashCode and toString yourself</summary>
 
-    static void reset() {      // can't access instance members
-        count = 0;
-    }
-}
-```
-
-## Generics
-
-```java
-class Box<T> {
-    private T value;
-    void set(T value) { this.value = value; }
-    T get() { return value; }
-}
-
-<T> T firstElement(List<T> list) {
-    return list.get(0);
-}
-
-// Bounded types
-<T extends Number> double sum(List<T> list) { ... }
-
-// Wildcards
-void printAll(List<? extends Number> list) { ... }
-void addNumbers(List<? super Integer> list) { ... }
-```
-
-## Exception Handling
-
-```java
-try {
-    riskyMethod();
-} catch (IOException e) {
-    System.out.println("IO error: " + e.getMessage());
-} catch (Exception e) {
-    System.out.println("General error: " + e.getMessage());
-} finally {
-    System.out.println("Always runs");
-}
-
-// try-with-resources
-try (BufferedReader br = new BufferedReader(new FileReader("f.txt"))) {
-    br.readLine();
-} catch (IOException e) {
-    e.printStackTrace();
-}
-
-// Custom exception
-class MyException extends RuntimeException {
-    public MyException(String message) {
-        super(message);
-    }
-}
-
-// Throwing
-throw new IllegalArgumentException("bad input");
-```
-
-- **Checked exceptions** (extend `Exception`) must be declared with `throws` or caught.
-- **Unchecked exceptions** (extend `RuntimeException`) do not.
-
-## Functional Interfaces & Lambdas
-
-```java
-// Common built-ins from java.util.function
-Function<Integer, Integer> square = x -> x * x;
-Predicate<Integer> isEven = x -> x % 2 == 0;
-Consumer<String> printer = System.out::println;
-Supplier<String> greeting = () -> "hi";
-BiFunction<Integer, Integer, Integer> add = (a, b) -> a + b;
-
-// Method references
-list.forEach(System.out::println);
-list.stream().map(String::toUpperCase);
-
-// Custom functional interface
-@FunctionalInterface
-interface Operation {
-    int apply(int a, int b);
-}
-Operation multiply = (a, b) -> a * b;
-```
-
-## Optional
-
-```java
-Optional<String> opt = Optional.of("value");
-Optional<String> empty = Optional.empty();
-
-opt.isPresent();
-opt.isEmpty();
-opt.get();                          // throws if empty, avoid when possible
-opt.orElse("default");
-opt.orElseGet(() -> computeDefault());
-opt.ifPresent(v -> System.out.println(v));
-opt.map(String::toUpperCase);
-```
-
-## Common `equals`/`hashCode`/`toString`
+A record does all three for you. For a normal class, write `equals` and `hashCode` **together**, or `HashMap` and `HashSet` won't find your objects.
 
 ```java
 @Override
 public boolean equals(Object o) {
-    if (this == o) return true;
-    if (!(o instanceof Person p)) return false;   // pattern matching instanceof
-    return age == p.age && Objects.equals(name, p.name);
+    return o instanceof Person p && age == p.age && Objects.equals(name, p.name);
 }
 
 @Override
@@ -498,51 +344,238 @@ public String toString() {
 }
 ```
 
-## Pattern Matching (Java 16+/21+)
+</details>
+
+## 5. When Things Go Wrong
 
 ```java
-// instanceof pattern
-if (obj instanceof String s) {
+try {
+    riskyThing();
+} catch (IOException e) {
+    System.out.println("Couldn't read it: " + e.getMessage());
+} finally {
+    System.out.println("Always runs");
+}
+
+throw new IllegalArgumentException("Age can't be negative");
+```
+
+- **Checked** exceptions, such as `IOException`: Java makes you catch them, or add `throws IOException` to your method.
+- **Unchecked** ones, such as `NullPointerException`: usually a mistake in your code.
+
+For files, open them inside the `try ( )` and Java closes them for you:
+
+```java
+try (BufferedReader reader = new BufferedReader(new FileReader("notes.txt"))) {
+    System.out.println(reader.readLine());
+} catch (IOException e) {
+    System.out.println("Couldn't read it: " + e.getMessage());
+}
+```
+
+**Your own exception** is a small class. Then `throw new OutOfStockException("No more books");`
+
+```java
+class OutOfStockException extends RuntimeException {
+    OutOfStockException(String message) { super(message); }
+}
+```
+
+## 6. Streams: Work Through a List
+
+A stream is an assembly line: items go in, each step does one thing, a result comes out.
+
+<Flow
+  caption="Nothing runs until the last step asks for a result."
+  steps={[
+    { title: "1 2 3 4 5" },
+    { value: "filter", title: "Keep the even ones", note: "2 4" },
+    { value: "map", title: "Change each one", note: "4 16" },
+    { value: "toList", title: "Collect", note: "[4, 16]" },
+  ]}
+/>
+
+```java
+List<Integer> nums = List.of(1, 2, 3, 4, 5);
+
+List<Integer> squares = nums.stream()
+    .filter(n -> n % 2 == 0)      // n -> ... is a lambda: a tiny function
+    .map(n -> n * n)
+    .toList();                    // [4, 16]
+
+nums.stream().mapToInt(n -> n).sum();        // 15
+nums.stream().anyMatch(n -> n > 3);          // true
+nums.forEach(System.out::println);           // short for n -> System.out.println(n)
+```
+
+<details>
+<summary>More stream endings</summary>
+
+```java
+nums.stream().max(Integer::compareTo);       // an Optional: maybe empty
+
+nums.stream()
+    .collect(Collectors.partitioningBy(n -> n % 2 == 0));   // {false=[1, 3, 5], true=[2, 4]}
+
+words.stream()
+    .collect(Collectors.groupingBy(String::length));        // words grouped by length
+
+nums.stream()
+    .map(String::valueOf)
+    .collect(Collectors.joining(", "));                     // "1, 2, 3, 4, 5"
+```
+
+</details>
+
+<details>
+<summary>Optional: a box that may be empty</summary>
+
+It reminds you to handle "nothing found", instead of crashing on `null`.
+
+```java
+Optional<String> found = words.stream().filter(w -> w.startsWith("a")).findFirst();
+
+found.orElse("none");                 // the value, or a fallback
+found.ifPresent(System.out::println); // only runs if there's something
+found.map(String::toUpperCase);       // change it if it's there
+```
+
+Avoid `.get()`: it crashes when the box is empty.
+
+</details>
+
+## 7. Traps That Catch Everyone
+
+<Compare
+  caption={"== asks \"is it the same object?\", not \"does it say the same thing?\""}
+  items={[
+    { level: "bad", title: "Sometimes true, sometimes not", text: "if (name == other)" },
+    { level: "good", title: "Compares the text", text: "if (name.equals(other))" },
+  ]}
+/>
+
+- **`Integer` has the same problem.** `==` seems to work up to 127, then stops. Use `.equals()`.
+- **`5 / 2` is `2`.** Whole numbers drop the rest. Write `5 / 2.0`.
+- **`list.remove(1)` removes position 1.** To remove the *number* 1: `list.remove(Integer.valueOf(1))`.
+- **Don't add or remove inside a for-each loop.** It crashes. Use `list.removeIf(x -> x < 0)`.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "How do you compare two Strings?", answer: "a.equals(b). Using == checks whether they're the same object." },
+    { ask: "What's the difference between an interface and an abstract class?", answer: "An interface is a promise of what a class can do. An abstract class is a half-finished parent that shares code. A class can have many interfaces but one parent." },
+    { ask: "Which collection counts how often each word appears?", answer: "A Map, such as HashMap<String, Integer>, with merge(word, 1, Integer::sum)." },
+    { ask: "What does static mean?", answer: "It belongs to the class, so there's one copy shared by every object." },
+    { ask: "What is 7 / 2 in Java?", answer: "3. Whole numbers drop the rest." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>All the basic types</summary>
+
+| Type | Size | Capital version |
+|---|---|---|
+| `byte` | 8 bits | `Byte` |
+| `short` | 16 bits | `Short` |
+| `int` | 32 bits, up to about 2.1 billion | `Integer` |
+| `long` | 64 bits | `Long` |
+| `float` | 32 bits, needs an `f`: `3.14f` | `Float` |
+| `double` | 64 bits | `Double` |
+| `char` | 16 bits | `Character` |
+| `boolean` | true or false | `Boolean` |
+
+Java swaps between the two for you (**boxing**). To read a number from text: `Integer.parseInt("42")`.
+
+</details>
+
+<details>
+<summary>Generics: a type to fill in later</summary>
+
+```java
+class Box<T> {                        // T is a placeholder
+    private T value;
+    void set(T value) { this.value = value; }
+    T get() { return value; }
+}
+
+Box<String> box = new Box<>();        // here, T is String
+```
+
+| Written | Means |
+|---|---|
+| `<T extends Number>` | T must be a kind of number |
+| `List<? extends Number>` | A list to **read** numbers from |
+| `List<? super Integer>` | A list you can **add** Integers to |
+
+</details>
+
+<details>
+<summary>Checking the type as you go (Java 16 and 21)</summary>
+
+```java
+if (thing instanceof String s) {      // checks it, and names it s
     System.out.println(s.length());
 }
 
-// switch pattern matching (Java 21+)
-String result = switch (obj) {
-    case Integer i -> "int: " + i;
-    case String s -> "string: " + s;
-    default -> "unknown";
+String kind = switch (thing) {        // Java 21
+    case Integer i -> "a number: " + i;
+    case String s -> "text: " + s;
+    default -> "something else";
 };
 ```
 
-## Threads & Concurrency (basics)
+</details>
+
+<details>
+<summary>Doing things at the same time</summary>
 
 ```java
-Thread t = new Thread(() -> System.out.println("running"));
+Thread t = new Thread(() -> System.out.println("working"));
 t.start();
-t.join();
+t.join();                              // wait for it (may throw InterruptedException)
 
-ExecutorService executor = Executors.newFixedThreadPool(4);
-executor.submit(() -> doWork());
-executor.shutdown();
+ExecutorService pool = Executors.newFixedThreadPool(4);   // four workers
+pool.submit(() -> doWork());
+pool.shutdown();                       // finish what's queued, take no more
 
-// Synchronized block
-synchronized (lock) {
-    // critical section
+AtomicInteger counter = new AtomicInteger();
+counter.incrementAndGet();             // safe from several threads
+
+synchronized (lock) {                  // one thread at a time in here
+    // ...
 }
-
-AtomicInteger counter = new AtomicInteger(0);
-counter.incrementAndGet();
 ```
 
-## Quick Gotchas
+</details>
 
-- `==` compares references for objects, values for primitives — use `.equals()` for object content.
-- Arrays' `.length` is a field, `String`/`List`'s `.length()`/`.size()` are methods.
-- Integer caching means `Integer.valueOf(127) == Integer.valueOf(127)` is `true`, but `128` breaks it — don't rely on `==` for boxed types.
-- `ArrayList` remove(int) vs remove(Object) — `list.remove(1)` removes by index, `list.remove(Integer.valueOf(1))` removes the value.
-- Static methods can't be overridden, only hidden.
-- Interfaces can't have instance fields, only `static final` constants.
+<details>
+<summary>Other small things</summary>
 
----
+```java
+// Text over several lines (Java 15)
+String page = """
+    Line 1
+    Line 2
+    """;
 
-*Tip: bookmark this page in your Docusaurus sidebar for fast lookup next time you jump back into Java.*
+// Leave two loops at once
+outer:
+for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
+        if (i * j == 6) break outer;
+    }
+}
+
+// Common shapes for lambdas
+Function<Integer, Integer> square = x -> x * x;       // one in, one out
+Predicate<Integer> isEven = x -> x % 2 == 0;          // a yes or no question
+Consumer<String> print = System.out::println;         // uses it, gives nothing back
+Supplier<String> hello = () -> "hi";                  // takes nothing, gives something
+```
+
+</details>

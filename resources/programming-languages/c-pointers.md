@@ -2,413 +2,330 @@
 id: c-pointers
 title: C & Pointers
 sidebar_label: C & Pointers
-description: Personal notes on C fundamentals with a deep focus on pointers, memory, and the classic gotchas.
+description: "Pointers in plain words: boxes and addresses, a step-by-step player, malloc and free, strings, and the classic bugs."
 tags: [c, pointers, memory, systems-programming]
 ---
 
-Personal reference notes. C itself is a small language — the hard part is almost
-entirely **memory**: what it looks like, who owns it, and how pointers let you
-reach into it directly. These notes assume you know basic syntax and focus on
-the mental model that makes pointers click.
+import { Choose, Compare, Flow, Cells } from "@site/src/components/Diagrams"
+import AlgoPlayer from "@site/src/components/AlgoPlayer"
+import QuickCheck from "@site/src/components/QuickCheck"
 
----
+Memory is a long street of boxes, and every box has an address. A normal variable holds a value. **A pointer holds an address,** like a piece of paper that says "look in box 100".
 
-## 1. The Mental Model First
+## If You Only Remember Six Things
 
-A variable is just a **label for a box of bytes at some address**. A pointer is
-a variable whose box holds an **address of another box**, plus a *type* that
-tells the compiler how many bytes to read/write and how to interpret them.
+1. **`&x`** means "the address of x".
+2. **`*p`** means "the box p points to".
+3. **C lets you walk past the end of an array.** It won't stop you, and it may not crash.
+4. **Every `malloc` needs exactly one `free`.**
+5. **Never use memory after you free it,** or after the function that owned it has ended.
+6. **An array passed to a function forgets its length.** Pass the length too.
 
-```c
-int x = 42;      // a box of 4 bytes, holding 42
-int *p = &x;      // a box holding x's address
-```
+## 1. Watch a Pointer Move
 
-Three operators you must be fluent in:
+Press **Next**. The solid green box is being changed. The faint green one is the box `p` points to.
 
-| Operator | Meaning | Example |
-|---|---|---|
-| `&` | "address of" — turns a variable into a pointer | `&x` |
-| `*` (unary) | "value at" / dereference — follows a pointer | `*p` |
-| `*` (in a declaration) | "this variable is a pointer to..." | `int *p;` |
+<AlgoPlayer algo="pointers" />
 
-`*` is overloaded and that's the #1 source of early confusion: in a
-**declaration** it's part of the type; in an **expression** it's an operation.
+**With a star you change what it points to. Without one, you change where it points.**
 
-```c
-int *p;   // declaration: p is "pointer to int"
-*p = 5;   // expression: dereference p, write 5 to what it points to
-```
+`*` has two jobs, which is the main source of confusion:
 
-### Read declarations right-to-left (mostly)
+| Where | Meaning |
+|---|---|
+| `int *p;` when you create it | "p is a pointer to an int" |
+| `*p = 5;` anywhere else | "go to that box" |
 
-```c
-int *p;          // p is a pointer to int
-int **pp;        // pp is a pointer to a pointer to int
-const int *p;    // p is a pointer to a const int (data is const, pointer isn't)
-int * const p;   // p is a const pointer to int (pointer is const, data isn't)
-const int * const p; // both are const
-int *arr[10];    // arr is an array of 10 pointers to int
-int (*arr)[10];  // arr is a pointer to an array of 10 int
-int (*fp)(int, int); // fp is a pointer to a function(int,int) returning int
-```
+## 2. Why Bother With Pointers?
 
-Rule of thumb for the last few: find the identifier, then alternate "go right
-if unparenthesized, go left" (the "spiral rule"). When it gets ugly, use a
-`typedef`.
+C copies what you pass to a function. To let a function change *your* variable, tell it where the variable lives.
 
----
+<Compare
+  caption="Handing someone a photocopy, or telling them where the original is."
+  items={[
+    { level: "bad", title: "Changes a copy", text: "void add(int n) {\n  n++;\n}\n\nadd(x);", note: "x stays the same" },
+    { level: "good", title: "Changes the original", text: "void add(int *n) {\n  (*n)++;\n}\n\nadd(&x);", note: "x goes up by one" },
+  ]}
+/>
 
-## 2. Pointers and Arrays: Related, Not Identical
-
-An array **decays** to a pointer to its first element in most expression
-contexts (function arguments, arithmetic), but an array is **not** a pointer:
+It also saves copying something large. For a **struct** (a group of values), `->` reaches inside through a pointer:
 
 ```c
-int arr[5] = {1,2,3,4,5};
-int *p = arr;        // decays to &arr[0]
+typedef struct { int x, y; } Point;
 
-sizeof(arr);          // 20 (5 * sizeof(int)) — arr still "knows" its size here
-sizeof(p);             // 8 (on a 64-bit system) — p is just a pointer
-```
-
-This is why `sizeof(arr) / sizeof(arr[0])` only works on the *actual array*,
-never on a pointer received as a function parameter — inside a function,
-`int arr[]` in a parameter list is secretly `int *arr`.
-
-```c
-void f(int arr[]) {
-  sizeof(arr); // == sizeof(int*), NOT the array size. Classic bug.
-}
-```
-
-**Always pass the length separately.**
-
-### Pointer arithmetic is scaled by type size
-
-```c
-int arr[5];
-int *p = arr;
-p + 1;        // address advances by sizeof(int), i.e. 4 bytes, not 1
-*(p + 2);     // same as arr[2]
-p[2];         // same thing — array indexing IS pointer arithmetic + deref
-```
-
-`a[i]` is literally defined as `*(a + i)`. This is also why `2[arr]` compiles
-and equals `arr[2]` (a fun/horrifying fact, never do this).
-
----
-
-## 3. Pointers to Pointers
-
-Used when a function needs to modify **what a caller's pointer points to**,
-not just the pointee's value.
-
-```c
-void allocate(int **out) {
-  *out = malloc(sizeof(int));
-  **out = 42;
+void move(Point *p, int dx) {
+  p->x += dx;       // short for (*p).x += dx;
 }
 
-int *p = NULL;
-allocate(&p);   // p now points to a heap int holding 42
+Point pt = {1, 2};
+move(&pt, 5);       // pt.x is now 6
 ```
 
-Mental model: to let a function change your variable, pass its address. If
-the variable *is already a pointer* and you want to change *what it points
-to*, you need the address of the pointer — hence `int **`.
+## 3. Pointers and Arrays
 
-Common real use: functions that allocate and hand back a buffer
-(`int func(char **out_buf, size_t *out_len)`), and 2D dynamic arrays
-(`int **grid` = array of row pointers).
+An array's name usually acts as the address of its first item. Adding 1 moves by **one item**, not one byte.
 
----
-
-## 4. `const` and Pointers
-
-- `const int *p` — **can't** modify `*p` through `p`. Can reassign `p` itself.
-- `int * const p` — **can** modify `*p`. **Can't** reassign `p`.
-- `const int * const p` — neither.
-
-Function parameters should use `const T *` whenever the function only reads
-through the pointer — it documents intent and lets callers pass `const` data.
+<Cells
+  caption="With 4-byte ints, each step moves the address by 4."
+  rows={[
+    { label: "Address", cells: [100, 104, 108, 112] },
+    { label: "arr", cells: [10, 20, 30, 40], on: [2] },
+    { label: "Pointer", cells: ["p", "p+1", "p+2", "p+3"], on: [2] },
+  ]}
+/>
 
 ```c
-size_t my_strlen(const char *s) { ... } // promises not to modify *s
+int arr[4] = {10, 20, 30, 40};
+int *p = arr;       // same as &arr[0]
+
+*(p + 2);           // 30
+p[2];               // 30, exactly the same thing
+arr[2];             // 30
 ```
 
----
-
-## 5. Dynamic Memory (`malloc` / `free`)
+**The length trap:** `sizeof` works on the real array, but not inside a function, where it's only a pointer.
 
 ```c
-int *p = malloc(n * sizeof(int));
-if (p == NULL) { /* handle allocation failure — always check */ }
-// ... use p ...
-free(p);
-p = NULL; // avoid dangling reference to freed memory
+size_t count = sizeof(arr) / sizeof(arr[0]);   // 4, right here only
+
+void print_all(const int *items, size_t n);    // so always pass n
 ```
 
-Rules that prevent 90% of C memory bugs:
+## 4. Borrowing Memory
 
-1. **Every `malloc`/`calloc`/`realloc` needs exactly one matching `free`.**
-   Not zero (leak), not two (double free — undefined behavior, often exploitable).
-2. **Check the return value of `malloc`.** It can return `NULL`.
-3. **Never use a pointer after `free`ing it** ("use-after-free"). Set it to
-   `NULL` immediately after freeing so accidental use crashes loudly instead
-   of corrupting memory silently.
-4. **`realloc` can move the block.** Always assign to a temp variable first:
+<Flow
+  caption="Like a library book: borrow, use, return once, then forget about it."
+  steps={[
+    { value: "malloc", title: "Borrow" },
+    { title: "Check for NULL", note: "It can fail" },
+    { title: "Use it" },
+    { value: "free", title: "Return it", note: "Exactly once" },
+    { value: "p = NULL", title: "Forget it" },
+  ]}
+/>
 
-   ```c
-   int *tmp = realloc(p, new_size);
-   if (tmp == NULL) { /* p is still valid, old alloc untouched */ }
-   else { p = tmp; }
-   ```
+```c
+int *nums = malloc(n * sizeof *nums);
+if (nums == NULL) return 1;     // no memory left
 
-   (Assigning directly to `p` leaks the original block if `realloc` fails.)
-5. `malloc` does **not** zero memory; `calloc` does.
-6. `free(NULL)` is explicitly safe (no-op) — no need to guard it.
+// ... use nums ...
 
-### Stack vs. Heap, quickly
+free(nums);
+nums = NULL;                    // using it now crashes clearly, not silently
+```
+
+### Stack or Heap?
 
 | | Stack | Heap |
 |---|---|---|
-| Lifetime | Ends when function returns | Until you `free()` it |
-| Speed | Very fast (pointer bump) | Slower (allocator bookkeeping) |
-| Size | Small, fixed limit | Large, limited by system memory |
-| Failure mode | Stack overflow | `malloc` returns `NULL` |
+| **What** | Normal variables in a function | What you get from `malloc` |
+| **Lives until** | The function ends | You call `free` |
+| **Size** | Small | Large |
+| **Think of** | A desk, cleared when you leave | A storage unit you rent |
 
-**Never return a pointer to a local (stack) variable** — it becomes a
-dangling pointer the instant the function returns:
+<Compare
+  caption="Don't hand out the address of something that's about to disappear."
+  items={[
+    { level: "bad", title: "Gone when it returns", text: "int *make(void) {\n  int n = 5;\n  return &n;\n}" },
+    { level: "good", title: "Lives until you free it", text: "int *make(void) {\n  int *n = malloc(sizeof *n);\n  if (n) *n = 5;\n  return n;\n}" },
+  ]}
+/>
+
+<details>
+<summary>calloc, realloc and other details</summary>
+
+- `malloc` gives you whatever was there before. **`calloc`** gives you zeros.
+- `free(NULL)` is safe and does nothing.
+- **`realloc`** changes the size, and may move everything. If it fails, the old block is still yours, so don't overwrite your only pointer to it:
 
 ```c
-int *bad() {
-  int local = 5;
-  return &local; // UB: local's storage is gone after return
+int *bigger = realloc(nums, new_count * sizeof *nums);
+if (bigger == NULL) {
+  // nums is still valid. Free it or carry on with it.
+} else {
+  nums = bigger;
 }
 ```
 
----
+</details>
 
-## 6. Pointers and `struct`s
+## 5. Text Is Just an Array of Characters
+
+C has no text type. A string is characters followed by a hidden **`\0`** that marks the end.
+
+<Cells
+  caption={"\"hello\" is 5 letters, but needs 6 boxes."}
+  rows={[{ label: "\"hello\"", cells: ["h", "e", "l", "l", "o", "\\0"], on: [5] }]}
+/>
 
 ```c
-typedef struct {
-  int x, y;
-} Point;
+char *fixed = "hello";     // read only: changing it is a bug
+char mine[] = "hello";     // your own copy: change it freely
 
-Point pt = {1, 2};
-Point *p = &pt;
-
-(*p).x = 5;   // works, but clunky
-p->x = 5;     // arrow operator: shorthand for (*p).x — always prefer this
+strcmp(a, b) == 0;         // are they equal? (a == b only compares addresses)
+strlen(mine);              // 5, found by walking to the \0
+snprintf(buf, sizeof buf, "%s", mine);   // the safe way to copy into an array
 ```
 
-Passing structs by pointer avoids copying the whole struct and lets the
-function mutate the caller's data:
+Avoid `strcpy`, which never checks for room. `strncpy` does, but can leave off the `\0`.
+
+## 6. What Went Wrong?
+
+<Choose
+  caption="C often doesn't crash where the mistake is, so match the symptom."
+  rows={[
+    { when: "Crashes right away (segmentation fault)", pick: "NULL or never set", why: "int *p; holds garbage until you set it" },
+    { when: "Values change by themselves", pick: "Writing past the end of an array" },
+    { when: "Works, then randomly breaks", pick: "Using memory after free" },
+    { when: "Crashes inside free", pick: "Freed twice, or not from malloc" },
+    { when: "Memory use keeps growing", pick: "A missing free (a leak)" },
+  ]}
+/>
+
+**Let tools find it for you:**
+
+```bash
+gcc -Wall -Wextra -g -fsanitize=address prog.c -o prog && ./prog   # points at the exact line
+valgrind --leak-check=full ./prog                                  # finds leaks (build without -fsanitize)
+gdb ./prog                                                         # run, then bt to see where it crashed
+```
+
+Doing something C doesn't define is called **undefined behavior**. Anything may happen, including seeming to work.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What's the difference between p = &y and *p = 8?", answer: "The first makes p point somewhere else. The second changes the box p points to." },
+    { ask: "Why can't a function find the length of an array you pass it?", answer: "It only receives a pointer to the first item, so pass the length too." },
+    { ask: "How many boxes does \"cat\" need?", answer: "4: three letters and the \\0 at the end." },
+    { ask: "What does malloc give you when there's no memory?", answer: "NULL. Always check." },
+    { ask: "Why set a pointer to NULL after free?", answer: "So using it by mistake crashes clearly, instead of quietly damaging something else." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Pointers to pointers</summary>
+
+To let a function change an `int`, you pass its address. To let it change a **pointer**, you pass the pointer's address, which is `int **`.
 
 ```c
-void move(Point *p, int dx, int dy) {
-  p->x += dx;
-  p->y += dy;
+int make_number(int **out) {
+  *out = malloc(sizeof **out);
+  if (*out == NULL) return 1;
+  **out = 42;
+  return 0;
 }
+
+int *p = NULL;
+make_number(&p);     // p now points at 42. Free it later.
 ```
 
-Linked structures (linked lists, trees) are built entirely from
-self-referential struct pointers:
+</details>
+
+<details>
+<summary>const: which part can't change?</summary>
+
+Read it from right to left.
+
+| Written | Change the value? | Point elsewhere? |
+|---|---|---|
+| `const int *p` | No | Yes |
+| `int * const p` | Yes | No |
+| `const int * const p` | No | No |
+
+Use `const` for anything a function only reads. It's a promise to whoever calls it.
+
+</details>
+
+<details>
+<summary>Reading scary declarations</summary>
+
+Start at the name. Go right, then left, and work outwards from the brackets.
+
+| Written | In words |
+|---|---|
+| `int *a[10]` | An array of 10 pointers |
+| `int (*a)[10]` | One pointer to an array of 10 |
+| `int (*f)(int, int)` | A pointer to a function that takes two ints and gives back an int |
+
+</details>
+
+<details>
+<summary>Linked lists</summary>
+
+Each item holds a value and the address of the next one.
 
 ```c
 typedef struct Node {
   int value;
-  struct Node *next; // must use `struct Node`, not the typedef, here —
-                       // the typedef name doesn't exist yet inside its own definition
+  struct Node *next;    // "struct Node" here: the short name doesn't exist yet
 } Node;
 ```
 
----
+</details>
 
-## 7. Function Pointers
+<details>
+<summary>Pointers to functions</summary>
 
-A variable that holds the address of a function, letting you pass behavior
-around like data (callbacks, dispatch tables, plugin-style APIs).
+A function has an address too, so you can pass one to another function.
 
 ```c
 int add(int a, int b) { return a + b; }
-int sub(int a, int b) { return a - b; }
 
 int (*op)(int, int) = add;
-op(2, 3); // 5
-
-op = sub;
-op(2, 3); // -1
+op(2, 3);               // 5
 ```
 
-Classic use: `qsort`'s comparator argument.
+The classic use is telling `qsort` how to compare:
 
 ```c
-int cmp(const void *a, const void *b) {
-  return (*(int*)a - *(int*)b);
+int compare(const void *a, const void *b) {
+  int x = *(const int *)a, y = *(const int *)b;
+  return (x > y) - (x < y);     // x - y can overflow
 }
-qsort(arr, n, sizeof(int), cmp);
+
+qsort(arr, 4, sizeof arr[0], compare);
 ```
 
-Typedef these for sanity: `typedef int (*BinOp)(int, int);`
+</details>
 
----
+<details>
+<summary>void *: a pointer to anything</summary>
 
-## 8. `void *` — the Type-Erased Pointer
-
-`void *` can point to anything but can't be dereferenced directly (the
-compiler doesn't know the size/type) — you must cast it first.
+It holds an address but doesn't know what's there, so convert it before you look.
 
 ```c
-void *generic = &someInt;
-int val = *(int *)generic; // cast, then dereference
+int n = 7;
+void *any = &n;
+int back = *(int *)any;   // 7
 ```
 
-Used for generic containers (`qsort`, `memcpy`), and as `malloc`'s return
-type (implicitly convertible to any pointer type in C, unlike C++).
+`malloc` gives you one of these, and C converts it for you. C++ doesn't.
+
+</details>
+
+<details>
+<summary>Grids: one block, or many rows</summary>
 
 ```c
-void *memcpy(void *dest, const void *src, size_t n);
+int grid[3][4];     // one solid block of 12 ints
+int *rows[3];       // 3 pointers, and each row can have a different length
 ```
 
----
+The solid block is faster and simpler. For one whose size you only know while running, borrow a single block and work out the position yourself: `cells[row * width + col]`. Then one `free` is enough.
 
-## 9. Strings Are Just `char` Pointers/Arrays
+</details>
 
-C has no string type — a "string" is a `char` array/pointer terminated by a
-`\0` byte (the null terminator).
+<details>
+<summary>More ways to cause undefined behavior</summary>
 
-```c
-char *s = "hello";      // pointer to a *read-only* string literal — do NOT modify it
-char buf[] = "hello";    // buf is a mutable array on the stack, a copy of the literal
-```
+- Moving a pointer beyond an array. **One past the end** is allowed, but reading from it isn't.
+- Comparing pointers from two different arrays with `<` or `>`.
+- Subtracting pointers from different arrays. Within one array it's fine, and gives the number of items between them.
 
-Modifying a string literal through a `char *` is undefined behavior — it may
-live in read-only memory and segfault, or it may silently corrupt shared
-literal storage.
-
-Because there's no length field, string functions scan for `\0`:
-
-```c
-strlen(s);             // walks until it hits '\0' — O(n), not O(1)
-strcpy(dst, src);       // NO bounds checking — classic overflow source
-strncpy(dst, src, n);   // safer, but may not null-terminate if src >= n!
-snprintf(dst, n, "%s", src); // generally the safest copy/format option
-```
-
-**Always ensure buffers are large enough for the string plus the `\0`.**
-`char buf[10]` can hold a 9-character string, not 10.
-
----
-
-## 10. Arrays of Pointers vs. Multi-dimensional Arrays
-
-```c
-int matrix[3][4];        // one contiguous block, 3*4 ints, true 2D array
-int *jagged[3];           // 3 separate pointers — can point to rows of different lengths
-```
-
-`matrix[i][j]` on a true 2D array is computed as
-`*(matrix + i*4 + j)` — contiguous and cache-friendly.
-`jagged[i][j]` is two separate dereferences (pointer lookup, then index) —
-more flexible (ragged rows, dynamic sizing) but an extra indirection and
-extra allocations to manage/free.
-
-To allocate a true 2D array dynamically, allocate the whole block and index
-manually, or allocate row-by-row for a jagged array — but track which
-approach you used, since `free()` differs (one call vs. one call per row
-plus one for the row-pointer array).
-
----
-
-## 11. Pointer Arithmetic Rules & Undefined Behavior Traps
-
-- Arithmetic is only well-defined **within an array** (or one-past-the-end).
-  `p + 1` on a pointer to a single (non-array) `int` is technically UB if it
-  goes anywhere you dereference.
-- Comparing pointers into *different* arrays/objects (`<`, `>`) is UB, even
-  though it "usually works."
-- Subtracting two pointers gives the number of **elements** between them
-  (not bytes), and only makes sense within the same array.
-- Dereferencing `NULL`, a dangling pointer, or an uninitialized pointer is
-  UB — often a crash, sometimes silent corruption (worse, because it hides).
-- Signed integer overflow is UB too, but the pointer-specific one to
-  remember: **going out of bounds doesn't reliably crash**. C trusts you; it
-  won't stop you from reading/writing past an array, it'll just corrupt
-  whatever happens to be next in memory. This is the root cause of most
-  security vulnerabilities in C code (buffer overflows).
-
-### Uninitialized pointers are landmines
-
-```c
-int *p;      // contains garbage, not NULL!
-*p = 5;      // writes to a random address — UB, may "work" for a while then blow up elsewhere
-```
-
-Always initialize pointers, even to `NULL`, so a mistaken dereference fails
-fast instead of corrupting something far away in memory.
-
----
-
-## 12. Debugging Toolkit
-
-- **Valgrind** (`valgrind --leak-check=full ./prog`) — catches leaks,
-  use-after-free, invalid reads/writes, uninitialized reads.
-- **AddressSanitizer** (`gcc -fsanitize=address -g`) — faster than Valgrind,
-  great for catching overflows and use-after-free during development.
-- **gdb** — `break`, `print`, `watch <var>` (breaks when a value changes —
-  invaluable for "something is stomping my memory" bugs), `bt` for a
-  backtrace after a segfault.
-- Compile with `-Wall -Wextra -Werror` always. Most pointer bugs throw a
-  warning before they throw a segfault.
-
----
-
-## 13. Quick Reference Cheat Sheet
-
-```c
-int a = 10;
-int *p = &a;        // p points to a
-int **pp = &p;       // pp points to p
-
-*p;                   // 10  (value at p)
-**pp;                 // 10  (value at value at pp)
-&a == p;              // true
-&p == pp;             // true
-
-int arr[3] = {1,2,3};
-int *q = arr;         // decays to &arr[0]
-q[1] == *(q+1);        // true, == 2
-
-char *s = "hi";        // read-only literal
-char buf[3] = "hi";     // mutable copy (needs room for '\0' too — this example is actually
-                          // too small: "hi" needs 3 bytes: 'h','i','\0', which just fits here)
-
-void *vp = &a;          // generic pointer, must cast before dereferencing
-int *ip = (int *)vp;
-
-int (*fp)(int) = someFunc; // function pointer
-fp(5);                      // call through it
-```
-
----
-
-## 14. Things I Keep Forgetting
-
-- `sizeof` on a pointer parameter gives the pointer's size, never the
-  array's — arrays decay the moment they hit a parameter list.
-- `free()` doesn't set your pointer to `NULL` for you — you must do it, or
-  risk a dangling/double-free later.
-- `realloc` failure keeps the original block alive; don't overwrite your
-  only reference to it.
-- `const char *` = pointer to unmodifiable data; `char * const` = pointer
-  itself can't be reassigned. I mix these up more than I'd like to admit.
-- String literals are effectively `const char *` even though C (for legacy
-  reasons) lets you assign them to plain `char *` without a warning in some
-  configurations. Treat them as read-only regardless.
-- `struct Node *next` inside `struct Node`'s own definition must use the
-  `struct` tag, not a typedef alias that isn't complete yet.
-
----
+</details>

@@ -12,6 +12,12 @@
   margin: 0;
 }
 
+/* Long code lines scroll in their own box instead of widening the panel */
+.panel > *,
+.fields > * {
+  min-width: 0;
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
@@ -132,7 +138,13 @@
   cursor: pointer;
 }
 
-.chips button:hover {
+.chips button[aria-pressed="true"] {
+  border-color: var(--dm-accent);
+  background: var(--dm-accent);
+  color: var(--dm-paper);
+}
+
+.chips button:not([aria-pressed="true"]):hover {
   border-color: var(--dm-accent);
   color: var(--dm-accent);
 }
