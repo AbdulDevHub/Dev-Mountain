@@ -2,262 +2,214 @@
 id: aws
 title: AWS — Cloud Practitioner Notes & Certification Roadmap
 sidebar_label: AWS
-description: Personal archive of AWS Cloud Practitioner knowledge, core concepts, and the full AWS certification roadmap.
+description: AWS in plain words - the services worth knowing, who looks after what, what it costs, and how I keep my certification.
 tags: [aws, cloud, certification]
 ---
 
-> **Why this page exists:** I earned the **AWS Certified Cloud Practitioner** certification but I'm not using AWS day-to-day right now. Knowledge that isn't written down fades fast — this page is my archive of what I learned, so future-me can re-load it in five minutes instead of re-doing a whole course.
-
-## My certification status
-
-| Certification | Status | Notes |
-|---|---|---|
-| AWS Certified Cloud Practitioner (CLF-C02) | ✅ Earned | Valid for **3 years** from pass date |
-
-Certifications don't renew automatically — see [Recertification](#recertification) below for how to keep this alive without redoing the full exam.
-
----
-
-## Core concepts (the stuff that fades first)
-
-### What is cloud computing, really?
-
-On-demand access to compute, storage, databases, and other IT resources over the internet, with **pay-as-you-go pricing** — instead of buying and maintaining your own physical servers.
-
-- **CapEx → OpEx**: you stop spending capital upfront on hardware and instead pay operational expenses as you go.
-- **Elasticity**: scale resources up or down automatically to match demand.
-- **Global reach**: deploy an application in multiple regions around the world in minutes.
-
-### AWS Global Infrastructure
-
-- **Region**: a physical location in the world (e.g., `us-east-1` = N. Virginia, `eu-west-1` = Ireland). Each region is fully independent.
-- **Availability Zone (AZ)**: one or more discrete data centers within a region, each with independent power, cooling, and networking. Every region has ≥3 AZs. Spreading resources across AZs = high availability.
-- **Edge Locations**: sites used by **CloudFront** (AWS's CDN) and **Route 53** to cache content closer to users for lower latency. There are far more edge locations than regions.
-- Choosing a region depends on: **latency** to users, **compliance/data residency**, **service availability**, and **cost** (prices differ by region).
-
-### The Shared Responsibility Model
-
-This is one of the most-tested Cloud Practitioner concepts:
-
-- **AWS is responsible for security *of* the cloud** — physical infrastructure, hardware, global network, and the underlying services.
-- **You are responsible for security *in* the cloud** — your data, IAM configuration, OS/network/firewall settings on what you control, encryption, and access management.
-- The exact split shifts depending on the service (e.g., you manage more on EC2 than on a fully-managed service like Lambda or RDS).
-
-### AWS Well-Architected Framework
-
-Six pillars used to evaluate architectures:
-
-1. **Operational Excellence** – run and monitor systems, continuously improve processes.
-2. **Security** – protect data, systems, and assets.
-3. **Reliability** – recover from failures, meet demand.
-4. **Performance Efficiency** – use resources efficiently, adapt as needs change.
-5. **Cost Optimization** – avoid unnecessary costs.
-6. **Sustainability** – minimize environmental impact of running workloads.
-
----
-
-## Core services cheat sheet
-
-### Compute
-
-- **EC2 (Elastic Compute Cloud)** — resizable virtual servers ("instances"). You choose instance type, OS, storage. Billed per second/hour depending on type.
-- **Lambda** — serverless, run code without provisioning servers; billed per request + execution time. Great for event-driven workloads.
-- **ECS / EKS** — container orchestration (ECS = AWS-native, EKS = managed Kubernetes).
-- **Elastic Beanstalk** — PaaS: upload code, AWS handles provisioning, load balancing, scaling.
-
-### Storage
-
-- **S3 (Simple Storage Service)** — object storage (files, not a filesystem/block device). Virtually unlimited, extremely durable (11 nines). Has storage *classes* (Standard, Infrequent Access, Glacier for archiving) to trade cost vs. retrieval speed.
-- **EBS (Elastic Block Store)** — block storage attached to a single EC2 instance (like a virtual hard drive).
-- **EFS (Elastic File System)** — managed, shared file storage that multiple EC2 instances can mount at once.
-
-### Databases
-
-- **RDS (Relational Database Service)** — managed relational databases (MySQL, PostgreSQL, etc.); AWS handles patching, backups, failover.
-- **DynamoDB** — fully managed NoSQL key-value/document database, serverless, scales automatically.
-- **Redshift** — data warehousing for analytics at scale.
-
-### Networking
-
-- **VPC (Virtual Private Cloud)** — your own isolated, private network within AWS. Subnets, route tables, internet/NAT gateways, security groups all live here.
-- **Route 53** — DNS service (also does health checks and traffic routing).
-- **CloudFront** — CDN, caches content at edge locations.
-- **ELB (Elastic Load Balancer)** — distributes incoming traffic across multiple targets.
-
-### Security & Identity
-
-- **IAM (Identity and Access Management)** — users, groups, roles, and policies to control *who* can do *what*. Free to use.
-  - Principle of **least privilege**: grant only the permissions needed.
-  - **Roles** vs **Users**: roles are temporary, assumable credentials (e.g., an EC2 instance assuming a role to access S3) — preferred over hardcoding access keys.
-- **Root user**: the account owner login — should be locked down with MFA and basically never used day-to-day.
-- **Organizations** — manage multiple AWS accounts centrally, consolidated billing.
-
-### Management & Monitoring
-
-- **CloudWatch** — metrics, logs, alarms, dashboards for monitoring resources.
-- **CloudTrail** — logs *who did what* (API calls/account activity) — auditing, not performance monitoring.
-- **CloudFormation** — Infrastructure as Code: define resources in YAML/JSON templates, deploy repeatably.
-- **Trusted Advisor** — automated recommendations across cost, performance, security, fault tolerance.
-
----
-
-## Pricing & billing
-
-- **Pay-as-you-go**: no upfront commitment for on-demand pricing.
-- **Free Tier**: 12-months-free, always-free, and short-term trial offers on select services.
-- **Savings mechanisms**:
-  - **Reserved Instances / Savings Plans** — commit to 1 or 3 years for a discount vs. on-demand.
-  - **Spot Instances** — bid on spare EC2 capacity for up to ~90% discount; AWS can reclaim it with short notice — good for fault-tolerant/flexible workloads, bad for anything critical.
-- **Cost tools**:
-  - **AWS Pricing Calculator** — estimate costs before deploying.
-  - **Cost Explorer** — visualize and analyze historical spend.
-  - **AWS Budgets** — set custom cost/usage alerts.
-- **Support Plans**: Basic (free) → Developer → Business → Enterprise, increasing in response time and access to a Technical Account Manager (TAM).
-
----
-
-## AWS Certification Roadmap
-
-AWS certifications are grouped into four levels. As of 2026 there are roughly a dozen active certifications (the exact count shifts as AWS retires/adds exams — always check the [official certification page](https://aws.amazon.com/certification/) for the current list).
-
-### 1. Foundational
-
-*No deep prior experience required — good entry point for technical and non-technical roles alike.*
-
-- **AWS Certified Cloud Practitioner (CLF-C02)** ✅ *(mine)* — broad, high-level overview of AWS Cloud, core services, security, and billing.
-- **AWS Certified AI Practitioner (AIF-C01)** — foundational understanding of AI/ML and generative AI concepts on AWS.
-
-### 2. Associate
-
-*Prior hands-on cloud/IT experience recommended.*
-
-- **AWS Certified Solutions Architect – Associate (SAA-C03)** — designing available, cost-efficient, fault-tolerant architectures. Usually the natural "next step" after Cloud Practitioner.
-- **AWS Certified Developer – Associate (DVA-C02)** — developing and maintaining applications on AWS.
-- **AWS Certified SysOps Administrator – Associate (SOA-C02)** — deployment, management, and operations; includes a hands-on lab component.
-- **AWS Certified Data Engineer – Associate** — data pipelines, ingestion, transformation on AWS.
-- **AWS Certified Machine Learning Engineer – Associate** — implementing and operating ML solutions.
-
-### 3. Professional
-
-*2+ years of AWS experience recommended — these are hard, scenario-heavy exams.*
-
-- **AWS Certified Solutions Architect – Professional (SAP-C02)** — advanced, complex architecture, migration, cost governance.
-- **AWS Certified DevOps Engineer – Professional** — CI/CD, automation, monitoring at scale.
-- **AWS Certified Generative AI Developer – Professional** — building production-grade GenAI systems (e.g., with Amazon Bedrock).
-
-### 4. Specialty
-
-*Deep expertise in one domain — good for a targeted career pivot rather than a full ladder-climb.*
-
-- **AWS Certified Security – Specialty**
-- **AWS Certified Advanced Networking – Specialty**
-- **AWS Certified Machine Learning – Specialty** *(being phased out — check current status before starting this one)*
-- (Others have been retired over time, e.g. Data Analytics, Database, SAP on AWS — AWS periodically retires specialty exams as the associate-level exams absorb that content.)
-
-### Full roadmap (all paths)
-
-```mermaid
-flowchart TD
-    START([Start / no AWS background])
-
-    START --> CP["Cloud Practitioner<br/>CLF-C02<br/>✅ done"]
-    START --> AIP["AI Practitioner<br/>AIF-C01"]
-
-    CP --> SAA["Solutions Architect<br/>Associate · SAA-C03"]
-    CP --> DVA["Developer<br/>Associate · DVA-C02"]
-    CP --> SOA["SysOps Administrator<br/>Associate · SOA-C02"]
-    CP --> DEA["Data Engineer<br/>Associate"]
-    AIP --> MLA["Machine Learning Engineer<br/>Associate"]
-
-    SAA --> SAP["Solutions Architect<br/>Professional · SAP-C02"]
-    DVA --> DOP["DevOps Engineer<br/>Professional"]
-    SOA --> DOP
-    DVA --> GAI["Generative AI Developer<br/>Professional"]
-    MLA --> GAI
-
-    SAA --> SEC["Security<br/>Specialty · SCS-C02"]
-    SOA --> SEC
-    SAA --> NET["Advanced Networking<br/>Specialty"]
-    DEA --> MLS["Machine Learning<br/>Specialty*"]
-    MLA --> MLS
-
-    SAP --> SEC
-    SAP --> NET
-    DOP --> SEC
-
-    classDef done fill:#2e7d32,color:#fff,stroke:#1b5e20;
-    classDef foundational fill:#0d47a1,color:#fff,stroke:#08306b;
-    classDef associate fill:#1565c0,color:#fff,stroke:#0d47a1;
-    classDef professional fill:#6a1b9a,color:#fff,stroke:#4a148c;
-    classDef specialty fill:#e65100,color:#fff,stroke:#bf360c;
-
-    class CP done;
-    class AIP foundational;
-    class SAA,DVA,SOA,DEA,MLA associate;
-    class SAP,DOP,GAI professional;
-    class SEC,NET,MLS specialty;
-```
-
-*`Machine Learning – Specialty` is being phased out in favor of the ML Engineer Associate + Generative AI Developer Professional combo — check current status before starting it.
-
-**Reading the diagram:** pick a role-based lane once you're past Cloud Practitioner rather than trying to collect every associate cert. The dotted-looking convergence at Professional/Specialty level (e.g., SysOps *and* Developer both feeding into DevOps Professional) means either associate cert is accepted prep for that next exam — you don't need both.
-
-**My plan:** Cloud Practitioner ✅ → next logical step is **Solutions Architect – Associate (SAA-C03)**, since it builds directly on Cloud Practitioner content but goes hands-on with actual architecture decisions. Longer term, that opens the door to either Solutions Architect Professional or a Specialty (Security is the most broadly useful).
-
-### General notes on requirements
-
-- No certification has a strict *enforced* prerequisite — you can technically walk into a Professional exam cold — but AWS explicitly recommends the relevant experience level, and the exams are calibrated assuming it.
-- Foundational: ~$100 per exam. Associate: ~$150. Professional/Specialty: ~$300. (Check the [certification page](https://aws.amazon.com/certification/) for current pricing — these change.)
-- Passing any cert gets you a **50% discount voucher** toward your next exam.
-
----
-
-## Recertification
-
-Confirmed against AWS's official policy:
-
-- All AWS certifications are **valid for 3 years** from the date you pass the exam.
-- To stay active, you must recertify **before** the 3-year expiration — AWS does **not** accept continuing-education credits, only retesting (or one of the alternate paths below).
-- AWS sends reminder emails at 12, 6, and 3 months before expiration — but it's on you to track it.
-- **Foundational and Associate certs** can also be auto-renewed by passing a **higher-level** exam in the same track — e.g., passing SAA-C03 also recertifies Cloud Practitioner.
-
-### ✅ Fact-check: "6 months before expiry, you can recertify via AWS Cloud Quest"
-
-**Confirmed correct.** Specifically for **Cloud Practitioner**:
-
-- You become eligible for **AWS Cloud Quest: Recertify Cloud Practitioner** once your certification is **within 6 months of its expiration date**.
-- It's a free, game-based, self-paced option on AWS Skill Builder — no exam or exam prep needed.
-- Completing all the required quests **extends your certification for another 3 years**, same as retaking the exam would.
-- Alternative recertification routes for Cloud Practitioner: pass the current CLF-C02 exam again, **or** pass any Associate/Professional-level exam (which also certifies you know more than Cloud Practitioner content anyway).
-
-📌 **Action item for future me:** check my cert's expiry date, and once within 6 months of it, go do the Cloud Quest recertification rather than paying for/re-studying the full exam.
-
----
-
-## Useful links
-
-- 🎯 [AWS Certified Solutions Architect – Associate (SAA-C03) Exam Prep Plan](https://skillbuilder.aws/learning-plan/UYRXS2DF85/exam-prep-plan-aws-certified-solutions-architect--associate-saac03--english/U991QUF9C3) — my likely next certification.
-- ⭐ [AWS Cloud Practitioner Essentials](https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7?parentId=1J2VTQSGU2) — the course that actually made AWS concepts click. **Re-watch this first if starting from zero again.**
-- 🗺️ [AWS Certification — official overview of all certifications](https://aws.amazon.com/certification/)
-- 🔁 [AWS Cloud Quest: Recertify Cloud Practitioner](https://skillbuilder.aws/learn/WWVDFJCJVB/aws-cloud-quest-recertify-cloud-practitioner/8CK11R6JYW) — use this ~6 months before my cert expires instead of a full retake.
-
----
-
-## Quick-reference glossary
-
-| Term | Meaning |
-|---|---|
-| IAM | Identity and Access Management — who can do what |
-| VPC | Your isolated private network in AWS |
-| S3 | Object storage |
-| EC2 | Virtual servers |
-| RDS | Managed relational database |
-| Lambda | Serverless functions |
-| AZ | Availability Zone — a data center cluster within a region |
-| Region | A geographic AWS location containing multiple AZs |
-| CloudFormation | Infrastructure as Code |
-| CloudWatch | Monitoring/metrics/alarms |
-| CloudTrail | Auditing/API activity logs |
-| MFA | Multi-Factor Authentication |
-| SLA | Service Level Agreement |
-| TCO | Total Cost of Ownership |
+import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+
+AWS rents out computers, storage and databases over the internet. It's like electricity: you plug in, use what you need and pay for what you used, instead of building a power station.
+
+I passed the **Cloud Practitioner** exam. This page is for getting it all back in five minutes.
+
+## If You Only Remember Five Things
+
+1. **EC2 is a computer, S3 is storage, RDS is a database and Lambda runs a bit of code.** Those four cover a lot.
+2. **IAM decides who can do what.** Give as little access as you can.
+3. **AWS protects the building. You lock your own door.**
+4. **Spread across zones**, so one power cut doesn't take you down.
+5. **Set a budget alert on day one.** Forgotten things keep costing money.
+
+## 1. Where It All Is
+
+<Nest
+  boxes={[
+    {
+      label: "Region",
+      note: "A part of the world, such as Ireland",
+      inside: [
+        { label: "Zone A", note: "One or more data centres" },
+        { label: "Zone B", note: "Its own power and network" },
+        { label: "Zone C", note: "Close by, but separate" },
+      ],
+    },
+  ]}
+  caption="Use at least two zones. If one fails, the other carries on"
+/>
+
+- **Which region?** The one closest to your visitors, unless the law says where data must stay. Prices differ too.
+- **Edge locations** are hundreds of smaller sites that keep copies of files close to people.
+
+## 2. Which Service?
+
+<Choose
+  rows={[
+    { when: "A computer I control", pick: "EC2" },
+    { when: "Run code now and then, with no server", pick: "Lambda" },
+    { when: "Run containers", pick: "ECS", why: "Or EKS, if you want Kubernetes" },
+    { when: "Keep files", pick: "S3", why: "Pictures, backups, whole websites" },
+    { when: "A normal SQL database", pick: "RDS" },
+    { when: "A very fast, simple database that grows by itself", pick: "DynamoDB" },
+    { when: "Make a website fast everywhere", pick: "CloudFront", why: "Keeps copies close to visitors" },
+    { when: "A web address", pick: "Route 53" },
+    { when: "Who can do what", pick: "IAM" },
+    { when: "Is it working?", pick: "CloudWatch", why: "Numbers, logs and alarms" },
+    { when: "Who changed this?", pick: "CloudTrail", why: "A record of everything people did" },
+  ]}
+  caption="What do you need?"
+/>
+
+<details>
+<summary>More Services</summary>
+
+| Service | In plain words |
+| --- | --- |
+| **Elastic Beanstalk** | Hand over your app, and AWS sets up the servers |
+| **EBS** | A hard drive for one EC2 computer |
+| **EFS** | A shared folder for many of them |
+| **S3 Glacier** | Very cheap storage for things you rarely open |
+| **VPC** | Your own private network inside AWS |
+| **Security group** | A firewall around a computer |
+| **ELB** | Shares visitors between several computers |
+| **Auto Scaling** | Adds computers when it's busy and removes them after |
+| **Redshift** | A database for big reports |
+| **CloudFormation** | Describe everything in a file, and AWS builds it |
+| **Organizations** | Several accounts with one bill |
+| **Trusted Advisor** | Tips for saving money and staying safe |
+
+</details>
+
+## 3. Who Looks After What?
+
+This is called the **shared responsibility model**, and the exam loves it.
+
+<Compare
+  items={[
+    { title: "AWS", text: "Security of the cloud", note: "Buildings, machines, cables and the services themselves", level: "good" },
+    { title: "You", text: "Security in the cloud", note: "Your data, passwords, who has access and your settings", level: "warn" },
+  ]}
+  caption="AWS guards the building. You lock your flat"
+/>
+
+**The split moves.** On EC2, you update the operating system yourself. On Lambda or RDS, AWS does that. Your data and who can see it are always yours.
+
+### Keep Your Account Safe
+
+- **Turn on two-step login (MFA) for the root user**, the account you signed up with. Then don't use it day to day.
+- **Give each person their own login**, with only the access they need. That's called **least privilege**.
+- **Use roles for programs.** A role is a visitor badge that expires. A saved key works until someone steals it.
+
+## 4. What It Costs
+
+| Way to pay | Good for |
+| --- | --- |
+| **On-Demand** | Trying things. Pay for what you use |
+| **Savings Plans and Reserved** | Things that always run. Promise 1 or 3 years and pay less |
+| **Spot** | Work that can be interrupted. Up to 90% off, but AWS can take it back with two minutes' notice |
+
+- **New accounts** get up to [$200 in credit](https://aws.amazon.com/free/free-tier-faqs/). The free plan ends after 6 months, or when the credit runs out.
+- **AWS Budgets** warns you, **Cost Explorer** shows where the money went, and the **Pricing Calculator** guesses before you start.
+- **Support plans** go from Basic (free) to Business Support+, Enterprise and Unified Operations.
+
+<details>
+<summary>The Six Pillars (for the Exam)</summary>
+
+AWS's checklist for a good setup, called the **Well-Architected Framework**:
+
+1. **Operational excellence:** run it well, and keep improving
+2. **Security:** protect it
+3. **Reliability:** it recovers when something fails
+4. **Performance efficiency:** the right tool and size
+5. **Cost optimization:** don't waste money
+6. **Sustainability:** don't waste energy
+
+</details>
+
+<details>
+<summary>Exam Words</summary>
+
+| Word | Means |
+| --- | --- |
+| **CapEx** | Money you spend up front, such as buying servers |
+| **OpEx** | Money you spend as you go, such as renting them |
+| **Elasticity** | Growing and shrinking by itself |
+| **High availability** | It keeps working when a part fails |
+| **TCO** | What something really costs, with everything counted |
+| **SLA** | A promise about how often it works |
+
+</details>
+
+## 5. Keep My Certification
+
+It lasts **3 years** from the day I passed.
+
+<Flow
+  steps={[
+    { title: "Find the end date", note: "In your AWS Certification account" },
+    { title: "6 months before", value: "Cloud Quest", note: "It opens up then" },
+    { title: "Finish the game", note: "Free, with no exam" },
+    { title: "3 more years", note: "From the day you finish" },
+  ]}
+  caption="The free way to renew"
+/>
+
+- **Do it before it runs out.** After that, you have to take the exam again.
+- **Or pass a higher exam.** Any Associate or Professional one renews it too.
+- Start here: [Cloud Quest: Recertify Cloud Practitioner](https://skillbuilder.aws/learn/WWVDFJCJVB/aws-cloud-quest-recertify-cloud-practitioner/8CK11R6JYW), and [AWS's rules](https://aws.amazon.com/certification/recertification/).
+
+## 6. What's Next?
+
+**My plan: Solutions Architect – Associate.** It builds on what I know, and moves on to real design choices.
+
+<Choose
+  rows={[
+    { when: "Design whole systems", pick: "Solutions Architect", why: "Associate, then Professional" },
+    { when: "Write apps on AWS", pick: "Developer", why: "Then DevOps or Generative AI Developer Professional" },
+    { when: "Keep systems running", pick: "CloudOps Engineer", why: "Used to be called SysOps. Then DevOps Professional" },
+    { when: "Move and shape data", pick: "Data Engineer" },
+    { when: "AI and machine learning", pick: "AI Practitioner", why: "Then Machine Learning Engineer" },
+    { when: "Security or networking", pick: "A Specialty", why: "After an Associate one" },
+  ]}
+  caption="What do you want to do?"
+/>
+
+| Level | Price in US dollars | How hard |
+| --- | --- | --- |
+| Foundational | $100 | No experience needed |
+| Associate | $150 | Some hands-on practice |
+| Professional and Specialty | $300 | Two or more years |
+
+- **You can skip levels.** AWS suggests an order, but doesn't check.
+- **Passing one gives you half off the next.**
+
+<details>
+<summary>Every Exam, as of December 2026</summary>
+
+| Level | Exams |
+| --- | --- |
+| **Foundational** | Cloud Practitioner (CLF-C02) ✅, AI Practitioner (AIF-C01) |
+| **Associate** | Solutions Architect (SAA-C03), Developer (DVA-C03), CloudOps Engineer (SOA-C03), Data Engineer (DEA-C01), Machine Learning Engineer (MLA) |
+| **Professional** | Solutions Architect (SAP-C03), DevOps Engineer (DOP-C02), Generative AI Developer (AIP-C01) |
+| **Specialty** | Security (SCS-C03), Advanced Networking (ANS-C01) |
+
+An AI Business Strategist exam is being tried out too. The Machine Learning Specialty ended in March 2026. Exams change often, so check [the official list](https://aws.amazon.com/certification/).
+
+</details>
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "Which service keeps files, and which runs a computer?", answer: "S3 keeps files. EC2 is a computer." },
+    { ask: "CloudWatch or CloudTrail: which one tells you who deleted something?", answer: "CloudTrail. CloudWatch tells you how things are running." },
+    { ask: "Someone guesses your weak password. Whose fault is it, yours or AWS's?", answer: "Yours. Who has access is always your side." },
+    { ask: "Why use two zones?", answer: "If one loses power, the other keeps your site up." },
+    { ask: "How do I renew Cloud Practitioner for free?", answer: "Finish Cloud Quest: Recertify in the last 6 months before it ends." },
+  ]}
+/>
+
+## Links
+
+- [Cloud Practitioner Essentials](https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7?parentId=1J2VTQSGU2): the course that made it click. **Start here if it's all gone.**
+- [Solutions Architect – Associate exam prep](https://skillbuilder.aws/learning-plan/UYRXS2DF85/exam-prep-plan-aws-certified-solutions-architect--associate-saac03--english/U991QUF9C3): my likely next one.

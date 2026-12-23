@@ -1,91 +1,61 @@
 ---
 title: Frontend Snippets
-description: Handy frontend snippets, visual effects, and asset references
+description: Small bits of CSS and HTML to copy - frosted glass, snap scrolling and placeholder pictures - with live demos.
 tags: [frontend, snippets, html, css, ui]
 ---
 
-## Frontend Snippets
+import { GlassDemo, SnapDemo } from "@site/src/components/Playground"
 
-A small collection of useful frontend snippets and visual assets for quick reference.
+Small effects to copy into a project. Change the settings, see the result, and take the code.
 
----
+## Frosted Glass
 
-## 🖼️ Fake Filler Images (API)
+A see-through card that blurs whatever is behind it.
 
-You can use this API directly in the `src` attribute of an image tag to generate placeholder profile images.
+<GlassDemo />
 
-Example:
+- **It needs something behind it.** On a plain background, glass looks like nothing.
+- **Check that you can read the text.** More tint makes it easier.
+- **Use it on one or two things**, such as a menu or a pop-up. Lots of blur slows down weak phones.
 
-```
+## Snap Scrolling
 
-[https://randomuser.me/api/portraits/women/4.jpg](https://randomuser.me/api/portraits/women/4.jpg)
+The page clicks into place as you scroll, like slides.
 
-````
-
-Usage:
-
-```html
-<img src="https://randomuser.me/api/portraits/women/4.jpg" alt="Profile image" />
-````
-
-Great for:
-
-* Mockups
-* User cards
-* Dashboards
-* Prototypes
-
----
-
-## 🪟 Glassmorphism Effect (CSS)
-
-A reusable **glass effect** using modern CSS.
+<SnapDemo />
 
 ```css
-.glass {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.1),
-    rgba(255, 255, 255, 0)
-  );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+html {
+  scroll-snap-type: y proximity;
+}
+
+section {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  scroll-margin-top: 60px; /* the height of a header that stays on top */
 }
 ```
 
-Best used on:
+- **Try `proximity` first.** `mandatory` can make it hard to read a section that's taller than the screen.
+- **`scroll-margin-top`** stops a fixed header from covering the top of each section.
 
-* Cards
-* Modals
-* Side panels
-* Overlays
+From [Learn CSS Scroll Snap in 6 Minutes](https://www.youtube.com/watch?v=ytl6TrroGis).
 
----
+## Placeholder Pictures
 
-## 🧭 Snap Scrolling Asset
+Stand-ins while you build. The address says what you get:
 
-<img src="/assets/Snap%20Scrolling.png" alt="Snap Scrolling" />
+| Use | Address |
+| --- | --- |
+| A person's face | `https://randomuser.me/api/portraits/women/4.jpg` |
+| A photo, 600 by 400 | `https://picsum.photos/600/400` |
+| The same photo each time | `https://picsum.photos/seed/anything/600/400` |
+| A grey box with its size | `https://placehold.co/600x400` |
 
-Useful for:
-
-* CSS `scroll-snap`
-* UX examples
-* Presentation references
-* Design inspiration
-
-You can embed it in Markdown like this:
-
-```md
-![Snap Scrolling](../src/assets/Snap%20Scrolling.png)
+```html
+<img src="https://randomuser.me/api/portraits/women/4.jpg" alt="" width="128" height="128" />
 ```
 
----
+For faces, use `men` or `women` and a number from 0 to 99.
 
-## 🧠 Notes
-
-* These snippets are **framework-agnostic**
-* Safe to reuse across projects
-* Ideal for quick prototyping
+**Swap them out before you launch.** These sites can go down, and the faces are real people.

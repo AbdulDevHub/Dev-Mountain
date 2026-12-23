@@ -1,372 +1,284 @@
 ---
 sidebar_label: Browser Console Scripting
 title: Browser Console Scripting
-description: A practical guide to using the browser console to automate tasks, inspect pages, and run useful scripts — no extensions required.
+description: Paste-and-run scripts for any web page - save a table, copy every link, speed up a video, remove a pop-up and more.
 tags: [javascript, devtools, browser, scripting, automation, dom]
 ---
 
-The browser console is one of the most underutilized tools available to developers and power users alike. If you know your way around DevTools, you already have access to a scriptable interface that can automate tedious tasks, extract data, and bend web pages to your will — all without installing anything.
+import { Choose } from "@site/src/components/Diagrams"
 
-This guide covers the core concepts and a collection of practical, reusable scripts for common scenarios.
+Every browser has a **console**: a place to type commands to the page you're looking at. You can save a table, speed up a video or remove a pop-up, without installing anything.
 
----
+It's like writing on a printed copy. Refresh, and you get a clean one. The website itself doesn't change, unless you click something that saves.
 
-## How the Browser Console Works
+## Run a Script
 
-Every modern browser ships with a set of developer tools (DevTools) that expose the internals of a loaded web page. The **Console** tab within DevTools is a live JavaScript execution environment — it runs in the context of the current page, meaning you have direct read/write access to the DOM, JavaScript variables, and event listeners on that page.
+1. Press `F12`, then click **Console**. On a Mac, press `Cmd+Option+J` in Chrome.
+2. Paste the script and press **Enter**.
+3. If Chrome warns you about pasting, type `allow pasting` first.
 
-### Opening the Console
+**Only paste code you understand.** A script here can do anything you can do on that site, so a bad one can take over your account. Be extra careful if a stranger tells you to paste something.
 
-| OS | Shortcut |
-|----|----------|
-| Windows / Linux | `F12` or `Ctrl+Shift+I`, then click **Console** |
-| macOS | `Cmd+Option+I`, then click **Console** |
+<Choose
+  rows={[
+    { when: "Save a table as a spreadsheet", pick: "Script 1" },
+    { when: "Copy every link", pick: "Script 2" },
+    { when: "Load a page that keeps growing", pick: "Script 3" },
+    { when: "Make a video faster than 2x", pick: "Script 4" },
+    { when: "Get rid of a pop-up", pick: "Script 5" },
+    { when: "Dark mode, or change the words", pick: "Scripts 6 and 7" },
+    { when: "Tick every box, or see a password", pick: "Scripts 8 and 9" },
+    { when: "Look into a page I'm building", pick: "Scripts 10 to 12" },
+    { when: "Move saved data to another site", pick: "Script 13" },
+  ]}
+  caption="What do you want to do?"
+/>
 
-Paste any script from this guide into the prompt at the bottom and press **Enter** to run it.
+## Get Things Out of a Page
 
-:::note Ephemeral by design
-Any changes you make via the console are temporary. They live in the browser's in-memory DOM and disappear the moment you refresh or navigate away. Nothing you do here modifies the server or the original source files.
-:::
+<details>
+<summary>1. Save a Table as a Spreadsheet</summary>
 
----
+Downloads the first table as a CSV file, which Excel and Google Sheets open.
 
-## A Note on Framework State
-
-If you're working on a React, Vue, or Angular app, be aware that simply setting `input.value = "something"` may not be enough — these frameworks maintain their own internal state tree, and a raw DOM mutation won't trigger a re-render or state update.
-
-To properly trigger framework-aware updates, simulate user events:
-
-```javascript
-const input = document.querySelector('#my-input');
-input.value = 'new value';
-input.dispatchEvent(new Event('input', { bubbles: true }));
+```js
+(() => {
+  const table = document.querySelectorAll("table")[0] // [1] is the second table
+  if (!table) return console.error("There's no table on this page.")
+  const cell = (el) => `"${el.innerText.trim().replaceAll('"', '""')}"`
+  const rows = [...table.rows].map((row) => [...row.cells].map(cell).join(","))
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv" }))
+  link.download = "table.csv"
+  link.click()
+  console.log(`Saved ${rows.length} rows.`)
+})()
 ```
 
-Using `.click()` on buttons and checkboxes has the same effect — it fires the full event pipeline rather than just flipping a property.
+</details>
 
----
+<details>
+<summary>2. Copy Every Link</summary>
 
-## Scripts
-
-### 1. Extract a Table to CSV
-
-Copying data out of a large HTML table cell by cell is painful. This script grabs the first table on the page, formats it as CSV, and triggers a browser download.
-
-```javascript
-(function () {
-  const table = document.querySelector('table');
-  if (!table) return console.error('No table found on this page.');
-
-  let csvContent = '';
-  table.querySelectorAll('tr').forEach(row => {
-    const cols = Array.from(row.querySelectorAll('th, td')).map(col => {
-      const text = col.innerText.replace(/"/g, '""');
-      return `"${text}"`;
-    });
-    csvContent += cols.join(',') + '\n';
-  });
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.setAttribute('download', `table_export_${Date.now()}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-})();
+```js
+(() => {
+  const links = [...new Set([...document.links].map((a) => a.href))]
+  copy(links.join("\n"))
+  console.log(`Copied ${links.length} links.`)
+})()
 ```
 
-**Tip:** If the page has multiple tables, swap `querySelector` for `querySelectorAll('table')[n]` where `n` is the zero-based index of the table you want.
+For links to the same site only, add `.filter((href) => href.startsWith(location.origin))` after `.map(...)`.
 
----
+</details>
 
-### 2. Reveal Masked Password Fields
+<details>
+<summary>3. Keep Scrolling Down</summary>
 
-Useful when you're auditing saved credentials or debugging an autofill issue and need to confirm what value is actually in a password input.
+For pages that load more as you go. It stops after 20 times.
 
-```javascript
-document.querySelectorAll('input[type="password"]').forEach(input => {
-  input.type = 'text';
-  console.log(`Revealed: name="${input.name || ''}" id="${input.id || ''}"`);
-});
-```
-
-This changes the visual rendering only — the value itself is unchanged.
-
----
-
-### 3. Bulk-Check All Checkboxes
-
-Handy for permissions matrices, delete-all confirmation screens, or any UI with a long list of opt-in boxes and no "select all" button.
-
-```javascript
-const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-checkboxes.forEach(box => {
-  if (!box.checked) box.click(); // .click() ensures framework state updates
-});
-console.log(`Checked ${checkboxes.length} checkbox(es).`);
-```
-
-Swap `!box.checked` for `box.checked` if you want to uncheck everything instead.
-
----
-
-### 4. Override Video Playback Speed
-
-Many video players cap their speed controls at `2x`. The underlying `<video>` element has no such restriction — you can set `playbackRate` to any value directly.
-
-```javascript
-const targetSpeed = 2.5; // change this to whatever you need
-
-const videos = document.querySelectorAll('video');
-if (videos.length === 0) {
-  console.warn('No HTML5 video element found on this page.');
-} else {
-  videos.forEach(video => (video.playbackRate = targetSpeed));
-  console.log(`Set playback rate to ${targetSpeed}x on ${videos.length} video(s).`);
-}
-```
-
-Values below `1` slow the video down; values above `1` speed it up. Most browsers support rates between `0.0625` and `16`.
-
----
-
-### 5. Remove Intrusive Overlays and Cookie Banners
-
-When a modal or consent banner blocks the page and the close button does nothing, you can remove it directly from the DOM and restore scroll access.
-
-```javascript
-// Inspect the overlay element and replace the selector below with its class or ID
-const overlaySelector = '.cookie-banner, #consent-modal, .modal-backdrop';
-
-document.querySelectorAll(overlaySelector).forEach(el => el.remove());
-
-// Restore scroll if the modal locked the page
-document.body.style.overflow = 'auto';
-document.documentElement.style.overflow = 'auto';
-
-console.log('Overlay removed and scroll restored.');
-```
-
-**How to find the right selector:** Right-click the overlay → **Inspect** → look at the `class` or `id` attribute of the element in the Elements panel, then paste it in above.
-
----
-
-### 6. Copy All Links on a Page
-
-Useful for link audits, SEO checks, or scraping a list of URLs from a directory or index page. Logs every unique href to the console and copies them to your clipboard as a newline-separated list.
-
-```javascript
-(function () {
-  const links = [...document.querySelectorAll('a[href]')]
-    .map(a => a.href)
-    .filter((href, index, self) => href && self.indexOf(href) === index); // deduplicate
-
-  console.log(`Found ${links.length} unique link(s):\n` + links.join('\n'));
-
-  navigator.clipboard.writeText(links.join('\n')).then(() => {
-    console.log('✅ All links copied to clipboard.');
-  }).catch(() => {
-    console.warn('Clipboard write failed — links are still logged above.');
-  });
-})();
-```
-
-**Tip:** To filter for only internal links (same origin), add `.filter(href => href.startsWith(window.location.origin))` before the deduplication step.
-
----
-
-### 7. Toggle Dark Mode on Any Page
-
-Injects a CSS dark mode onto pages that don't have one built in. Run it again to toggle it back off.
-
-```javascript
-(function () {
-  const STYLE_ID = 'console-dark-mode';
-  const existing = document.getElementById(STYLE_ID);
-
-  if (existing) {
-    existing.remove();
-    console.log('Dark mode off.');
-    return;
-  }
-
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `
-    html {
-      filter: invert(1) hue-rotate(180deg) !important;
-    }
-    img, video, canvas, picture, svg {
-      filter: invert(1) hue-rotate(180deg) !important;
-    }
-  `;
-  document.head.appendChild(style);
-  console.log('Dark mode on.');
-})();
-```
-
-This uses a CSS `invert + hue-rotate` trick to flip colors while keeping images looking natural.
-
----
-
-### 8. Turn the Page Into an Editable Document
-
-Activates `designMode`, which lets you click anywhere on the page and type, delete, or edit text directly in the browser window. Run it once to turn it on, and run the cleanup script to turn it off.
-
-```javascript
-(function () {
-  if (document.designMode === 'on') {
-    document.designMode = 'off';
-    console.log('Design mode off. Text editing disabled.');
-  } else {
-    document.designMode = 'on';
-    console.log('Design mode on. Click anywhere on the page to edit text!');
-  }
-})();
-
----
-
-### 9. Highlight Broken Images
-
-Finds every `<img>` on the page that failed to load and outlines it in red, making broken assets easy to spot during QA or debugging.
-
-```javascript
-(function () {
-  const images = document.querySelectorAll('img');
-  let brokenCount = 0;
-
-  images.forEach(img => {
-    if (!img.complete || img.naturalWidth === 0) {
-      img.style.outline = '3px solid red';
-      img.style.opacity = '0.5';
-      console.warn(`Broken image: src="${img.src || '[no src]'}"`);
-      brokenCount++;
-    }
-  });
-
-  console.log(`Scan complete — ${brokenCount} broken image(s) found out of ${images.length} total.`);
-})();
-```
-
----
-
-### 10. Inspect Local Storage and Session Storage
-
-Pretty-prints everything stored in `localStorage` and `sessionStorage` for the current origin — handy for debugging auth tokens, cached state, or feature flags.
-
-```javascript
-(function () {
-  function printStorage(label, storage) {
-    console.group(label);
-    if (storage.length === 0) {
-      console.log('(empty)');
-    } else {
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        let value = storage.getItem(key);
-        try { value = JSON.parse(value); } catch (_) {} // pretty-print JSON if possible
-        console.log(key, value);
-      }
-    }
-    console.groupEnd();
-  }
-
-  printStorage('localStorage', localStorage);
-  printStorage('sessionStorage', sessionStorage);
-})();
-```
-
-Values that are valid JSON are automatically parsed so they display as objects rather than raw strings.
-
----
-
-### 11. Auto-Scroll to Bottom
-
-Repeatedly scrolls to the bottom of the page at a set interval — useful for triggering lazy-loaded content or infinite scroll feeds. Stops after a configurable number of iterations.
-
-```javascript
-(function () {
-  const maxScrolls = 20;   // how many times to scroll
-  const intervalMs = 1500; // milliseconds between each scroll
-  let count = 0;
-
+```js
+(() => {
+  let left = 20
+  window.stopScrolling = () => clearInterval(timer)
   const timer = setInterval(() => {
-    window.scrollTo(0, document.body.scrollHeight);
-    count++;
-    console.log(`Scroll ${count}/${maxScrolls}`);
-
-    if (count >= maxScrolls) {
-      clearInterval(timer);
-      console.log('Auto-scroll complete.');
-    }
-  }, intervalMs);
-
-  // To stop early at any time, run: clearInterval(timer)
-  window._autoScrollTimer = timer;
-})();
+    window.scrollTo(0, document.documentElement.scrollHeight)
+    if (--left === 0) window.stopScrolling()
+  }, 1500)
+})()
 ```
 
-To cancel it early, run `clearInterval(window._autoScrollTimer)` in the console.
+To stop early, run `stopScrolling()`.
 
----
+</details>
 
-### 12. Font and Color Inspector
+## Change How a Page Looks or Plays
 
-Click any element on the page and get its computed font family, size, weight, text color, and background color logged to the console. Press `Escape` to deactivate.
+<details>
+<summary>4. Set Any Video Speed</summary>
 
-```javascript
-(function () {
-  function inspect(e) {
-    const el = e.target;
-    const styles = window.getComputedStyle(el);
-    console.group(`Inspected: <${el.tagName.toLowerCase()}>`);
-    console.log('Font family:  ', styles.fontFamily);
-    console.log('Font size:    ', styles.fontSize);
-    console.log('Font weight:  ', styles.fontWeight);
-    console.log('Color:        ', styles.color);
-    console.log('Background:   ', styles.backgroundColor);
-    console.groupEnd();
+Many players stop at 2x. The browser goes up to 16x.
+
+```js
+document.querySelectorAll("video").forEach((video) => (video.playbackRate = 2.5))
+```
+
+If nothing happens, the video may be inside a frame. Right-click near it, choose **Inspect**, and run it again.
+
+</details>
+
+<details>
+<summary>5. Remove a Pop-Up</summary>
+
+1. Right-click the pop-up and choose **Inspect**.
+2. In the panel, click lines until the whole pop-up is highlighted.
+3. Go back to the console and run this. `$0` means "the thing I just clicked":
+
+```js
+$0.remove()
+document.documentElement.style.overflow = document.body.style.overflow = "auto"
+```
+
+The second line lets you scroll again.
+
+</details>
+
+<details>
+<summary>6. Dark Mode for Any Page</summary>
+
+Flips the colours, then flips pictures back. Run it again to turn it off.
+
+```js
+(() => {
+  const old = document.getElementById("my-dark-mode")
+  if (old) return old.remove()
+  const style = document.createElement("style")
+  style.id = "my-dark-mode"
+  style.textContent = `
+    html { background: white; filter: invert(1) hue-rotate(180deg); }
+    img, video, canvas { filter: invert(1) hue-rotate(180deg); }
+  `
+  document.head.append(style)
+})()
+```
+
+</details>
+
+<details>
+<summary>7. Edit the Words on a Page</summary>
+
+Good for trying out text, or tidying a page before a screenshot. Run it again to stop.
+
+```js
+document.designMode = document.designMode === "on" ? "off" : "on"
+```
+
+</details>
+
+## Fill in Forms
+
+<details>
+<summary>8. Tick Every Box</summary>
+
+```js
+document.querySelectorAll('input[type="checkbox"]:not(:checked):not(:disabled)').forEach((box) => box.click())
+```
+
+To untick them all, use `:checked` in place of `:not(:checked)`. Look at what you ticked before you save.
+
+</details>
+
+<details>
+<summary>9. Show a Hidden Password</summary>
+
+For checking what your browser filled in. Make sure nobody can see your screen.
+
+```js
+document.querySelectorAll('input[type="password"]').forEach((input) => (input.type = "text"))
+```
+
+</details>
+
+<details>
+<summary>Typing Into a React Page</summary>
+
+On sites built with React, setting `input.value` looks right, but the site doesn't notice. This does it the way real typing would:
+
+```js
+(() => {
+  const input = document.querySelector("#my-input")
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set
+  setValue.call(input, "new text")
+  input.dispatchEvent(new Event("input", { bubbles: true }))
+})()
+```
+
+</details>
+
+## For Pages You're Building
+
+<details>
+<summary>10. Find Broken Pictures</summary>
+
+Puts a red line around each one.
+
+```js
+(() => {
+  const broken = [...document.images].filter((img) => img.complete && img.src && !img.naturalWidth)
+  broken.forEach((img) => (img.style.outline = "3px solid red"))
+  console.table(broken.map((img) => ({ picture: img.src })))
+})()
+```
+
+Scroll through the page first, because pictures further down may not have loaded yet.
+
+</details>
+
+<details>
+<summary>11. See What a Site Has Saved</summary>
+
+```js
+console.table({ ...localStorage })
+console.table({ ...sessionStorage })
+```
+
+You can also see it, and change it, in the **Application** tab.
+
+</details>
+
+<details>
+<summary>12. Click Anything to See Its Font and Colours</summary>
+
+Press `Escape` to stop.
+
+```js
+(() => {
+  const inspect = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const { fontFamily, fontSize, fontWeight, color, backgroundColor } = getComputedStyle(event.target)
+    console.table({ fontFamily, fontSize, fontWeight, color, backgroundColor })
   }
-
-  function cleanup(e) {
-    if (e.key === 'Escape') {
-      document.removeEventListener('click', inspect);
-      document.removeEventListener('keydown', cleanup);
-      console.log('Inspector deactivated.');
-    }
+  const stop = (event) => {
+    if (event.key !== "Escape") return
+    document.removeEventListener("click", inspect, true)
+    document.removeEventListener("keydown", stop)
+    console.log("Stopped.")
   }
-
-  document.addEventListener('click', inspect);
-  document.addEventListener('keydown', cleanup);
-  console.log('Inspector active — click any element. Press Escape to stop.');
-})();
+  document.addEventListener("click", inspect, true)
+  document.addEventListener("keydown", stop)
+})()
 ```
 
----
+</details>
 
-### 13. Move Local Storage to Another Site or Extension
+<details>
+<summary>13. Move Saved Data to Another Site or Extension</summary>
 
-`localStorage` belongs to one origin, so a renamed site or a reinstalled extension (which gets a new extension ID) starts empty. This copies every key from the old one into the new one.
+Each site keeps its own saved data (`localStorage`). If you rename your site, or reinstall your extension, the new one starts empty.
 
-**Step 1: copy from the old page.** Open DevTools on the old site or extension page, run this, and it puts a ready-made script on your clipboard:
+**On the old page**, run this. It copies a ready-made script:
 
-```javascript
-copy(`const data = ${JSON.stringify(localStorage)}; Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, v)); console.log('Successfully injected ' + Object.keys(data).length + ' items.');`);
+```js
+copy(`Object.entries(${JSON.stringify({ ...localStorage })}).forEach(([key, value]) => localStorage.setItem(key, value))`)
 ```
 
-**Step 2: paste into the new page.** Open DevTools on the new site or extension page, press `Ctrl+V` (`Cmd+V` on Mac) and then `Enter`. Reload the page to see the restored data.
+**On the new page**, paste it, press Enter and refresh.
 
-:::note
-For an extension, open its own page (popup, options or a tab like `chrome-extension://<id>/index.html`), not a normal website, so the console runs on the extension's origin. Data saved with `chrome.storage` instead of `localStorage` is not copied.
-:::
+- **Don't share what it copies.** It can include what keeps you signed in.
+- **For an extension**, open the console on the extension's own page, such as its options page.
+- Data an extension keeps in `chrome.storage` isn't included.
 
----
+</details>
 
-## Limitations
+## When It Doesn't Work
 
-**Same-Origin Policy:** The console runs with the permissions of the current page. You can't fetch data from a different domain unless that domain explicitly allows it via CORS headers.
-
-**No persistence:** Console changes reset on refresh. If you need something permanent, look into browser extensions or userscripts (e.g., via Tampermonkey).
-
-**CSP restrictions:** Some sites enforce a Content Security Policy that restricts what scripts can execute. If you see a CSP error in the console, the site is actively blocking inline script execution.
+<Choose
+  rows={[
+    { when: "It worked, then it was gone", pick: "You refreshed", why: "For something permanent, use Tampermonkey or an extension" },
+    { when: "It can't find the thing on the page", pick: "It's inside a frame", why: "Choose the frame in the menu that says top, above the console" },
+    { when: "Blocked by CORS", pick: "Open that site and run it there", why: "A page can't freely read other sites" },
+    { when: "copy is not defined", pick: "Run it in the console itself", why: "copy and $0 only exist there" },
+  ]}
+  caption="What happened?"
+/>

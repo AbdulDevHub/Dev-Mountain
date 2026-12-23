@@ -462,3 +462,45 @@
   border: 1px solid var(--dm-contour);
   border-radius: 8px;
 }
+
+/* GlassDemo: bright shapes behind, so the blur has something to blur */
+.glassStage {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 25% 35%, #ffb703 0 60px, transparent 61px),
+    radial-gradient(circle at 72% 62%, #e63973 0 75px, transparent 76px),
+    repeating-linear-gradient(45deg, #0a6c74 0 14px, #0e8790 14px 28px);
+}
+
+.glass {
+  padding: 40px 56px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+  color: #06262a;
+  font-weight: 700;
+}
+
+/* SnapDemo */
+.snapBox {
+  height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+}
+
+.snapPage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  scroll-snap-align: start;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.snapPage:nth-child(even) {
+  background: color-mix(in oklab, var(--dm-accent) 18%, var(--dm-surface));
+}

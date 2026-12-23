@@ -1,246 +1,229 @@
 ---
 title: Jenkins
 sidebar_label: Jenkins
-description: What Jenkins is, how it compares to GitHub Actions, and how to run it with Docker and write a declarative Jenkinsfile for a Node app.
+description: Jenkins in plain words - when to use it instead of GitHub Actions, how to try it on your computer, and a pipeline you can copy.
 tags: [jenkins, ci-cd, devops, docker, pipelines, infrastructure]
 ---
 
-## What It Is
+import { Choose, Flow } from "@site/src/components/Diagrams"
+import { PipelineDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-Jenkins is a free, open-source, **self-hosted CI/CD server**. You run it on your own machine or server, point it at a repository, and it builds, tests and deploys your code on every change. Pipelines are written as code in a `Jenkinsfile` (Groovy-based) that lives in your repo.
+Jenkins is a robot helper for your code. Each time you push, it tests your project, builds it and can put it online. You run Jenkins yourself, on your own computer or server.
 
-- Self-hosted: you own the server, updates, backups and security.
-- Huge plugin ecosystem (Git, Docker, Slack, cloud providers and more).
-- Works with any language and any Git host.
+<Flow
+  steps={[
+    { title: "You push code" },
+    { title: "Jenkins notices", note: "And gets the new version" },
+    { title: "Test and build", note: "It stops if something fails" },
+    { title: "Deploy", note: "The new version goes live" },
+  ]}
+  caption="Doing this on every push is called CI/CD"
+/>
 
-## Jenkins vs. GitHub Actions
+## If You Only Remember Four Things
+
+1. **For a new project on GitHub, use GitHub Actions.** It's much less work.
+2. **The steps live in a file called `Jenkinsfile`**, next to your code.
+3. **A pipeline has stages, and stages have steps.** If one fails, the rest are skipped.
+4. **You look after Jenkins:** updates, backups and security are your job.
+
+## 1. Jenkins or GitHub Actions?
+
+<Choose
+  rows={[
+    { when: "Your code is on GitHub", pick: "GitHub Actions", why: "Add one file and you're done" },
+    { when: "Your company already uses Jenkins", pick: "Jenkins" },
+    { when: "Code can't leave your own network", pick: "Jenkins" },
+    { when: "You need special machines", pick: "Either", why: "Both can use computers you own" },
+  ]}
+  caption="What's your situation?"
+/>
 
 | | Jenkins | GitHub Actions |
 | --- | --- | --- |
-| Hosting | You run it (VM, Docker, Kubernetes) | Managed by GitHub (or self-hosted runners) |
-| Config file | `Jenkinsfile` (Groovy) | `.github/workflows/*.yml` (YAML) |
-| Setup effort | High: install, secure, maintain | Low: commit a YAML file |
-| Cost | Free software, you pay for servers | Free minutes, then per-minute billing |
-| Extensibility | 1,800+ plugins, shared libraries | Marketplace actions |
-| Git host | Any (GitHub, GitLab, Bitbucket) | GitHub only |
-| Best for | Custom, on-prem or locked-down environments | Projects already on GitHub |
+| Who runs it | You | GitHub |
+| Cost | Free, but you pay for the server | Free minutes, then you pay. Public repos are free |
+| The file | `Jenkinsfile` | `.github/workflows/*.yml` |
+| Works with | Any Git host | GitHub |
 
-Rule of thumb: pick GitHub Actions for a new GitHub project, pick Jenkins when you need full control, on-prem builds or an existing Jenkins setup.
+## 2. See How a Pipeline Runs
 
-## Core Terms
+Change the branch or make the tests fail:
 
-| Term | Meaning |
+<PipelineDemo />
+
+## 3. The Words
+
+| Word | In plain words |
 | --- | --- |
-| Controller | The main Jenkins server: UI, config, scheduling jobs |
-| Agent | A machine (or container) that runs the actual build work |
-| Job | A configured task Jenkins can run (also called a project) |
-| Pipeline | A job defined as code: a series of stages |
-| Stage | A named phase of the pipeline, such as Build or Test |
-| Step | A single action inside a stage, such as `sh 'npm test'` |
-| Build | One run of a job, numbered `#1`, `#2`, and so on |
-| Plugin | An add-on that gives Jenkins new features |
+| **Controller** | The main Jenkins: the website and the boss |
+| **Agent** | A computer that does the work |
+| **Job** | Something Jenkins knows how to do |
+| **Build** | One run of a job, such as `#12` |
+| **Pipeline** | All the stages, written in a file |
+| **Stage** | One part, such as Test |
+| **Step** | One command, such as `npm test` |
+| **Plugin** | An add-on |
 
-Tip: keep builds off the controller. Run them on agents so a broken build cannot take down Jenkins itself.
+## 4. Try It on Your Computer
 
-## Run It Locally with Docker
+You need Docker:
 
 ```bash
-docker run -d --name jenkins \
-  -p 8080:8080 -p 50000:50000 \
-  -v jenkins_home:/var/jenkins_home \
-  jenkins/jenkins:lts
+docker run -d --name jenkins -p 127.0.0.1:8080:8080 -v jenkins_home:/var/jenkins_home jenkins/jenkins:lts
 ```
 
-- `8080` is the web UI, `50000` is used by inbound agents.
-- The named volume `jenkins_home` keeps jobs, plugins and settings when the container is removed.
-- The quick form is `docker run -p 8080:8080 jenkins/jenkins:lts` (data is lost with the container).
+- **`127.0.0.1`** means only your computer can open it.
+- **`-v jenkins_home`** keeps your jobs when you delete the container.
 
-Find the initial admin password:
+Wait a minute, then get the first password:
 
 ```bash
-docker logs jenkins
 docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-Then open `http://localhost:8080`, paste the password, choose **Install suggested plugins**, and create your admin user.
+1. Open `http://localhost:8080` and paste the password.
+2. Choose **Install suggested plugins**, and make your account.
+3. For Node.js projects, go to **Manage Jenkins → Plugins** and install **NodeJS**.
+4. In **Manage Jenkins → Tools**, add a NodeJS version and name it `node-24`.
 
-Note: this image has no Docker CLI or Node inside. Install the NodeJS plugin (below) or use a Docker agent so pipelines can run `npm`.
+## 5. A Pipeline to Copy
 
-## A Declarative Jenkinsfile for a Node App
-
-Save as `Jenkinsfile` in the repo root. This assumes the NodeJS plugin is installed with a tool named `node-20` (Manage Jenkins, Tools), and a credential with ID `deploy-ssh` and one with ID `npm-token`.
-
-```groovy
+```groovy title="Jenkinsfile"
 pipeline {
     agent any
-
-    tools {
-        nodejs 'node-20'
-    }
-
-    environment {
-        CI = 'true'
-        APP_NAME = 'my-app'
-        // Secret text credential, available as $NPM_TOKEN (masked in logs)
-        NPM_TOKEN = credentials('npm-token')
-    }
-
+    tools { nodejs 'node-24' }
     options {
         timeout(time: 15, unit: 'MINUTES')
         disableConcurrentBuilds()
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Install') {
-            steps {
-                sh 'npm ci'
-            }
+            steps { sh 'npm ci' }
         }
-
         stage('Test') {
-            steps {
-                sh 'npm test'
-            }
+            steps { sh 'npm test' }
         }
-
         stage('Build') {
-            steps {
-                sh 'npm run build'
-            }
+            steps { sh 'npm run build' }
         }
-
         stage('Deploy') {
-            when {
-                branch 'main'
-            }
-            steps {
-                withCredentials([sshUserPrivateKey(
-                    credentialsId: 'deploy-ssh',
-                    keyFileVariable: 'SSH_KEY',
-                    usernameVariable: 'SSH_USER'
-                )]) {
-                    sh '''
-                        scp -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new -r build/. "$SSH_USER"@example.com:/var/www/$APP_NAME
-                    '''
-                }
-            }
+            when { branch 'main' }
+            steps { sh 'sh deploy.sh' }
         }
     }
 
     post {
-        always {
-            echo "Build finished with status: ${currentBuild.currentResult}"
-        }
-        success {
-            archiveArtifacts artifacts: 'build/**', fingerprint: true
-        }
-        failure {
-            echo 'Build failed. Check the console output.'
-        }
-        cleanup {
-            cleanWs()
-        }
+        success { archiveArtifacts artifacts: 'dist/**' }
+        failure { echo 'Something broke. Read the log above.' }
+        cleanup { cleanWs() }
     }
 }
 ```
 
-What the pieces do:
-
-- `agent any`: run on any available agent.
-- `tools`: puts the configured Node version on the `PATH`.
-- `environment`: sets variables for every stage. `credentials('id')` pulls a stored secret.
-- `when { branch 'main' }`: only deploys from `main` (works in multibranch pipelines).
-- `post`: runs after the stages. `always`, `success`, `failure` and `cleanup` are the common conditions.
-
-### Credentials
-
-Store secrets in Manage Jenkins, Credentials. Never hard-code them in the Jenkinsfile.
-
-| Method | Use when |
+| Part | In plain words |
 | --- | --- |
-| `credentials('id')` in `environment` | A secret needed across many stages |
-| `withCredentials([...]) { ... }` | A secret needed only inside one block (narrower scope) |
+| `agent any` | Use any computer that's free |
+| `tools` | Get Node.js ready. The name must match the one you added |
+| `timeout` | Give up after 15 minutes |
+| `disableConcurrentBuilds` | One build at a time, so two deploys can't overlap |
+| `deploy.sh` | Your own script that puts the new version online |
+| `sh` | Run a command. On a Windows agent, use `bat` |
+| `when { branch 'main' }` | Only on the main branch |
+| `post` | What to do at the end. `cleanup` always runs, and runs last |
 
-A username and password credential used with `credentials('id')` creates three variables: `NAME` (`user:pass`), `NAME_USR` and `NAME_PSW`.
+**Then connect your repo:** choose **New Item → Multibranch Pipeline**. Under **Branch Sources**, pick **GitHub** if your code is there, or **Git** for anything else. Jenkins finds every branch that has a `Jenkinsfile`. `when { branch }` only works in this kind of job.
+
+## 6. Keep Secrets Safe
+
+Never write a password in the `Jenkinsfile`. Add it in **Manage Jenkins → Credentials**, give it an ID, and ask for it by that ID:
+
+```groovy
+withCredentials([string(credentialsId: 'npm-token', variable: 'NPM_TOKEN')]) {
+    sh 'npm publish'
+}
+```
+
+For `npm publish`, your project also needs an `.npmrc` file with this line. It holds the name, not the secret:
+
+```ini title=".npmrc"
+//registry.npmjs.org/:_authToken=${NPM_TOKEN}
+```
+
+- The secret only exists inside those brackets, and Jenkins hides it in the log.
+- **Use single quotes around commands.** With double quotes, the secret gets written into the command, where others may see it.
+
+<details>
+<summary>A Username and Password, or an SSH Key</summary>
 
 ```groovy
 withCredentials([usernamePassword(
     credentialsId: 'docker-hub',
-    usernameVariable: 'DOCKER_USER',
-    passwordVariable: 'DOCKER_PASS'
+    usernameVariable: 'NAME',
+    passwordVariable: 'PASS'
 )]) {
-    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+    sh 'echo "$PASS" | docker login -u "$NAME" --password-stdin'
 }
 ```
-
-Use single quotes around `sh` strings that contain secrets so Groovy does not interpolate them into the log.
-
-## Triggers
-
-| Trigger | How it works | Notes |
-| --- | --- | --- |
-| GitHub webhook | GitHub calls `http://<jenkins>/github-webhook/` on push | Fastest, needs the GitHub plugin and a URL GitHub can reach |
-| `pollSCM` | Jenkins checks the repo on a schedule | Works behind a firewall, adds delay and load |
-| `cron` | Runs on a schedule regardless of changes | Nightly builds, cleanups |
 
 ```groovy
-triggers {
-    pollSCM('H/5 * * * *')     // check for changes about every 5 minutes
-    // cron('H 2 * * 1-5')     // about 2 AM on weekdays
+withCredentials([sshUserPrivateKey(
+    credentialsId: 'deploy-key',
+    keyFileVariable: 'KEY',
+    usernameVariable: 'NAME'
+)]) {
+    sh 'scp -i "$KEY" -r dist/. "$NAME"@server.example.com:/var/www/my-app'
 }
 ```
 
-- `H` spreads load by hashing the job name to pick the minute, so avoid `0` everywhere.
-- For webhooks, add the Jenkins URL in GitHub under Settings, Webhooks (content type `application/json`), then enable "GitHub hook trigger for GITScm polling" on the job.
-- Local Jenkins is not reachable by GitHub. Use `pollSCM` or a tunnel such as ngrok while testing.
+Connect to the server once by hand first, so the agent knows it.
 
-## Multibranch Pipelines
+</details>
 
-A **multibranch pipeline** scans a repository and automatically creates a pipeline for every branch and pull request that contains a `Jenkinsfile`.
+## 7. When Does It Run?
 
-- Create it with New Item, Multibranch Pipeline, then add a Git or GitHub source.
-- New branches appear on their own and deleted branches are cleaned up.
-- Use `when { branch 'main' }` to deploy only from `main`, and `when { changeRequest() }` for PR-only steps.
-- Set "Scan Multibranch Pipeline Triggers" to rescan periodically if you do not use webhooks.
+<Choose
+  rows={[
+    { when: "Right after each push", pick: "A webhook", why: "GitHub tells Jenkins. It must be able to reach your server" },
+    { when: "Jenkins is on your own computer", pick: "Check every few minutes", why: "GitHub can't reach it" },
+    { when: "Every night", pick: "cron('H 2 * * *')", why: "Some time between 2 and 3 am" },
+  ]}
+  caption="Choose how it starts"
+/>
 
-## Useful Plugins
+- **Webhook:** in the repo's GitHub settings, add `https://your-jenkins/github-webhook/`. Keep the last slash. The job needs **GitHub** as its branch source.
+- **Checking:** in a Multibranch Pipeline, turn on **Scan Multibranch Pipeline Triggers**.
+- **`cron`** goes in the `Jenkinsfile`, as `triggers { cron('H 2 * * *') }`. `H` picks a minute for you, so jobs don't all start together.
 
-- **Pipeline**: the core of pipelines as code (installed by default).
-- **Git** and **GitHub Branch Source**: checkout and multibranch support.
-- **Credentials Binding**: provides `withCredentials`.
-- **NodeJS**: manages Node versions as tools.
-- **Docker Pipeline**: run stages in containers with `agent { docker { image 'node:20' } }`.
-- **Pipeline Stage View**: visualize stages. (**Blue Ocean** is legacy, in maintenance mode only.)
-- **Workspace Cleanup**: provides `cleanWs()`.
-- **Slack Notification** or **Email Extension**: build alerts.
-- **Role-based Authorization Strategy**: fine-grained permissions.
+## 8. When It Breaks
 
-## Gotchas
+<Choose
+  rows={[
+    { when: "npm: not found", pick: "Check tools", why: "The NodeJS plugin is missing, or the name doesn't match" },
+    { when: "Deploy is always skipped", pick: "Use a Multibranch Pipeline", why: "Otherwise Jenkins doesn't know the branch" },
+    { when: "docker: not found", pick: "Use an agent with Docker", why: "The Jenkins image doesn't include it" },
+    { when: "Everything was gone after an update", pick: "Add -v jenkins_home", why: "Without it, your jobs go with the container" },
+    { when: "It works on my computer only", pick: "Use npm ci and the same Node.js version" },
+  ]}
+  caption="What went wrong?"
+/>
 
-- **Declarative vs scripted**: declarative (`pipeline { }`) is stricter and the better default. Scripted (`node { }`) is raw Groovy.
-- **Secrets in logs**: Jenkins masks bound credentials, but any value you echo in another form can leak.
-- **Quotes**: Groovy interpolates double-quoted strings. Use single quotes in `sh` for shell variables and secrets.
-- **Containers lose state**: without a mounted volume, `docker rm` deletes all jobs and config.
-- **Do not build on the controller**: set controller executors to 0 in real setups and use agents.
-- **Plugin updates**: keep plugins and Jenkins LTS current, because outdated plugins are a common security hole.
-- **Groovy sandbox**: scripts may need admin approval (Script Approval) for some methods.
-- **Always pin versions**: use `npm ci` and a fixed Node tool so builds are repeatable.
-- **Validate syntax**: use the "Pipeline Syntax" snippet generator and the declarative linter before pushing.
+**For a real server:**
 
-### Learn More
+- Run builds on agents, and set the controller's own **executors** to 0. Then a bad build can't take Jenkins down.
+- Update Jenkins and its plugins often. Old plugins are a common way in for attackers.
 
-- [Jenkins Documentation](https://www.jenkins.io/doc/)
-- [Pipeline Syntax Reference](https://www.jenkins.io/doc/book/pipeline/syntax/)
-- [Using a Jenkinsfile](https://www.jenkins.io/doc/book/pipeline/jenkinsfile/)
-- [Installing Jenkins with Docker](https://www.jenkins.io/doc/book/installing/docker/)
-- [Plugin Index](https://plugins.jenkins.io/)
+## Quick Check
 
-:::tip Related
-Deploying to a server? See [AWS](./aws.md) for hosting options and [NGINX](./nginx.md) for serving the built app behind a reverse proxy.
-:::
+<QuickCheck
+  questions={[
+    { ask: "The Test stage fails. Does Deploy run?", answer: "No. The stages after a failure are skipped, but post still runs." },
+    { ask: "New project on GitHub, nothing special. Jenkins or Actions?", answer: "GitHub Actions. There's no server to look after." },
+    { ask: "Where does a password go?", answer: "In Manage Jenkins, under Credentials. The Jenkinsfile only has its ID." },
+    { ask: "What's the difference between a controller and an agent?", answer: "The controller is the boss and the website. Agents do the building." },
+  ]}
+/>
+
+**Go deeper:** [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/), [Jenkins with Docker](https://www.jenkins.io/doc/book/installing/docker/) and the [plugin list](https://plugins.jenkins.io/). To serve what you built, see [NGINX](./nginx.md) and [AWS](./aws.md).

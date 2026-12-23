@@ -1,200 +1,95 @@
 ---
 title: Python Scripts
-description: Collection of useful Python scripts and utilities.
+description: Ready-to-run Python scripts, starting with one that joins a PDF's pages into a single long page.
 tags: [python, scripts, automation, pdf, utilities]
 ---
 
-A collection of reusable Python scripts for automation, file processing, and development workflows.
+import { Compare } from "@site/src/components/Diagrams"
 
----
+Small scripts to save and run. They use [uv](../programming-languages/uv-python.md), which installs what a script needs by itself.
 
-## PDF Utilities
+## Join a PDF Into One Long Page
 
-### Merge PDF Pages Into a Single Long Page
+Good for notes and slides you'd rather scroll through without page breaks.
 
-Combines all pages of a PDF into a single continuous page while automatically removing page margins and whitespace between pages.
+<Compare
+  items={[
+    { title: "Before", text: "Page 1, gap, page 2, gap, page 3", note: "White space at the top and bottom of each", level: "warn" },
+    { title: "After", text: "One long page", note: "The gaps are gone. You can still select and search the text", level: "good" },
+  ]}
+  caption="What it does"
+/>
 
-#### Features
+Save this as `join_pdf.py`:
 
-* Converts every PDF page into a high-resolution image
-* Detects and removes blank top and bottom margins
-* Joins pages seamlessly with no visible page breaks
-* Preserves the original top margin from the first page
-* Mirrors that margin at the bottom of the final page
-* Outputs a single-page PDF suitable for long-form reading
+```python title="join_pdf.py"
+# /// script
+# dependencies = ["pymupdf"]
+# ///
+"""Join every page of a PDF into one long page, without the blank gaps."""
 
-#### Dependencies
-
-```bash
-pip install pdf2image pillow numpy
-```
-
-You will also need Poppler installed for `pdf2image`.
-
-#### Usage
-
-```bash
-python merge_pdf_pages.py input.pdf
-```
-
-Specify a custom output file:
-
-```bash
-python merge_pdf_pages.py input.pdf output.pdf
-```
-
-Customize rendering quality:
-
-```bash
-python merge_pdf_pages.py input.pdf --dpi 600
-```
-
-Adjust blank-space detection:
-
-```bash
-python merge_pdf_pages.py input.pdf --threshold 240
-```
-
-#### Command Line Options
-
-| Option        | Description                     | Default |
-| ------------- | ------------------------------- | ------- |
-| `--dpi`       | Rendering DPI                   | `300`   |
-| `--threshold` | Blank pixel detection threshold | `245`   |
-| `--padding`   | Content edge padding in pixels  | `6`     |
-
-#### Script
-
-```python title="merge_pdf_pages.py"
-#!/usr/bin/env python3
-"""
-merge_pdf_pages.py
-------------------
-Converts a multi-page PDF into a single seamless long-page PDF by:
-  1. Rendering every page at high DPI
-  2. Detecting and trimming the blank top/bottom margins on each page
-  3. Stitching all pages together (no gap between them)
-  4. Cropping trailing whitespace below the last content line
-  5. Saving the result as a single-page PDF
-"""
-
-import argparse
 import sys
 from pathlib import Path
 
-from pdf2image import convert_from_path
-from PIL import Image
-import numpy as np
+import pymupdf
+
+GAP = 12  # space between pages. 72 is one inch
+BLANK = 245  # lighter than this counts as blank. 255 is pure white
 
 
-def to_gray(img):
-    return np.array(img.convert("L"))
+def content_rows(page):
+    """Where the content starts and ends on a page, or None if it's blank."""
+    picture = page.get_pixmap(colorspace="GRAY")
+    pixels, row = picture.samples, picture.stride
+    rows = [y for y in range(picture.height) if min(pixels[y * row : (y + 1) * row]) < BLANK]
+    return (rows[0], rows[-1] + 1) if rows else None
 
 
-def first_content_row(gray, threshold):
-    for i, row in enumerate(gray):
-        if np.any(row < threshold):
-            return i
-    return 0
+source = Path(sys.argv[1])
+target = Path(sys.argv[2]) if len(sys.argv) > 2 else source.with_name(f"{source.stem}_joined.pdf")
+if target.resolve() == source.resolve():
+    sys.exit("Choose a different name for the new file.")
 
+old = pymupdf.open(source)
+old.bake()  # keep highlights, comments and filled-in forms
+pages = []
+for page in old:
+    page.remove_rotation()
+    if rows := content_rows(page):
+        pages.append((page, *rows))
+if not pages:
+    sys.exit("Every page looks blank.")
 
-def last_content_row(gray, threshold):
-    for i in range(len(gray) - 1, -1, -1):
-        if np.any(gray[i] < threshold):
-            return i
-    return len(gray) - 1
+margin = pages[0][1]  # keep the first page's top margin, and match it at the end
+width = max(page.rect.width for page, _, _ in pages)
+height = 2 * margin + sum(end - start for _, start, end in pages) + GAP * (len(pages) - 1)
 
+new = pymupdf.open()
+long_page = new.new_page(width=width, height=height)
+y = margin
+for page, start, end in pages:
+    size = pymupdf.Rect(0, y, page.rect.width, y + end - start)
+    long_page.show_pdf_page(size, old, page.number, clip=pymupdf.Rect(0, start, page.rect.width, end))
+    y += end - start + GAP
 
-def merge_pdf(
-    input_path,
-    output_path,
-    dpi=300,
-    threshold=245,
-    padding=6,
-):
-    pages = convert_from_path(input_path, dpi=dpi)
-
-    first_gray = to_gray(pages[0])
-    top_margin_px = first_content_row(first_gray, threshold)
-
-    trimmed = []
-
-    for i, page in enumerate(pages):
-        gray = to_gray(page)
-
-        if i == 0:
-            top = 0
-        else:
-            top = first_content_row(gray, threshold)
-
-        if i == len(pages) - 1:
-            last_row = last_content_row(gray, threshold)
-            bottom = min(page.height, last_row + 1 + top_margin_px)
-        else:
-            bottom = last_content_row(gray, threshold) + 1
-
-        trimmed.append(page.crop((0, top, page.width, bottom)))
-
-    total_height = sum(img.height for img in trimmed)
-    width = trimmed[0].width
-
-    canvas = Image.new(
-        "RGB",
-        (width, total_height),
-        color=(255, 255, 255),
-    )
-
-    y = 0
-    for img in trimmed:
-        canvas.paste(img, (0, y))
-        y += img.height
-
-    canvas.save(output_path, "PDF", resolution=dpi)
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("input")
-    parser.add_argument("output", nargs="?")
-    parser.add_argument("--dpi", type=int, default=300)
-    parser.add_argument("--threshold", type=int, default=245)
-    parser.add_argument("--padding", type=int, default=6)
-
-    args = parser.parse_args()
-
-    output = (
-        args.output
-        or str(Path(args.input).with_suffix("")) + "_merged.pdf"
-    )
-
-    merge_pdf(
-        input_path=args.input,
-        output_path=output,
-        dpi=args.dpi,
-        threshold=args.threshold,
-        padding=args.padding,
-    )
-
-
-if __name__ == "__main__":
-    main()
+new.save(target, garbage=3, deflate=True)
+print(f"Joined {len(pages)} pages into {target}")
+if height > 14400:
+    print("It's longer than 200 inches, so some PDF apps may cut it off. Browsers are fine.")
 ```
 
-#### Example
+Then run it:
 
-Input:
-
-```text
-document.pdf
-├── Page 1
-├── Page 2
-├── Page 3
-└── Page 4
+```bash
+uv run join_pdf.py notes.pdf
 ```
 
-Output:
+You get `notes_joined.pdf`, and the original isn't touched. To choose the name, add it at the end: `uv run join_pdf.py notes.pdf long.pdf`.
 
-```text
-document_merged.pdf
-└── Single continuous page
-```
+| If | Change |
+| --- | --- |
+| Pages look squashed together | Make `GAP` bigger |
+| Gaps are still there, as in a scan with a grey background | Make `BLANK` smaller, such as 200 |
+| Faint text gets cut off at the edges | Make `BLANK` bigger, such as 252 |
+
+**Page numbers and footers stay**, because the script can't tell them from the rest of the page. Highlights and filled-in forms stay too, but you can't edit them any more, and links stop working.
