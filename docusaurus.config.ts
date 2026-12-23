@@ -141,14 +141,8 @@ const config: Config = {
     colorMode: {
       respectPrefersColorScheme: true,
     },
+    // There is no bar across the top (see src/theme/Navbar). These items fill the phone menu on reading pages.
     navbar: {
-      title: "Dev Mountain",
-      hideOnScroll: true,
-      logo: {
-        alt: "Dev Mountain logo",
-        src: "img/logo.svg",
-        srcDark: "img/logo-dark.svg",
-      },
       items: [
         // The five valleys (from sidebars-resources.ts) and About: src/components/SiteTabs
         { type: "custom-tabs", position: "left" },

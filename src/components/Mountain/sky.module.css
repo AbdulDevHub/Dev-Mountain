@@ -1,0 +1,173 @@
+/* The dot of the "i", as a raised button with a sun or moon on it. It grows upwards from the letter, and
+   never gets too small to read on a phone. */
+.dot {
+  position: absolute;
+  top: 0.335em;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: max(0.25em, 30px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dm-sign);
+  box-shadow:
+    0 0 0 3px var(--dm-surface),
+    0 3px 10px 2px oklch(0.26 0.045 175 / 0.35);
+  color: var(--dm-sign-ink);
+  font: inherit;
+  letter-spacing: 0;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 200ms var(--dm-ease),
+    transform 200ms var(--dm-ease);
+}
+
+/* Room for a finger */
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: max(48px, 100%);
+  height: max(48px, 100%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dot svg {
+  width: 66%;
+  height: 66%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 300ms var(--dm-ease);
+}
+
+.dot .moon,
+[data-theme="dark"] .dot .sun {
+  display: none;
+}
+
+[data-theme="dark"] .dot .moon {
+  display: block;
+}
+
+[data-theme="dark"] .dot {
+  background: oklch(0.36 0.05 225);
+  box-shadow:
+    0 0 0 3px oklch(0.95 0.07 95),
+    0 3px 14px 3px oklch(0.95 0.07 95 / 0.25);
+  color: oklch(0.95 0.07 95);
+}
+
+.dot:active {
+  transform: translate(-50%, -100%) scale(0.94);
+}
+
+.flag {
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  width: 50px;
+  pointer-events: auto;
+  transform-origin: 3px 100%;
+  transition: transform 200ms var(--dm-ease);
+}
+
+.flag svg {
+  display: block;
+  overflow: visible;
+}
+
+.pole {
+  fill: none;
+  stroke: var(--dm-post);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.cloth {
+  fill: var(--dm-flag);
+  animation: wave 3.2s ease-in-out infinite alternate;
+}
+
+.cat {
+  fill: oklch(0.99 0.005 190);
+}
+
+/* The pin is over the portal: the name sits there, and the rest covers the mouth below it, however
+   close the camera is (--tall comes from stage.ts) */
+.tunnel {
+  position: absolute;
+  --wide: max(72px, var(--tall, 0px));
+  top: -24px;
+  left: calc(var(--wide) / -2);
+  width: var(--wide);
+  height: calc(max(74px, var(--tall, 0px)) + 24px);
+  color: var(--dm-ink);
+  pointer-events: auto;
+}
+
+.tunnel:hover {
+  color: var(--dm-ink);
+  text-decoration: none;
+}
+
+.tunnel span {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--dm-surface);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@keyframes wave {
+  to {
+    d: path("M4 7C18 12 30 2 44 6S62 11 70 6V44C62 49 58 49 44 44S18 50 4 45Z");
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dot:hover {
+    background: var(--dm-sign-strong);
+  }
+  [data-theme="dark"] .dot:hover {
+    background: oklch(0.45 0.06 225);
+  }
+  .dot:hover svg {
+    transform: rotate(35deg);
+  }
+  .flag:hover {
+    transform: scale(1.12);
+  }
+}
+
+@media (max-width: 996px) {
+  .flag {
+    width: 44px;
+  }
+  .tunnel {
+    --wide: max(60px, var(--tall, 0px));
+    height: calc(max(46px, var(--tall, 0px)) + 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloth {
+    animation: none;
+  }
+  .dot,
+  .dot svg,
+  .flag {
+    transition: none;
+  }
+}

@@ -1,9 +1,9 @@
 /**
- * Collects one icon per resource page for the tiles on the valley pages.
+ * Collects one icon per resource page and per category, for the tiles on the valley pages and homepage.
  *
  *     node scripts/make_icons.mjs
  *
- * New page? Add a line below and run it. Pages without a line get a plain mountain icon.
+ * New page or category? Add a line below and run it. Without a line it gets a plain mountain icon.
  * Logos: Simple Icons (CC0). Other icons: Lucide (ISC). Writes src/components/PageTiles/icons.json.
  *
  * "si:react" is a logo in its brand colour, "react #123456" a Lucide icon on a colour of your choice,
@@ -49,7 +49,9 @@ const icons = {
   "references-knowledge/research-and-essays": "pen-line",
   "system-design/database-design": "table-properties",
   "system-design/transactions-and-indexes": "lock",
+  "systems-programming/gpu-programming": "gpu",
   "systems-programming/how-a-cpu-works": "cpu",
+  "systems-programming/openmp-and-mpi": "messages-square",
   "systems-programming/parallel-programming": "git-fork",
   "systems-programming/processes-and-pipes": "cable",
   "ai-systems/agent-skills": "graduation-cap",
@@ -148,6 +150,34 @@ const icons = {
   "web-fundamentals/tailwind-cheatsheet": "si:tailwindcss",
   "web-fundamentals/typescript-quick-reference": "si:typescript",
 }
+
+// One per category, for the homepage. The name is the category's label in lower case with dashes.
+const categories = {
+  "web-fundamentals": "globe",
+  "programming-languages": "braces",
+  "frameworks-libraries": "boxes",
+  "design-ui": "palette",
+  "quality-testing-performance": "flask-conical",
+  "computer-science-concepts": "binary",
+  algorithms: "route",
+  "system-design": "network",
+  "systems-programming": "cpu",
+  theory: "infinity",
+  maths: "pi",
+  "working-with-ai": "bot",
+  "machine-learning": "brain-circuit",
+  "classic-ai": "puzzle",
+  "terminal-shell": "square-terminal",
+  "tools-workflow": "wrench",
+  "scripting-automation": "scroll-text",
+  "infrastructure-devops": "container",
+  "security-privacy": "shield-check",
+  "getting-started": "footprints",
+  "references-knowledge": "library",
+  "digital-media": "clapperboard",
+  "project-management": "kanban",
+}
+for (const [slug, name] of Object.entries(categories)) icons[`category:${slug}`] = name
 
 async function get(url) {
   const response = await fetch(url)

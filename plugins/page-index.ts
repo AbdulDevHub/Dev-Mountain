@@ -2,7 +2,12 @@ import type { LoadContext, Plugin } from "@docusaurus/types"
 import type { LoadedContent } from "@docusaurus/plugin-content-docs"
 
 export type IndexPage = { id: string; title: string; to: string }
-export type IndexGroup = { label: string; pages: IndexPage[] }
+export type IndexGroup = {
+  label: string
+  /** The label in lower case with dashes: its section on the valley page, and its icon */
+  slug: string
+  pages: IndexPage[]
+}
 export type IndexValley = {
   label: string
   description: string
@@ -10,6 +15,8 @@ export type IndexValley = {
   /** Categories in the valley. A valley with none (AI) has one group with an empty label. */
   groups: IndexGroup[]
 }
+
+const slugOf = (label: string): string => label.toLowerCase().match(/[a-z0-9]+/g)?.join("-") ?? "pages"
 
 type SidebarItem = {
   type: string
@@ -46,10 +53,17 @@ export default function pageIndex(_context: LoadContext): Plugin {
           const items = valley.items ?? []
           const groups = items
             .filter((item) => item.type === "category")
-            .map((group) => ({ label: group.label ?? "", pages: pagesIn(group.items) }))
+            .map((group) => ({
+              label: group.label ?? "",
+              slug: slugOf(group.label ?? ""),
+              pages: pagesIn(group.items),
+            }))
             .filter((group) => group.pages.length > 0)
           const loose = pagesIn(items.filter((item) => item.type !== "category"))
-          if (loose.length) groups.push({ label: groups.length ? "More" : "", pages: loose })
+          if (loose.length) {
+            const label = groups.length ? "More" : ""
+            groups.push({ label, slug: slugOf(label), pages: loose })
+          }
           return {
             label: valley.label ?? "",
             description: valley.link?.description ?? "",

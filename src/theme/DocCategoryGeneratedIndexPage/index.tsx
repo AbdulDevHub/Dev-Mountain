@@ -29,8 +29,11 @@ export default function DocCategoryGeneratedIndexPage(props: Props): ReactNode {
           <p>{description}</p>
         </Banner>
         {valleys[v].groups.map((group, g) => (
-          <section key={group.label} className={styles.group}>
-            {group.label && <h2>{group.label}</h2>}
+          <section key={group.slug} className={styles.group}>
+            {/* The homepage links to these ids */}
+            <Heading as="h2" id={group.slug}>
+              {group.label || "Pages"}
+            </Heading>
             <PageTiles pages={group.pages} hue={g} />
           </section>
         ))}

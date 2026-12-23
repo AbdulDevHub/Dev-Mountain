@@ -1,4 +1,6 @@
-/** Height data made by scripts/make_terrain.py. */
+import { carve } from "./tunnel"
+
+/** Height data made by scripts/make_terrain.py, with the tunnel cut into it. */
 
 export const GRID = 384
 export const PEAK = 0.62
@@ -9,6 +11,10 @@ export type Terrain = {
   surface: Uint8Array
   /** Ground height at a spot, x and z from -1 to 1 */
   at: (x: number, z: number) => number
+  /** Where the highest point is */
+  summit: [number, number]
+  /** Height of the tunnel's doorstep */
+  door: number
 }
 
 export async function loadTerrain(url: string): Promise<Terrain> {
@@ -25,6 +31,7 @@ export async function loadTerrain(url: string): Promise<Terrain> {
 
   const heights = new Float32Array(cells)
   for (let i = 0; i < cells; i++) heights[i] = (((raw[i] << 8) | raw[cells + i]) / 16383) * PEAK
+  const door = carve(heights, GRID)
 
   const surface = new Uint8Array(cells * 4)
   const span = 4 / (GRID - 1)
@@ -58,5 +65,10 @@ export async function loadTerrain(url: string): Promise<Terrain> {
       (heights[k + GRID] * (1 - fu) + heights[k + GRID + 1] * fu) * fv
     )
   }
-  return { heights, surface, at }
+  const top = heights.reduce((best, height, i) => (height > heights[best] ? i : best), 0)
+  const summit: [number, number] = [
+    ((top % GRID) / (GRID - 1)) * 2 - 1,
+    (Math.floor(top / GRID) / (GRID - 1)) * 2 - 1,
+  ]
+  return { heights, surface, at, summit, door }
 }

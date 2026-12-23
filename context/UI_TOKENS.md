@@ -18,7 +18,8 @@
 | `--dm-accent` (links, buttons) | `oklch(0.47 0.1 162)` | `oklch(0.81 0.115 165)` |
 | `--dm-sign` (trail-sign yellow: "here") | `oklch(0.87 0.17 91)` | same |
 | `--dm-sign-ink` (text on yellow) | `oklch(0.24 0.04 160)` | same |
-| `--dm-mark` (hovered page link) | yellow at 45% | yellow at 22% |
+| `--dm-flag` (the GitHub flag only) | `oklch(0.55 0.19 27)` | same |
+| `--dm-mark` (soft yellow highlight) | yellow at 45% | yellow at 22% |
 | `--dm-sky`, `--dm-mist` (homepage sky) | `oklch(0.87 0.05 225)`, `oklch(0.935 0.022 205)` | `oklch(0.16 0.035 235)`, `oklch(0.25 0.032 205)` |
 
 The ground, snow, sun and moonlight colours live in the shaders in `src/components/Mountain/scene.ts`. Code colours live in `src/prism.ts`.

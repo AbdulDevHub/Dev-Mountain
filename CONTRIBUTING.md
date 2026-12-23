@@ -14,7 +14,7 @@ Dev-Mountain/
 │   ├── pages/          ← Custom React pages (Home, About)
 │   └── components/     ← Shared React components
 ├── static/             ← Static assets (images, icons)
-├── docusaurus.config.ts  ← Site title, navbar, footer, plugins
+├── docusaurus.config.ts  ← Site title, phone menu, footer, plugins
 ├── sidebars.ts         ← Sidebar config for docs/
 └── sidebars-resources.ts ← Sidebar config for resources/
 ```
@@ -122,7 +122,7 @@ Create a folder and add `_category_.json`:
 
 All global config lives in `docusaurus.config.ts`:
 
-- **Navbar items** → `themeConfig.navbar.items` (the tabs themselves come from `sidebars-resources.ts`)
+- **Phone menu items** → `themeConfig.navbar.items` (the tabs themselves come from `sidebars-resources.ts`)
 - **Footer links** → `themeConfig.footer.links`
 - **Site title / tagline** → `config.title` / `config.tagline`
 - **Plugin registration** (for `resources/`) → `plugins` array

@@ -1,49 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type JSX, type ReactNode } from "react"
+import clsx from "clsx"
 import { useHistory } from "@docusaurus/router"
 import { useColorMode } from "@docusaurus/theme-common"
 import Link from "@docusaurus/Link"
 import useBaseUrl from "@docusaurus/useBaseUrl"
 import { alongTrail, placePages, useValleys, type Place, type Valley } from "./places"
-import { MountainStage, type Pinned } from "./stage"
-import { goToValley, onPointAt, setChapter as shareChapter } from "./link"
+import { ABOUT, MountainStage, type Pinned } from "./stage"
+import { LABEL_LIFT, MOUTH } from "./tunnel"
+import { goToValley, onPointAt } from "./link"
+import { AboutTunnel, GitHubFlag, ThemeDot } from "./Sky"
+import { CategoryTiles } from "../PageTiles"
+import SiteSearch from "../SiteSearch"
 import SiteTabs from "../SiteTabs"
 import styles from "./styles.module.css"
 
-function Chapter({
-  valley,
-  index,
-  places,
-  onPoint,
-  onGroup,
-}: {
-  valley: Valley
-  index: number
-  places: Place[]
-  onPoint: (place: Place | null) => void
-  onGroup: (group: number) => void
-}): JSX.Element {
-  const mine = places.filter((place) => place.valley === index)
-  const links = (group: number) => (
-    <ul className={styles.pages}>
-      {mine
-        .filter((place) => place.group === group)
-        .map((place) => (
-          // On the item, because Docusaurus' Link uses the mouse events for preloading
-          <li
-            key={place.id}
-            onMouseEnter={() => onPoint(place)}
-            onMouseLeave={() => onPoint(null)}
-            onFocus={() => onPoint(place)}
-            onBlur={() => onPoint(null)}
-          >
-            <Link to={place.to} className={styles.page}>
-              {place.title}
-            </Link>
-          </li>
-        ))}
-    </ul>
-  )
-
+function Chapter({ valley, onGroup }: { valley: Valley; onGroup: (group: number) => void }): JSX.Element {
   return (
     <section
       id={valley.slug}
@@ -56,31 +27,7 @@ function Chapter({
           {valley.label}
         </h2>
         <p className={styles.valleyNote}>{valley.description}</p>
-        {valley.groups.length === 1 ? (
-          <div className={styles.only}>{links(0)}</div>
-        ) : (
-          <div className={styles.groups}>
-            {valley.groups.map((group, g) => (
-              <details
-                key={group.label}
-                name={`valley-${valley.slug}`}
-                className={styles.group}
-                open={g === 0}
-                onMouseEnter={() => onGroup(g)}
-                onMouseLeave={() => onGroup(-1)}
-              >
-                <summary>
-                  <span>{group.label}</span>
-                  <span className={styles.count}>
-                    {group.pages.length}
-                    <span className="sr-only"> pages</span>
-                  </span>
-                </summary>
-                {links(g)}
-              </details>
-            ))}
-          </div>
-        )}
+        <CategoryTiles valley={valley} onPoint={onGroup} />
         <Link className={styles.more} to={valley.to}>
           Open {valley.label}
         </Link>
@@ -89,7 +36,31 @@ function Chapter({
   )
 }
 
-/** The homepage opening and the walk around the mountain, one chapter per valley. */
+/** The last stop, in front of the tunnel */
+function AboutChapter(): JSX.Element {
+  return (
+    <section id="about" className={clsx(styles.chapter, styles.last)} aria-labelledby="about-title" data-chapter>
+      <div className={styles.panel}>
+        <h2 id="about-title" className={styles.valleyTitle} tabIndex={-1}>
+          About
+        </h2>
+        <p className={styles.valleyNote}>
+          What Dev Mountain is, how its pages are organised, how the site is built, and how to add or suggest a page.
+        </p>
+        <div className={styles.ways}>
+          <Link className={styles.more} to="/about">
+            Open About
+          </Link>
+          <Link className={styles.quiet} to="/about-me">
+            About Me
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** The homepage opening and the walk around the mountain: one chapter per valley, then About. */
 export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
   const valleys = useValleys()
   const places = useMemo(() => placePages(valleys), [valleys])
@@ -101,6 +72,8 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
   const root = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
+  const dot = useRef<HTMLDivElement>(null)
+  const flag = useRef<HTMLDivElement>(null)
   const tip = useRef<HTMLDivElement>(null)
   const stage = useRef<MountainStage | null>(null)
   const pins = useRef<Pinned[]>([])
@@ -120,7 +93,8 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
         frame: box,
         chapters: () => Array.from(root.current?.querySelectorAll<HTMLElement>("[data-chapter]") ?? []),
         pins: () => (tipPin.current ? [...pins.current, tipPin.current] : pins.current),
-        title: () => title.current,
+        flag: () => flag.current,
+        titles: () => [title.current, dot.current],
         valleys,
         dataUrl,
         night: document.documentElement.dataset.theme === "dark",
@@ -140,7 +114,7 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
         .start()
         .then(() => setFailed(false))
         .catch((error) => {
-          // The page works without the map (every link is also in the lists): show the still picture
+          // The page works without the map (every page is also on its valley page): show the still picture
           console.warn("Map not shown:", error)
           made.destroy()
           setFailed(true)
@@ -168,24 +142,22 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
     stage.current?.wake()
   }, [picked, chapter])
 
-  // The navbar tabs follow the valley on screen
-  useEffect(() => shareChapter(chapter), [chapter])
-  useEffect(() => () => shareChapter(-1), [])
-
-  const point = (place: Place | null) => {
-    setPicked(place)
-    stage.current?.point(place)
-  }
-
-  const pin = (key: string, x: number, z: number, lift: number, valley: number) => (element: HTMLElement | null) => {
+  const pin = (
+    key: string,
+    x: number,
+    z: number,
+    lift: number,
+    valley: number,
+    more?: Pick<Pinned, "also" | "tall">,
+  ) => (element: HTMLElement | null) => {
     pins.current = pins.current.filter((other) => other.element.dataset.key !== key)
     if (element) {
       element.dataset.key = key
-      pins.current.push({ element, x, z, lift, valley })
+      pins.current.push({ element, x, z, lift, valley, ...more })
     }
   }
 
-  // The navbar search turns the mountain to the page it suggests
+  // The search box turns the mountain to the page it suggests
   useEffect(
     () =>
       onPointAt((id) => {
@@ -200,14 +172,21 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
   return (
     <div ref={root} className={styles.root}>
       <header className={styles.hero}>
-        <h1 ref={title} className={styles.title}>
-          Dev Mountain
+        <h1 ref={title} className={styles.title} aria-label="Dev Mountain">
+          Dev Mounta<span className={styles.stem}>i</span>n
         </h1>
+        {/* The same words again, unseen and in front of the map, to put the dot exactly on its "i" */}
+        <div ref={dot} className={clsx(styles.title, styles.dotLayer)}>
+          <span aria-hidden="true">Dev Mounta</span>
+          <span className={styles.letter}>
+            <span aria-hidden="true">i</span>
+            <ThemeDot />
+          </span>
+          <span aria-hidden="true">n</span>
+        </div>
         <div className={styles.heroFoot}>
           <p className={styles.lede}>{lede}</p>
-          <button type="button" className={styles.start} onClick={() => goToValley(valleys[0].slug)}>
-            Walk the Five Trails
-          </button>
+          <SiteSearch hero />
         </div>
       </header>
 
@@ -216,6 +195,11 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
         className={styles.frame}
         style={failed ? { background: `url("${still}") center / cover no-repeat` } : undefined}
       >
+        {failed && (
+          <div className={styles.flagAlone}>
+            <GitHubFlag />
+          </div>
+        )}
         <div className={styles.labels}>
           {valleys.map((valley, v) => {
             const [x, z] = alongTrail(v, 0.36)
@@ -254,25 +238,24 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
                 )
               }),
           )}
+          <div ref={pin("about", ...MOUTH, LABEL_LIFT, -1, { also: ABOUT, tall: true })} className={styles.cave}>
+            <AboutTunnel onLight={(on) => stage.current?.light(on)} />
+          </div>
+          <div ref={flag} className={styles.summit}>
+            <GitHubFlag />
+          </div>
           <div ref={tip} className={styles.tip} aria-hidden="true">
             <span>{picked?.title}</span>
           </div>
         </div>
       </div>
 
-      {valleys.map((valley, v) => (
-        <Chapter
-          key={valley.slug}
-          valley={valley}
-          index={v}
-          places={places}
-          onPoint={point}
-          onGroup={(group) => stage.current?.pointGroup(group)}
-        />
+      {valleys.map((valley) => (
+        <Chapter key={valley.slug} valley={valley} onGroup={(group) => stage.current?.pointGroup(group)} />
       ))}
+      <AboutChapter />
 
-      {/* On a wide screen the tabs in the navbar do this */}
-      <SiteTabs only="valleys" className={styles.rail} />
+      <SiteTabs current={chapter} className={styles.tabs} />
     </div>
   )
 }

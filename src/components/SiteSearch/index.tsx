@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type JSX, type KeyboardEvent } from "react"
+import clsx from "clsx"
 import { useHistory } from "@docusaurus/router"
 import useBaseUrl from "@docusaurus/useBaseUrl"
 import { fetchIndexesByWorker, searchByWorker, type Found } from "@theme/searchByWorker"
@@ -32,10 +33,20 @@ export function findPages(places: Place[], valleys: Valley[], typed: string): Pl
 }
 
 /**
- * The site's one search box, in the navbar. Suggests pages by name, then places where the words
- * appear in the text. On the homepage the mountain turns to the suggested page. Ctrl+K opens it.
+ * The search box: on the homepage, on top of the sidebar and in the phone menu, one per page. Suggests
+ * pages by name, then places where the words appear in the text. On the homepage it is larger, opens
+ * upwards, and the mountain turns to the suggested page. Ctrl+K opens it.
  */
-export default function SiteSearch(): JSX.Element {
+export default function SiteSearch({
+  hero,
+  onSummon,
+  onLeave,
+}: {
+  hero?: boolean
+  /** Ctrl+K was pressed: bring the box into view if it is in a closed menu */
+  onSummon?: () => void
+  onLeave?: () => void
+}): JSX.Element {
   const id = useId()
   const history = useHistory()
   const baseUrl = useBaseUrl("/")
@@ -49,17 +60,30 @@ export default function SiteSearch(): JSX.Element {
   const [found, setFound] = useState<Found[]>([])
   const [looking, setLooking] = useState(false)
 
+  const summon = useRef(onSummon)
+  useEffect(() => {
+    summon.current = onSummon
+  })
+
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault()
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return
+      if (!box.current?.offsetParent) return // in a part of the page this screen size does not show
+      event.preventDefault()
+      const enter = () => {
         box.current?.focus()
         box.current?.select()
       }
+      // A hidden box cannot be typed in: it fades out as the homepage scrolls, or sits in the closed phone menu
+      if (hero || summon.current) {
+        if (hero) window.scrollTo({ top: 0, behavior: "instant" })
+        summon.current?.()
+        requestAnimationFrame(() => requestAnimationFrame(enter))
+      } else enter()
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [])
+  }, [hero])
 
   useEffect(() => {
     const words = typed.trim()
@@ -119,13 +143,15 @@ export default function SiteSearch(): JSX.Element {
     leave()
     setTyped("")
     box.current?.blur()
+    onLeave?.()
     history.push(to)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       // The browser would empty the box itself, which counts as typing and opens it again
-      event.preventDefault()
+      // With nothing typed, Escape is left for the phone menu
+      if (typed) event.preventDefault()
       setTyped("")
       leave()
     } else if (showing && matches.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
@@ -139,8 +165,7 @@ export default function SiteSearch(): JSX.Element {
 
   return (
     <form
-      className={styles.search}
-      data-open={open ? "" : undefined}
+      className={clsx(styles.search, hero && styles.hero)}
       action={searchUrl}
       role="search"
       onSubmit={(event) => {
@@ -190,9 +215,11 @@ export default function SiteSearch(): JSX.Element {
         onClick={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
-      <kbd className={styles.keys} aria-hidden="true">
-        Ctrl K
-      </kbd>
+      {hero && (
+        <kbd className={styles.keys} aria-hidden="true">
+          Ctrl K
+        </kbd>
+      )}
       {/* Pressing the button or the list must not take the focus away, or the box closes first */}
       <button type="submit" className={styles.go} onMouseDown={(event) => event.preventDefault()}>
         Search

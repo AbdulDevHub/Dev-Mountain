@@ -1,30 +1,5 @@
-import { useSyncExternalStore } from "react"
-
-/**
- * Lets the navbar talk to the homepage mountain: the tabs follow the valley on screen,
- * and the search box points at a page on the map. Does nothing on other pages.
- */
-let chapter = -1
-const chapterListeners = new Set<() => void>()
+/** Lets the search box point at a page on the homepage mountain. Does nothing on other pages. */
 const pointListeners = new Set<(id: string | null) => void>()
-
-export function setChapter(next: number): void {
-  if (next === chapter) return
-  chapter = next
-  chapterListeners.forEach((listener) => listener())
-}
-
-/** The valley shown on the homepage, or -1 */
-export function useChapter(): number {
-  return useSyncExternalStore(
-    (listener) => {
-      chapterListeners.add(listener)
-      return () => chapterListeners.delete(listener)
-    },
-    () => chapter,
-    () => -1,
-  )
-}
 
 /** Marks a page on the map by its id, or clears the mark */
 export function pointAt(id: string | null): void {

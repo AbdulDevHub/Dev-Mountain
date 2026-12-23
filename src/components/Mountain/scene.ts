@@ -1,5 +1,6 @@
 import { TRAILS, type Place } from "./places"
 import { GRID, PEAK, type Terrain } from "./terrain"
+import { LENGTH, MOUTH, TUNNEL_FRAGMENT, TUNNEL_SPACE, TUNNEL_VERTEX, tunnelMesh } from "./tunnel"
 
 /**
  * Draws the relief map with plain WebGL2 (no 3D library): the ground with contour lines printed on
@@ -32,6 +33,8 @@ export type Look = {
   picked: number
   /** 0 is day, 1 is night */
   night: number
+  /** 0 to 1: how bright the light in the tunnel is */
+  lamp: number
 }
 
 const GROUND_VERTEX = `#version 300 es
@@ -57,9 +60,15 @@ uniform sampler2D uSurface;
 uniform vec3 uEye;
 uniform float uNight;
 uniform float uPeak;
+uniform float uLamp;
 out vec4 color;
+${TUNNEL_SPACE}
 
 void main() {
+  // The way into the tunnel
+  vec3 t = inTunnel(vPos);
+  float edge = archEdge(t.xy);
+  if (edge < 0.004 && t.y > 0.001 && t.z > -0.03 && t.z < ${LENGTH.toFixed(3)}) discard;
   vec4 s = texture(uSurface, vUv);
   vec2 n2 = s.xy * 2.0 - 1.0;
   vec3 n = vec3(n2.x, sqrt(max(1.0 - dot(n2, n2), 0.0)), n2.y);
@@ -96,6 +105,10 @@ void main() {
   float ink = max(thin * 0.34, thick * 0.6) * (1.0 - smoothstep(0.25, 0.7, w)) * smoothstep(0.01, 0.03, h);
   vec3 dayInk = mix(vec3(0.13, 0.33, 0.25), vec3(0.2, 0.42, 0.62), snow);
   c = mix(c, mix(dayInk, vec3(0.45, 0.85, 0.76), uNight), ink * mix(1.0, 0.62, uNight));
+
+  // Lantern light on the doorstep
+  float spill = exp(-dot(t.xz * vec2(13.0, 9.0), t.xz * vec2(13.0, 9.0))) * (1.0 - smoothstep(-0.04, 0.03, t.z)) * exp(-abs(t.y) * 26.0);
+  c += vec3(1.0, 0.62, 0.24) * spill * (mix(0.06, 0.4, uNight) + 0.18 * uLamp);
 
   // Mist: the far side and the outer edge melt into the page
   vec3 mist = mix(vec3(0.85, 0.925, 0.93), vec3(0.07, 0.15, 0.17), uNight);
@@ -274,6 +287,7 @@ function cameraOf(view: View, aspect: number): Float32Array<ArrayBuffer> {
 export class MountainScene {
   private gl: WebGL2RenderingContext
   private ground: { program: WebGLProgram; vao: WebGLVertexArrayObject; count: number }
+  private tunnel: { program: WebGLProgram; vao: WebGLVertexArrayObject; count: number }
   private trails: { program: WebGLProgram; vao: WebGLVertexArrayObject; count: number }
   private markers: { program: WebGLProgram; vao: WebGLVertexArrayObject; count: number }
   private camera: Float32Array<ArrayBuffer> = new Float32Array(16)
@@ -290,11 +304,12 @@ export class MountainScene {
     /** Draw every 2nd grid line, for phones: a quarter of the triangles */
     private coarse: boolean,
   ) {
-    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true })
+    const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true })
     if (!gl) throw new Error("WebGL2 is not available")
     this.gl = gl
     this.spots = places.map(({ x, z }) => [x, terrain.at(x, z) + 0.004, z])
     this.ground = this.makeGround()
+    this.tunnel = this.makeTunnel()
     this.trails = this.makeTrails()
     this.markers = this.makeMarkers(places)
     gl.enable(gl.BLEND)
@@ -360,6 +375,12 @@ export class MountainScene {
     return vao
   }
 
+  private makeTunnel() {
+    const rows = tunnelMesh(this.terrain.door)
+    const made = program(this.gl, TUNNEL_VERTEX, TUNNEL_FRAGMENT)
+    return { program: made, vao: this.upload(rows, 3), count: rows.length / 9 }
+  }
+
   private makeTrails() {
     const rows: number[] = []
     TRAILS.forEach((line, valley) => {
@@ -408,18 +429,21 @@ export class MountainScene {
     gl.clearColor(0, 0, 0, 0)
     gl.enable(gl.DEPTH_TEST)
     gl.depthMask(true)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT)
 
-    for (const part of [this.ground, this.trails, this.markers]) {
+    for (const part of [this.ground, this.tunnel, this.trails, this.markers]) {
       const at = (name: string) => gl.getUniformLocation(part.program, name)
       gl.useProgram(part.program)
       gl.uniformMatrix4fv(at("uCamera"), false, this.camera)
       gl.uniform1f(at("uNight"), look.night)
       gl.bindVertexArray(part.vao)
-      if (part === this.ground) {
+      if (part === this.ground || part === this.tunnel) {
         gl.uniform3fv(at("uEye"), this.eye)
-        gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 0)
-        gl.depthMask(false)
+        gl.uniform3f(at("uMouth"), MOUTH[0], this.terrain.door, MOUTH[1])
+        gl.uniform1f(at("uLamp"), look.lamp)
+        if (part === this.ground) gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_INT, 0)
+        else this.drawTunnel(part.count, at("uPull"))
+        gl.depthMask(part === this.ground)
         continue
       }
       gl.uniform1fv(at("uActive"), look.active)
@@ -431,6 +455,26 @@ export class MountainScene {
       gl.drawArrays(part === this.markers ? gl.POINTS : gl.TRIANGLES, 0, part.count)
     }
     gl.bindVertexArray(null)
+  }
+
+  /**
+   * Markers and trails are drawn a little nearer than they are, so slopes do not cut them. That also
+   * lets them show through thin rock, which looks wrong inside the tunnel. So the tunnel is drawn
+   * twice: once to see, marking its pixels, and once more on those pixels only, nearer by the same amount.
+   */
+  private drawTunnel(count: number, pull: WebGLUniformLocation | null) {
+    const { gl } = this
+    gl.enable(gl.STENCIL_TEST)
+    gl.stencilFunc(gl.ALWAYS, 1, 1)
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE)
+    gl.uniform1f(pull, 0)
+    gl.drawArrays(gl.TRIANGLES, 0, count)
+    gl.stencilFunc(gl.EQUAL, 1, 1)
+    gl.colorMask(false, false, false, false)
+    gl.uniform1f(pull, 0.013)
+    gl.drawArrays(gl.TRIANGLES, 0, count)
+    gl.colorMask(true, true, true, true)
+    gl.disable(gl.STENCIL_TEST)
   }
 
   /** Screen position of a spot, and whether the ground hides it. */

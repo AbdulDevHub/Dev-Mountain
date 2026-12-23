@@ -1,6 +1,6 @@
 # ⛰️ Dev Mountain: A Developer Handbook You Can Climb
 
-[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a 3D relief map of a mountain with five trails, a marker for every page, and tabs for the five valleys" width="100%">](https://dev-mountain.vercel.app)
+[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a 3D relief map of a mountain with five trails, a marker for every page, a search box and tabs for the five valleys" width="100%">](https://dev-mountain.vercel.app)
 
 [<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=ri:LuGlobe"><img src="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=ri:LuGlobe" alt="Live Site"></picture>](https://dev-mountain.vercel.app)
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=docusaurus"><img src="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=docusaurus" alt="Built With Docusaurus"></picture>
@@ -59,9 +59,9 @@ Dev Mountain is my personal developer handbook, published as a website. Instead 
    # My Guide
    ```
 
-### Editing the Navbar or Footer
+### Editing the Tabs, Menu or Footer
 
-The tabs come from `sidebars-resources.ts` (`src/components/SiteTabs`). For the footer and other navbar items, edit `docusaurus.config.ts` and restart the dev server.
+The tabs come from `sidebars-resources.ts` (`src/components/SiteTabs`). For the footer and the other rows in the phone menu, edit `docusaurus.config.ts` and restart the dev server.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full content guide, and [AGENTS.md](./AGENTS.md) for the AI agent and automation reference.
 

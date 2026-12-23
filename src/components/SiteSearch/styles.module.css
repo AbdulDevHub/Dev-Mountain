@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: clamp(252px, 17vw, 320px);
+  width: 100%;
   height: 44px;
   margin: 0;
   padding: 0 4px 0 14px;
@@ -55,10 +55,6 @@
   font-size: 0.8125rem;
 }
 
-.search[data-open] .keys {
-  display: none;
-}
-
 .go {
   flex: none;
   height: 36px;
@@ -84,8 +80,8 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: max(100%, 440px);
-  max-height: calc(100vh - 110px);
+  left: 0;
+  max-height: min(560px, calc(100vh - 170px));
   overflow-y: auto;
   padding: 8px;
   border-radius: 24px;
@@ -133,58 +129,56 @@
   white-space: nowrap;
 }
 
+/* In the narrow sidebar the category goes under the name */
+.search:not(.hero) .results li {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+
+.search:not(.hero) .note {
+  max-width: 100%;
+}
+
+/* On the homepage: larger, and the list opens upwards because the box is near the bottom */
+.hero {
+  height: 56px;
+  padding: 0 6px 0 18px;
+  border-radius: 28px;
+  box-shadow: var(--dm-shadow-raised);
+}
+
+.hero .box {
+  font-size: 1.0625rem;
+}
+
+.hero .go {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  font-size: 1rem;
+}
+
+.hero .results {
+  top: auto;
+  bottom: calc(100% + 10px);
+  max-height: min(420px, calc(100vh - 330px));
+}
+
 @media (hover: hover) and (pointer: fine) {
   .go:hover {
     background: var(--dm-sign-strong);
   }
 }
 
-@media (max-width: 1879px) {
+@media (max-width: 996px) {
   .search .keys {
     display: none;
   }
-}
-
-/* Little room: a round yellow button that opens into the full box over the bar */
-@media (max-width: 1219px) {
-  .search:not([data-open]) {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    background: var(--dm-sign);
-    color: var(--dm-sign-ink);
-  }
-  .search:not([data-open]) .box {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .search:not([data-open]) .go {
-    display: none;
-  }
-  /* The navbar's blur makes it the frame for fixed children, so this covers the bar */
-  .search[data-open] {
-    position: fixed;
-    z-index: 2;
-    top: 8px;
-    right: 12px;
-    width: min(480px, calc(100% - 24px));
-    height: 52px;
-    border-radius: 26px;
-  }
   /* Under 16px, iPhones zoom the page in when the box is tapped */
-  .box {
+  .search .box {
     font-size: 1rem;
-  }
-  .search[data-open] .go {
-    height: 44px;
-    border-radius: 22px;
-  }
-  .results {
-    width: 100%;
   }
 }
 

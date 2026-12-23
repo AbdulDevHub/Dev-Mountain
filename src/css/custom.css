@@ -17,6 +17,7 @@
   --dm-sign: oklch(0.87 0.17 91);
   --dm-sign-strong: oklch(0.82 0.17 88);
   --dm-sign-ink: oklch(0.24 0.04 160);
+  --dm-flag: oklch(0.55 0.19 27);
   --dm-mark: color-mix(in oklab, var(--dm-sign) 45%, transparent);
   --dm-post: oklch(0.32 0.04 170);
   --dm-sky: oklch(0.87 0.05 225);
@@ -75,7 +76,7 @@
 html {
   color-scheme: light;
   scrollbar-color: var(--dm-contour) transparent;
-  scroll-padding-top: calc(var(--ifm-navbar-height) + 16px);
+  scroll-padding-top: 20px;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -117,82 +118,113 @@ input {
   border: 0;
 }
 
-/* Navbar ------------------------------------------------------------------ */
+/* No navbar: what is left of it (src/theme/Navbar) ------------------------- */
 :root {
-  --ifm-navbar-height: 68px;
-  --ifm-navbar-shadow: none;
-  --ifm-navbar-background-color: color-mix(in oklab, var(--dm-paper) 86%, transparent);
-  --ifm-navbar-padding-horizontal: clamp(16px, 2.2vw, 28px);
-  --ifm-navbar-item-padding-horizontal: 14px;
+  --ifm-navbar-height: 0px;
 }
-
-.navbar {
-  backdrop-filter: saturate(1.3) blur(12px);
-}
-.home .navbar,
-.navbar:has(~ .home) {
-  --ifm-navbar-background-color: color-mix(in oklab, var(--dm-paper) 55%, transparent);
-}
-.navbar__toggle,
-.navbar-sidebar__close {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: -7px;
-}
-@media (min-width: 997px) {
-  .navbar__toggle {
-    display: none;
-  }
-}
-.navbar-sidebar__close {
-  margin-right: -10px;
-  margin-left: auto;
-}
-.navbar-sidebar {
+.site-nav {
+  /* The phone menu's head: name and buttons, then the search box */
+  --ifm-navbar-height: 132px;
   --ifm-navbar-background-color: var(--dm-paper);
+  --ifm-navbar-shadow: none;
+  position: relative;
+  z-index: var(--ifm-z-index-fixed);
 }
-/* The blur would trap the phone menu inside the bar */
-.navbar-sidebar--show {
-  backdrop-filter: none;
-}
-.navbar__title {
+.site-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--dm-ink);
   font-family: var(--dm-font-display);
   font-size: 1.3125rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.navbar__link {
-  font-weight: 600;
-}
-@media (min-width: 997px) {
-  .navbar__items > .navbar__item.navbar__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    border-radius: 22px;
-    transition: background-color 160ms var(--dm-ease);
-  }
-}
-.navbar__link--active {
+.site-home:hover {
   color: var(--dm-accent);
+  text-decoration: none;
 }
-/* The tabs live here, so on wide screens the bar stays while scrolling (phones hide it for room) */
-@media (min-width: 997px) {
-  .navbar.navbar[class*="navbarHidden"] {
-    transform: none;
-  }
-}
-.navbar .site-tabs {
-  margin-left: 12px;
-}
-.navbar .theme-toggle {
+.theme-toggle.theme-toggle {
+  flex: none;
   width: 44px;
   height: 44px;
 }
-.navbar__brand {
-  min-height: 44px;
+/* Name, theme and search: on top of the sidebar, or of a page without one */
+.site-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.site-tools--side {
+  position: relative;
+  z-index: 1;
+  padding: 16px 12px 8px 22px;
+}
+.site-tools--side form {
+  margin-left: -10px;
+}
+.site-tools--page {
+  padding: 16px clamp(20px, 5vw, 72px) 0;
+}
+.site-tools--page form {
+  order: 1;
+  width: 300px;
+}
+.site-tools--page .theme-toggle {
+  order: 2;
+}
+@media (max-width: 996px) {
+  .site-tools--page {
+    display: none;
+  }
+}
+.site-menu {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--dm-ink);
+  box-shadow: var(--dm-shadow-raised);
+  color: var(--dm-paper);
+  font: inherit;
+  font-weight: 700;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+@media (min-width: 997px) {
+  .site-menu {
+    display: none;
+  }
+}
+@media (max-width: 996px) {
+  /* Room for the Menu button under the last line */
+  .site-nav ~ .footer.footer--dark {
+    padding-bottom: 88px;
+  }
+}
+.navbar-sidebar__brand {
+  /* Above the list, so search results cover it */
+  position: relative;
+  z-index: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 4px;
+  padding: 0 16px;
+}
+.navbar-sidebar__close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -10px 0 0;
 }
 .navbar-sidebar .menu__link {
   min-height: 44px;
@@ -202,26 +234,6 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-}
-@media (min-width: 997px) {
-  .navbar__items > .navbar-github.navbar__link {
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-  .navbar-github > span {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-@media (max-width: 996px) {
-  .navbar__items .site-tabs,
-  .navbar__items .navbar-github {
-    display: none;
-  }
 }
 
 /* Sidebar ----------------------------------------------------------------- */
@@ -593,10 +605,6 @@ input {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .navbar__items > .navbar__item.navbar__link:hover {
-    background: var(--dm-tint);
-    color: var(--dm-ink);
-  }
   .pagination-nav__link:hover {
     background: var(--dm-tint);
   }

@@ -1,7 +1,4 @@
 .tiles {
-  --plate-c: 0.055;
-  --plate: oklch(0.86 var(--plate-c) var(--h));
-  --mark: oklch(0.36 0.09 var(--h));
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
   gap: 24px 20px;
@@ -11,27 +8,29 @@
   list-style: none;
 }
 
-[data-theme="dark"] .tiles {
+.tiles li {
+  --plate: oklch(0.86 0.055 var(--h));
+  --mark: oklch(0.36 0.09 var(--h));
+  margin: 0;
+}
+
+[data-theme="dark"] .tiles li {
   --plate: oklch(0.4 0.06 var(--h));
   --mark: oklch(0.92 0.06 var(--h));
 }
 
 /* The map's own colours: glacier, dusk, meadow, rock */
-.tiles[data-hue="0"] {
+.tiles [data-hue="0"] {
   --h: 225;
 }
-.tiles[data-hue="1"] {
+.tiles [data-hue="1"] {
   --h: 295;
 }
-.tiles[data-hue="2"] {
+.tiles [data-hue="2"] {
   --h: 155;
 }
-.tiles[data-hue="3"] {
+.tiles [data-hue="3"] {
   --h: 55;
-}
-
-.tiles li {
-  margin: 0;
 }
 
 .tile {
@@ -100,6 +99,36 @@
   text-wrap: balance;
 }
 
+/* Categories on the homepage: three across a panel */
+.tiles.small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.small .plate {
+  height: 80px;
+  border-radius: 18px;
+}
+
+.small .plate svg {
+  width: 36px;
+  height: 36px;
+}
+
+.small .name {
+  padding: 8px 2px 0;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.count {
+  display: block;
+  padding: 3px 2px 0;
+  color: var(--dm-muted);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tile:hover .plate {
     box-shadow: 0 0 0 3px var(--dm-sign);
@@ -113,6 +142,19 @@
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 14px;
+  }
+  .tiles.small {
+    gap: 16px 8px;
+  }
+  .small .name {
+    font-size: 0.875rem;
+  }
+}
+
+/* Three across would split long words */
+@media (max-width: 379px) {
+  .tiles.small {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

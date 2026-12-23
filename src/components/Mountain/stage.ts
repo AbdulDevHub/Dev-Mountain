@@ -1,6 +1,7 @@
 import { placePages, alongTrail, TRAILS, type Place, type Valley } from "./places"
 import { MountainScene, type Look, type View } from "./scene"
 import { loadTerrain, type Terrain } from "./terrain"
+import { LABEL_LIFT, MOUTH, OUTWARD } from "./tunnel"
 
 /**
  * Runs the homepage map: walks the camera around the mountain as the page scrolls, and handles
@@ -14,15 +15,22 @@ export type Pinned = {
   x: number
   z: number
   lift: number
-  /** Which valley must be on screen for it to show, or -1 for the opening view */
+  /** Which valley must be on screen for it to show, -1 for the opening view */
   valley: number
+  /** One more stop where it shows */
+  also?: number
+  /** Gives the element its height above the ground in pixels, as --tall */
+  tall?: boolean
 }
 
 type Options = {
   frame: HTMLElement
   chapters: () => HTMLElement[]
   pins: () => Pinned[]
-  title: () => HTMLElement | null
+  /** Stands on the highest point, in every view */
+  flag: () => HTMLElement | null
+  /** Drift down behind the mountain while scrolling */
+  titles: () => (HTMLElement | null)[]
   valleys: Valley[]
   dataUrl: string
   night: boolean
@@ -45,6 +53,12 @@ const BEARINGS = TRAILS.reduce<number[]>((list, line) => {
   while (bearing < (list.at(-1) ?? OPENING)) bearing += 360
   return [...list, bearing]
 }, [])
+
+/** The last stop of the walk, after the valleys: in front of the tunnel */
+export const ABOUT = TRAILS.length
+/** A little to one side, so a wall of the passage shows */
+let aboutBearing = OUTWARD + 14
+while (aboutBearing < BEARINGS[ABOUT - 1]) aboutBearing += 360
 
 function blend(a: View, b: View, t: number): View {
   return {
@@ -76,6 +90,7 @@ export class MountainStage {
   private picked = -1
   private group = -1
   private preview = -1
+  private lamp = false
   private drag: { x: number; y: number; moved: number; id: number } | null = null
   private turn = { bearing: 0, tilt: 0 }
   private lean = { x: 0, y: 0 }
@@ -92,6 +107,7 @@ export class MountainStage {
       group: -1,
       picked: -1,
       night: options.night ? 1 : 0,
+      lamp: 0,
     }
     this.night = options.night
   }
@@ -163,6 +179,12 @@ export class MountainStage {
     this.wake()
   }
 
+  /** Turns up the light in the tunnel. */
+  light(on: boolean) {
+    this.lamp = on
+    this.wake()
+  }
+
   /** Turns the opening view towards a valley without scrolling. */
   peek(valley: number) {
     this.preview = valley
@@ -194,6 +216,17 @@ export class MountainStage {
 
   private chapterView(valley: number, climb: number): View {
     const phone = this.phone
+    if (valley === ABOUT) {
+      const [x, z] = MOUTH
+      return {
+        bearing: aboutBearing + mix(-6, 6, climb),
+        tilt: 15,
+        distance: phone ? 1.5 : 1.15,
+        target: [x, (this.terrain?.door ?? 0.1) + LABEL_LIFT / 2, z],
+        shiftX: phone ? 0 : 0.34,
+        shiftY: phone ? 0.42 : 0.02,
+      }
+    }
     const [ax, az] = alongTrail(valley, mix(0.3, 0.46, climb))
     const [bx, bz] = alongTrail(valley, mix(0.42, 0.58, climb))
     const x = (ax + bx) / 2
@@ -299,6 +332,9 @@ export class MountainStage {
     look.drawn = look.drawn.map(() => (calm ? 1 : ease(clamp(intro * 1.6 - 0.6, 0, 1))))
     look.night = mix(look.night, this.night ? 1 : 0, follow(7))
     left += Math.abs((this.night ? 1 : 0) - look.night)
+    const lamp = this.lamp || goal.chapter === ABOUT ? 1 : 0
+    look.lamp = mix(look.lamp, lamp, follow(7))
+    left += Math.abs(lamp - look.lamp)
     look.picked = this.picked
     look.group = goal.chapter >= 0 ? this.group : -1
 
@@ -310,8 +346,8 @@ export class MountainStage {
 
     scene.draw(look)
     this.placePins()
-    const title = this.options.title()
-    if (title) {
+    for (const title of this.options.titles()) {
+      if (!title) continue
       title.style.transform = calm ? "" : `translate3d(0, ${Math.max(window.scrollY, 0) * 0.45}px, 0)`
     }
 
@@ -321,15 +357,28 @@ export class MountainStage {
   }
 
   private placePins() {
+    for (const pin of this.options.pins()) {
+      this.place(pin.element, pin, pin.valley === this.chapter || pin.also === this.chapter)
+      if (pin.tall && this.scene) {
+        const { scene } = this
+        const tall = scene.project(scene.above(pin.x, pin.z, 0)).y - scene.project(scene.above(pin.x, pin.z, pin.lift)).y
+        pin.element.style.setProperty("--tall", `${tall.toFixed(1)}px`)
+      }
+    }
+    const flag = this.options.flag()
+    if (flag && this.terrain) {
+      const [x, z] = this.terrain.summit
+      this.place(flag, { x, z, lift: 0 }, true)
+    }
+  }
+
+  private place(element: HTMLElement, { x, z, lift }: Pick<Pinned, "x" | "z" | "lift">, wanted: boolean) {
     const { scene } = this
     if (!scene) return
-    for (const pin of this.options.pins()) {
-      const at = scene.project(scene.above(pin.x, pin.z, pin.lift))
-      const wanted = pin.valley === this.chapter
-      const inside = at.x > 8 && at.x < this.width - 8 && at.y > 40 && at.y < this.height - 20
-      pin.element.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`
-      pin.element.toggleAttribute("data-shown", wanted && inside && !at.hidden)
-    }
+    const at = scene.project(scene.above(x, z, lift))
+    const inside = at.x > 8 && at.x < this.width - 8 && at.y > 40 && at.y < this.height - 20
+    element.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0)`
+    element.toggleAttribute("data-shown", wanted && inside && !at.hidden)
   }
 
   private spotUnder(event: PointerEvent): number {

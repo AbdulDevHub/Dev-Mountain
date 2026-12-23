@@ -29,21 +29,22 @@ Verify-full: yarn build
 - Every `.md` page has `title`, `description` and `tags` frontmatter; `sidebar_position` where order matters.
 - Resource pages live in a topical `resources/<category>/` folder (never the `resources/` root) and must be added to `sidebars-resources.ts` with id `<category>/<filename>` (or the page's frontmatter `id`).
 - Add `slug:` frontmatter when a page's URL must survive a folder move.
-- Resources are grouped valley > category > page. The five valleys (Code, Computer Science, AI, Tools, Life & Career) exist only in `sidebars-resources.ts` (the navbar tabs, homepage and map read them from there); folders and URLs stay per category. Non-dev topics go in Life & Career.
+- Resources are grouped valley > category > page. The five valleys (Code, Computer Science, AI, Tools, Life & Career) exist only in `sidebars-resources.ts` (the homepage tabs, phone menu and map read them from there); folders and URLs stay per category. Non-dev topics go in Life & Career.
 - Writing style (Abdul, 2026-12-22): pages are refreshers for Abdul after he has forgotten the topic. Lead with the fundamentals in plain words: a one-line picture, a short "If You Only Remember..." list, everyday comparisons, and every term explained the first time it appears. Prefer a diagram to a paragraph. Put specialist terms, exact figures and edge cases in `<details>` fold-outs. Sample: `resources/ai-systems/ai-factory-infrastructure.md`.
 - Working rhythm (Abdul, 2026-12-22): keep `yarn start` running and check changes there; commit locally. Run `yarn build` only right before a push, and push only when he asks.
 - The mountain map (homepage, page headers, footer) is generated: `uv run scripts/make_terrain.py` writes `static/terrain/` and `trails.json`. Never edit those by hand. Page markers place themselves from `sidebars-resources.ts`; only a new valley needs a new bearing in the script.
 - Maths has no formula plugin: write formulas in backticks or code blocks. Pages are MDX, so keep `<` and `{` out of plain text.
-- Course pages (Abdul, 2026-12-23): own words only, never copied slides, exams or solutions; never student numbers, UTORids or classmates' names; nothing from CSC367.
+- Course pages (Abdul, 2026-12-23): own words only, never copied slides, exams or solutions; never student numbers, UTORids or classmates' names; from CSC367 only general ideas in own words, never its code, slides, exercises or solutions.
 - Group resource links under `###` headings.
 - Every resource page has a picture tile on its valley page: add a line to `scripts/make_icons.mjs` (a logo or a line icon) and run `node scripts/make_icons.mjs`. Never edit `src/components/PageTiles/icons.json` by hand.
+- Every category has an icon for its homepage tile: when adding or renaming one, update `categories` in `scripts/make_icons.mjs` and run it.
 - There is no blog (Abdul removed it on 2026-12-23; old posts are in the git history, how to bring it back is in `docs/tutorial-basics/create-a-blog-post.md`).
-- One search box (navbar) and one set of tabs (navbar): do not add a second of either to a page.
+- There is no navbar (Abdul removed it on 2026-12-23): do not bring one back. The homepage has the tabs, the search box, the GitHub flag on the summit and the theme button in the dot of the "i"; other pages have search and the theme button on top of the sidebar (`src/components/SiteTools`). One search box and one set of tabs per page, never two.
 
 ## Boundaries
 
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
-- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are linked from the How-To Guides list in `src/pages/about.tsx`, not from the navbar.
+- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are linked from the How-To Guides list in `src/pages/about.tsx`.
 - `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
 - Pictures (Abdul, 2026-12-22): the terminal theme screenshots had his username, computer name and an open tab covered; do the same for any new screenshot.
 - Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).
