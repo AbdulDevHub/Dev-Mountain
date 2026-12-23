@@ -4,6 +4,10 @@ sidebar_position: 3
 
 # Create a Blog Post
 
+:::note[The Blog Is Off]
+The blog was removed on 23 December 2026. To bring it back, set `blog: { showReadingTime: true }` in `docusaurus.config.ts`, make a `blog/` folder with an `authors.yml`, and add a tab in `src/components/SiteTabs`. The old posts are in the Git history: `git log -- blog`.
+:::
+
 The Blog section is where you can write dev notes, resource spotlights, workflow tips, or project updates. It's intentionally low-key — think of it as your personal developer notebook, made public.
 
 ## File Naming

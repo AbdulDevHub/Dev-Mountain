@@ -11,7 +11,7 @@ export default function Home(): JSX.Element {
       wrapperClassName="home"
     >
       <main>
-        <Mountain lede="Every cheatsheet, guide and link I keep, mapped onto five trails. Search it, or drag the mountain and pick a marker." />
+        <Mountain lede="Every cheatsheet, guide and link I keep, mapped onto five trails. Drag the mountain and pick a marker, or scroll to walk round it." />
         <TryIt />
       </main>
     </Layout>

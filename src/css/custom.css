@@ -124,8 +124,6 @@ input {
   --ifm-navbar-background-color: color-mix(in oklab, var(--dm-paper) 86%, transparent);
   --ifm-navbar-padding-horizontal: clamp(16px, 2.2vw, 28px);
   --ifm-navbar-item-padding-horizontal: 14px;
-  --ifm-dropdown-background-color: var(--dm-surface);
-  --ifm-dropdown-hover-background-color: var(--dm-tint);
 }
 
 .navbar {
@@ -169,8 +167,7 @@ input {
   font-weight: 600;
 }
 @media (min-width: 997px) {
-  .navbar__items > .navbar__item.navbar__link,
-  .navbar__items > .dropdown > .navbar__link {
+  .navbar__items > .navbar__item.navbar__link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -181,41 +178,50 @@ input {
 .navbar__link--active {
   color: var(--dm-accent);
 }
-.dropdown__menu {
-  min-width: 220px;
-  padding: 8px;
-  border-radius: 22px;
-  box-shadow: var(--dm-shadow-raised);
+/* The tabs live here, so on wide screens the bar stays while scrolling (phones hide it for room) */
+@media (min-width: 997px) {
+  .navbar.navbar[class*="navbarHidden"] {
+    transform: none;
+  }
 }
-.dropdown__link {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: 14px;
-  font-size: 1rem;
-  font-weight: 600;
+.navbar .site-tabs {
+  margin-left: 12px;
 }
-.navbar input[type="search"],
-.navbar__search-input {
+.navbar .theme-toggle {
+  width: 44px;
   height: 44px;
-  border-radius: 22px;
-  background-color: var(--dm-tint);
-  color: var(--dm-ink);
-  font-family: inherit;
-  font-size: 1rem;
 }
-.navbar__search-input::placeholder,
-.navbar input[type="search"]::placeholder {
-  color: var(--dm-muted);
-  opacity: 1;
+.navbar__brand {
+  min-height: 44px;
 }
-.navbar kbd {
-  border-color: var(--dm-line);
-  background: none;
-  box-shadow: none;
-  color: var(--dm-muted);
-  opacity: 1;
+.navbar-sidebar .menu__link {
+  min-height: 44px;
+  align-items: center;
+}
+.navbar-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (min-width: 997px) {
+  .navbar__items > .navbar-github.navbar__link {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .navbar-github > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 996px) {
+  .navbar__items .site-tabs,
+  .navbar__items .navbar-github {
+    display: none;
+  }
 }
 
 /* Sidebar ----------------------------------------------------------------- */
@@ -543,21 +549,6 @@ input {
   }
 }
 
-/* Blog */
-.blog-wrapper h2[class*="title"] {
-  font-size: 2.25rem;
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-}
-.blog-wrapper h2 a {
-  color: var(--dm-ink);
-}
-.blog-wrapper h2 a:hover {
-  color: var(--dm-accent);
-  text-decoration: none;
-}
-
 /* Footer: the mountain's own skyline ---------------------------------------- */
 .footer.footer--dark {
   --ifm-footer-background-color: oklch(0.27 0.045 185);
@@ -602,8 +593,7 @@ input {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .navbar__items > .navbar__item.navbar__link:hover,
-  .navbar__items > .dropdown:hover > .navbar__link {
+  .navbar__items > .navbar__item.navbar__link:hover {
     background: var(--dm-tint);
     color: var(--dm-ink);
   }

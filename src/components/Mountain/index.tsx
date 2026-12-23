@@ -5,7 +5,8 @@ import Link from "@docusaurus/Link"
 import useBaseUrl from "@docusaurus/useBaseUrl"
 import { alongTrail, placePages, useValleys, type Place, type Valley } from "./places"
 import { MountainStage, type Pinned } from "./stage"
-import HeroSearch from "./HeroSearch"
+import { goToValley, onPointAt, setChapter as shareChapter } from "./link"
+import SiteTabs from "../SiteTabs"
 import styles from "./styles.module.css"
 
 function Chapter({
@@ -101,7 +102,6 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
   const frame = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const tip = useRef<HTMLDivElement>(null)
-  const rail = useRef<HTMLElement>(null)
   const stage = useRef<MountainStage | null>(null)
   const pins = useRef<Pinned[]>([])
   const tipPin = useRef<Pinned | null>(null)
@@ -168,12 +168,9 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
     stage.current?.wake()
   }, [picked, chapter])
 
-  // On a phone the valley bar is wider than the screen, so keep the current valley in sight
-  useEffect(() => {
-    const bar = rail.current
-    const current = bar?.children[Math.max(chapter, 0)] as HTMLElement | undefined
-    if (bar && current) bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2
-  }, [chapter])
+  // The navbar tabs follow the valley on screen
+  useEffect(() => shareChapter(chapter), [chapter])
+  useEffect(() => () => shareChapter(-1), [])
 
   const point = (place: Place | null) => {
     setPicked(place)
@@ -188,12 +185,17 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
     }
   }
 
-  const goTo = (slug: string) => {
-    const target = document.getElementById(slug)
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    target?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" })
-    target?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true })
-  }
+  // The navbar search turns the mountain to the page it suggests
+  useEffect(
+    () =>
+      onPointAt((id) => {
+        const place = places.find((other) => other.id === id) ?? null
+        setPicked(place)
+        stage.current?.point(place)
+        stage.current?.peek(place ? place.valley : -1)
+      }),
+    [places],
+  )
 
   return (
     <div ref={root} className={styles.root}>
@@ -203,14 +205,9 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
         </h1>
         <div className={styles.heroFoot}>
           <p className={styles.lede}>{lede}</p>
-          <HeroSearch
-            places={places}
-            valleys={valleys}
-            onPoint={(place) => {
-              point(place)
-              stage.current?.peek(place ? place.valley : -1)
-            }}
-          />
+          <button type="button" className={styles.start} onClick={() => goToValley(valleys[0].slug)}>
+            Walk the Five Trails
+          </button>
         </div>
       </header>
 
@@ -232,7 +229,7 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
                 aria-hidden="true"
                 onClick={(event) => {
                   event.preventDefault()
-                  goTo(valley.slug)
+                  goToValley(valley.slug)
                 }}
               >
                 <span>{valley.label}</span>
@@ -274,25 +271,8 @@ export default function Mountain({ lede }: { lede: ReactNode }): JSX.Element {
         />
       ))}
 
-      <nav ref={rail} className={styles.rail} aria-label="Valleys">
-        {valleys.map((valley, v) => (
-          <a
-            key={valley.slug}
-            href={`#${valley.slug}`}
-            aria-current={chapter === v ? "location" : undefined}
-            onMouseEnter={() => stage.current?.peek(v)}
-            onMouseLeave={() => stage.current?.peek(-1)}
-            onFocus={() => stage.current?.peek(v)}
-            onBlur={() => stage.current?.peek(-1)}
-            onClick={(event) => {
-              event.preventDefault()
-              goTo(valley.slug)
-            }}
-          >
-            {valley.label}
-          </a>
-        ))}
-      </nav>
+      {/* On a wide screen the tabs in the navbar do this */}
+      <SiteTabs only="valleys" className={styles.rail} />
     </div>
   )
 }

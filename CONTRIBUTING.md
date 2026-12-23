@@ -1,6 +1,6 @@
 # Contributing to Dev-Mountain
 
-This guide explains how to add, edit, and organise content across the three main sections of the site: **Resources**, **Docusaurus Guide**, and **Blog**.
+This guide explains how to add, edit, and organise content across the two main parts of the site: the **resource pages** in the five valleys, and the **how-to guides** linked from the About page.
 
 ---
 
@@ -9,8 +9,7 @@ This guide explains how to add, edit, and organise content across the three main
 ```
 Dev-Mountain/
 ├── resources/          ← Main content hub (curated links & guides)
-├── docs/               ← How this site is built (Docusaurus Guide tab)
-├── blog/               ← Dev notes, updates, posts (Blog tab)
+├── docs/               ← How-to guides, linked from the About page
 ├── src/
 │   ├── pages/          ← Custom React pages (Home, About)
 │   └── components/     ← Shared React components
@@ -77,9 +76,9 @@ Resources are the core of this site. Each `.md` file in `resources/` becomes a p
 
 ---
 
-## 📖 Adding to the Docusaurus Guide
+## 📖 Adding a How-To Guide
 
-The `docs/` folder powers the **Docusaurus Guide** tab. This section documents how the site itself is built.
+The `docs/` folder holds short guides on how the site itself works. They are listed under How-To Guides on the About page.
 
 ### Steps
 
@@ -100,7 +99,7 @@ The `docs/` folder powers the **Docusaurus Guide** tab. This section documents h
    # My Guide
    ```
 
-3. Done — it auto-appears in the sidebar.
+3. It appears in the guides' sidebar by itself. Add it to `GUIDES` in `src/pages/about.tsx` so people can find it.
 
 ### Adding a Category (Folder Group)
 
@@ -119,67 +118,11 @@ Create a folder and add `_category_.json`:
 
 ---
 
-## ✍️ Writing a Blog Post
-
-The blog is for dev notes, resource spotlights, workflow tips, and project updates.
-
-### Steps
-
-1. Create a file in `blog/` with a date prefix:
-
-   ```
-   blog/2026-06-25-my-post-title.md
-   ```
-
-   Or as a folder with images:
-
-   ```
-   blog/2026-06-25-my-post-title/
-     index.md
-     screenshot.png
-   ```
-
-2. Add frontmatter:
-
-   ```md
-   ---
-   slug: my-post-title
-   title: My Post Title
-   authors: [abdul]
-   tags: [frontend, tools]
-   ---
-
-   Brief intro shown in the blog list.
-
-   <!-- truncate -->
-
-   Full content goes here...
-   ```
-
-3. `authors` must match a key in `blog/authors.yml`. Currently defined: `abdul`.
-
-### Post Tags
-
-Use tags consistently to make filtering useful:
-
-| Tag          | Use for                     |
-| ------------ | --------------------------- |
-| `frontend`   | Frontend dev topics         |
-| `ui`         | UI design, components       |
-| `animation`  | Motion, transitions         |
-| `tools`      | Developer tools             |
-| `terminal`   | CLI, shell, terminal        |
-| `workflow`   | Productivity, process       |
-| `meta`       | Posts about the site itself |
-| `docusaurus` | Docusaurus-specific content |
-
----
-
 ## 🔧 Editing Site Config
 
 All global config lives in `docusaurus.config.ts`:
 
-- **Navbar items** → `themeConfig.navbar.items`
+- **Navbar items** → `themeConfig.navbar.items` (the tabs themselves come from `sidebars-resources.ts`)
 - **Footer links** → `themeConfig.footer.links`
 - **Site title / tagline** → `config.title` / `config.tagline`
 - **Plugin registration** (for `resources/`) → `plugins` array

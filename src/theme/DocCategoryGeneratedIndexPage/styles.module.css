@@ -1,53 +1,8 @@
-.groups {
-  columns: 2 320px;
-  column-gap: 48px;
-  margin-bottom: 56px;
-}
-
 .group {
-  break-inside: avoid;
-  margin-bottom: 36px;
+  padding-bottom: 52px;
 }
 
 .group h2 {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
-}
-
-.all {
-  column-span: all;
-}
-
-.all ul {
-  columns: 2 320px;
-  column-gap: 48px;
-}
-
-.groups ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.groups li {
-  margin: 0;
-  break-inside: avoid;
-}
-
-.page {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin-inline: -14px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  color: var(--dm-ink);
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.page:hover {
-  background: var(--dm-mark);
-  color: var(--dm-ink);
-  text-decoration: none;
+  margin: 0 0 18px;
+  font-size: 1.625rem;
 }

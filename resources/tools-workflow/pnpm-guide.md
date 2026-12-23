@@ -1,5 +1,6 @@
 ---
 title: PNPM – Fast, Disk-Efficient Package Manager
+sidebar_label: pnpm
 description: pnpm in plain words - why it saves space, how to switch from npm or Yarn, and what to do when an install fails.
 tags: [pnpm, npm, package-manager, nodejs, javascript, tooling]
 ---

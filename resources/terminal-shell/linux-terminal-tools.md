@@ -3,7 +3,7 @@ id: linux-terminal-tools
 title: Modern Linux CLI Tools
 sidebar_label: Linux CLI Tools
 description: Terminal tools worth installing on Linux, what each one replaces, and how to use a local AI from the command line.
-tags: [linux, terminal, cli, fabric, ollama, zoxide, fzf]
+tags: [linux, terminal, cli, fabric, ollama, zoxide, fzf, zsh]
 ---
 
 import { Choose, Flow } from "@site/src/components/Diagrams"
@@ -69,6 +69,30 @@ eza --tree --level=2    # a tree, two folders deep
 ```
 
 You may see `exa` in older guides. It's no longer looked after, and `eza` took its place.
+
+## Make the Prompt Nicer
+
+Zsh is a shell, like Bash, with more add-ons. Two tools cover most of what people want from it:
+
+- [Oh My Zsh](https://ohmyz.sh/) looks after the add-ons.
+- [Starship](https://starship.rs/) draws the prompt: the folder, the Git branch and the language versions. It looks the same on Linux, macOS and WSL.
+
+Install Zsh first (`sudo apt install zsh`), then follow the install line on each site.
+
+**Three add-ons worth having:**
+
+| Add-on | What it does |
+| --- | --- |
+| `git` | Short names for Git commands, such as `gst` for status and `gco` for checkout |
+| `zsh-autosuggestions` | Suggests the rest of a command in grey from your history. Press → to accept |
+| `zsh-syntax-highlighting` | Shows a command in green when it exists and red when it does not |
+
+```bash title="~/.zshrc"
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+eval "$(starship init zsh)"
+```
+
+The last two are not included with Oh My Zsh. Each one is a `git clone` into its `custom/plugins` folder first.
 
 ## Check on the Computer
 

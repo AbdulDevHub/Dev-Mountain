@@ -1,6 +1,6 @@
 # ⛰️ Dev Mountain: A Developer Handbook You Can Climb
 
-[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a 3D relief map of a mountain with five trails, a marker for every page, and a search box" width="100%">](https://dev-mountain.vercel.app)
+[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a 3D relief map of a mountain with five trails, a marker for every page, and tabs for the five valleys" width="100%">](https://dev-mountain.vercel.app)
 
 [<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=ri:LuGlobe"><img src="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=ri:LuGlobe" alt="Live Site"></picture>](https://dev-mountain.vercel.app)
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=docusaurus"><img src="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=docusaurus" alt="Built With Docusaurus"></picture>
@@ -9,7 +9,7 @@
 
 ## 🧭 Project Overview
 
-Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into five "valleys": Code, Computer Science, AI, Tools, and Life & Career. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. The AI, Computer Science and Life & Career pages also have diagrams and quick checks for testing your memory, and some have step-by-step players and small tools to try. The home page is a 3D mountain you can turn: each valley is a trail and each page is a marker on it, and every page header shows where you are on the map. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
+Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into five "valleys": Code, Computer Science, AI, Tools, and Life & Career. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. The AI, Computer Science and Life & Career pages also have diagrams and quick checks for testing your memory, and some have step-by-step players and small tools to try. The home page is a 3D mountain you can turn: each valley is a trail and each page is a marker on it, and every page header shows where you are on the map. Tabs at the top switch between the valleys, and each valley page shows its topics as picture tiles. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
 
 ---
 
@@ -17,10 +17,8 @@ Dev Mountain is my personal developer handbook, published as a website. Instead 
 
 | Tab | Folder | What lives here |
 |---|---|---|
-| **Resources** | `resources/` | The main content hub — links, guides, snippets |
-| **Docusaurus Guide** | `docs/` | How this site is built and maintained |
-| **Blog** | `blog/` | Dev notes, discoveries, updates |
-| **About** | `src/pages/about.tsx` | Project info |
+| **Code, Computer Science, AI, Tools, Life & Career** | `resources/` | The five valleys: cheatsheets, guides, links and snippets |
+| **About** | `src/pages/about.tsx` | What the site is, how it is built, and the how-to guides in `docs/` |
 
 ---
 
@@ -48,28 +46,11 @@ Dev Mountain is my personal developer handbook, published as a website. Instead 
    },
    ```
    Place it in the desired position within the `resourcesSidebar` array.
-
-### Adding a Blog Post
-
-1. Create `blog/YYYY-MM-DD-my-post.md`:
-   ```md
-   ---
-   slug: my-post
-   title: My Post Title
-   authors: [abdul]
-   tags: [frontend, tools]
-   ---
-
-   Intro shown in the list view.
-
-   <!-- truncate -->
-
-   Full content here...
-   ```
+3. Give it a picture: add a line to `scripts/make_icons.mjs`, then run `node scripts/make_icons.mjs`.
 
 ### Adding a Guide Page
 
-1. Drop a `.md` file in `docs/`:
+1. Drop a `.md` file in `docs/`, then add it to the list in `src/pages/about.tsx`:
    ```md
    ---
    sidebar_position: 7
@@ -80,7 +61,7 @@ Dev Mountain is my personal developer handbook, published as a website. Instead 
 
 ### Editing the Navbar or Footer
 
-Edit `docusaurus.config.ts` → `themeConfig.navbar.items` or `themeConfig.footer.links`, then restart the dev server.
+The tabs come from `sidebars-resources.ts` (`src/components/SiteTabs`). For the footer and other navbar items, edit `docusaurus.config.ts` and restart the dev server.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full content guide, and [AGENTS.md](./AGENTS.md) for the AI agent and automation reference.
 

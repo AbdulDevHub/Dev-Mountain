@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Create a Document
 
-Documents are the Markdown/MDX files that make up the **Docusaurus Guide** (`docs/`) and **Resources** (`resources/`) sections. They're connected via:
+Documents are the Markdown/MDX files that make up the **how-to guides** (`docs/`, linked from the About page) and the **resource pages** (`resources/`). They're connected via:
 
 - An **auto-generated sidebar** (from folder structure)
 - **Previous / Next** navigation at the bottom of each page

@@ -14,13 +14,13 @@ resources/            Main content (second docs plugin instance, id "resources",
                       infrastructure-devops, programming-languages, project-management,
                       quality-testing-performance, references-knowledge, scripting-automation,
                       security-privacy, system-design, terminal-shell, tools-workflow, web-fundamentals
-docs/                 "Docusaurus Guide" tab (default docs instance, sidebars.ts). Keep tutorial-basics/ and tutorial-extras/.
-blog/                 Posts named YYYY-MM-DD-slug.md(x); authors in blog/authors.yml
-src/pages/            index.tsx (homepage), about.tsx (project page), about-me.md (bio source of truth)
+docs/                 How-to guides about the site (default docs instance, sidebars.ts), linked from the About page. Keep tutorial-basics/ and tutorial-extras/.
+src/pages/            index.tsx (homepage), about.tsx (project page, with how the site is built), about-me.md (bio source of truth)
 plugins/page-index.ts Shares the valley > category > page list with the site (read it with useValleys())
 scripts/make_terrain.py  Builds the mountain: static/terrain/ and src/components/Mountain/trails.json
-src/components/       Mountain/ (homepage map, search and valley chapters), MapCrop/ (map in page headers), TryIt/ (homepage demos), Diagrams/, StepPlayer/, SortPlayer/, AlgoPlayer/, Playground/, QuickCheck/ (visuals and interactive pieces for resource pages, see UI_RULES.md), Tag.js, Highlight.js, Counter.js
-src/theme/            Replaced theme parts: DocItem/Content (page header), DocCategoryGeneratedIndexPage (valley pages)
+scripts/make_icons.mjs   Picks the picture for each page tile: src/components/PageTiles/icons.json
+src/components/       Mountain/ (homepage map and valley chapters; link.ts connects it to the navbar), SiteTabs/ (the sliding tabs), SiteSearch/ (the one search box), PageTiles/ (picture tiles on valley pages), MapCrop/ (map in page headers), TryIt/ (homepage demos), Diagrams/, StepPlayer/, SortPlayer/, AlgoPlayer/, Playground/, QuickCheck/ (visuals and interactive pieces for resource pages, see UI_RULES.md), Tag.js, Highlight.js, Counter.js
+src/theme/            Replaced theme parts: DocItem/Content (page header), DocCategoryGeneratedIndexPage (valley pages), SearchBar (our search box), ColorModeToggle (two states), NavbarItem/ComponentTypes (adds "custom-tabs")
 src/css/custom.css    Infima theme variables and global overrides
 src/prism.ts          Code block colours, day and night
 static/img, static/assets   Logos, social card, favicons, GIFs
@@ -30,7 +30,7 @@ sidebars-resources.ts Sidebar for resources/ (every page must be listed here)
 
 ## Plugin setup
 
-`resources/` is a second `@docusaurus/plugin-content-docs` instance (`id: "resources"`, `sidebarPath: ./sidebars-resources.ts`), separate from the default `docs/` instance. Search is `@easyops-cn/docusaurus-search-local`; diagrams use `@docusaurus/theme-mermaid`.
+`resources/` is a second `@docusaurus/plugin-content-docs` instance (`id: "resources"`, `sidebarPath: ./sidebars-resources.ts`), separate from the default `docs/` instance. Search is `@easyops-cn/docusaurus-search-local`: our own box calls its worker for matches in the text, which only has an index after `yarn build` (with `yarn start` you get page names only); diagrams use `@docusaurus/theme-mermaid`.
 
 ## Where to make changes
 
@@ -39,13 +39,14 @@ sidebars-resources.ts Sidebar for resources/ (every page must be listed here)
 | Add a resource link | The matching `resources/<category>/*.md`, under a `###` heading |
 | Add a resource page | New file in `resources/<category>/` + entry in `sidebars-resources.ts` |
 | Add a resource category | New folder in `resources/` + category block inside the right valley in `sidebars-resources.ts` |
-| Add or rename a valley | Top-level block in `sidebars-resources.ts` (landing page at `/resources/valleys/<slug>`) + the "Valleys" dropdown in `docusaurus.config.ts` + the list in `resources/index.md` + a bearing in `VALLEYS` in `scripts/make_terrain.py` (new valley only) |
+| Add or rename a valley | Top-level block in `sidebars-resources.ts` (landing page at `/resources/valleys/<slug>`) + the list in `resources/index.md` + a bearing in `VALLEYS` in `scripts/make_terrain.py` (new valley only) |
 | Site title, tagline, SEO metadata | `docusaurus.config.ts` |
-| Navbar / footer | `docusaurus.config.ts` → `themeConfig.navbar` / `themeConfig.footer` |
+| Navbar tabs | `src/components/SiteTabs/` (valleys come from `sidebars-resources.ts`) |
+| Other navbar items / footer | `docusaurus.config.ts` → `themeConfig.navbar` / `themeConfig.footer` |
+| Picture on a page tile | `scripts/make_icons.mjs`, then run it with `node` |
 | Homepage | `src/pages/index.tsx`, `src/components/Mountain/`, `src/components/TryIt/` |
 | Mountain shape or trails | `scripts/make_terrain.py`, then run it with `uv run` (about a minute) |
 | Theme colours and fonts | `src/css/custom.css` (tokens in `context/UI_TOKENS.md`) |
-| Blog post / author | `blog/` / `blog/authors.yml` |
 | About pages | `src/pages/about.tsx` (project) or `src/pages/about-me.md` (bio) |
 
 ## How the mountain works

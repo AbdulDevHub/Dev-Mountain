@@ -36,14 +36,38 @@
 .heroFoot {
   position: relative;
   z-index: 2;
-  margin-inline: calc(var(--gutter) * -1);
-  padding: 90px var(--gutter) 28px;
-  background: linear-gradient(transparent, color-mix(in oklab, var(--dm-paper) 88%, transparent) 46%, var(--dm-paper));
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 40px;
+}
+
+/* A soft patch behind the text. It has no edge, so nothing cuts across the map while scrolling. */
+.heroFoot::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50px -90px -40px calc(var(--gutter) * -1 - 60px);
+  border-radius: 120px;
+  background: var(--dm-paper);
+  filter: blur(52px);
+  opacity: 0.92;
   pointer-events: none;
 }
 
-.heroFoot > * {
-  pointer-events: auto;
+/* Leaves before the first valley arrives, where the browser can tie it to scrolling */
+@supports (animation-timeline: scroll()) {
+  .heroFoot {
+    animation: leave linear both;
+    animation-timeline: scroll(root);
+    animation-range: 2vh 24vh;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .lede {
@@ -55,110 +79,10 @@
   text-wrap: pretty;
 }
 
-/* The suggestions open over this line */
-.heroFoot:has(ul:not([hidden])) .lede {
-  visibility: hidden;
-}
-
-/* Search */
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(500px, 100%);
-  height: 60px;
-  padding: 0 6px 0 20px;
-  border-radius: 30px;
-  background: var(--dm-surface);
-  box-shadow: var(--dm-shadow-raised);
-  color: var(--dm-muted);
-}
-
-.search:focus-within {
-  outline: 3px solid var(--dm-accent);
-  outline-offset: 2px;
-}
-
-.search svg {
-  flex: none;
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--dm-ink);
-  font: inherit;
-  font-size: 1.0625rem;
-}
-
-.search input::placeholder {
-  color: var(--dm-muted);
-  opacity: 1;
-}
-
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.search button {
-  height: 48px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--dm-sign);
-  color: var(--dm-sign-ink);
-  font: inherit;
-  font-weight: 700;
+.start {
   cursor: pointer;
-  transition: background-color 160ms var(--dm-ease), transform 120ms var(--dm-ease);
-}
-
-.search button:active {
-  transform: scale(0.97);
-}
-
-.search ul {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 10px);
-  left: 0;
-  margin: 0;
-  padding: 8px;
-  border-radius: 24px;
-  background: var(--dm-surface);
-  box-shadow: var(--dm-shadow-raised);
-  list-style: none;
-}
-
-.search li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 44px;
-  margin: 0;
-  padding: 8px 14px;
-  border-radius: 16px;
-  color: var(--dm-ink);
-  font-weight: 600;
-  line-height: 1.25;
-  cursor: pointer;
-}
-
-.search li[aria-selected="true"] {
-  background: var(--dm-tint);
-}
-
-.where {
-  flex: none;
-  color: var(--dm-muted);
-  font-size: 0.875rem;
-  font-weight: 450;
+  border: 0;
+  font: inherit;
 }
 
 /* Map */
@@ -396,11 +320,11 @@
   text-decoration: none;
 }
 
-.more {
+.more,
+.start {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  margin-top: 20px;
   padding: 0 22px;
   border-radius: 24px;
   background: var(--dm-accent);
@@ -409,49 +333,17 @@
   transition: background-color 160ms var(--dm-ease);
 }
 
-/* Valley bar */
+.more {
+  margin-top: 20px;
+}
+
+/* Valley bar: phones and tablets only, the navbar tabs do this on wide screens */
 .rail {
-  position: sticky;
-  z-index: 3;
-  bottom: 24px;
-  display: flex;
-  gap: 2px;
-  width: fit-content;
-  margin: 0 var(--gutter) 24px auto;
-  padding: 6px;
-  border-radius: 28px;
-  background: var(--dm-surface);
-  box-shadow: var(--dm-shadow-raised);
-}
-
-.rail a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 22px;
-  color: var(--dm-ink);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color 160ms var(--dm-ease);
-}
-
-.rail a:hover {
-  color: var(--dm-ink);
-  text-decoration: none;
-}
-
-.rail a[aria-current] {
-  background: var(--dm-sign);
-  color: var(--dm-sign-ink);
+  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .search button:hover {
-    background: var(--dm-sign-strong);
-  }
-  .group summary:hover,
-  .rail a:not([aria-current]):hover {
+  .group summary:hover {
     background: var(--dm-tint);
   }
   .group[open] summary:hover {
@@ -462,7 +354,8 @@
     background: var(--dm-mark);
     color: var(--dm-ink);
   }
-  .more:hover {
+  .more:hover,
+  .start:hover {
     background: var(--dm-accent-strong);
     color: var(--dm-on-accent);
     text-decoration: none;
@@ -494,16 +387,20 @@
     padding: 28px 20px 24px;
   }
   .rail {
+    position: sticky;
+    z-index: 3;
+    display: flex;
     bottom: 12px;
     max-width: calc(100% - 24px);
     margin: 0 auto 12px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+    box-shadow: var(--dm-shadow-raised);
   }
+  /* Tight enough that the next name is cut off, which shows the bar can be swiped */
   .rail a {
-    padding: 0 13px;
-    font-size: 0.9375rem;
+    padding-inline: 11px;
   }
 }
 
@@ -511,7 +408,7 @@
   .frame canvas {
     animation: none;
   }
-  .search button:active {
-    transform: none;
+  .heroFoot {
+    animation: none;
   }
 }

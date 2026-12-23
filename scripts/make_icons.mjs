@@ -1,0 +1,154 @@
+/**
+ * Collects one icon per resource page for the tiles on the valley pages.
+ *
+ *     node scripts/make_icons.mjs
+ *
+ * New page? Add a line below and run it. Pages without a line get a plain mountain icon.
+ * Logos: Simple Icons (CC0). Other icons: Lucide (ISC). Writes src/components/PageTiles/icons.json.
+ *
+ * "si:react" is a logo in its brand colour, "react #123456" a Lucide icon on a colour of your choice,
+ * and a plain name a Lucide icon on the site's green.
+ */
+import fs from "node:fs"
+
+const LOGOS = "https://unpkg.com/simple-icons@16.41.0"
+const SHAPES = "https://unpkg.com/lucide-static@1.95.0/icons"
+
+const icons = {
+  "ai-systems/agent-skills": "graduation-cap",
+  "ai-systems/ai-agents-for-beginners-openclaw": "bot",
+  "ai-systems/ai-architecture-workflow": "network",
+  "ai-systems/ai-factory-infrastructure": "factory",
+  "ai-systems/copying-network-requests-for-ai": "clipboard-copy",
+  "ai-systems/local-model-guide": "si:ollama",
+  "ai-systems/mcp-fundamentals": "si:modelcontextprotocol",
+  "ai-systems/prompt-engineering-fundamentals": "message-square-text",
+  "ai-systems/rag-fundamentals": "book-open-check",
+  "cs-concepts/big-o-coding-interviews": "chart-spline",
+  "cs-concepts/data-structures": "layers",
+  "cs-concepts/design-patterns": "puzzle",
+  "cs-concepts/recursion-fundamentals": "repeat",
+  "cs-concepts/regex-cheatsheet": "regex",
+  "cs-concepts/sorting-algorithms": "arrow-up-narrow-wide",
+  "cs-concepts/two-pointers-sliding-window": "move-horizontal",
+  "cs-concepts/uml-diagrams": "workflow",
+  "design-ui/ui-libraries-and-animation": "si:shadcnui",
+  "design-ui/ui-motion-and-inspiration": "sparkles",
+  "frameworks-libraries/backend-frameworks-comparison": "server",
+  "frameworks-libraries/electronjs": "si:electron",
+  "frameworks-libraries/firebase": "si:firebase",
+  "frameworks-libraries/frontend-frameworks-comparison": "app-window",
+  "frameworks-libraries/gsap": "si:gsap",
+  "frameworks-libraries/nestjs": "si:nestjs",
+  "frameworks-libraries/nextjs": "si:nextdotjs",
+  "frameworks-libraries/react-native": "smartphone #0b7ea3",
+  "frameworks-libraries/react": "si:react",
+  "frameworks-libraries/redux": "si:redux",
+  "frameworks-libraries/threejs": "si:threedotjs",
+  "getting-started/docusaurus-react-mdx-reference": "si:mdx",
+  "getting-started/docusaurus-syntax-reference": "si:docusaurus",
+  "getting-started/markdown-cheatsheet": "si:markdown",
+  "infrastructure-devops/aws": "cloud #ff9900",
+  "infrastructure-devops/jenkins": "si:jenkins",
+  "infrastructure-devops/nginx": "si:nginx",
+  "programming-languages/c-pointers": "si:c",
+  "programming-languages/java-quick-reference": "coffee #d9480f",
+  "programming-languages/python-quick-reference": "si:python",
+  "programming-languages/sql": "si:postgresql",
+  "programming-languages/swift": "si:swift",
+  "programming-languages/uv-python": "si:uv",
+  "project-management/agile": "iteration-cw",
+  "project-management/scrum": "kanban",
+  "quality-testing-performance/accessibility-tools": "accessibility",
+  "quality-testing-performance/seo-performance-basics": "gauge",
+  "quality-testing-performance/software-testing": "test-tube-diagonal",
+  "references-knowledge/asset-filenames": "file-image",
+  "references-knowledge/halal-investing": "chart-candlestick",
+  "references-knowledge/learning-platforms": "library",
+  "references-knowledge/swe-roles-and-specializations": "users",
+  "references-knowledge/web-monetization": "coins",
+  "scripting-automation/browser-console-scripts": "si:googlechrome",
+  "scripting-automation/frontend-snippets": "scissors",
+  "scripting-automation/python-scripts": "file-code #3776ab",
+  "scripting-automation/understanding-the-shebang": "hash",
+  "security-privacy/android-private-dns": "si:android",
+  "security-privacy/learn-cybersecurity": "shield-check",
+  "security-privacy/network-chuck-hacking-guide": "key-round",
+  "security-privacy/ubol-custom-filters": "si:ublockorigin",
+  "system-design/api-design-fundamentals": "plug",
+  "system-design/computer-and-network-fundamentals": "router",
+  "system-design/database-selection-guide": "database",
+  "system-design/hld-lld-video-streaming-case-study": "si:youtube",
+  "system-design/scaling-databases": "database-zap",
+  "system-design/system-design-fundamentals": "blocks",
+  "system-design/system-reliability-and-metrics": "activity",
+  "terminal-shell/git-commands": "git-branch #f03c2e",
+  "terminal-shell/linux-terminal-tools": "wrench",
+  "terminal-shell/linux": "si:linux",
+  "terminal-shell/macos-terminal": "si:apple",
+  "terminal-shell/powershell": "square-terminal #2f6fd0",
+  "terminal-shell/terminal-commands": "terminal",
+  "terminal-shell/terminal-themes": "palette",
+  "terminal-shell/vim": "si:vim",
+  "terminal-shell/windows-cmd-commands": "app-window #0078d4",
+  "tools-workflow/chainner-batch-upscaling": "image-upscale",
+  "tools-workflow/chmod-and-file-mode-basics": "file-lock",
+  "tools-workflow/commit-lint-guide": "si:commitlint",
+  "tools-workflow/git-cheatsheet": "si:git",
+  "tools-workflow/github-agents-tab": "si:githubcopilot",
+  "tools-workflow/github-label-setup": "tags",
+  "tools-workflow/home-directory-map": "folder-tree",
+  "tools-workflow/pnpm-guide": "si:pnpm",
+  "tools-workflow/publishing-npm-packages": "si:npm",
+  "tools-workflow/tooling-config-cheatsheet": "si:eslint",
+  "tools-workflow/vscode-setup": "code-xml #0078d4",
+  "tools-workflow/windows-file-attributes": "file-cog",
+  "tools-workflow/wsl-dev-setup": "si:ubuntu",
+  "web-fundamentals/css-quick-reference": "si:css",
+  "web-fundamentals/html-quick-reference": "si:html5",
+  "web-fundamentals/javascript-quick-reference": "si:javascript",
+  "web-fundamentals/sass-cheatsheet": "si:sass",
+  "web-fundamentals/tailwind-cheatsheet": "si:tailwindcss",
+  "web-fundamentals/typescript-quick-reference": "si:typescript",
+}
+
+async function get(url) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`${response.status} ${url}`)
+  return response.text()
+}
+
+const brands = JSON.parse(await get(`${LOGOS}/data/simple-icons.json`))
+const slugOf = (brand) =>
+  brand.slug ??
+  brand.title.toLowerCase().replaceAll("+", "plus").replaceAll(".", "dot").replaceAll("&", "and").replace(/[^a-z0-9]/g, "")
+const colours = new Map(brands.map((brand) => [slugOf(brand), `#${brand.hex.toLowerCase()}`]))
+
+const problems = []
+const made = await Promise.all(
+  Object.entries({ "": "mountain", ...icons }).map(async ([id, wanted]) => {
+    const [name, colour] = wanted.split(" ")
+    const logo = name.startsWith("si:")
+    try {
+      const svg = await get(logo ? `${LOGOS}/icons/${name.slice(3)}.svg` : `${SHAPES}/${name}.svg`)
+      const inside = svg
+        .replace(/^[\s\S]*?<svg[^>]*>/, "")
+        .replace(/<\/svg>\s*$/, "")
+        .replace(/<title>.*?<\/title>/, "")
+        .replace(/\s+/g, " ")
+        .trim()
+      if (/<script|\son\w+=|href/i.test(inside)) throw new Error(`Unexpected content in ${name}`)
+      return [id, { svg: inside, ...(logo && { logo }), ...((colour ?? logo) && { colour: colour ?? colours.get(name.slice(3)) }) }]
+    } catch (error) {
+      problems.push(`${id || "(default)"}: ${error.message}`)
+      return null
+    }
+  }),
+)
+if (problems.length) {
+  console.error(problems.join("\n"))
+  process.exit(1)
+}
+const file = new URL("../src/components/PageTiles/icons.json", import.meta.url)
+fs.writeFileSync(file, `${JSON.stringify(Object.fromEntries(made), null, 1)}\n`)
+console.log(`${made.length} icons, ${Math.round(fs.statSync(file).size / 1024)} KB`)

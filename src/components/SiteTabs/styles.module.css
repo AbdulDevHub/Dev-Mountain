@@ -1,0 +1,68 @@
+.track {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--dm-surface);
+  box-shadow: var(--dm-shadow);
+}
+
+.thumb {
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 22px;
+  background: var(--dm-sign);
+  opacity: 0;
+  transition:
+    transform 320ms var(--dm-ease),
+    width 320ms var(--dm-ease),
+    opacity 160ms var(--dm-ease);
+}
+
+.thumb[data-shown] {
+  opacity: 1;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  color: var(--dm-ink);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    color 160ms var(--dm-ease),
+    background-color 160ms var(--dm-ease);
+}
+
+.tab:hover {
+  color: var(--dm-ink);
+  text-decoration: none;
+}
+
+.tab[data-current],
+.tab[data-current]:hover {
+  color: var(--dm-sign-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:not([data-current]):hover {
+    background: var(--dm-tint);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}

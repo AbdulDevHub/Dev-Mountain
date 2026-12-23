@@ -1,0 +1,184 @@
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: clamp(280px, 25vw, 440px);
+  height: 52px;
+  margin: 0;
+  padding: 0 5px 0 18px;
+  border-radius: 26px;
+  background: var(--dm-surface);
+  box-shadow: var(--dm-shadow);
+  color: var(--dm-muted);
+}
+
+.search:focus-within {
+  outline: 3px solid var(--dm-accent);
+  outline-offset: 2px;
+}
+
+.lens {
+  flex: none;
+}
+
+.box {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--dm-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.box::placeholder {
+  color: var(--dm-muted);
+  opacity: 1;
+}
+
+.box::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search .keys {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--dm-line);
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+.search[data-open] .keys {
+  display: none;
+}
+
+.go {
+  flex: none;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 21px;
+  background: var(--dm-sign);
+  color: var(--dm-sign-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--dm-ease),
+    transform 120ms var(--dm-ease);
+}
+
+.go:active {
+  transform: scale(0.97);
+}
+
+.results {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max(100%, 440px);
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--dm-surface);
+  box-shadow: var(--dm-shadow-raised);
+}
+
+.results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 16px;
+  color: var(--dm-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.results li[aria-selected="true"] {
+  background: var(--dm-tint);
+}
+
+.results p {
+  margin: 0;
+  padding: 12px 14px;
+}
+
+.note {
+  overflow: hidden;
+  max-width: 50%;
+  color: var(--dm-muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .go:hover {
+    background: var(--dm-sign-strong);
+  }
+}
+
+@media (max-width: 1439px) {
+  .search .keys {
+    display: none;
+  }
+}
+
+/* Little room: a round yellow button that opens into the full box over the bar */
+@media (max-width: 1219px) {
+  .search:not([data-open]) {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+    background: var(--dm-sign);
+    color: var(--dm-sign-ink);
+  }
+  .search:not([data-open]) .box {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .search:not([data-open]) .go {
+    display: none;
+  }
+  /* The navbar's blur makes it the frame for fixed children, so this covers the bar */
+  .search[data-open] {
+    position: fixed;
+    z-index: 2;
+    top: 8px;
+    right: 12px;
+    width: min(560px, calc(100% - 24px));
+  }
+  .results {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go:active {
+    transform: none;
+  }
+}

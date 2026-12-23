@@ -7,6 +7,20 @@
       "source": "/resources/ai-systems/rag-mcp-fundamentals",
       "destination": "/resources/ai-systems/rag-fundamentals",
       "permanent": true
-    }
+    },
+    { "source": "/docs", "destination": "/about", "permanent": true },
+    { "source": "/docs/intro", "destination": "/about", "permanent": true },
+    {
+      "source": "/blog/motion-libraries-worth-knowing",
+      "destination": "/resources/design-ui/ui-motion-and-inspiration",
+      "permanent": false
+    },
+    {
+      "source": "/blog/terminal-setup-worth-copying",
+      "destination": "/resources/terminal-shell/linux-terminal-tools",
+      "permanent": false
+    },
+    { "source": "/blog", "destination": "/", "permanent": false },
+    { "source": "/blog/:path*", "destination": "/", "permanent": false }
   ]
 }

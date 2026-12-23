@@ -7,7 +7,7 @@
 ## Current state
 
 - Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 95 resource pages in five valleys, all with `tags:` frontmatter.
-- "Relief Map" look (2026-12-22, committed locally, not pushed yet): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
+- "Relief Map" look (2026-12-22, second round 2026-12-23, committed locally, not pushed yet): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
 ## Done in item 27 polish pass (2026-11-17)
@@ -19,7 +19,7 @@
 
 ## In progress
 
-- **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. The whole site was then redesigned ("Relief Map"). **Next: Abdul looks at the new design, then reads the pages, one valley at a time, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
+- **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. The whole site was then redesigned ("Relief Map"). Abdul liked the design; his first notes (2026-12-23) are done: tabs with a slider, one search box, picture tiles, guide merged into About, blog removed. **Next: Abdul reads the pages, one valley at a time, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
   - Decided: the NetworkChuck hacking guide is skipped and stays in its old style. Unused course screenshots and `Snap Scrolling.png` were deleted.
   - `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. It also redirects the old RAG & MCP URL.
   - Dev server: `yarn start`. Restart it after adding pages, reordering `sidebars-resources.ts` or changing `docusaurus.config.ts`. Stop it before `yarn build`.
@@ -32,7 +32,7 @@
 
 - [x] **j. Personal info**: pages cleaned 2026-12-22 with placeholders; About Me left as is. Abdul decided not to rewrite git history (no password or key was found in it).
 - [x] **c. Readability review**: done 2026-12-22 for all five valleys, following the writing style rule in `AGENTS.md`, with diagrams, quick checks, step players and small demos (listed in `context/UI_RULES.md`). Look-up and setup pages have no quick check on purpose. New pages: `ai-systems/rag-fundamentals` split from MCP, and `system-design/scaling-databases`. Abdul's own read-through comes next.
-- [x] **d. Valleys**: done 2026-12-22. Five valleys in the sidebar, navbar menu, homepage and `resources/index.md`; no folders or URLs moved.
+- [x] **d. Valleys**: done 2026-12-22. Five valleys in the sidebar, navbar tabs, homepage and `resources/index.md`; no folders or URLs moved.
 - [ ] **f. About Me**: keep `src/pages/about-me.md` current (needs new info from Abdul).
 - [x] **g. Learn Vim page**: [issue #14](https://github.com/AbdulDevHub/Dev-Mountain/issues/14). Done 2026-11-21: `resources/terminal-shell/vim.md` (5 videos in watch order + cheatsheet).
 - [x] **h. New pages**: [issue #20](https://github.com/AbdulDevHub/Dev-Mountain/issues/20). Done 2026-11-21: all 22 comments plus the body list (Next.js, Redux, React Native, Firebase, Jenkins, Big-O / coding interviews, sorting algorithms, data structures). Swift cheatsheet added too.

@@ -1,0 +1,123 @@
+.tiles {
+  --plate-c: 0.055;
+  --plate: oklch(0.86 var(--plate-c) var(--h));
+  --mark: oklch(0.36 0.09 var(--h));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 24px 20px;
+  max-width: none !important;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-theme="dark"] .tiles {
+  --plate: oklch(0.4 0.06 var(--h));
+  --mark: oklch(0.92 0.06 var(--h));
+}
+
+/* The map's own colours: glacier, dusk, meadow, rock */
+.tiles[data-hue="0"] {
+  --h: 225;
+}
+.tiles[data-hue="1"] {
+  --h: 295;
+}
+.tiles[data-hue="2"] {
+  --h: 155;
+}
+.tiles[data-hue="3"] {
+  --h: 55;
+}
+
+.tiles li {
+  margin: 0;
+}
+
+.tile {
+  display: block;
+  height: 100%;
+  border-radius: 22px;
+  color: var(--dm-ink);
+}
+
+.tile:hover {
+  color: var(--dm-ink);
+  text-decoration: none;
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 118px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px oklch(0.6 0.02 190 / 0.25);
+  color: var(--mark);
+}
+
+/* Brand colours are made for white pages, so soften them at night */
+[data-theme="dark"] .plate {
+  filter: saturate(0.85) brightness(0.88);
+}
+
+/* Contour lines from the mountain, a different spot for each tile */
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: url("/terrain/contours.svg") var(--spot) / 520% auto no-repeat;
+  opacity: 0.2;
+}
+
+.plate svg {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  transition: transform 220ms var(--dm-ease);
+}
+
+.logo {
+  fill: currentColor;
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.name {
+  display: block;
+  padding: 10px 4px 0;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover .plate {
+    box-shadow: 0 0 0 3px var(--dm-sign);
+  }
+  .tile:hover svg {
+    transform: scale(1.14);
+  }
+}
+
+@media (max-width: 480px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate svg {
+    transition: none;
+  }
+}

@@ -29,17 +29,19 @@ Verify-full: yarn build
 - Every `.md` page has `title`, `description` and `tags` frontmatter; `sidebar_position` where order matters.
 - Resource pages live in a topical `resources/<category>/` folder (never the `resources/` root) and must be added to `sidebars-resources.ts` with id `<category>/<filename>` (or the page's frontmatter `id`).
 - Add `slug:` frontmatter when a page's URL must survive a folder move.
-- Resources are grouped valley > category > page. The five valleys (Code, Computer Science, AI, Tools, Life & Career) exist only in `sidebars-resources.ts` and the navbar; folders and URLs stay per category. Non-dev topics go in Life & Career.
+- Resources are grouped valley > category > page. The five valleys (Code, Computer Science, AI, Tools, Life & Career) exist only in `sidebars-resources.ts` (the navbar tabs, homepage and map read them from there); folders and URLs stay per category. Non-dev topics go in Life & Career.
 - Writing style (Abdul, 2026-12-22): pages are refreshers for Abdul after he has forgotten the topic. Lead with the fundamentals in plain words: a one-line picture, a short "If You Only Remember..." list, everyday comparisons, and every term explained the first time it appears. Prefer a diagram to a paragraph. Put specialist terms, exact figures and edge cases in `<details>` fold-outs. Sample: `resources/ai-systems/ai-factory-infrastructure.md`.
 - Working rhythm (Abdul, 2026-12-22): keep `yarn start` running and check changes there; commit locally. Run `yarn build` only right before a push, and push only when he asks.
 - The mountain map (homepage, page headers, footer) is generated: `uv run scripts/make_terrain.py` writes `static/terrain/` and `trails.json`. Never edit those by hand. Page markers place themselves from `sidebars-resources.ts`; only a new valley needs a new bearing in the script.
 - Group resource links under `###` headings.
-- Blog posts: `YYYY-MM-DD-slug.md`, `authors` must match a key in `blog/authors.yml`, `<!-- truncate -->` marks the list-view excerpt. Tags: frontend, ui, animation, tools, terminal, workflow, meta, docusaurus.
+- Every resource page has a picture tile on its valley page: add a line to `scripts/make_icons.mjs` (a logo or a line icon) and run `node scripts/make_icons.mjs`. Never edit `src/components/PageTiles/icons.json` by hand.
+- There is no blog (Abdul removed it on 2026-12-23; old posts are in the git history, how to bring it back is in `docs/tutorial-basics/create-a-blog-post.md`).
+- One search box (navbar) and one set of tabs (navbar): do not add a second of either to a page.
 
 ## Boundaries
 
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
-- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference).
+- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are linked from the How-To Guides list in `src/pages/about.tsx`, not from the navbar.
 - `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
 - Pictures (Abdul, 2026-12-22): the terminal theme screenshots had his username, computer name and an open tab covered; do the same for any new screenshot.
 - Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).

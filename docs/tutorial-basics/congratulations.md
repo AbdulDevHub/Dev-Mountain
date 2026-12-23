@@ -10,7 +10,6 @@ You now understand how Dev-Mountain is structured and how to add content to each
 |---|---|
 | Add a resource link / tool | `resources/*.md` |
 | Write a guide or how-to | `docs/*.md` |
-| Write a blog post / update | `blog/YYYY-MM-DD-*.md` |
 | Create a custom page | `src/pages/*.tsx` |
 | Change navbar / footer | `docusaurus.config.ts` |
 

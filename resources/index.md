@@ -14,7 +14,7 @@ Here you’ll find focused references across frontend development, scripting, to
 
 ## The Five Valleys
 
-Every page sits in one of five valleys. Pick one here, or from the Valleys menu at the top.
+Every page sits in one of five valleys. Pick one here, or from the tabs at the top.
 
 - **[Code](/resources/valleys/code)**: Web Fundamentals · Programming Languages · Frameworks & Libraries · Design & UI · Quality, Testing & Performance
 - **[Computer Science](/resources/valleys/computer-science)**: Computer Science Concepts · System Design
