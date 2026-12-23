@@ -1,0 +1,67 @@
+/* The label, then the amounts 0 to 6 */
+.coins {
+  display: grid;
+  grid-template-columns: 56px repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  max-width: 480px;
+  text-align: center;
+}
+
+.label {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1.5px solid var(--dm-line);
+  border-radius: 8px;
+  background: var(--dm-paper);
+  font-weight: 600;
+}
+
+.now {
+  border-color: var(--dm-ink);
+  background: var(--dm-mark);
+}
+
+.back {
+  border: 2px dashed var(--ifm-color-primary);
+}
+
+.workers {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.workers dt {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+/* The same height for a word and for the big number */
+.workers dd {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.workers .count {
+  min-width: 64px;
+  border: 1.5px solid var(--dm-contour);
+  border-radius: 12px;
+  background: var(--dm-paper);
+  font-family: var(--dm-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+}

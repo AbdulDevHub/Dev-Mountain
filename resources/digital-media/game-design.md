@@ -23,7 +23,13 @@ You can't design the fun directly. What you can do is design the rules, watch wh
 
 ## 1. Rules, Play, Feeling
 
-A useful way to think about a game is **MDA**, which splits it into three layers (Hunicke, LeBlanc and Zubek, 2004):
+<div className="lead">
+
+Start with the feeling you want, and work back to a rule that causes it.
+
+</div>
+
+**MDA** splits a game into three layers. You write the rules, play comes out of them, and the player only meets the feeling at the end (Hunicke, LeBlanc and Zubek, 2004):
 
 <Flow
   caption="You build from left to right. The player feels it from right to left."
@@ -34,25 +40,31 @@ A useful way to think about a game is **MDA**, which splits it into three layers
   ]}
 />
 
-Since the player only meets the last layer, start with the feeling you want and work back to a rule that causes it.
+### The Core Loop
 
-**The core loop** is what players do over and over, such as explore, fight, get loot and get stronger. If one round of that isn't fun with plain grey boxes, better graphics won't save it.
+The core loop is what players do over and over, such as explore, fight, get loot and get stronger. **If one round of it isn't fun with plain grey boxes, better graphics won't save it.**
 
-Roger Caillois described **four kinds of play**, and many games mix more than one:
+### Four Kinds of Play
 
-| Kind | Fun from | Example |
+Roger Caillois described four, and many games mix more than one:
+
+| Fun from | Example | Its name |
 |---|---|---|
-| **Agon** | Competing | Chess, football |
-| **Alea** | Luck | Dice |
-| **Mimicry** | Pretending | Role-play |
-| **Ilinx** | Dizziness | Racing, roller coasters |
+| **Competing** | Chess, football | Agon |
+| **Luck** | Dice | Alea |
+| **Pretending** | Role-play | Mimicry |
+| **Dizziness** | Racing, roller coasters | Ilinx |
 
 ## 2. Keeping Players in Flow
 
-**Flow** is the state where you're so absorbed that you forget the time (the term comes from Csikszentmihalyi). Players get there when they have a clear goal, quick feedback, and a challenge that fits their skill.
+<div className="lead">
+
+**Flow** is the state where you're so absorbed that you forget the time. Players get there when they have a clear goal, quick feedback, and a challenge that fits their skill.
+
+</div>
 
 <Tiers
-  caption="As players get better, the game has to keep up."
+  caption="As players get better, the game has to keep up. The idea of flow comes from the psychologist Csikszentmihalyi."
   tiers={[
     { range: "Too easy", title: "Bored", note: "Add a twist", level: "warn" },
     { range: "Just right", title: "In flow", note: "Then a short rest", level: "good" },
@@ -61,12 +73,30 @@ Roger Caillois described **four kinds of play**, and many games mix more than on
 />
 
 - **Raise the difficulty in waves** instead of a straight line, so that a hard part is followed by a breather.
-- **Teach by playing.** Show the idea in a safe place first, then with a small risk, and then mixed with something the player already knows.
 - **Make losing feel fair**, so the player thinks "my mistake, one more try" and doesn't blame the game.
+
+### Teach by Playing
+
+Players learn a new idea best by using it, one step at a time:
+
+<Flow
+  caption="Teaching a jump without a word of explanation."
+  steps={[
+    { title: "Somewhere Safe", note: "A gap you can't fall into" },
+    { title: "With a Small Risk", note: "A gap that sends you back a little" },
+    { title: "Mixed With Something Known", note: "A gap with an enemy behind it" },
+  ]}
+/>
 
 ## 3. Rewards
 
-When a reward arrives matters as much as what it is:
+<div className="lead">
+
+When a reward arrives matters as much as what it is. Random rewards are the strongest, and also the easiest to misuse.
+
+</div>
+
+<div className="stack">
 
 | When it comes | Feels like | Example |
 |---|---|---|
@@ -75,44 +105,74 @@ When a reward arrives matters as much as what it is:
 | **After a set time** | A reason to come back | A daily quest |
 | **After a random time** | Keeps you checking | A rare monster appears |
 
-**Random rewards are the strongest, and also the easiest to misuse.** Rewards can backfire too, because players who enjoy something for its own sake may lose interest once you pay them for it.
+</div>
 
-**Dark patterns** are designs that work against the player. In games, that means punishing people for not logging in, making the grind dull so they'll pay to skip it, hiding prices behind made-up currencies, and using friends as pressure. There's more about this in [Tech Ethics](./tech-ethics.md).
+**Rewards can backfire.** Players who enjoy something for its own sake may lose interest once you pay them for it.
+
+### Dark Patterns
+
+These are designs that work against the player, so leave them out:
+
+- Punishing people for not logging in
+- Making the grind dull so they'll pay to skip it
+- Hiding prices behind made-up currencies
+- Using friends as pressure
+
+There's more about this in [Tech Ethics](./tech-ethics.md).
 
 ## 4. Worlds, Stories and Characters
 
-- **Let the place tell the story.** An abandoned dinner table says that something happened here without a single word. Jenkins calls this *environmental storytelling*.
+<div className="lead">
+
+Show the story instead of telling it. The place, the characters' shapes and the sound can all say something without a single word.
+
+</div>
+
+- **Let the place tell the story.** An abandoned dinner table says that something happened here. Jenkins calls this *environmental storytelling*.
 - **Give the world its own rules.** It can be as strange as you like, as long as it stays consistent.
+- **Make each character recognizable by their outline alone**, so players can tell who it is at a glance.
+- **Use sound to guide people.** It tells players what just happened, where the danger is and how to feel, and a sudden silence can do the same.
 - **Decide between a straight story and a branching one.** Branches make choices matter, but they cost a lot to make, so many games split and then join up again.
 - **Remember that an avatar is three people at once:** you, the character, and who you want that character to be (James Paul Gee).
-- **Make each character recognizable by their outline alone**, so players can tell who it is at a glance.
-
-**Sound carries a lot of this.** It tells players what just happened, where the danger is and how to feel, and a sudden silence can do the same.
 
 ## 5. Test It
 
+<div className="lead">
+
+Watch someone play, say nothing, and change one thing. The more often you do this, the better the game gets.
+
+</div>
+
 <Flow
-  caption="The faster you go round, the better the game."
+  play
+  caption="Each round should answer one question."
   loop="Again"
   steps={[
-    { title: "Pick one question", note: "Do they understand the jump?" },
-    { title: "Build the least that answers it" },
-    { title: "Watch someone play", note: "Someone who isn't a friend" },
-    { title: "Change one thing" },
+    { title: "Pick One Question", note: "Do they understand the jump?" },
+    { title: "Build the Least", note: "Only what answers it" },
+    { title: "Watch Someone Play", note: "Someone who isn't a friend" },
+    { title: "Change One Thing" },
   ]}
 />
 
 **During a playtest:**
 
-- Say "please think out loud", and then say nothing more. If you find yourself having to explain something, you've found a problem to fix.
-- Write down the moments where they stop, smile, sigh or get lost.
-- Afterwards, ask "what were you trying to do there?" instead of "did you like it?", because people tend to be polite about the second one.
-- **Trust players about the problem, but be careful with their fix.** They're right that something feels wrong, and often wrong about how to solve it.
+1. Say "please think out loud", and then say nothing more. If you find yourself having to explain something, you've found a problem to fix.
+2. Write down the moments where they stop, smile, sigh or get lost.
+3. Afterwards, ask "what were you trying to do there?" instead of "did you like it?", because people tend to be polite about the second one.
+
+**Trust players about the problem, but be careful with their fix.** They're right that something feels wrong, and often wrong about how to solve it.
 
 ## 6. More People Can Play
 
+<div className="lead">
+
+Accessibility options are cheap to add early and expensive later, and they help everyone.
+
+</div>
+
 <Choose
-  caption="These are cheap to add early and expensive later, and they help everyone."
+  caption="What helps, and whom."
   rows={[
     { when: "Can't hear well, or on a bus", pick: "Subtitles", why: "Large, with the speaker's name" },
     { when: "Colour-blind", pick: "Shapes as well as colours" },
@@ -121,8 +181,6 @@ When a reward arrives matters as much as what it is:
     { when: "Gets motion sick", pick: "Turn off camera shake" },
   ]}
 />
-
-**Read next:** [Immersive Media and VR](./immersive-media.md).
 
 ## Quick Check
 
@@ -137,3 +195,5 @@ Try to answer each one from memory before you look.
     { ask: "What is a core loop?", answer: "The few actions players repeat all the time. It has to be fun by itself, because everything else is built on top of it." },
   ]}
 />
+
+**Read next:** [Immersive Media and VR](./immersive-media.md).

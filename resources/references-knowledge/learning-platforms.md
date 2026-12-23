@@ -7,7 +7,11 @@ tags: [learning, resources, education, tutorials, career]
 import { Choose } from "@site/src/components/Diagrams"
 import SiteLinks from "@site/src/components/SiteLinks"
 
-These are good places to learn, practise and find tools. If you're not sure where to begin, find your situation in the first list, and every name in it takes you straight to the site.
+<div className="lead">
+
+These are good places to learn, practise and find tools. Not sure where to begin? Find your situation here, and click the name to go there.
+
+</div>
 
 <Choose
   caption="Where to go first."
@@ -56,6 +60,17 @@ For the ideas behind the problems, see [Big-O and Coding Interviews](../cs-conce
   ]}
 />
 
+### Testing, Apple, Games & Extensions
+
+<SiteLinks
+  sites={[
+    { name: "Test Automation University", icon: "test-automation", to: "https://testautomationu.applitools.com/learningpaths.html", note: "Courses on automated testing" },
+    { name: "Apple Developer Documentation", icon: "apple", to: "https://developer.apple.com/", note: "Official guides for making iPhone, iPad and Mac apps" },
+    { name: "Unreal Engine Learning", icon: "unreal", to: "https://dev.epicgames.com/community/unreal-engine/learning?sort_by=views_count", note: "Epic's tutorials, sorted by most viewed" },
+    { name: "Build Extensions With AI", icon: "chrome", to: "https://developer.chrome.com/docs/extensions/ai/build-with-ai", note: "Chrome's guide to building and testing extensions with AI agents" },
+  ]}
+/>
+
 ### AI Reading
 
 These articles are from Morph, a company that sells AI coding tools, so read them with that in mind.
@@ -68,24 +83,6 @@ These articles are from Morph, a company that sells AI coding tools, so read the
     { name: "Context Rot", icon: "context-rot", to: "https://www.morphllm.com/context-rot" },
     { name: "AI Coding Agents", icon: "ai-agents", to: "https://www.morphllm.com/ai-coding-agent" },
     { name: "LLM Cost Optimization", icon: "cost", to: "https://www.morphllm.com/llm-cost-optimization" },
-  ]}
-/>
-
-### Testing & QA
-
-<SiteLinks
-  sites={[
-    { name: "Test Automation University", icon: "test-automation", to: "https://testautomationu.applitools.com/learningpaths.html", note: "Courses on automated testing" },
-  ]}
-/>
-
-### Apple, Games & Extensions
-
-<SiteLinks
-  sites={[
-    { name: "Apple Developer Documentation", icon: "apple", to: "https://developer.apple.com/" },
-    { name: "Unreal Engine Learning", icon: "unreal", to: "https://dev.epicgames.com/community/unreal-engine/learning?sort_by=views_count", note: "Epic's tutorials, sorted by most viewed" },
-    { name: "Build Extensions With AI", icon: "chrome", to: "https://developer.chrome.com/docs/extensions/ai/build-with-ai", note: "Chrome's guide to building and testing extensions with AI agents" },
   ]}
 />
 
@@ -104,30 +101,23 @@ These articles are from Morph, a company that sells AI coding tools, so read the
 
 Wispr Flow is free with a weekly word limit, and Pro starts at $12 a month when billed yearly ([pricing](https://wisprflow.ai/pricing)).
 
-### Diagrams
+### Diagrams & Design
 
 <SiteLinks
   sites={[
     { name: "Excalidraw", icon: "excalidraw", to: "https://excalidraw.com/", note: "Quick, with a hand-drawn style" },
     { name: "draw.io", icon: "drawio", to: "https://draw.io/", note: "Free, for more formal diagrams" },
-    { name: "Manim (3b1b)", icon: "manim", to: "https://github.com/3b1b/manim", note: "Math animations made with Python" },
+    { name: "Design.md", icon: "design-md", to: "https://getdesign.md/design-md", note: "Browse website designs and get a file that describes the style to an AI" },
   ]}
 />
 
-### Video From Code
+### Video & Animation From Code
 
 <SiteLinks
   sites={[
     { name: "Remotion", icon: "remotion", to: "https://www.remotion.dev/", note: "Make videos with React, free for individuals and teams of up to 3" },
+    { name: "Manim (3b1b)", icon: "manim", to: "https://github.com/3b1b/manim", note: "Math animations made with Python" },
     { name: "HyperFrames", icon: "hyperframes", to: "https://hyperframes.heygen.com/", note: "HeyGen's open-source framework for AI agents to make videos" },
-  ]}
-/>
-
-### Design
-
-<SiteLinks
-  sites={[
-    { name: "Design.md", icon: "design-md", to: "https://getdesign.md/design-md", note: "Browse website designs and get a file that describes the style to an AI" },
   ]}
 />
 

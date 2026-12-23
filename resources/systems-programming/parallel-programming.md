@@ -6,12 +6,15 @@ description: "How to split work across CPU cores and GPUs, why it's never as fas
 tags: [concurrency, parallel, threads, race-conditions, performance, cache-coherence]
 ---
 
-import { Bars, Choose, Compare, Flow, Nodes } from "@site/src/components/Diagrams"
+import { Bars, Choose, Flow, Nodes } from "@site/src/components/Diagrams"
+import { RaceFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 One cook makes dinner in an hour, but four cooks don't make it in 15 minutes. The oven still takes 30, the cooks bump into each other, and someone has to hand out the jobs.
 
 Parallel programming has the same problem. Splitting up the work is often the easy part, and most of the effort goes into keeping the workers from waiting for each other or getting in each other's way.
+
+Is your program already parallel, but slow? Go to [Why Is It Still Slow?](#7-why-is-it-still-slow)
 
 ## If You Only Remember Five Things
 
@@ -23,13 +26,13 @@ Parallel programming has the same problem. Splitting up the work is often the ea
 
 ## 1. Concurrent or Parallel?
 
-- **Concurrent** means one cook has several dishes on the go and switches between them. It helps when most of the time goes into *waiting*, as with web requests.
-- **Parallel** means several cooks are working at the same moment. It helps when most of the time goes into *calculating*.
+<div className="lead">
 
-"Fast" can also mean two different things:
+**Concurrent** means one cook has several dishes on the go and switches between them. **Parallel** means several cooks are working at the same moment.
 
-- **Latency** is how long one job takes from start to finish.
-- **Throughput** is how many jobs get done per minute. When a shop opens four checkouts, your own basket isn't scanned any quicker, but more people are served.
+</div>
+
+Switching helps when most of the time goes into *waiting*, and more cooks help when most of it goes into *calculating*:
 
 <Choose
   caption="Which tool?"
@@ -41,13 +44,23 @@ Parallel programming has the same problem. Splitting up the work is often the ea
   ]}
 />
 
-:::note Python
+**"Fast" can mean two things.** **Latency** is how long one job takes, and **throughput** is how many jobs get done per minute. When a shop opens four checkouts, your own basket isn't scanned any quicker, but more people are served.
+
+:::note[Python Is Different]
+
 In standard Python, only one thread runs Python code at a time, because of a lock called the **GIL**. For calculating, use processes instead, or a library like NumPy that does the work outside Python. A version of Python without this limit exists, but it isn't the default.
+
 :::
 
 ## 2. How Much Faster Can It Get?
 
-**Speedup** is the old time divided by the new time. If 10% of the work can't be split, that part takes just as long however many workers you have, so even with endless workers you never get past 10 times faster.
+<div className="lead">
+
+Less than you'd hope. If 10% of the work can't be split, you never get past 10 times faster, even with endless workers.
+
+</div>
+
+That's because the 10% takes just as long however many workers you have. **Speedup** is the old time divided by the new time:
 
 <Bars
   caption="Best possible speedup when 90% of the work can be split."
@@ -60,6 +73,13 @@ In standard Python, only one thread runs Python code at a time, because of a loc
   ]}
 />
 
+- **Choose carefully what you speed up.** Working on a part that only takes 5% of the time is wasted effort.
+- **Measure again after each fix**, because once the slowest part is faster, something else becomes the slowest.
+- **There's a hopeful side too**, known as Gustafson's law. With more workers, people usually take on *bigger* jobs, and the part that can't be split often stays about the same size, so it matters less and less.
+
+<details>
+<summary>The Formula</summary>
+
 ```python
 def best_speedup(can_split, workers):
     return round(1 / ((1 - can_split) + can_split / workers), 2)
@@ -67,12 +87,10 @@ def best_speedup(can_split, workers):
 best_speedup(0.9, 8)  # 4.71
 ```
 
-**So choose carefully what you speed up.** Working on a part that only takes 5% of the time is wasted effort. And once you fix the slowest part, something else becomes the slowest, so measure again before you go on.
-
-**There's a hopeful side too**, known as Gustafson's law. With more workers, people usually take on *bigger* jobs, and the part that can't be split often stays about the same size, so it matters less and less.
+</details>
 
 <details>
-<summary>Is it worth the extra workers? Efficiency and cost</summary>
+<summary>Is It Worth the Extra Workers?</summary>
 
 Say a job takes 60 seconds with one worker, and 10 seconds with 8 workers.
 
@@ -93,12 +111,16 @@ The waste always comes from one of three things: **waiting**, **talking**, or **
 
 ## 3. Plan the Split
 
-Before you write any code, work out **what the pieces are** and **who does which**.
+<div className="lead">
 
-It helps to draw each piece as a box, with an arrow to whatever has to wait for it. The slowest route through the drawing is called the **critical path**, and no number of workers can finish sooner than that.
+Before you write any code, work out what the pieces are and which ones have to wait for each other. The longest chain of waiting is the soonest you can finish.
+
+</div>
+
+Draw each piece as a box, with an arrow to whatever has to wait for it. The slowest route through the drawing is called the **critical path**:
 
 <Nodes
-  caption="Launching a page. Design, build, test takes 12 hours, so 12 hours is the best you can do, even with 100 people."
+  caption="Launching a page. Design, build and test take 12 hours, so 12 hours is the best you can do, even with 100 people."
   width={520}
   height={190}
   arrows
@@ -112,12 +134,10 @@ It helps to draw each piece as a box, with an arrow to whatever has to wait for 
   edges={[["design", "build"], ["build", "test"], ["write", "translate"], ["translate", "test"]]}
 />
 
-All the work adds up to 17 hours, so on average only 17 ÷ 12 = 1.4 people are busy, and a third person would have nothing to do. To finish sooner, you have to shorten the green route, because writing faster changes nothing.
+- **To finish sooner, shorten the green route.** Writing faster changes nothing.
+- **More people don't help here.** All the work adds up to 17 hours, so on average only 17 ÷ 12 = 1.4 people are busy, and a third person would have nothing to do.
 
-**How big should a piece be?** It depends on how expensive it is for the workers to talk:
-
-- **Many small pieces** keep everyone busy, but they mean more handing out and more talking. That's fine when talking is cheap, as it is between threads that share memory.
-- **A few big pieces** need little talking, but one slow piece holds everybody up. They work better when talking is slow, as it is between separate computers.
+### Ways to Cut Up a Job
 
 <Choose
   caption="Four ways to cut up a job."
@@ -129,8 +149,21 @@ All the work adds up to 17 hours, so on average only 17 ÷ 12 = 1.4 people are b
   ]}
 />
 
+### How Big Should a Piece Be?
+
+It depends on how expensive it is for the workers to talk:
+
+<div className="stack">
+
+| | Why | The catch | Best |
+| --- | --- | --- | --- |
+| **Many small pieces** | Everyone stays busy | But there's more handing out and more talking | Best between threads that share memory, where talking is cheap |
+| **A few big pieces** | There's little talking | But one slow piece holds everybody up | Best between separate computers, where talking is slow |
+
+</div>
+
 <details>
-<summary>Splitting by input or by output</summary>
+<summary>Splitting by Input or by Output</summary>
 
 Imagine you're counting words in a pile of books:
 
@@ -142,7 +175,7 @@ If the answer is a single number, such as a sum, you can only split by input.
 </details>
 
 <details>
-<summary>Who does which piece?</summary>
+<summary>Who Does Which Piece?</summary>
 
 1. Put pieces that **don't depend on each other** on different workers.
 2. Start the pieces on the **critical path** first.
@@ -157,44 +190,54 @@ These rules pull against each other. If one worker does everything, nobody ever 
 
 ## 4. Race Conditions
 
-The line `count += 1` looks like one step, but the computer does it in three: it reads the number, adds one, and writes it back. Another worker can get in between those steps.
+<div className="lead">
 
-<Compare
-  caption="Two workers each add 1 to a count of 5."
-  items={[
-    { level: "bad", title: "Unlucky timing", text: "A reads 5\nB reads 5\nA writes 6\nB writes 6", note: "One was lost" },
-    { level: "good", title: "With a lock", text: "A reads 5, writes 6\nB waits\nB reads 6, writes 7" },
-  ]}
-/>
+`count += 1` looks like one step, but the computer does it in three: read the number, add one, write it back. If another worker gets in between, one of the updates is lost.
+
+</div>
+
+<RaceFilm />
 
 **These bugs are good at hiding.** The program can work a thousand times and then fail in front of a customer. Even adding a print can make the bug disappear, because it changes the timing.
 
+### How to Fix One
+
+Try these from the top:
+
+<div className="stack">
+
 | Fix | Use it when |
 |---|---|
-| **Don't share** | Each worker can keep its own total, added up at the end. Try this first. |
+| **Don't share** | Each worker can keep its own total, added up at the end |
 | **Never change it** | The data can stay the same, because data that never changes is always safe to share |
 | **Atomic** | You have a single counter or flag, which the CPU can update in one go |
 | **Lock (mutex)** | Several things must change together |
 | **Queue** | One worker makes things and another uses them |
 
+</div>
+
+Here each worker counts the primes in its own piece, so nothing is shared and nobody can spoil another one's result:
+
 ```python
 from concurrent.futures import ProcessPoolExecutor
 
-def count_primes(limits):
-    lo, hi = limits
-    return sum(n > 1 and all(n % d for d in range(2, int(n**0.5) + 1)) for n in range(lo, hi))
+def is_prime(n):
+    return n > 1 and all(n % d for d in range(2, int(n**0.5) + 1))
+
+def count_primes(piece):
+    start, end = piece
+    return sum(is_prime(n) for n in range(start, end))
 
 if __name__ == "__main__":
-    pieces = [(i, i + 25_000) for i in range(0, 100_000, 25_000)]
+    size = 25_000
+    pieces = [(i, i + size) for i in range(0, 100_000, size)]
     with ProcessPoolExecutor() as workers:
-        print(sum(workers.map(count_primes, pieces)))      # 9592
+        print(sum(workers.map(count_primes, pieces)))  # 9592
 ```
 
-Each worker counts its own piece, so nothing is shared and no worker can spoil another one's result.
+**What do threads share?** Global variables and anything that comes from `malloc` or `new`. Each thread has its own local variables.
 
-**Threads share** global variables and anything that comes from `malloc` or `new`, while each thread has its own local variables.
-
-**Four classic mistakes with locks:**
+### Four Classic Mistakes With Locks
 
 1. **Reading without the lock.** If anyone might be writing at that moment, reading needs the lock too.
 2. **Leaving without unlocking**, through an early `return` or an error. Everyone else then waits forever.
@@ -202,7 +245,7 @@ Each worker counts its own piece, so nothing is shared and no worker can spoil a
 4. **Locking inside a busy loop.** It's faster to count in a local variable and lock once at the end.
 
 <details>
-<summary>Waiting for something to happen: condition variables and barriers</summary>
+<summary>Waiting for Something: Condition Variables and Barriers</summary>
 
 A lock lets one worker in at a time. Sometimes a worker needs to wait for something to happen instead, and there are other tools for that.
 
@@ -221,8 +264,8 @@ items = []
 
 def take():
     with ready:
-        while not items:      # while, not if: it may be gone again
-            ready.wait()      # lets go of the lock while asleep
+        while not items:  # while, not if: it may be gone again
+            ready.wait()  # lets go of the lock while asleep
         return items.pop()
 
 def put(item):
@@ -234,7 +277,7 @@ def put(item):
 </details>
 
 <details>
-<summary>How is a lock made?</summary>
+<summary>How Is a Lock Made?</summary>
 
 Checking whether a lock is free and taking it has to be one step that nobody can interrupt. Otherwise two workers could both see "free" and both take it. The CPU has special instructions for this:
 
@@ -247,24 +290,49 @@ A **spinlock** keeps trying in a loop, which is fine for a very short wait but b
 
 ## 5. Deadlock
 
-Two people meet in a narrow corridor, and each waits for the other to move. In a program, worker 1 holds lock A and wants B, while worker 2 holds B and wants A, so both of them wait forever.
+<div className="lead">
 
-**To avoid it:**
+Two workers each hold a lock that the other one needs, so both of them wait forever. **Always take locks in the same order**, and most cases can't happen.
 
-- **Always take locks in the same order.** This alone solves most cases, because nobody can hold the second lock while waiting for the first.
+</div>
+
+<Nodes
+  caption="Worker 1 wants lock B, but worker 2 holds it. Worker 2 wants lock A, but worker 1 holds it. The arrows go round in a circle, so nobody can move."
+  width={440}
+  height={190}
+  arrows
+  nodes={[
+    { id: "w1", label: "Worker 1", x: 80, y: 40, on: true },
+    { id: "b", label: "Lock B", x: 340, y: 40 },
+    { id: "w2", label: "Worker 2", x: 340, y: 145, on: true },
+    { id: "a", label: "Lock A", x: 80, y: 145 },
+  ]}
+  edges={[["w1", "b"], ["b", "w2"], ["w2", "a"], ["a", "w1"]]}
+/>
+
+**Why the same order works:** everyone has to take A first, so nobody can hold B while waiting for A.
+
+**Other things that help:**
+
 - Hold only one lock at a time if you can.
 - Don't wait for something slow, such as the network, while you're holding one.
 - If you've waited too long, give up, let go of what you hold, and try again.
 
 **Two related problems:**
 
-- **Livelock** is when both people step aside, then both step back, and so on forever. Everyone is busy, but nothing gets done. It helps if each one waits a random moment before trying again.
+- **Livelock** is when two people in a corridor both step aside, then both step back, and so on forever. Everyone is busy, but nothing gets done. It helps if each one waits a random moment before trying again.
 - **Starvation** is when one unlucky worker never gets a turn.
 
 ## 6. Patterns That Work
 
+<div className="lead">
+
+Split the work into pieces that don't need each other, let each worker do its own, and combine the results at the end.
+
+</div>
+
 <Flow
-  caption="The most useful pattern of all."
+  caption="The most useful pattern of all, known as map and reduce."
   steps={[
     { title: "Split", note: "Into pieces that don't need each other" },
     { title: "Map", note: "Each worker does its own" },
@@ -272,23 +340,39 @@ Two people meet in a narrow corridor, and each waits for the other to move. In a
   ]}
 />
 
-There are a few ways to hand out the work:
+### Ways to Hand Out the Work
 
-- **Equal pieces** are the simplest, but if some turn out to be harder, the other workers sit idle.
-- **A shared to-do list** fixes that, because each worker finishes one job and takes the next. Don't make the jobs tiny, though, or handing them out costs more than doing them.
-- **A pipeline** gives each worker one stage, like an assembly line.
-- **A manager with workers** means one worker hands out the jobs. It's simple, but with too many workers they all end up queueing at the manager's desk.
+<div className="stack">
 
-**Talking is slow, so do less of it:**
+| Way | How it works | Watch out for |
+| --- | --- | --- |
+| **Equal pieces** | Everyone gets the same amount | If some pieces are harder, the other workers sit idle |
+| **A shared to-do list** | Each worker finishes one job and takes the next | With tiny jobs, handing them out costs more than doing them |
+| **A pipeline** | Each worker does one stage, like an assembly line | The slowest stage sets the pace |
+| **A manager with workers** | One worker hands out the jobs | With too many workers, they all queue at the manager's desk |
+
+</div>
+
+### Talk Less
+
+Talking is slow, so do less of it:
 
 - Keep results to yourself, and hand them over once at the end.
 - Fetch ten jobs at a time instead of one.
 - Give everyone their own copy of data that never changes.
 - Ask for what you need early, and do something useful while it's on its way.
 
-**Next step:** [OpenMP and MPI](./openmp-and-mpi.md) turns these patterns into code.
+[OpenMP and MPI](./openmp-and-mpi.md) turns these patterns into code.
 
 ## 7. Why Is It Still Slow?
+
+<div className="lead">
+
+Usually the workers are waiting: for a lock, for each other, or for memory.
+
+</div>
+
+<div className="stack">
 
 | Cause | What's going on | Try |
 |---|---|---|
@@ -296,27 +380,31 @@ There are a few ways to hand out the work:
 | **Everyone waits for one lock** | It's a queue again | Share less |
 | **Uneven pieces** | One worker is still going | A shared to-do list |
 | **Memory is the limit** | All cores are waiting for data | Read in order, use less memory |
-| **False sharing** | Two workers change *different* values that sit side by side, and the CPU keeps passing that block back and forth | Keep results in local variables until the end |
+| **False sharing** | Two workers change different values that sit side by side | Keep results in local variables until the end |
+
+</div>
 
 ### Why Sharing Is Slow
 
-Every core keeps its own copy of recent data in its cache. When one core changes a value, the other copies are out of date, so the hardware has to throw them away. Keeping all the copies in step is called **cache coherence**, and it follows one rule: **many cores may read a block of memory, but only one at a time may write to it.**
+Every core keeps its own copy of recent data in its cache. When one core changes a value, the other copies are out of date, so the hardware throws them away:
 
 <Flow
+  play
   caption="Two cores taking turns to write the same block."
   loop="Every write starts it again"
   steps={[
-    { title: "Core A writes", note: "Core B's copy is thrown away" },
-    { title: "Core B wants it", note: "It's gone, so wait" },
-    { title: "Core A sends it over", note: "Much slower than its own cache" },
-    { title: "Core B writes", note: "Now core A's copy is thrown away" },
+    { title: "Core A Writes", note: "Core B's copy is thrown away" },
+    { title: "Core B Wants It", note: "It's gone, so wait" },
+    { title: "Core A Sends It Over", note: "Much slower than its own cache" },
+    { title: "Core B Writes", note: "Now core A's copy is thrown away" },
   ]}
 />
 
-The hardware does this for blocks of about 64 bytes and not for single values, which is why **false sharing** hurts. Two workers who never touch each other's numbers still fight over them, because both numbers sit in the same block.
+- **The rule:** many cores may read a block of memory, but only one at a time may write to it. Keeping all the copies in step like this is called **cache coherence**.
+- **Why false sharing hurts:** the hardware does this for blocks of about 64 bytes and not for single values. Two workers who never touch each other's numbers still fight over them when both numbers sit in the same block.
 
 <details>
-<summary>The three states of a cached block (MSI)</summary>
+<summary>The Three States of a Cached Block (MSI)</summary>
 
 | State | Meaning | If I write | If another core writes |
 |---|---|---|---|
@@ -331,7 +419,7 @@ Real CPUs add a state or two (MESI, MOESI) to save messages.
 </details>
 
 <details>
-<summary>Kinds of parallel machine</summary>
+<summary>Kinds of Parallel Machine</summary>
 
 | Name | Meaning |
 |---|---|
@@ -347,14 +435,18 @@ Real CPUs add a state or two (MESI, MOESI) to save messages.
 
 ## 8. GPUs
 
+<div className="lead">
+
+Use a GPU when lots of data needs the same sum. When every item needs different steps, a CPU is the better choice.
+
+</div>
+
 A CPU is like a few brilliant cooks, and a GPU is like thousands of beginners who all follow the same instruction at once. The beginners are perfect for chopping ten thousand onions, but hopeless when every dish is different.
 
-- **A GPU is great for** the same sum on lots of data, as in [neural networks](../machine-learning/neural-networks.md) and graphics.
+- **A GPU is great for** [neural networks](../machine-learning/neural-networks.md) and graphics.
 - **It's bad for** code with lots of `if`s, and for small jobs, because sending the data to the GPU takes time.
 
-[AI Factory Infrastructure](../ai-systems/ai-factory-infrastructure.md) has more on the hardware.
-
-**Read next:** [OpenMP and MPI](./openmp-and-mpi.md), then [GPU Programming](./gpu-programming.md) to learn how to write for one.
+[GPU Programming](./gpu-programming.md) shows how to write for one, and [AI Factory Infrastructure](../ai-systems/ai-factory-infrastructure.md) has more on the hardware.
 
 ## Quick Check
 
