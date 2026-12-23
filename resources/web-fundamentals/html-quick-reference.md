@@ -27,21 +27,30 @@ HTML says **what each thing on a page is**: this is a heading, this is a button,
 
 ## If You Only Remember Six Things
 
-1. **Pick the tag by meaning, not by looks.** CSS can change the looks.
+1. **Pick the tag by meaning, not by looks**, because CSS can change the looks.
 2. **`<a>` goes somewhere, `<button>` does something.**
-3. **Every image needs an `alt`.** Write `alt=""` if it's only decoration.
-4. **Every form field needs a `<label>`.** Its `for` matches the field's `id`.
+3. **Every image needs an `alt`**, or `alt=""` if it's only decoration.
+4. **Every form field needs a `<label>`**, and its `for` matches the field's `id`.
 5. **A button in a form submits it,** unless you write `type="button"`.
-6. **An `id` is used once per page.** A `class` can repeat.
+6. **An `id` is used once per page**, while a `class` can repeat.
 
 ## 1. The Starting Page
+
+<div className="lead">
+
+Every page starts with the same few lines. Copy them, then change the title and the description.
+
+</div>
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
     <title>Page Title</title>
     <meta name="description" content="Shown in search results" />
     <link rel="stylesheet" href="styles.css" />
@@ -54,9 +63,15 @@ HTML says **what each thing on a page is**: this is a heading, this is a button,
 ```
 
 - **The viewport line** makes the page fit a phone.
-- **`defer`** loads the script without holding up the page, and runs it once the page is read.
+- **`defer`** loads the script without holding up the page, and runs it once the browser has read the whole page.
 
 ## 2. Which Box?
+
+<div className="lead">
+
+Pick the box by its job. Screen readers use these names to jump around a page, and search engines use them to understand it.
+
+</div>
 
 <Choose
   caption="Go down the list and stop at the first one that fits."
@@ -70,30 +85,36 @@ HTML says **what each thing on a page is**: this is a heading, this is a button,
   ]}
 />
 
-Why bother? Screen readers use these names to jump around a page, and search engines use them to understand it.
-
 ## 3. Text
 
-```html
-<h1>The page's main heading</h1>   <!-- one per page -->
-<h2>A section</h2>                 <!-- down to h6, without skipping levels -->
+<div className="lead">
 
-<p>A paragraph with <strong>important</strong> and <em>stressed</em> words.</p>
+Use headings to show how the page is organized, and not to make text big. People jump from one to the next, like chapters in a book.
 
-<ul><li>A bullet</li></ul>
-<ol><li>A numbered item</li></ol>
+</div>
 
-<code>inline code</code>
-<blockquote>A quote</blockquote>
-<br />    <!-- new line -->
-<hr />    <!-- a change of topic, drawn as a line -->
-```
+<div className="stack">
+
+| You want | Write |
+| --- | --- |
+| The page's main heading, once per page | `<h1>Tea Guide</h1>` |
+| A section, then a smaller one inside it | `<h2>`, then `<h3>`, down to `<h6>` without skipping levels |
+| A paragraph | `<p>Some text</p>` |
+| Important words, or stressed ones | `<strong>hot</strong>`, `<em>very</em>` |
+| Bullets | `<ul><li>Green tea</li></ul>` |
+| A numbered list | `<ol><li>Boil water</li></ol>` |
+| Code in a sentence | `<code>npm install</code>` |
+| A quote | `<blockquote>A quote</blockquote>` |
+| A new line | `<br />` |
+| A change of topic, drawn as a line | `<hr />` |
+
+</div>
 
 <details>
-<summary>Less common text tags</summary>
+<summary>Less Common Text Tags</summary>
 
 ```html
-<b>bold</b> <i>italic</i>            <!-- looks only, no extra meaning -->
+<b>bold</b> <i>italic</i>   <!-- looks only, no extra meaning -->
 <mark>highlighted</mark> <small>fine print</small>
 H<sub>2</sub>O, x<sup>2</sup>
 <pre>keeps   spaces
@@ -102,7 +123,7 @@ and new lines</pre>
 
 <ol start="5" reversed><li>Starts at 5 and counts down</li></ol>
 
-<dl>                                 <!-- words and their meanings -->
+<dl>  <!-- words and their meanings -->
   <dt>Term</dt>
   <dd>What it means</dd>
 </dl>
@@ -112,38 +133,60 @@ and new lines</pre>
 
 ## 4. Links and Buttons
 
+<div className="lead">
+
+A link goes somewhere, and a button does something. Don't build either one out of a `<div>`, because you can't reach it with the keyboard.
+
+</div>
+
 <Compare
-  caption="A div can look like a button, but you can't reach it with the keyboard."
+  caption="They can look exactly the same."
   items={[
     { level: "bad", title: "Only works with a mouse", text: "<div onclick=\"save()\">\n  Save\n</div>" },
     { level: "good", title: "Works for everyone", text: "<button type=\"button\">\n  Save\n</button>" },
   ]}
 />
 
-```html
-<a href="/about">Another page on this site</a>
-<a href="https://example.com">Another site</a>
-<a href="#prices">Jump to the part with id="prices"</a>
-<a href="mailto:someone@example.com">Email</a>
-<a href="tel:+15551234567">Call</a>
-<a href="guide.pdf" download>Download</a>
-<a href="https://example.com" target="_blank" rel="noopener noreferrer">New tab</a>
-```
+<div className="stack">
 
-**About `rel`:** `noopener` stops the new page from controlling yours. Browsers now do that for you, but it's a good habit. `noreferrer` also hides which page the visitor came from.
+| The link should | Write |
+| --- | --- |
+| Open another page on this site | `<a href="/about">About</a>` |
+| Open another site | `<a href="https://example.com">Example</a>` |
+| Open in a new tab | Add `target="_blank" rel="noopener noreferrer"` |
+| Jump to the part with `id="prices"` | `<a href="#prices">Prices</a>` |
+| Write an email | `<a href="mailto:you@example.com">Email</a>` |
+| Call a number | `<a href="tel:+15551234567">Call</a>` |
+| Download a file | `<a href="guide.pdf" download>Guide</a>` |
+
+</div>
+
+**What `rel` does:** `noopener` stops the new page from controlling yours. Browsers now do that for you, but it's still a good habit. `noreferrer` also hides which page the visitor came from.
 
 ## 5. Images and Media
 
+<div className="lead">
+
+Describe the picture for people who can't see it, and say how big it is so the page doesn't jump while it loads.
+
+</div>
+
 ```html
-<img src="cat.jpg" alt="A cat asleep on a laptop" width="600" height="400" loading="lazy" />
+<img
+  src="cat.jpg"
+  alt="A cat asleep on a laptop"
+  width="600"
+  height="400"
+  loading="lazy"
+/>
 ```
 
 - **`alt`** is read aloud, and shown when the image can't load.
-- **`width` and `height`** save the space, so the page doesn't jump.
+- **`width` and `height`** keep the right amount of space free.
 - **`loading="lazy"`** waits until the image is nearly on screen. Leave it off for images at the top.
 
 <details>
-<summary>Captions, video, sound and embeds</summary>
+<summary>Captions, Video, Sound and Embeds</summary>
 
 ```html
 <figure>
@@ -151,17 +194,22 @@ and new lines</pre>
   <figcaption>Sales by year</figcaption>
 </figure>
 
-<video src="movie.mp4" controls width="600" poster="thumb.jpg"></video>
+<video src="movie.mp4" controls poster="thumb.jpg"></video>
 <audio src="song.mp3" controls></audio>
-<iframe src="https://example.com" title="What this shows" width="600" height="400"></iframe>
+<iframe
+  src="https://example.com"
+  title="What this shows"
+  width="600"
+  height="400"
+></iframe>
 ```
 
 </details>
 
 <details>
-<summary>Different images for different screens</summary>
+<summary>Different Images for Different Screens</summary>
 
-**Same picture, several sizes.** You list the widths, and the browser picks.
+**Same picture, several sizes.** You list the widths, and the browser picks the best one for the screen.
 
 ```html
 <img
@@ -185,6 +233,12 @@ and new lines</pre>
 
 ## 6. Forms
 
+<div className="lead">
+
+Every field needs a label for people and a `name` for the server. A field without a `name` isn't sent.
+
+</div>
+
 ```html
 <form action="/submit" method="POST">
   <label for="email">Email</label>
@@ -201,17 +255,31 @@ and new lines</pre>
 
   <fieldset>
     <legend>Plan</legend>
-    <label><input type="radio" name="plan" value="free" checked /> Free</label>
-    <label><input type="radio" name="plan" value="pro" /> Pro</label>
+    <label>
+      <input type="radio" name="plan" value="free" checked /> Free
+    </label>
+    <label>
+      <input type="radio" name="plan" value="pro" /> Pro
+    </label>
   </fieldset>
 
-  <label><input type="checkbox" name="agree" required /> I agree</label>
+  <label>
+    <input type="checkbox" name="agree" required /> I agree
+  </label>
 
   <button type="submit">Send</button>
 </form>
 ```
 
-**`id` or `name`?** The `id` connects the label. The `name` is what gets sent, so a field without one is left out. Radio buttons with the same `name` form a group where you can pick one.
+- **`id` connects the label**, because the label's `for` points to it.
+- **`name` goes to the server** together with what was typed.
+- **Radio buttons with the same `name`** form a group where you can pick only one.
+
+### Which Type of Field?
+
+The right type brings up the right keyboard on a phone, and you get basic checks for free.
+
+<div className="stack">
 
 | You want | Type |
 |---|---|
@@ -221,10 +289,12 @@ and new lines</pre>
 | A choice | `checkbox` (any), `radio` (one) |
 | Something else | `file`, `color`, `hidden` |
 
-The right type brings up the right phone keyboard, and basic checks come free.
+</div>
 
 <details>
-<summary>Handy extras for fields</summary>
+<summary>Handy Extras for Fields</summary>
+
+<div className="stack">
 
 | Attribute | What it does |
 |---|---|
@@ -232,26 +302,35 @@ The right type brings up the right phone keyboard, and basic checks come free.
 | `minlength`, `maxlength` | Limits the length of text |
 | `min`, `max`, `step` | Limits a number or date |
 | `pattern="[0-9]{5}"` | Must match a [regex](../cs-concepts/regex-cheatsheet.md) |
-| `placeholder` | A faint example. It vanishes as you type, so it can't replace a label |
+| `placeholder` | A faint example that vanishes as you type, so it can't replace a label |
 | `autocomplete="email"` | Lets the browser fill it in |
 | `autofocus` | Puts the cursor here when the page loads |
 | `disabled` | Can't be used, and isn't sent |
 | `readonly` | Can't be changed, but is sent |
 | `accept="image/*"`, `multiple` | For file fields: which files, and more than one |
 
-These checks help honest users. Anyone can skip them, so always check again on the server.
+</div>
+
+These checks help honest users, but anyone can skip them, so always check again on the server.
 
 </details>
 
 ## 7. Tables
 
-For real tables of data, not for arranging a page.
+<div className="lead">
+
+Use a table for real data, and never to arrange a page.
+
+</div>
 
 ```html
 <table>
   <caption>Team</caption>
   <thead>
-    <tr><th scope="col">Name</th><th scope="col">Age</th></tr>
+    <tr>
+      <th scope="col">Name</th>
+      <th scope="col">Age</th>
+    </tr>
   </thead>
   <tbody>
     <tr><td>Ada</td><td>36</td></tr>
@@ -259,11 +338,12 @@ For real tables of data, not for arranging a page.
 </table>
 ```
 
-`tr` is a row, `th` is a heading cell and `td` is a normal cell. `colspan="2"` stretches a cell across two columns, and `rowspan="2"` down two rows. `<tfoot>` holds a total row.
+- **The parts:** `tr` is a row, `th` is a heading cell and `td` is a normal cell. A row of totals goes in `<tfoot>`.
+- **Bigger cells:** `colspan="2"` stretches one across two columns, and `rowspan="2"` stretches it down two rows.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -278,39 +358,50 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Helping screen readers (ARIA)</summary>
+<summary>Helping Screen Readers (ARIA)</summary>
 
-Use the right tag first. Reach for these only when no tag does the job.
+Use the right tag first, and reach for these only when no tag does the job.
 
 ```html
-<button aria-label="Close">×</button>               <!-- a name for an icon -->
+<!-- a name for an icon -->
+<button aria-label="Close">×</button>
+
+<!-- says whether the menu is open -->
 <button aria-expanded="false" aria-controls="menu">Menu</button>
+
+<!-- reads the hint after the field's name -->
 <input aria-describedby="hint" />
 <span id="hint">At least 8 characters</span>
-<div role="alert">Something went wrong</div>        <!-- read out right away -->
-<span aria-hidden="true">★</span>                   <!-- skip this -->
+
+<!-- read out right away -->
+<div role="alert">Something went wrong</div>
+
+<!-- skipped -->
+<span aria-hidden="true">★</span>
 ```
 
 </details>
 
 <details>
-<summary>Tags for search and social previews</summary>
+<summary>Tags for Search and Social Previews</summary>
 
 ```html
 <link rel="icon" href="/favicon.ico" />
-<meta name="robots" content="noindex, nofollow" />   <!-- keep out of search -->
+
+<!-- keep the page out of search -->
+<meta name="robots" content="noindex, nofollow" />
 
 <!-- the card shown when someone shares the link -->
 <meta property="og:title" content="Page Title" />
 <meta property="og:description" content="..." />
-<meta property="og:image" content="https://example.com/image.jpg" />
+<meta property="og:image" content="https://example.com/a.jpg" />
 <meta property="og:url" content="https://example.com" />
 ```
 
 </details>
 
 <details>
-<summary>Block and inline</summary>
+<summary>Block and Inline</summary>
 
 - **Block** tags stack down the page and fill the width: `<div>`, `<p>`, `<section>`.
 - **Inline** tags sit in a line of text: `<span>`, `<a>`, `<strong>`.
@@ -320,11 +411,11 @@ That's only the starting look, and CSS can change it. Don't put a `<div>` inside
 </details>
 
 <details>
-<summary>Tags with no closing tag</summary>
+<summary>Tags with No Closing Tag</summary>
 
 `<br>`, `<hr>`, `<img>`, `<input>`, `<meta>`, `<link>`, `<source>`, `<col>`, `<area>`, `<embed>`, `<track>` and `<wbr>`.
 
-Both `<br>` and `<br />` are fine in HTML. React needs the slash.
+Both `<br>` and `<br />` are fine in HTML, but React needs the slash.
 
 </details>
 

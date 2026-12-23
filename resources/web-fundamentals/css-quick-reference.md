@@ -2,32 +2,40 @@
 id: css-quick-reference
 title: CSS Quick Reference
 sidebar_label: CSS Quick Reference
-description: "A CSS refresher in plain words: the box model, a flexbox playground, grid, positioning, which rule wins, and fixes for common headaches."
+description: "A CSS refresher in plain words: the box model, flexbox, grid, positioning, which rule wins, and fixes for common headaches."
 tags: [css, styling, frontend, cheatsheet, reference]
 ---
 
 import { Nest, Choose, Compare, Cells } from "@site/src/components/Diagrams"
-import { FlexPlayground } from "@site/src/components/Playground"
+import { FlexFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 CSS decides how a page looks. Each rule says **which things** to style, and **how**.
 
+Something not working? Go to [Why Isn't It Working?](#10-why-isnt-it-working)
+
 ```css
-.card {              /* which things: anything with class="card" */
-  padding: 16px;     /* how */
+.card {            /* which things: anything with class="card" */
+  padding: 16px;   /* how */
 }
 ```
 
 ## If You Only Remember Six Things
 
 1. **Everything is a box:** content, then padding, then border, then margin.
-2. **Put `box-sizing: border-box` on everything.** Then a width of 200px really is 200px.
-3. **Flexbox is for one direction, grid is for rows and columns.**
-4. **`justify` works along the main direction, `align` works across it.**
+2. **Put `box-sizing: border-box` on everything**, so that a width of 200px really is 200px.
+3. **Flexbox is for one direction**, and grid is for rows and columns together.
+4. **`justify` moves things along the line**, and `align` moves them across it.
 5. **The more specific rule wins,** even if it comes earlier.
 6. **Use `rem` for text sizes,** so they follow the reader's own settings.
 
 ## 1. Everything Is a Box
+
+<div className="lead">
+
+Every element is a box with four layers. From the inside out, they are the content, the padding, the border and the margin.
+
+</div>
 
 <Nest
   caption="Padding is inside the border and gets the background colour. Margin is outside and is always see-through."
@@ -51,37 +59,60 @@ CSS decides how a page looks. Each rule says **which things** to style, and **ho
 />
 
 ```css
-*, *::before, *::after { box-sizing: border-box; }   /* put this in every project */
-
-margin: 10px;                  /* all sides */
-margin: 10px 20px;             /* top and bottom, left and right */
-margin: 10px 20px 30px 40px;   /* clockwise: top, right, bottom, left */
+/* put this in every project */
+*, *::before, *::after { box-sizing: border-box; }
 ```
+
+You can set all four sides at once. Padding works the same way:
+
+<div className="stack">
+
+| Write | Sides |
+| --- | --- |
+| `margin: 10px` | All four |
+| `margin: 10px 20px` | Top and bottom, then left and right |
+| `margin: 1px 2px 3px 4px` | Clockwise: top, right, bottom, left |
+
+</div>
 
 ## 2. Flexbox: Things in a Line
 
-Change a setting and watch the boxes move. Try `flex-direction: column` and see justify and align swap jobs.
+<div className="lead">
 
-<FlexPlayground />
+Flexbox puts things in a line. `justify-content` moves them along the line, and `align-items` moves them across it.
+
+</div>
+
+<FlexFilm />
+
+<div className="stack">
 
 | Setting | Values |
 |---|---|
 | `justify-content` | `flex-start`, `center`, `flex-end`, `space-between` (ends touch the edges), `space-around`, `space-evenly` |
 | `align-items` | `stretch` (the default), `flex-start`, `center`, `flex-end`, `baseline` (lines up the text) |
 
-**Too many to fit?** `flex-wrap: wrap` on the parent starts a new line. Without it, the boxes squeeze together or spill out.
+</div>
 
-**On the boxes inside:**
+**Too many to fit?** Put `flex-wrap: wrap` on the parent to start a new line. Without it, the boxes squeeze together or spill out.
 
-```css
-.item { flex: 1; }              /* share the space equally */
-.item { flex: 0 0 200px; }      /* always 200px: don't grow, don't shrink */
-.item { align-self: flex-end; } /* line up differently from the others */
-.item { margin-left: auto; }    /* push this one to the far side */
-```
+### Settings for the Boxes Inside
+
+<div className="stack">
+
+| The box should | Write |
+| --- | --- |
+| Share the space equally | `flex: 1` |
+| Stay at 200px, without growing or shrinking | `flex: 0 0 200px` |
+| Line up differently from the others | `align-self: flex-end` |
+| Go to the far side | `margin-left: auto` |
+
+</div>
 
 <details>
-<summary>What flex: 1 1 auto means, and other settings</summary>
+<summary>What flex: 1 1 auto Means, and Other Settings</summary>
+
+<div className="stack">
 
 | Part | Question it answers | Default |
 |---|---|---|
@@ -89,7 +120,9 @@ Change a setting and watch the boxes move. Try `flex-direction: column` and see 
 | `flex-shrink` | How much do I give up when it's tight? | `1` |
 | `flex-basis` | What size do I start at? | `auto` |
 
-- `order: 2` moves an item on screen only. Keyboards and screen readers still follow the HTML.
+</div>
+
+- `order: 2` moves an item on screen only, so keyboards and screen readers still follow the HTML.
 - `align-content` spaces out the lines when items wrap.
 - `row-reverse` and `column-reverse` flip the direction.
 - **Text won't shrink?** Add `min-width: 0` to the item.
@@ -97,6 +130,12 @@ Change a setting and watch the boxes move. Try `flex-direction: column` and see 
 </details>
 
 ## 3. Grid: Rows and Columns
+
+<div className="lead">
+
+Grid handles rows and columns together. You say how many columns you want, and the items fill them in.
+
+</div>
 
 <Cells
   caption="grid-template-columns: 1fr 2fr 1fr. One fr is one share of the free space, so the middle gets twice as much."
@@ -106,23 +145,26 @@ Change a setting and watch the boxes move. Try `flex-direction: column` and see 
 ```css
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);   /* three equal columns */
+  grid-template-columns: repeat(3, 1fr);  /* 3 equal columns */
   gap: 16px;
 }
 
-/* as many cards as fit, at least 200px each. No media query needed. */
+.wide { grid-column: span 2; }   /* take two columns */
+.full { grid-column: 1 / -1; }   /* the whole row */
+```
+
+**The most useful line in grid** fits as many cards in a row as it can, and gives each at least 200px. You don't need separate rules for phones:
+
+```css
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
 }
-
-.wide { grid-column: span 2; }             /* take two columns */
-.full { grid-column: 1 / -1; }             /* first line to last: the whole row */
 ```
 
 <details>
-<summary>Draw the layout with names</summary>
+<summary>Draw the Layout with Names</summary>
 
 ```css
 .page {
@@ -143,6 +185,12 @@ Change a setting and watch the boxes move. Try `flex-direction: column` and see 
 
 ## 4. How Do I Center It?
 
+<div className="lead">
+
+It depends on what you're centering. For most boxes, the shortest way is two lines of grid on the parent.
+
+</div>
+
 <Choose
   caption="Center what?"
   rows={[
@@ -155,30 +203,48 @@ Change a setting and watch the boxes move. Try `flex-direction: column` and see 
 
 ## 5. Position
 
+<div className="lead">
+
+Most things don't need a position. When you want something in the corner of a box, put `relative` on the box and `absolute` on the thing.
+
+</div>
+
+<div className="stack">
+
 | Value | In plain words |
 |---|---|
-| `static` | Normal. The default |
-| `relative` | Nudged from its normal spot. Also an anchor for `absolute` children |
+| `static` | Normal, and the default |
+| `relative` | Nudged from its normal spot, and an anchor for `absolute` children |
 | `absolute` | Lifted out of the page, placed from the nearest positioned parent |
 | `fixed` | Stuck to the screen |
 | `sticky` | Scrolls normally, then sticks at the edge you choose |
 
+</div>
+
 ```css
-.card  { position: relative; }                       /* the anchor */
-.badge { position: absolute; top: 8px; right: 8px; } /* the card's corner */
-.menu  { position: sticky; top: 0; }                 /* sticky needs an edge */
+/* a badge in the corner of a card */
+.card  { position: relative; }
+.badge { position: absolute; top: 8px; right: 8px; }
+
+/* a menu that stays at the top. sticky needs an edge */
+.menu { position: sticky; top: 0; }
 ```
 
-**`z-index`** decides what's on top. It needs a `position` other than `static`, or a flex or grid parent.
-
-**Hiding things:** `display: none` removes it and closes the gap. `visibility: hidden` leaves an empty space.
+- **What's on top?** The one with the higher `z-index`. It needs a `position` other than `static`, or a flex or grid parent.
+- **Hiding things:** `display: none` removes something and closes the gap, while `visibility: hidden` leaves an empty space.
 
 ## 6. Which Rule Wins?
 
+<div className="lead">
+
+The more specific rule wins, wherever it is in the file. If two are equally specific, the later one wins.
+
+</div>
+
 <Choose
-  caption="Strongest first. If two rules are equally strong, the later one wins."
+  caption="Strongest first."
   rows={[
-    { when: "!important", pick: "Beats everything", why: "Avoid it. You'll end up fighting yourself" },
+    { when: "!important", pick: "Beats everything", why: "Avoid it, or you'll end up fighting yourself" },
     { when: "style=\"...\" in the HTML", pick: "Very strong" },
     { when: "#menu", pick: "Strong", why: "One id beats any number of classes" },
     { when: ".card, :hover, [type=\"text\"]", pick: "Medium", why: "Use classes for nearly everything" },
@@ -188,29 +254,42 @@ Change a setting and watch the boxes move. Try `flex-direction: column` and see 
 
 ### Picking Things
 
-```css
-.card p        /* any p inside a card */
-.card > p      /* only direct children */
-h2 + p         /* the p right after an h2 */
-h2 ~ p         /* every p after an h2, same parent */
-a, button      /* both */
+<div className="stack">
 
-[type="text"]     [href^="https"]    [href$=".pdf"]    [href*="docs"]
-/* exactly         starts with        ends with         contains */
+| To style | Write |
+| --- | --- |
+| Any `p` inside a card | `.card p` |
+| Only its direct children | `.card > p` |
+| The `p` right after an `h2` | `h2 + p` |
+| Every `p` after an `h2`, with the same parent | `h2 ~ p` |
+| Links and buttons | `a, button` |
+| The first, last, second or every odd child | `:first-child`, `:last-child`, `:nth-child(2)`, `:nth-child(odd)` |
+| Everything except | `:not(.off)` |
+| Cards with an image in them | `.card:has(img)` |
+| Something being used | `:hover`, `:focus-visible`, `:active` |
+| A link you've visited, or a field's state | `:visited`, `:disabled`, `:checked` |
 
-:hover   :focus-visible   :active   :visited   :disabled   :checked
-:first-child   :last-child   :nth-child(2)   :nth-child(odd)
-:not(.off)     /* everything except */
-:has(img)      /* .card:has(img): cards with an image in them */
-
-::before { content: "→ "; }     /* add something before the content */
-::placeholder   ::selection
-```
-
-**Keep a visible focus style.** `:focus-visible` shows it for keyboard users, who can't tell where they are without it.
+</div>
 
 <details>
-<summary>Rules inside rules (nesting)</summary>
+<summary>By Attribute, and Parts of an Element</summary>
+
+| To style | Write |
+| --- | --- |
+| Exactly this value | `[type="text"]` |
+| Starts with | `[href^="https"]` |
+| Ends with | `[href$=".pdf"]` |
+| Contains | `[href*="docs"]` |
+| Something added before the content | `::before { content: "→ "; }` |
+| The example text in a field | `::placeholder` |
+| Text someone has selected | `::selection` |
+
+</details>
+
+**Keep a visible focus style.** Keyboard users can't tell where they are without it, and `:focus-visible` shows it to them.
+
+<details>
+<summary>Rules Inside Rules (Nesting)</summary>
 
 You used to need Sass for this. All major browsers have understood it since the end of 2023.
 
@@ -218,8 +297,8 @@ You used to need Sass for this. All major browsers have understood it since the 
 .card {
   padding: 1rem;
 
-  .title { font-weight: 600; }        /* .card .title */
-  &:hover { box-shadow: 0 2px 8px #0002; }   /* .card:hover */
+  .title { font-weight: 600; }              /* .card .title */
+  &:hover { box-shadow: 0 2px 8px #0002; }  /* .card:hover */
 }
 ```
 
@@ -228,6 +307,14 @@ You used to need Sass for this. All major browsers have understood it since the 
 </details>
 
 ## 7. Sizes, Colours and Text
+
+<div className="lead">
+
+Use `rem` for text and spacing, so the page follows the reader's own text size.
+
+</div>
+
+<div className="stack">
 
 | Unit | Means | Good for |
 |---|---|---|
@@ -239,24 +326,44 @@ You used to need Sass for this. All major browsers have understood it since the 
 | `dvh` | Like `vh`, but allows for a phone's address bar | Full height on phones |
 | `ch` | The width of a "0" | `max-width: 65ch` for easy reading |
 
+</div>
+
+### Colours and Backgrounds
+
+<div className="stack">
+
+| You want | Write |
+| --- | --- |
+| A plain colour | `#ff0000` |
+| Half see-through | `rgb(255 0 0 / 0.5)` |
+| Hue, strength and lightness | `hsl(0 100% 50%)` |
+| A border: width, style, colour | `border: 1px solid #333` |
+| A picture that fills the box | `background: url(bg.png) center / cover` |
+
+</div>
+
+### Text
+
+<div className="stack">
+
+| You want | Write |
+| --- | --- |
+| Bold, where 400 is normal | `font-weight: 700` |
+| Room between the lines | `line-height: 1.5`, without a unit so it follows the text size |
+| Text that grows with the screen | `font-size: clamp(1.5rem, 5vw, 3rem)`: smallest, preferred, largest |
+| An underline, or none | `text-decoration: underline`, or `none` |
+| Capitals | `text-transform: uppercase` |
+| Room between the letters | `letter-spacing: 0.05em` |
+| Everything in one line | `font: italic bold 16px/1.5 Arial, sans-serif` |
+
+</div>
+
+**To cut long text with "..."**, you need all three of these:
+
 ```css
-color: #ff0000;
-color: rgb(255 0 0 / 0.5);      /* half see-through */
-color: hsl(0 100% 50%);         /* hue, strength, lightness */
-
-border: 1px solid #333;         /* width, style, colour */
-background: #fff url(bg.png) no-repeat center / cover;   /* colour, image, repeat, position / size */
-
-font-weight: 700;               /* 400 is normal, 700 is bold */
-text-decoration: underline;     /* or none */
-font: italic bold 16px/1.5 Arial, sans-serif;   /* style, weight, size/line height, font */
-line-height: 1.5;               /* no unit, so it follows the text size */
-letter-spacing: 0.05em;
-text-transform: uppercase;
-font-size: clamp(1.5rem, 5vw, 3rem);   /* smallest, preferred, largest */
-
-/* cut long text with ... (needs all three) */
-overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
 ```
 
 ### Variables
@@ -270,7 +377,11 @@ Change the variable, and everything that uses it updates. That's how dark mode i
 
 ## 8. Phones and Dark Mode
 
+<div className="lead">
+
 Write the phone version first, then add to it for wider screens.
+
+</div>
 
 ```css
 .cards { display: grid; gap: 16px; }
@@ -286,14 +397,20 @@ Write the phone version first, then add to it for wider screens.
 
 ## 9. Movement
 
+<div className="lead">
+
+A **transition** glides from one look to another, such as when you hover. An **animation** plays by itself.
+
+</div>
+
 ```css
-/* transition: glide from one look to another */
-.button { transition: transform 0.2s ease; }     /* what, how long, what feel */
+/* what changes, how long it takes, what it feels like */
+.button { transition: transform 0.2s ease; }
 .button:hover { transform: translateY(-2px) scale(1.02); }
 
 /* animation: plays by itself */
 @keyframes fade-in { from { opacity: 0; } }
-.box { animation: fade-in 0.5s ease-out; }       /* add "infinite" to repeat */
+.box { animation: fade-in 0.5s ease-out; }  /* or add infinite */
 
 /* some people feel sick from movement */
 @media (prefers-reduced-motion: reduce) {
@@ -301,9 +418,15 @@ Write the phone version first, then add to it for wider screens.
 }
 ```
 
-**Move `transform` and `opacity`** where you can. They stay smooth, while `width` or `top` make the browser lay out the page again.
+**Move `transform` and `opacity`** where you can, because they stay smooth, while `width` or `top` make the browser lay out the page again.
 
 ## 10. Why Isn't It Working?
+
+<div className="lead">
+
+It's usually one of these, and most have a one-line fix.
+
+</div>
 
 <Choose
   caption="Match the symptom."
@@ -320,7 +443,7 @@ Write the phone version first, then add to it for wider screens.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

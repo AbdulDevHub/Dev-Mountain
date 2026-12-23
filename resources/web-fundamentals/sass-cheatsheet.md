@@ -24,16 +24,20 @@ Sass is CSS with shortcuts: reusable pieces, loops and sums. Browsers can't read
 
 1. **Use `.scss` files.** Any normal CSS works in them.
 2. **`&` means "the thing I'm inside of".**
-3. **`@mixin` is a reusable block of styles.** `@include` drops it in.
-4. **`@use` brings in another file.** The old `@import` is going away.
-5. **Sass variables are fixed before the page loads.** For dark mode, use CSS variables.
+3. **`@mixin` is a reusable block of styles**, and `@include` drops it in.
+4. **`@use` brings in another file**, and replaces the old `@import`.
+5. **Sass variables are fixed before the page loads**, so use CSS variables for dark mode.
 
 ## 1. Do I Still Need Sass?
 
-CSS has learned some of its tricks, so plain CSS is often enough.
+<div className="lead">
+
+Often not, because CSS has learned some of its tricks. Reach for Sass when you'd otherwise be copying and pasting.
+
+</div>
 
 <Choose
-  caption="Reach for Sass when you'd otherwise be copying and pasting."
+  caption="What plain CSS can do, and what still needs Sass."
   rows={[
     { when: "Variables", pick: "Plain CSS", why: "--brand and var(--brand)" },
     { when: "Rules inside rules", pick: "Plain CSS", why: "Nesting works in today's browsers" },
@@ -44,6 +48,12 @@ CSS has learned some of its tricks, so plain CSS is often enough.
 
 ## 2. Variables and Nesting
 
+<div className="lead">
+
+A variable starts with `$`. You can write rules inside other rules, and `&` means "the thing I'm inside of".
+
+</div>
+
 <Compare
   caption="What you write, and what the browser gets."
   items={[
@@ -52,15 +62,21 @@ CSS has learned some of its tricks, so plain CSS is often enough.
   ]}
 />
 
-- **`&` matters.** `&:hover` is the card being hovered. Without the `&`, it means anything hovered inside the card.
+- **Don't forget the `&`.** `&:hover` is the card being hovered, but `:hover` alone means anything hovered inside the card.
 - **`&__title`** makes `.card__title`, which is handy for BEM, a way of naming classes `block__part`. Plain CSS nesting can't do this.
 - **Stay within three levels.** Deeper rules get too specific and are hard to override.
 - **A variable made inside `{ }`** only exists there.
 
 ## 3. Mixins: Reusable Blocks
 
+<div className="lead">
+
+A mixin is a block of styles with a name. You write it once with `@mixin`, and drop it in with `@include`.
+
+</div>
+
 ```scss
-@mixin flex-center($direction: row) {     // row, unless you say otherwise
+@mixin flex-center($direction: row) {  // row, unless you say so
   display: flex;
   align-items: center;
   justify-content: center;
@@ -76,7 +92,8 @@ CSS has learned some of its tricks, so plain CSS is often enough.
 ```scss
 @use "sass:map";
 
-$breakpoints: (sm: 576px, md: 768px, lg: 992px);   // a map: names and values
+// a map: names and values
+$breakpoints: (sm: 576px, md: 768px, lg: 992px);
 
 @mixin from($name) {
   @media (min-width: map.get($breakpoints, $name)) {
@@ -110,7 +127,8 @@ $breakpoints: (sm: 576px, md: 768px, lg: 992px);   // a map: names and values
 
 .title { font-size: rem(24px); }     // 1.5rem
 
-%button-base {                       // % means: only output this if someone extends it
+// % means: only output this if someone extends it
+%button-base {
   padding: 0.5rem 1rem;
   border-radius: 4px;
 }
@@ -120,12 +138,20 @@ $breakpoints: (sm: 576px, md: 768px, lg: 992px);   // a map: names and values
 
 ## 4. Splitting Into Files
 
+<div className="lead">
+
+`@use` brings in another file. The file's name goes in front of whatever you take from it, so you can always see where it came from.
+
+</div>
+
 ```text
 styles/
-  _variables.scss    the _ means "don't make a CSS file from this one"
+  _variables.scss
   _mixins.scss
   main.scss
 ```
+
+The `_` means "don't make a CSS file from this one".
 
 ```scss
 // _variables.scss
@@ -135,10 +161,10 @@ $radius: 4px;
 
 ```scss
 // main.scss
-@use "variables" as v;      // no _ and no .scss
+@use "variables" as v;   // no _ and no .scss
 
 .button {
-  background: v.$brand;     // v. says where it came from
+  background: v.$brand;
   border-radius: v.$radius;
 }
 ```
@@ -149,7 +175,7 @@ $radius: 4px;
 - Two files can't `@use` each other.
 
 <details>
-<summary>One file that hands out all the others</summary>
+<summary>One File That Hands Out All the Others</summary>
 
 `@forward` passes a file along, so others need a single `@use`.
 
@@ -168,13 +194,21 @@ $radius: 4px;
 
 ## 5. Loops and Choices
 
+<div className="lead">
+
+A loop writes the repeated classes for you, and `@if` picks between two versions.
+
+</div>
+
 ```scss
 $sizes: (small: 8px, medium: 16px, large: 24px);
 
 @each $name, $size in $sizes {
-  .p-#{$name} { padding: $size; }       // #{ } drops a value into a name
+  .p-#{$name} { padding: $size; }   // #{ } puts a value in a name
 }
-// .p-small { padding: 8px; }  .p-medium { padding: 16px; }  .p-large { padding: 24px; }
+// .p-small { padding: 8px; }
+// .p-medium { padding: 16px; }
+// .p-large { padding: 24px; }
 
 @for $i from 1 through 3 {
   .m-#{$i} { margin: $i * 4px; }        // .m-1, .m-2, .m-3
@@ -193,18 +227,26 @@ There's also `@while`, but `@each` and `@for` cover nearly everything. Combine t
 
 ## 6. Sums, Colours and Other Helpers
 
+<div className="lead">
+
+Sass does the sum before the page loads, so the units have to go together. For something like `100% - 20px`, use CSS's own `calc()`.
+
+</div>
+
 ```scss
 @use "sass:math";
 @use "sass:color";
 
 .box {
-  width: 100px + 20px;                              // 120px
-  width: math.div(100%, 3);                         // not 100% / 3
-  height: calc(100% - 20px);                        // different units need calc()
-  background: color.scale(#3498db, $lightness: -20%);  // darker
+  width: 100px + 20px;          // 120px
+  width: math.div(100%, 3);     // not 100% / 3
+  height: calc(100% - 20px);
   border-color: color.mix(red, blue);
+  background: color.scale(#3498db, $lightness: -20%);  // darker
 }
 ```
+
+<div className="stack">
 
 | Module | Handy functions |
 |---|---|
@@ -214,7 +256,17 @@ There's also `@while`, but `@each` and `@for` cover nearly everything. Combine t
 | `sass:list` | `nth`, `length`, `append`, `join` |
 | `sass:string` | `quote`, `slice`, `to-upper-case` |
 
+</div>
+
 ## 7. Old Code You'll Run Into
+
+<div className="lead">
+
+If you see one of these in an older project, this is what to write now.
+
+</div>
+
+<div className="stack">
 
 | Old | Now | Why |
 |---|---|---|
@@ -224,12 +276,20 @@ There's also `@while`, but `@each` and `@for` cover nearly everything. Combine t
 | `map-get($m, a)` | `map.get($m, a)` | Goes away in Sass 3 |
 | `if($x, 1, 2)` | `if(sass($x): 1; else: 2)` | Now matches CSS's own `if()` |
 
-**Watch out:** in Sass 2, an old `darken()` or `/` may not give an error. It's copied into your CSS as it is, and the browser ignores it.
+</div>
 
-## Sass Variables or CSS Variables?
+**Watch out:** in Sass 2, an old `darken()` or `/` may not give an error. Sass copies it into your CSS as it is, and the browser ignores it.
+
+## 8. Sass Variables or CSS Variables?
+
+<div className="lead">
+
+If it has to change while someone uses the page, it has to be a CSS variable.
+
+</div>
 
 <Compare
-  caption="Need it to change while someone uses the page? Then it has to be a CSS variable."
+  caption="The same colour, stored in two ways."
   items={[
     { level: "ok", title: "Sass: $brand", text: "Swapped for its value early.\nThe browser never sees it.", note: "Good for screen sizes, loops and sums" },
     { level: "good", title: "CSS: --brand", text: "Still there in the browser.\nCan change at any time.", note: "Good for themes and dark mode" },
@@ -238,7 +298,7 @@ There's also `@while`, but `@each` and `@for` cover nearly everything. Combine t
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -253,14 +313,19 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Installing and running it</summary>
+<summary>Installing and Running It</summary>
 
 ```bash
 npm install -D sass
 
-npx sass input.scss output.css                       # once
-npx sass --watch src/styles:dist/css                 # again on every save
-npx sass --style=compressed input.scss output.css    # small, for the live site
+# once
+npx sass input.scss output.css
+
+# again on every save
+npx sass --watch src/styles:dist/css
+
+# small, for the live site
+npx sass --style=compressed input.scss output.css
 ```
 
 With Vite or Next.js, install `sass` and import `.scss` files. There's nothing else to set up.
@@ -275,7 +340,7 @@ With Vite or Next.js, install `sass` and import `.scss` files. There's nothing e
 </details>
 
 <details>
-<summary>Messages while it builds</summary>
+<summary>Messages While It Builds</summary>
 
 ```scss
 @use "sass:math";

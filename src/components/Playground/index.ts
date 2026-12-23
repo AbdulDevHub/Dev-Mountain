@@ -1,5 +1,4 @@
 /** Small tools to play with inside resource pages. */
-export { default as ArrayMethods } from "./ArrayMethods"
 export { default as BigOSlider } from "./BigOSlider"
 export { default as BugHunt } from "./BugHunt"
 export { default as ChmodBuilder } from "./ChmodBuilder"
@@ -7,7 +6,6 @@ export { default as CommitBuilder } from "./CommitBuilder"
 export { default as ContrastChecker } from "./ContrastChecker"
 export { default as EaseDemo } from "./EaseDemo"
 export { default as FileModeDemo } from "./FileModeDemo"
-export { default as FlexPlayground } from "./FlexPlayground"
 export { default as GitTrip } from "./GitTrip"
 export { default as GlassDemo } from "./GlassDemo"
 export { default as InjectionDemo } from "./InjectionDemo"

@@ -23,8 +23,8 @@ TypeScript is JavaScript with labels. You say what kind of thing each value is, 
 
 ## If You Only Remember Six Things
 
-1. **Label the inputs of functions.** TypeScript works out most of the rest.
-2. **`?` means "might not be there".** `|` means "or".
+1. **Label the inputs of functions**, and TypeScript works out most of the rest.
+2. **`?` means "might not be there"**, and `|` means "or".
 3. **Check a value, and TypeScript remembers.** After `if (typeof x === "string")`, x is a string.
 4. **Avoid `any`: it turns checking off.** Use `unknown` and check first.
 5. **`as` and `!` mean "trust me".** Nothing is checked when the code runs.
@@ -32,26 +32,52 @@ TypeScript is JavaScript with labels. You say what kind of thing each value is, 
 
 ## 1. The Basics
 
-```ts
-let count: number = 5;
-let title = "Hello";                        // worked out for you: string
-let tags: string[] = ["a", "b"];            // a list of text
-let pair: [string, number] = ["age", 30];   // exactly two things, in this order
-let size: "small" | "large" = "small";      // only these words allowed
+<div className="lead">
 
-function add(a: number, b: number): number {   // the last one is what it gives back
+Write a colon and a type after a name. You mostly need this for the inputs of functions, because TypeScript works out the rest.
+
+</div>
+
+```ts
+// a and b are numbers, and so is what it gives back
+function add(a: number, b: number): number {
   return a + b;
 }
 
+// greeting has a fallback, and suffix can be left out
 const greet = (name: string, greeting = "Hi", suffix?: string) =>
   `${greeting} ${name}${suffix ?? ""}`;
 
-function sum(...nums: number[]): number {      // any number of inputs
+// any number of inputs
+function sum(...nums: number[]): number {
   return nums.reduce((a, b) => a + b, 0);
 }
 ```
 
+The types you'll write most:
+
+<div className="stack">
+
+| It's | Write |
+| --- | --- |
+| A number, text, or true or false | `number`, `string`, `boolean` |
+| A list of text | `string[]` |
+| One of a few words | `"small" \| "large"` |
+| One type or another | `number \| string` |
+| Exactly two things, in this order | `[string, number]` |
+| An object with any names and number values | `Record<string, number>` |
+
+</div>
+
+For a plain variable you can leave the type out: after `let title = "Hello"`, TypeScript already knows it's a string.
+
 ## 2. Describing an Object
+
+<div className="lead">
+
+An `interface` lists what an object has. Put a `?` after a name if it might not be there.
+
+</div>
 
 ```ts
 interface User {
@@ -63,15 +89,18 @@ interface User {
 interface Admin extends User {
   permissions: string[];
 }
+```
 
-type ID = number | string;                       // one or the other
-type Compare = (a: number, b: number) => number; // a function
-type Named = { name: string } & { age: number }; // must have both
-type Scores = Record<string, number>;            // any names, number values
+A `type` gives a name to anything else, such as a choice or a function:
+
+```ts
+type ID = number | string;  // one or the other
+type Compare = (a: number, b: number) => number;  // a function
+type Named = { name: string } & { age: number };  // must have both
 ```
 
 <Choose
-  caption="For a plain object, either works. Pick one and stick with it."
+  caption="For a plain object, either works, so pick one and stick with it."
   rows={[
     { when: "The shape of an object or class", pick: "interface" },
     { when: "A choice between things (|)", pick: "type" },
@@ -80,7 +109,7 @@ type Scores = Record<string, number>;            // any names, number values
 />
 
 <details>
-<summary>One real difference between them</summary>
+<summary>One Real Difference Between Them</summary>
 
 Two interfaces with the same name join together. Two types with the same name are an error.
 
@@ -95,7 +124,11 @@ Libraries use this to let you add to their types.
 
 ## 3. Narrowing: Check First, Then Use
 
+<div className="lead">
+
 When a value could be several things, a normal `if` tells TypeScript which one it is.
+
+</div>
 
 ```ts
 function show(id: string | number) {
@@ -106,6 +139,8 @@ function show(id: string | number) {
 }
 ```
 
+<div className="stack">
+
 | To check for | Write |
 |---|---|
 | Text, a number, true or false | `typeof x === "string"` |
@@ -114,9 +149,11 @@ function show(id: string | number) {
 | A list | `Array.isArray(x)` |
 | A property | `"email" in user` |
 
+</div>
+
 ### The Most Useful Pattern
 
-Give each case a label. TypeScript then knows exactly what goes with it.
+Give each case a label, and TypeScript knows exactly what goes with it. Here, `data` only exists when the status is `"done"`:
 
 ```ts
 type Result =
@@ -127,14 +164,14 @@ type Result =
 function describe(result: Result): string {
   switch (result.status) {
     case "loading": return "Loading...";
-    case "done": return `${result.data.length} items`;   // data only exists here
+    case "done": return `${result.data.length} items`;
     case "failed": return result.message;
   }
 }
 ```
 
 <details>
-<summary>Writing your own check</summary>
+<summary>Writing Your Own Check</summary>
 
 `obj is User` tells TypeScript what a `true` answer means. It believes you, so check everything you rely on.
 
@@ -152,19 +189,30 @@ For data from an API, a library such as Zod does this for you.
 
 ## 4. any, unknown and never
 
+<div className="lead">
+
+`any` turns checking off. `unknown` also accepts anything, but makes you check before you use it.
+
+</div>
+
 <Compare
-  caption="Both accept anything. Only one keeps you safe."
+  caption="Both accept anything, but only one keeps you safe."
   items={[
     { level: "bad", title: "any: checking is off", text: "let x: any = 5;\nx.toUpperCase();", note: "No warning, then it crashes" },
     { level: "good", title: "unknown: check first", text: "let x: unknown = 5;\nx.toUpperCase();", note: "Stopped in your editor" },
   ]}
 />
 
-`void` means a function gives nothing back. `never` means it can't happen, such as a function that always throws.
+- **`void`** means a function gives nothing back.
+- **`never`** means it can't happen, such as the result of a function that always throws.
 
 ## 5. Generics: A Type to Fill In Later
 
-A generic is a blank. `T` stands for "whatever type you give me".
+<div className="lead">
+
+A generic is a blank for a type. `T` stands for "whatever type you give me".
+
+</div>
 
 ```ts
 function first<T>(items: T[]): T | undefined {
@@ -179,11 +227,14 @@ interface ApiResponse<T> {
   error: string | null;
 }
 
-const response: ApiResponse<User> = { data: { id: 1, name: "Ada" }, error: null };
+const response: ApiResponse<User> = {
+  data: { id: 1, name: "Ada" },
+  error: null,
+};
 ```
 
 <details>
-<summary>Limits, and more than one blank</summary>
+<summary>Limits, and More Than One Blank</summary>
 
 ```ts
 // T must have a length
@@ -205,7 +256,11 @@ function makePair<A, B>(a: A, b: B): [A, B] {
 
 ## 6. Ready-Made Types
 
-Build a new type from one you have, so you never write it twice.
+<div className="lead">
+
+Build a new type from one you already have, so you never write it twice.
+
+</div>
 
 <Choose
   caption="Starting from User."
@@ -218,42 +273,63 @@ Build a new type from one you have, so you never write it twice.
   ]}
 />
 
-```ts
-Record<string, number>                  // any names, number values
-Exclude<"a" | "b" | "c", "a">           // "b" | "c"
-Extract<"a" | "b", "b" | "z">           // "b"
-NonNullable<string | null>              // string
-ReturnType<typeof add>                  // number
-Parameters<typeof add>                  // [a: number, b: number]
-Awaited<Promise<string>>                // string
-typeof add                              // the type of something you already wrote
-keyof User                              // "id" | "name" | "email"
-```
+<div className="stack">
+
+| You want | Write | You get |
+| --- | --- | --- |
+| The names in an object type | `keyof User` | `"id" \| "name" \| "email"` |
+| The type of something you wrote | `typeof add` | The type of `add` |
+| What a function gives back | `ReturnType<typeof add>` | `number` |
+| What a function takes | `Parameters<typeof add>` | `[a: number, b: number]` |
+| What a promise gives you | `Awaited<Promise<string>>` | `string` |
+| It without `null` and `undefined` | `NonNullable<string \| null>` | `string` |
+| A choice without one option | `Exclude<"a" \| "b" \| "c", "a">` | `"b" \| "c"` |
+| What two choices share | `Extract<"a" \| "b", "b" \| "z">` | `"b"` |
+
+</div>
 
 ## 7. "Trust Me"
 
+<div className="lead">
+
+`as` and `!` tell TypeScript to believe you. If you're wrong, the program crashes later, so an `if` is safer.
+
+</div>
+
 ```ts
-const box = document.getElementById("box") as HTMLDivElement;   // I say it's a div
-const button = document.querySelector("button")!;               // I say it isn't null
+// I say it's a div
+const box = document.getElementById("box") as HTMLDivElement;
+
+// I say it isn't null
+const button = document.querySelector("button")!;
 ```
 
-TypeScript only stops you if it's clearly impossible, like text `as number`. If you're wrong, it crashes later. An `if` is safer.
+TypeScript only stops you if it's clearly impossible, like text `as number`.
 
-Two that do help:
+### Two That Do Help
+
+- **`as const`** keeps the exact value, and stops you from changing it.
+- **`satisfies`** checks the shape, but still remembers the exact details.
 
 ```ts
-const config = { mode: "dark" } as const;   // exactly "dark", and can't be changed
+const config = { mode: "dark" } as const;   // exactly "dark"
 
-// check the shape, but keep the exact details
-const colors = { red: "#f00", blue: "#00f" } satisfies Record<string, string>;
-colors.red;                                 // it still knows which names exist
+const colors = {
+  red: "#f00",
+  blue: "#00f",
+} satisfies Record<string, string>;
+colors.red;                 // it still knows which names exist
 ```
 
 ## 8. Common Surprises
 
-**It only cares about the shape.** Anything with the right parts fits, whatever it's called.
+<div className="lead">
 
-**Extra parts are only caught when you write the object right there:**
+TypeScript compares shapes and not names, and it knows nothing about data that comes from outside.
+
+</div>
+
+**Anything with the right parts fits**, whatever it's called. Extra parts are only caught when you write the object right there:
 
 ```ts
 interface Point { x: number; y: number }
@@ -266,11 +342,11 @@ const spot = { x: 1, y: 2, z: 3 };
 draw(spot);                     // fine: the extra z is ignored
 ```
 
-**Data from outside isn't checked.** `const user: User = await res.json()` is only a promise you're making. If the server sends something else, TypeScript won't know.
+**Data from outside isn't checked.** With `const user: User = await res.json()`, you're only promising that it's a user. If the server sends something else, TypeScript won't know.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -319,15 +395,15 @@ interface Shape {
 }
 
 class Circle implements Shape {
-  constructor(private radius: number) {}   // makes and fills this.radius
+  constructor(private radius: number) {}  // makes and fills this.radius
   area(): number {
     return Math.PI * this.radius ** 2;
   }
 }
 
 abstract class Job {
-  abstract work(): void;                   // each child must write this
-  run(): void { this.work(); }             // shared by all
+  abstract work(): void;                  // each child must write this
+  run(): void { this.work(); }            // shared by all
 }
 ```
 
@@ -340,12 +416,13 @@ abstract class Job {
 </details>
 
 <details>
-<summary>Enums, and why many people skip them</summary>
+<summary>Enums, and Why Many People Skip Them</summary>
 
 ```ts
 enum Status { Active = "ACTIVE", Inactive = "INACTIVE" }
 
-type Status2 = "ACTIVE" | "INACTIVE";   // simpler, and adds nothing to your code
+// simpler, and adds nothing to your code
+type Status2 = "ACTIVE" | "INACTIVE";
 ```
 
 Without values, an enum counts from 0. Enums also leave code behind, unlike every other type here, so tools that only strip types can't handle them.
@@ -353,11 +430,11 @@ Without values, an enum counts from 0. Enums also leave code behind, unlike ever
 </details>
 
 <details>
-<summary>Importing types</summary>
+<summary>Importing Types</summary>
 
 ```ts
 import type { User } from "./types";
-import { getUser, type Admin } from "./types";   // both kinds
+import { getUser, type Admin } from "./types";  // both kinds
 export type { User };
 ```
 
@@ -366,19 +443,21 @@ export type { User };
 </details>
 
 <details>
-<summary>Lists and tuples in more detail</summary>
+<summary>Lists and Tuples in More Detail</summary>
 
 ```ts
-let a: Array<number> = [1, 2];                  // the same as number[]
-let b: readonly number[] = [1, 2];              // no push, no changes
-let c: [string, number?] = ["age"];             // the second is optional
-let d: [name: string, age: number] = ["Al", 30]; // names, only to help you read it
+let a: Array<number> = [1, 2];       // the same as number[]
+let b: readonly number[] = [1, 2];   // no push, no changes
+let c: [string, number?] = ["age"];  // the second is optional
+
+// names, only to help you read it
+let d: [name: string, age: number] = ["Al", 30];
 ```
 
 </details>
 
 <details>
-<summary>Advanced types you'll see in libraries</summary>
+<summary>Advanced Types You'll See in Libraries</summary>
 
 ```ts
 // go through every property
@@ -388,7 +467,8 @@ type AllOptional<T> = { [K in keyof T]?: T[K] };
 type IsText<T> = T extends string ? true : false;
 
 // build words
-type Handler = `on${Capitalize<"click" | "hover">}`;   // "onClick" | "onHover"
+// "onClick" | "onHover"
+type Handler = `on${Capitalize<"click" | "hover">}`;
 ```
 
 </details>

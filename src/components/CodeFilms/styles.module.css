@@ -65,3 +65,53 @@
   font-size: 1.75rem;
   font-weight: 700;
 }
+
+.flex {
+  display: flex;
+  height: 176px;
+  padding: 8px;
+  border: 1.5px dashed var(--dm-contour);
+  border-radius: 12px;
+}
+
+.flex span,
+.lists span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--dm-line);
+  border-radius: 8px;
+  background: var(--dm-paper);
+  font-weight: 600;
+}
+
+.flex span {
+  border-color: var(--ifm-color-primary);
+}
+
+.lists p {
+  margin: 0 0 4px;
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+/* The same height with and without a result */
+.lists div {
+  display: flex;
+  gap: 4px;
+  height: 40px;
+}
+
+.lists div + p {
+  margin-top: 16px;
+}
+
+.lists .used {
+  border: 2px solid var(--ifm-color-primary);
+}
+
+.lists .now {
+  border-color: var(--dm-ink);
+  background: var(--dm-mark);
+}

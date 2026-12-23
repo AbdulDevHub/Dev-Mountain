@@ -2,15 +2,17 @@
 id: tailwind-cheatsheet
 title: Tailwind CSS Quick Reference
 sidebar_label: Tailwind Cheatsheet
-description: "A Tailwind CSS v4 refresher in plain words: how class names work, a playground, screen sizes, hover and dark mode, and a list to look things up."
+description: "A Tailwind CSS v4 refresher in plain words: how class names work, screen sizes, hover and dark mode, and a list to look things up."
 tags: [tailwind, css, styling, frontend, cheatsheet]
 ---
 
 import { Choose, Compare, Flow, Tiers } from "@site/src/components/Diagrams"
-import { FlexPlayground } from "@site/src/components/Playground"
+import { FlexFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 Tailwind gives you a class for almost every CSS setting, so you style things right in the HTML instead of switching to a CSS file. This page is for **version 4**.
+
+Looking for one class? Go to [Look It Up](#look-it-up).
 
 <Compare
   caption="The same button, written both ways."
@@ -24,12 +26,18 @@ Tailwind gives you a class for almost every CSS setting, so you style things rig
 
 1. **A class is usually a property and a value:** `p-4`, `text-lg`, `bg-blue-500`.
 2. **For spacing, divide pixels by 4.** `p-4` is 16px, and `p-6` is 24px.
-3. **Plain classes are for phones.** `md:` means "from this width **up**".
+3. **Classes without a prefix work on every screen**, and `md:` means "from this width **up**".
 4. **Put the situation in front:** `hover:`, `dark:`, `disabled:`.
 5. **Use square brackets for anything odd:** `w-[137px]`.
-6. **Write class names in full.** `bg-${color}-500` doesn't work.
+6. **Write class names in full**, because `bg-${color}-500` doesn't work.
 
 ## 1. Reading a Class
+
+<div className="lead">
+
+Read it from left to right. The parts with a colon say when it applies, and the rest says what changes.
+
+</div>
 
 <Flow
   caption="md:hover:bg-blue-500/50 in plain words: on wider screens, when hovered, a half see-through blue background."
@@ -44,6 +52,14 @@ Tailwind gives you a class for almost every CSS setting, so you style things rig
 
 ## 2. Spacing and Size
 
+<div className="lead">
+
+Every step is 4 pixels, so `p-4` is 16px and `p-6` is 24px.
+
+</div>
+
+<div className="stack">
+
 | Class | Means |
 |---|---|
 | `p-4` | Padding on all sides, 1rem (16px) |
@@ -51,19 +67,25 @@ Tailwind gives you a class for almost every CSS setting, so you style things rig
 | `pt-4` `pr-4` `pb-4` `pl-4` | One side |
 | `m-4` `mx-auto` `-mt-4` | Margin: the same letters, plus `auto` and negatives |
 | `gap-4` | Space between flex or grid items |
-| `space-y-4` | Space between stacked children. In flex or grid, use `gap` |
+| `space-y-4` | Space between stacked children (in flex or grid, use `gap`) |
 | `w-64` `h-10` `size-10` | Width, height, or both at once |
 | `w-full` `w-1/2` `w-fit` | All of the parent, half, or just enough |
-| `max-w-md` `max-w-prose` | Don't grow past this. `prose` is a good width for reading |
+| `max-w-md` `max-w-prose` | Don't grow past this (`prose` is a good width for reading) |
 | `min-h-dvh` | At least the full screen height, even on phones |
+
+</div>
 
 In version 4, any whole number works, so `p-13` is fine.
 
 ## 3. Flexbox
 
-Change a setting and watch the class names. See [CSS](./css-quick-reference.md) for how flexbox thinks.
+<div className="lead">
 
-<FlexPlayground tailwind />
+Put `flex` on the parent. `justify-*` moves the items along the line, and `items-*` moves them across it.
+
+</div>
+
+<FlexFilm tailwind />
 
 | You want | Classes |
 |---|---|
@@ -75,9 +97,15 @@ Change a setting and watch the class names. See [CSS](./css-quick-reference.md) 
 
 ## 4. Grid
 
+<div className="lead">
+
+Say how many columns you want with `grid-cols-3`, and change the number for wider screens.
+
+</div>
+
 ```html
 <!-- one column on phones, two from sm, three from lg -->
-<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
   <div class="sm:col-span-2">Takes two columns</div>
   <div>One</div>
 </div>
@@ -87,10 +115,16 @@ Change a setting and watch the class names. See [CSS](./css-quick-reference.md) 
 
 ## 5. Phones First
 
+<div className="lead">
+
+Style the phone version without a prefix, then add `md:` and the others for wider screens.
+
+</div>
+
 <Tiers
   caption="Each prefix means from this width and up. No prefix means every size."
   tiers={[
-    { range: "(none)", title: "Phones, and everything else", level: "good" },
+    { range: "(none)", title: "Every size", level: "good" },
     { range: "sm:", title: "640px and up", level: "ok" },
     { range: "md:", title: "768px and up", level: "ok" },
     { range: "lg:", title: "1024px and up", level: "ok" },
@@ -100,15 +134,15 @@ Change a setting and watch the class names. See [CSS](./css-quick-reference.md) 
 />
 
 ```html
-<p class="text-sm md:text-base lg:text-lg">Grows with the screen</p>
+<p class="text-sm md:text-base">Grows with the screen</p>
 <nav class="hidden md:block">Only from tablets up</nav>
 <button class="md:hidden">Menu, only on phones</button>
 ```
 
-**The common mistake:** `sm:` doesn't mean "on small screens". For phones only, use `max-sm:`.
+**The common mistake:** `sm:` doesn't mean "on small screens", because it starts at 640px. For phones only, use `max-sm:`.
 
 <details>
-<summary>Follow the parent's width instead of the screen's</summary>
+<summary>Follow the Parent's Width Instead of the Screen's</summary>
 
 Put `@container` on the parent, then use `@md:` on the children. It's great for cards that appear in both wide and narrow places.
 
@@ -122,26 +156,37 @@ Put `@container` on the parent, then use `@md:` on the children. It's great for 
 
 ## 6. Hover, Focus and Dark Mode
 
+<div className="lead">
+
+Put the situation in front of the class, as in `hover:bg-blue-700`.
+
+</div>
+
+<div className="stack">
+
 | Prefix | When |
 |---|---|
 | `hover:` `active:` | Mouse over it, or pressing it |
 | `focus-visible:` | Reached with the keyboard |
 | `disabled:` `checked:` | The state of a form field |
 | `first:` `last:` `odd:` `even:` | Its place in a list |
-| `group-hover:` | The **parent** is hovered. The parent needs `group` |
-| `peer-checked:` | The field **before it** is ticked. That field needs `peer` |
+| `group-hover:` | The **parent** is hovered, which needs `group` on the parent |
+| `peer-checked:` | The field **before it** is ticked, which needs `peer` on that field |
 | `open:` | An opened `<details>` or `<dialog>` |
 | `dark:` | Dark mode |
 
+</div>
+
 ```html
 <a class="group flex gap-2">
-  Read more <span class="transition group-hover:translate-x-1">→</span>
+  Read more
+  <span class="transition group-hover:translate-x-1">→</span>
 </a>
 
-<div class="bg-white text-gray-900 dark:bg-gray-900 dark:text-white">...</div>
+<div class="bg-white dark:bg-gray-900 dark:text-white">...</div>
 ```
 
-**`dark:` follows the computer's setting** at first. To use your own button, add this to your CSS, then put `class="dark"` on `<html>`:
+**`dark:` follows the computer's setting** at first. If you want your own button for it, add this to your CSS and put `class="dark"` on `<html>`:
 
 ```css
 @custom-variant dark (&:where(.dark, .dark *));
@@ -149,22 +194,32 @@ Put `@container` on the parent, then use `@md:` on the children. It's great for 
 
 ## 7. Setting It Up
 
-In version 4, the settings live in your CSS. There's no config file to start with.
+<div className="lead">
+
+In version 4, your settings live in your CSS, inside `@theme`. There's no config file to start with.
+
+</div>
 
 ```css
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #0b7a4b;       /* gives you bg-brand, text-brand, border-brand... */
-  --font-display: "Fraunces";   /* gives you font-display */
-  --breakpoint-3xl: 120rem;     /* gives you 3xl:, from 1920px. Use rem, like the built-in sizes */
+  --color-brand: #0b7a4b;
+  --font-display: "Fraunces";
+  --breakpoint-3xl: 120rem;
 }
 ```
 
-Tailwind looks through your files and only keeps the classes it finds. That's why it has to see each name in full:
+- **`--color-brand`** gives you `bg-brand`, `text-brand`, `border-brand` and the rest.
+- **`--font-display`** gives you `font-display`.
+- **`--breakpoint-3xl`** gives you `3xl:`, from 1920px. Use `rem`, like the built-in sizes.
+
+### Why Names Must Be in Full
+
+Tailwind looks through your files and only keeps the classes it finds, so it has to see each name in full:
 
 <Compare
-  caption="It reads your files as plain text. It doesn't run your code."
+  caption="It reads your files as plain text, and doesn't run your code."
   items={[
     { level: "bad", title: "Never found", text: "`bg-${color}-500`" },
     { level: "good", title: "Found", text: "const colors = {\n  red: \"bg-red-500\",\n  blue: \"bg-blue-500\",\n}" },
@@ -172,7 +227,9 @@ Tailwind looks through your files and only keeps the classes it finds. That's wh
 />
 
 <details>
-<summary>Every @ rule</summary>
+<summary>Every @ Rule</summary>
+
+<div className="stack">
 
 | Rule | What it does |
 |---|---|
@@ -187,27 +244,45 @@ Tailwind looks through your files and only keeps the classes it finds. That's wh
 | `@plugin "name"` | Loads an add-on |
 | `@config "./tailwind.config.js"` | Keeps using an old version 3 config file |
 
+</div>
+
 </details>
 
 ## 8. Ready to Copy
+
+<div className="lead">
+
+These are the pieces you'll build most often. Copy one and change the colours and sizes.
+
+</div>
 
 ```html
 <!-- center anything -->
 <div class="grid min-h-dvh place-items-center">...</div>
 
 <!-- card -->
-<div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">...</div>
+<div class="
+  rounded-xl border border-gray-200 bg-white p-6 shadow-sm
+">...</div>
 
 <!-- button -->
-<button class="rounded-md bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-95 disabled:opacity-50">
-  Save
-</button>
+<button class="
+  rounded-md bg-blue-600 px-4 py-2 text-white transition
+  hover:bg-blue-700 active:scale-95 disabled:opacity-50
+  focus-visible:outline-2 focus-visible:outline-offset-2
+  focus-visible:outline-blue-600
+">Save</button>
 
 <!-- header that stays at the top -->
-<header class="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-sm">...</header>
+<header class="
+  sticky top-0 z-50 border-b border-gray-200
+  bg-white/80 backdrop-blur-sm
+">...</header>
 
 <!-- cut long text with ... -->
-<p class="max-w-xs truncate" title="The full text">The full text</p>
+<p class="max-w-xs truncate" title="The full text">
+  The full text
+</p>
 
 <!-- heading that grows smoothly with the screen -->
 <h1 class="text-[clamp(1.75rem,5vw,3rem)]">Hello</h1>
@@ -215,11 +290,11 @@ Tailwind looks through your files and only keeps the classes it finds. That's wh
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "How many pixels is p-6?", answer: "24. Multiply by 4." },
+    { ask: "How many pixels is p-6?", answer: "24, because every step is 4 pixels." },
     { ask: "What does md:hidden do?", answer: "Hides it from 768px and up. It still shows on phones." },
     { ask: "Why doesn't bg-${color}-500 work?", answer: "Tailwind reads your files as text and needs to see the whole class name." },
     { ask: "How do you make an arrow move when its whole card is hovered?", answer: "Put group on the card, and inline-block group-hover:translate-x-1 on the arrow. (Plain inline text can't be moved.)" },
@@ -269,7 +344,7 @@ The pattern is property, colour, shade: `text-red-600`. Shades go from `50` (lig
 </details>
 
 <details>
-<summary>Borders, shadows and effects</summary>
+<summary>Borders, Shadows and Effects</summary>
 
 | You want | Classes |
 |---|---|
@@ -286,7 +361,7 @@ The pattern is property, colour, shade: `text-red-600`. Shades go from `50` (lig
 </details>
 
 <details>
-<summary>Layout and position</summary>
+<summary>Layout and Position</summary>
 
 | You want | Classes |
 |---|---|
@@ -302,7 +377,7 @@ The pattern is property, colour, shade: `text-red-600`. Shades go from `50` (lig
 </details>
 
 <details>
-<summary>Movement and the mouse</summary>
+<summary>Movement and the Mouse</summary>
 
 | You want | Classes |
 |---|---|
@@ -319,13 +394,23 @@ Buttons no longer show the hand cursor by themselves in version 4. Add `cursor-p
 </details>
 
 <details>
-<summary>Odd values and odd parts</summary>
+<summary>Odd Values and Odd Parts</summary>
 
 ```html
-<div class="top-[calc(100%-2rem)] grid grid-cols-[200px_1fr] bg-[#1da1f2]">...</div>  <!-- _ is a space -->
-<div class="[&_a]:text-blue-600">...</div>     <!-- every link inside -->
+<!-- odd values. An underscore means a space -->
+<div class="grid grid-cols-[200px_1fr] bg-[#1da1f2]">...</div>
+<div class="absolute top-[calc(100%-2rem)]">...</div>
 
-<input type="file" class="file:mr-4 file:rounded-full file:border-0 file:bg-violet-50 file:px-4 file:py-2" />
+<!-- every link inside -->
+<div class="[&_a]:text-blue-600">...</div>
+
+<!-- the button of a file field -->
+<input
+  type="file"
+  class="file:rounded-full file:border-0 file:bg-violet-50"
+/>
+
+<!-- other parts -->
 <p class="selection:bg-pink-300">Select some of this</p>
 <input class="placeholder:text-gray-400 caret-pink-500" />
 <input type="checkbox" class="accent-pink-500" />
@@ -334,7 +419,7 @@ Buttons no longer show the hand cursor by themselves in version 4. Add `cursor-p
 </details>
 
 <details>
-<summary>Coming from version 3?</summary>
+<summary>Coming from Version 3?</summary>
 
 Run `npx @tailwindcss/upgrade` to change most of these for you.
 
