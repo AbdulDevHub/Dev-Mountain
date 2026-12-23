@@ -7,7 +7,7 @@
 ## Current state
 
 - Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 95 resource pages in five valleys, all with `tags:` frontmatter.
-- "Contour Map" branding live: forest-green theme, mountain logo (light/dark), SVG favicon, contour-line hero with real search form, auto-generated valley list, matching social card. See `context/UI_RULES.md`.
+- "Relief Map" look (2026-12-22, committed locally, not pushed yet): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
 ## Done in item 27 polish pass (2026-11-17)
@@ -19,14 +19,14 @@
 
 ## In progress
 
-- **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. **Next: Abdul reads the pages, one valley at a time, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
+- **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. The whole site was then redesigned ("Relief Map"). **Next: Abdul looks at the new design, then reads the pages, one valley at a time, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
   - Decided: the NetworkChuck hacking guide is skipped and stays in its old style. Unused course screenshots and `Snap Scrolling.png` were deleted.
   - `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. It also redirects the old RAG & MCP URL.
   - Dev server: `yarn start`. Restart it after adding pages, reordering `sidebars-resources.ts` or changing `docusaurus.config.ts`. Stop it before `yarn build`.
   - Never name two files so they differ only by capital letters (it crashed a page).
   - Facts to check with Abdul: Halal Investing fund fees and Manzil's current offering; AI Factory figures (as stated in the video); the Blind 75 link on the Big-O page; salaries on SWE Roles; ad network minimums on Web Monetization (from blogs, Dec 2026).
   - Examples read but never run: Java, Swift, React Native on a phone, Electron, Firebase code and rules, Jenkins, chaiNNer, a real npm publish, WSL steps, macOS and Windows power commands, the uBOL and private DNS steps.
-  - Issue #33 ("Extract Data From Youtube Vids") is open and not planned yet.
+  - Issue #33 ("Extract Data From Youtube Vids"): on hold, Abdul is adding more videos first.
 
 ## Next steps (need Abdul first)
 
@@ -39,7 +39,7 @@
 
 ## Reminders
 
-- **Google Search Console**: verification tag added to `headTags` in `docusaurus.config.ts` (2026-12-22). Abdul still needs to click Verify and submit `sitemap.xml` under Sitemaps.
+- **Google Search Console**: verified and `sitemap.xml` submitted by Abdul (2026-12-22).
 
 ## Session log
 
@@ -50,3 +50,4 @@
 - **2026-11-21**: Issue #20 body list: new pages `frameworks-libraries/{nextjs,redux,react-native,firebase}`, `cs-concepts/{big-o-coding-interviews,data-structures,sorting-algorithms}`, `infrastructure-devops/jenkins`, all in `sidebars-resources.ts`. Swift added afterwards (see next entry). Abdul asked for **no builds until the end of the day**: run `yarn build` once before committing.
 - **2026-11-21**: Added `programming-languages/swift` (language cheatsheet + SwiftUI basics; notes that Swift runs on Windows, apps need Xcode). Issue #20 fully covered.
 - **2026-12-22**: Cleaned personal info, fixed live 404s, added the Google tag, valleys, and rewrote every resource page except the hacking guide. Each batch was tested where possible and checked by `reviewer-agent`.
+- **2026-12-22**: Redesigned the site as "Relief Map": generated 3D mountain, five trails, one marker per page, scroll-driven walk, search that points to pages, new page headers, valley pages, About page, footer, code colours, social card and README header. `TrailIndex` replaced by `Mountain` + the `page-index` plugin.

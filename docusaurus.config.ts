@@ -1,4 +1,4 @@
-import { themes as prismThemes } from "prism-react-renderer"
+import { day, night } from "./src/prism"
 import type { Config } from "@docusaurus/types"
 import type * as Preset from "@docusaurus/preset-classic"
 
@@ -6,13 +6,6 @@ const config: Config = {
   title: "Dev Mountain",
   tagline: "A developer handbook you can climb",
   favicon: "img/favicon.svg",
-
-  stylesheets: [
-    {
-      href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap",
-      type: "text/css",
-    },
-  ],
 
   url: "https://dev-mountain.vercel.app",
   baseUrl: "/",
@@ -35,18 +28,6 @@ const config: Config = {
       attributes: {
         name: "google-site-verification",
         content: "PbpFIeUc3HJ4rc6BuDxcwuYPf5G3Edn3kwVq9HHLPC4",
-      },
-    },
-    {
-      tagName: "link",
-      attributes: { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossorigin: "anonymous",
       },
     },
     {
@@ -119,7 +100,12 @@ const config: Config = {
           onUntruncatedBlogPosts: "ignore",
         },
         theme: {
-          customCss: "./src/css/custom.css",
+          customCss: [
+            require.resolve("@fontsource-variable/gabarito"),
+            require.resolve("@fontsource-variable/atkinson-hyperlegible-next"),
+            require.resolve("@fontsource-variable/atkinson-hyperlegible-mono"),
+            "./src/css/custom.css",
+          ],
         },
         sitemap: {
           lastmod: "date",
@@ -132,6 +118,7 @@ const config: Config = {
   ],
 
   plugins: [
+    "./plugins/page-index.ts",
     [
       "@docusaurus/plugin-content-docs",
       {
@@ -170,12 +157,6 @@ const config: Config = {
       items: [
         {
           type: "docSidebar",
-          sidebarId: "tutorialSidebar",
-          position: "left",
-          label: "Docusaurus Guide",
-        },
-        {
-          type: "docSidebar",
           sidebarId: "resourcesSidebar",
           docsPluginId: "resources",
           position: "left",
@@ -195,6 +176,12 @@ const config: Config = {
         },
         { to: "/blog", label: "Blog", position: "left" },
         { to: "/about", label: "About", position: "left" },
+        {
+          type: "docSidebar",
+          sidebarId: "tutorialSidebar",
+          position: "left",
+          label: "Docusaurus Guide",
+        },
         {
           href: "https://github.com/AbdulDevHub/Dev-Mountain",
           label: "GitHub",
@@ -256,8 +243,8 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Dev Mountain by Abdul Khan. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: day,
+      darkTheme: night,
       additionalLanguages: ["bash", "batch", "docker", "groovy", "java", "nginx", "powershell", "scss", "sql", "toml"],
     },
   } satisfies Preset.ThemeConfig,

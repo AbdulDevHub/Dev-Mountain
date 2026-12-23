@@ -1,83 +1,61 @@
-import React from "react"
+import type { JSX } from "react"
 import Layout from "@theme/Layout"
-import Head from "@docusaurus/Head"
+import Heading from "@theme/Heading"
 import Link from "@docusaurus/Link"
+import { useValleys } from "@site/src/components/Mountain/places"
+import styles from "./about.module.css"
 
-export default function About() {
+export default function About(): JSX.Element {
+  const valleys = useValleys()
+  const total = valleys.reduce((sum, valley) => sum + valley.count, 0)
+
   return (
-    <Layout>
-      <Head>
-        <title>About</title>
-        <meta
-          name="description"
-          content="Learn more about this project, its mission, and resources."
-        />
-      </Head>
-
-      <div
-        style={{ maxWidth: "800px", margin: "2rem auto", padding: "0 1rem" }}
-      >
-        <h1 style={{ color: "#25c2a0", marginBottom: "1rem" }}>
-          About This Project
-        </h1>
-
-        <p>
-          Welcome! This project is a curated collection of resources, tutorials,
-          UI/UX experiments, and motion design examples for developers and
-          designers. The goal is to make it easier to explore and reference
-          high-quality tools, libraries, and learning platforms.
+    <Layout
+      title="About"
+      description="What Dev Mountain is, how its pages are organised, and how to suggest a resource."
+    >
+      <main className={`markdown ${styles.page}`}>
+        <Heading as="h1" className={styles.title}>
+          About Dev Mountain
+        </Heading>
+        <p className={styles.lede}>
+          This is my developer handbook, published as a website. Every cheatsheet, guide and useful
+          link I collect lands here instead of in scattered bookmarks and notes.
         </p>
 
-        <section style={{ marginTop: "2rem", padding: "1.25rem", border: "1px solid var(--ifm-color-emphasis-300)", borderRadius: "8px", background: "var(--ifm-code-background)" }}>
-          <h2 style={{ marginTop: 0 }}>👤 Author & Personal Bio</h2>
-          <p style={{ marginBottom: "1rem" }}>
-            Looking for Abdul Hadi Khan's personal profile, background, resume details, technical skills, and complete project portfolio?
-          </p>
-          <Link
-            className="button button--primary button--md"
-            to="/about-me"
-          >
-            View About Me Page →
-          </Link>
-        </section>
+        <Heading as="h2">How It Is Organised</Heading>
+        <p>
+          All {total} pages sit in {valleys.length} valleys. Each page is a refresher for a topic I
+          have learned once and will forget again, so it starts with the basics in plain words and
+          keeps the fine print folded away.
+        </p>
+        <ul className={styles.valleys}>
+          {valleys.map((valley) => (
+            <li key={valley.slug}>
+              <Link className={styles.valley} to={valley.to}>
+                <span className={styles.name}>{valley.label}</span>
+                <span className={styles.note}>{valley.description}</span>
+                <span className={styles.count}>{valley.count} pages</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-        <section style={{ marginTop: "2rem" }}>
-          <h2>🎯 Mission</h2>
-          <p>
-            Our mission is to create a central hub where developers and
-            designers can quickly find inspiration, tutorials, and ready-to-use
-            frontend snippets, without having to dig through multiple sites.
-          </p>
-        </section>
+        <Heading as="h2">Who Keeps It</Heading>
+        <p>
+          I'm Abdul Khan. My background, skills and projects are on a separate page.
+        </p>
+        <Link className={styles.button} to="/about-me">
+          Read About Me
+        </Link>
 
-        <section style={{ marginTop: "2rem" }}>
-          <h2>📚 Resources Included</h2>
-          <ul>
-            <li>Learning platforms for coding and AI</li>
-            <li>UI libraries, frameworks, and component systems</li>
-            <li>Frontend motion and animation experiments</li>
-            <li>Assets, SVGs, icons, and GIFs for prototyping</li>
-            <li>Commit conventions and productivity tips</li>
-          </ul>
-        </section>
-
-        <section style={{ marginTop: "2rem" }}>
-          <h2>🤝 Contributing</h2>
-          <p>
-            Feel free to suggest new resources, UI experiments, or motion
-            examples. Contributions make this hub stronger and more useful for
-            the community!
-          </p>
-        </section>
-
-        <section style={{ marginTop: "2rem" }}>
-          <h2>📬 Contact</h2>
-          <p>
-            You can reach out via the project repository, or submit suggestions
-            directly through the blog pages for new resources.
-          </p>
-        </section>
-      </div>
+        <Heading as="h2">Suggest a Resource</Heading>
+        <p>
+          Found a broken link, a mistake or something worth adding?{" "}
+          <Link to="https://github.com/AbdulDevHub/Dev-Mountain/issues">Open an issue on GitHub</Link>.
+          Every page also has an “Edit this page” link at the bottom.
+        </p>
+      </main>
     </Layout>
   )
 }

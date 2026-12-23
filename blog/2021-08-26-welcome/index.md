@@ -1,11 +1,11 @@
 ---
 slug: welcome-to-dev-mountain
-title: Welcome to Dev-Mountain 🏔️
+title: Welcome to Dev Mountain 🏔️
 authors: [abdul]
 tags: [meta, devtools, workflow]
 ---
 
-Dev-Mountain is a curated knowledge base for developers and designers who care about quality tooling, beautiful UIs, and efficient workflows.
+Dev Mountain is a curated knowledge base for developers and designers who care about quality tooling, beautiful UIs, and efficient workflows.
 
 <!-- truncate -->
 
@@ -21,7 +21,7 @@ The site is organised into three main sections:
 
 ## Why I Built This
 
-I kept bookmarking the same resources across multiple browsers, machines, and devices. Inevitably I'd forget where something was, or discover that my bookmarks weren't synced. Dev-Mountain is the fix for that — a single, searchable, version-controlled reference I can access from anywhere.
+I kept bookmarking the same resources across multiple browsers, machines, and devices. Inevitably I'd forget where something was, or discover that my bookmarks weren't synced. Dev Mountain is the fix for that — a single, searchable, version-controlled reference I can access from anywhere.
 
 If it's useful to you too, even better.
 

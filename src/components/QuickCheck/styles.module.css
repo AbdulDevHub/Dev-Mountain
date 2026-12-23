@@ -1,10 +1,12 @@
 .check {
+  display: grid;
+  gap: 8px;
   margin: 24px 0 32px;
-  border-top: 1px solid var(--dm-line);
 }
 
-.item {
-  border-bottom: 1px solid var(--dm-line);
+/* "details" beats the page-wide fold-out style, so the questions stay evenly spaced */
+.check details.item {
+  margin: 0;
 }
 
 .item summary {
@@ -13,7 +15,7 @@
   justify-content: space-between;
   gap: 24px;
   min-height: 48px;
-  padding: 12px 0;
+  padding: 12px 20px;
   cursor: pointer;
   list-style: none;
 }
@@ -46,5 +48,5 @@
 
 .item p {
   margin: 0;
-  padding: 0 0 16px;
+  padding: 0 20px 18px;
 }

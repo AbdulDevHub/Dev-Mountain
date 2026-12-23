@@ -1,32 +1,40 @@
 # UI Tokens
 
-> Purpose: the design tokens behind Dev Mountain's "Contour Map" look, so new UI matches it.
+> Purpose: the design tokens behind Dev Mountain's "Relief Map" look, so new UI matches it.
 > Source of truth is `src/css/custom.css` (`--dm-*` variables feeding Infima's `--ifm-*`); keep this file in sync when a token changes.
 > Use the variables in components; never hard-code colours or one-off sizes.
 
 ## Colour (OKLCH)
 
-| Role | Light | Dark |
+| Role | Day | Night |
 | --- | --- | --- |
-| `--dm-paper` (page) | `oklch(0.985 0.006 160)` | `oklch(0.2 0.015 165)` |
-| `--dm-surface` (inputs, cards) | `oklch(1 0 0)` | `oklch(0.24 0.018 165)` |
-| `--dm-ink` (text) | `oklch(0.27 0.04 165)` | `oklch(0.94 0.012 160)` |
-| `--dm-muted` (secondary text) | `oklch(0.45 0.03 165)` | `oklch(0.78 0.02 160)` |
-| `--dm-line` (dividers, borders) | `oklch(0.88 0.02 160)` | `oklch(0.34 0.02 165)` |
-| `--dm-contour` (hero lines) | `oklch(0.82 0.045 160)` | `oklch(0.36 0.035 162)` |
-| `--dm-accent` (links, CTA, counts) | `oklch(0.5 0.11 160)` | `oklch(0.78 0.11 160)` |
-| Footer | `oklch(0.24 0.035 165)` | `oklch(0.16 0.015 165)` |
+| `--dm-paper` (page) | `oklch(0.975 0.009 190)` | `oklch(0.215 0.024 200)` |
+| `--dm-surface` (panels, inputs) | `oklch(0.996 0.003 190)` | `oklch(0.265 0.027 200)` |
+| `--dm-tint` (bands, hover, code) | `oklch(0.945 0.018 180)` | `oklch(0.31 0.032 195)` |
+| `--dm-ink` (text) | `oklch(0.26 0.045 175)` | `oklch(0.945 0.012 180)` |
+| `--dm-muted` (secondary text) | `oklch(0.45 0.032 180)` | `oklch(0.78 0.022 185)` |
+| `--dm-line` (dividers) | `oklch(0.885 0.016 185)` | `oklch(0.35 0.026 195)` |
+| `--dm-contour` (dashed trail, scrollbar) | `oklch(0.8 0.045 170)` | `oklch(0.42 0.045 185)` |
+| `--dm-accent` (links, buttons) | `oklch(0.47 0.1 162)` | `oklch(0.81 0.115 165)` |
+| `--dm-sign` (trail-sign yellow: "here") | `oklch(0.87 0.17 91)` | same |
+| `--dm-sign-ink` (text on yellow) | `oklch(0.24 0.04 160)` | same |
+| `--dm-mark` (hovered page link) | yellow at 45% | yellow at 22% |
+| `--dm-sky`, `--dm-mist` (homepage sky) | `oklch(0.87 0.05 225)`, `oklch(0.935 0.022 205)` | `oklch(0.16 0.035 235)`, `oklch(0.25 0.032 205)` |
 
-Static assets use hex equivalents: ink `#163d30`, light ink `#e9f2ec`, light accent `#7fcfa6`.
+The ground, snow, sun and moonlight colours live in the shaders in `src/components/Mountain/scene.ts`. Code colours live in `src/prism.ts`.
 
-## Type
+## Type (self-hosted through Fontsource, no Google request)
 
-- Display: Fraunces 800 (homepage h1, navbar title), 600 (section h2 on homepage). Loaded via Google Fonts in `docusaurus.config.ts` → `stylesheets`.
-- Body and docs headings: IBM Plex Sans 400/500/600.
-- Homepage h1 `clamp(3rem, 9vw, 7rem)`, line-height 0.95, letter-spacing -0.03em; lede 1.25rem / 1.55.
+- Display: Gabarito 700 to 800 (`--dm-font-display`): titles, headings, valley names. Letter-spacing -0.02 to -0.035em.
+- Body: Atkinson Hyperlegible Next 420 (drawn to keep similar letters apart). 1.0625rem on reading pages.
+- Code: Atkinson Hyperlegible Mono.
+- Homepage title `min(14.6vw, 36vh)`; page h1 3rem, h2 2rem, h3 1.375rem.
 
-## Spacing, radius, motion
+## Spacing, radius, depth, motion
 
-- Spacing on a 4/8 scale: 8, 12, 16, 20, 32, 40, 56, 64, 96 px.
-- Radius: 10px on inputs and buttons. Controls at least 48px tall.
-- Motion: `--dm-ease: cubic-bezier(0.25, 1, 0.5, 1)`, 180ms colour fades only; disabled under `prefers-reduced-motion`.
+- Spacing on a 4/8 scale.
+- Radius: 28px panels and bands, 20 to 24px cards and notes, 14 to 18px rows, code and tables, full pill for buttons and search. Controls at least 44px tall.
+- Depth: `--dm-shadow-raised` for things floating over the map; a 1px `--dm-line` ring on reading pages.
+- Motion: `--dm-ease: cubic-bezier(0.23, 1, 0.32, 1)`, 160 to 200ms for hover. The camera is the one big movement.
+
+- Mix colours with `color-mix(in oklab, ...)`, not `oklch`: the production build turns oklch mixes with transparent pink.

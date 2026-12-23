@@ -1,87 +1,97 @@
 /**
- * Dev Mountain theme ("Contour Map"): forest-ink green on a faintly green-tinted paper.
+ * Dev Mountain theme ("Relief Map"): alpine morning by day, lantern-lit slopes by night.
  * Tokens are documented in context/UI_TOKENS.md. Infima reads the --ifm-* variables.
  */
 
 :root {
-  --dm-paper: oklch(0.985 0.006 160);
-  --dm-surface: oklch(1 0 0);
-  --dm-ink: oklch(0.27 0.04 165);
-  --dm-muted: oklch(0.45 0.03 165);
-  --dm-line: oklch(0.88 0.02 160);
-  --dm-contour: oklch(0.82 0.045 160);
-  --dm-accent: oklch(0.5 0.11 160);
-  --dm-font-display: "Fraunces", Georgia, serif;
-  --dm-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --dm-paper: oklch(0.975 0.009 190);
+  --dm-surface: oklch(0.996 0.003 190);
+  --dm-tint: oklch(0.945 0.018 180);
+  --dm-ink: oklch(0.26 0.045 175);
+  --dm-muted: oklch(0.45 0.032 180);
+  --dm-line: oklch(0.885 0.016 185);
+  --dm-contour: oklch(0.8 0.045 170);
+  --dm-accent: oklch(0.47 0.1 162);
+  --dm-accent-strong: oklch(0.4 0.09 162);
+  --dm-on-accent: oklch(0.985 0.01 170);
+  --dm-sign: oklch(0.87 0.17 91);
+  --dm-sign-strong: oklch(0.82 0.17 88);
+  --dm-sign-ink: oklch(0.24 0.04 160);
+  --dm-mark: color-mix(in oklab, var(--dm-sign) 45%, transparent);
+  --dm-post: oklch(0.32 0.04 170);
+  --dm-sky: oklch(0.87 0.05 225);
+  --dm-mist: oklch(0.935 0.022 205);
+  --dm-title: oklch(0.28 0.055 180);
+  --dm-shadow: 0 1px 2px oklch(0.26 0.045 175 / 0.06), 0 6px 20px oklch(0.26 0.045 175 / 0.06);
+  --dm-shadow-raised: 0 1px 3px oklch(0.26 0.045 175 / 0.1), 0 14px 40px oklch(0.26 0.045 175 / 0.16);
+  --dm-font-display: "Gabarito Variable", "Trebuchet MS", system-ui, sans-serif;
+  --dm-ease: cubic-bezier(0.23, 1, 0.32, 1);
 
   --ifm-color-primary: var(--dm-accent);
-  --ifm-color-primary-dark: oklch(0.46 0.105 160);
-  --ifm-color-primary-darker: oklch(0.43 0.1 160);
-  --ifm-color-primary-darkest: oklch(0.37 0.09 160);
-  --ifm-color-primary-light: oklch(0.55 0.115 160);
-  --ifm-color-primary-lighter: oklch(0.58 0.115 160);
-  --ifm-color-primary-lightest: oklch(0.64 0.11 160);
+  --ifm-color-primary-dark: oklch(0.44 0.096 162);
+  --ifm-color-primary-darker: oklch(0.42 0.093 162);
+  --ifm-color-primary-darkest: oklch(0.36 0.082 162);
+  --ifm-color-primary-light: oklch(0.52 0.108 162);
+  --ifm-color-primary-lighter: oklch(0.55 0.112 162);
+  --ifm-color-primary-lightest: oklch(0.62 0.115 162);
   --ifm-background-color: var(--dm-paper);
   --ifm-background-surface-color: var(--dm-surface);
   --ifm-font-color-base: var(--dm-ink);
   --ifm-heading-color: var(--dm-ink);
-  --ifm-font-family-base: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --ifm-heading-font-family: var(--ifm-font-family-base);
-  --ifm-navbar-background-color: color-mix(in oklch, var(--dm-paper) 88%, transparent);
-  --ifm-footer-background-color: oklch(0.24 0.035 165);
+  --ifm-font-family-base: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ifm-font-family-monospace: "Atkinson Hyperlegible Mono Variable", ui-monospace, Consolas, monospace;
+  --ifm-heading-font-family: var(--dm-font-display);
   --ifm-toc-border-color: var(--dm-line);
   --ifm-hr-border-color: var(--dm-line);
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: oklch(0.27 0.04 165 / 0.08);
 }
 
 [data-theme="dark"] {
-  --dm-paper: oklch(0.2 0.015 165);
-  --dm-surface: oklch(0.24 0.018 165);
-  --dm-ink: oklch(0.94 0.012 160);
-  --dm-muted: oklch(0.78 0.02 160);
-  --dm-line: oklch(0.34 0.02 165);
-  --dm-contour: oklch(0.36 0.035 162);
-  --dm-accent: oklch(0.78 0.11 160);
+  --dm-paper: oklch(0.215 0.024 200);
+  --dm-surface: oklch(0.265 0.027 200);
+  --dm-tint: oklch(0.31 0.032 195);
+  --dm-ink: oklch(0.945 0.012 180);
+  --dm-muted: oklch(0.78 0.022 185);
+  --dm-line: oklch(0.35 0.026 195);
+  --dm-contour: oklch(0.42 0.045 185);
+  --dm-accent: oklch(0.81 0.115 165);
+  --dm-accent-strong: oklch(0.87 0.1 165);
+  --dm-on-accent: oklch(0.2 0.03 180);
+  --dm-mark: color-mix(in oklab, var(--dm-sign) 22%, transparent);
+  --dm-post: oklch(0.7 0.03 180);
+  --dm-sky: oklch(0.16 0.035 235);
+  --dm-mist: oklch(0.25 0.032 205);
+  --dm-title: oklch(0.93 0.03 190);
+  --dm-shadow: 0 0 0 1px oklch(1 0 0 / 0.05), 0 8px 24px oklch(0.08 0.02 200 / 0.35);
+  --dm-shadow-raised: 0 0 0 1px oklch(1 0 0 / 0.07), 0 16px 44px oklch(0.08 0.02 200 / 0.55);
 
-  --ifm-color-primary-dark: oklch(0.74 0.11 160);
-  --ifm-color-primary-darker: oklch(0.71 0.11 160);
-  --ifm-color-primary-darkest: oklch(0.65 0.1 160);
-  --ifm-color-primary-light: oklch(0.81 0.1 160);
-  --ifm-color-primary-lighter: oklch(0.84 0.09 160);
-  --ifm-color-primary-lightest: oklch(0.88 0.08 160);
-  --ifm-footer-background-color: oklch(0.16 0.015 165);
-  --docusaurus-highlighted-code-line-bg: oklch(0 0 0 / 0.3);
+  --ifm-color-primary-dark: oklch(0.77 0.115 165);
+  --ifm-color-primary-darker: oklch(0.74 0.113 165);
+  --ifm-color-primary-darkest: oklch(0.67 0.105 165);
+  --ifm-color-primary-light: oklch(0.84 0.105 165);
+  --ifm-color-primary-lighter: oklch(0.86 0.095 165);
+  --ifm-color-primary-lightest: oklch(0.9 0.08 165);
 }
 
 html {
   color-scheme: light;
   scrollbar-color: var(--dm-contour) transparent;
+  scroll-padding-top: calc(var(--ifm-navbar-height) + 16px);
 }
 [data-theme="dark"] {
   color-scheme: dark;
 }
 
+body {
+  font-weight: 420;
+  line-height: 1.65;
+}
+
 ::selection {
-  background: color-mix(in oklch, var(--dm-accent) 25%, transparent);
-}
-
-.navbar {
-  backdrop-filter: saturate(1.4) blur(8px);
-  box-shadow: 0 1px 0 var(--dm-line);
-}
-.navbar__title {
-  font-family: var(--dm-font-display);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-a {
-  text-underline-offset: 0.18em;
+  background: color-mix(in oklab, var(--dm-sign) 60%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--dm-accent);
+  outline: 3px solid var(--dm-accent);
   outline-offset: 2px;
 }
 
@@ -90,8 +100,9 @@ h2,
 h3 {
   text-wrap: balance;
 }
-.markdown p {
-  text-wrap: pretty;
+
+input {
+  caret-color: var(--dm-accent);
 }
 
 .sr-only {
@@ -101,43 +112,515 @@ h3 {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
-.footer--dark {
-  --ifm-footer-background-color: oklch(0.24 0.035 165);
-}
-[data-theme="dark"] .footer--dark {
-  --ifm-footer-background-color: oklch(0.16 0.015 165);
+/* Navbar ------------------------------------------------------------------ */
+:root {
+  --ifm-navbar-height: 68px;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-background-color: color-mix(in oklab, var(--dm-paper) 86%, transparent);
+  --ifm-navbar-padding-horizontal: clamp(16px, 2.2vw, 28px);
+  --ifm-navbar-item-padding-horizontal: 14px;
+  --ifm-dropdown-background-color: var(--dm-surface);
+  --ifm-dropdown-hover-background-color: var(--dm-tint);
 }
 
-/* Navbar search (local search plugin): keep placeholder and key hints legible */
+.navbar {
+  backdrop-filter: saturate(1.3) blur(12px);
+}
+.home .navbar,
+.navbar:has(~ .home) {
+  --ifm-navbar-background-color: color-mix(in oklab, var(--dm-paper) 55%, transparent);
+}
+.navbar__toggle,
+.navbar-sidebar__close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -7px;
+}
+@media (min-width: 997px) {
+  .navbar__toggle {
+    display: none;
+  }
+}
+.navbar-sidebar__close {
+  margin-right: -10px;
+  margin-left: auto;
+}
+.navbar-sidebar {
+  --ifm-navbar-background-color: var(--dm-paper);
+}
+/* The blur would trap the phone menu inside the bar */
+.navbar-sidebar--show {
+  backdrop-filter: none;
+}
+.navbar__title {
+  font-family: var(--dm-font-display);
+  font-size: 1.3125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.navbar__link {
+  font-weight: 600;
+}
+@media (min-width: 997px) {
+  .navbar__items > .navbar__item.navbar__link,
+  .navbar__items > .dropdown > .navbar__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 22px;
+    transition: background-color 160ms var(--dm-ease);
+  }
+}
+.navbar__link--active {
+  color: var(--dm-accent);
+}
+.dropdown__menu {
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 22px;
+  box-shadow: var(--dm-shadow-raised);
+}
+.dropdown__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.navbar input[type="search"],
+.navbar__search-input {
+  height: 44px;
+  border-radius: 22px;
+  background-color: var(--dm-tint);
+  color: var(--dm-ink);
+  font-family: inherit;
+  font-size: 1rem;
+}
 .navbar__search-input::placeholder,
 .navbar input[type="search"]::placeholder {
   color: var(--dm-muted);
   opacity: 1;
 }
 .navbar kbd {
-  color: var(--dm-muted);
   border-color: var(--dm-line);
+  background: none;
+  box-shadow: none;
+  color: var(--dm-muted);
+  opacity: 1;
 }
 
-/* Valley landing pages: plain cards without the emoji, and long titles wrap instead of being cut off */
+/* Sidebar ----------------------------------------------------------------- */
+:root {
+  --doc-sidebar-width: 304px !important;
+  --ifm-menu-color: var(--dm-ink);
+  --ifm-menu-color-background-active: transparent;
+  --ifm-menu-color-background-hover: var(--dm-tint);
+  --ifm-menu-link-padding-horizontal: 14px;
+  --ifm-menu-link-padding-vertical: 8px;
+}
+.theme-doc-sidebar-container {
+  border-right-color: var(--dm-line) !important;
+}
+.theme-doc-sidebar-menu {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.menu__link,
+.menu__list-item-collapsible {
+  border-radius: 14px;
+}
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link,
+.theme-doc-sidebar-item-link-level-1 > .menu__link {
+  font-family: var(--dm-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.theme-doc-sidebar-item-link:not(.theme-doc-sidebar-item-link-level-1) > .menu__link {
+  color: var(--dm-muted);
+}
+.theme-doc-sidebar-item-link:not(.theme-doc-sidebar-item-link-level-1) > .menu__link:hover {
+  color: var(--dm-ink);
+}
+.menu__caret::before,
+.menu__link--sublist-caret::after {
+  background-size: 1.6rem 1.6rem;
+  opacity: 0.6;
+}
+/* The page you are on: a yellow marker, the same as on the map */
+.theme-doc-sidebar-item-link > .menu__link.menu__link--active {
+  position: relative;
+  background: var(--dm-tint);
+  color: var(--dm-ink) !important;
+  font-weight: 700;
+}
+.theme-doc-sidebar-item-link > .menu__link.menu__link--active::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--dm-sign-ink);
+  border-radius: 50%;
+  background: var(--dm-sign);
+  transform: translateY(-50%);
+}
+
+/* Contents list: a dashed trail with a marker at the section being read ---- */
+.table-of-contents {
+  --ifm-toc-padding-horizontal: 14px;
+  font-size: 0.9375rem;
+}
+.table-of-contents__left-border {
+  border-left: 0;
+  background: repeating-linear-gradient(var(--dm-contour) 0 6px, transparent 6px 11px) 5px 0 / 2px 100% no-repeat;
+}
+.table-of-contents ul {
+  padding-left: 0;
+}
+.table-of-contents__link {
+  position: relative;
+  display: block;
+  color: var(--dm-muted);
+  line-height: 1.35;
+}
+.table-of-contents__link:hover {
+  color: var(--dm-ink);
+}
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover {
+  color: var(--dm-ink);
+  font-weight: 700;
+}
+.theme-doc-toc-desktop .table-of-contents > li > .table-of-contents__link--active::before,
+.theme-doc-toc-desktop .table-of-contents ul .table-of-contents__link--active::before {
+  content: "";
+  position: absolute;
+  top: 0.2em;
+  left: -28px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--dm-sign-ink);
+  border-radius: 50%;
+  background: var(--dm-sign);
+}
+.theme-doc-toc-desktop .table-of-contents ul .table-of-contents__link--active::before {
+  left: -42px;
+}
+
+/* Breadcrumbs */
+.breadcrumbs {
+  --ifm-breadcrumb-color-active: var(--dm-muted);
+  --ifm-breadcrumb-item-background-active: transparent;
+  --ifm-breadcrumb-border-radius: 12px;
+}
+
+/* Reading ----------------------------------------------------------------- */
+.markdown {
+  --ifm-h1-font-size: 3rem;
+  --ifm-h2-font-size: 2rem;
+  --ifm-h3-font-size: 1.375rem;
+  --ifm-h4-font-size: 1.125rem;
+  --ifm-h1-vertical-rhythm-bottom: 1;
+  --ifm-h2-vertical-rhythm-top: 2.6;
+  --ifm-h2-vertical-rhythm-bottom: 0.8;
+  --ifm-h3-vertical-rhythm-top: 1.8;
+  --ifm-h3-vertical-rhythm-bottom: 0.6;
+  font-size: 1.0625rem;
+}
+.markdown h1 {
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.markdown h2 {
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.markdown h3,
+.markdown h4 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.markdown > p,
+.markdown > ul,
+.markdown > ol {
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+/* Links are never underlined here, so weight marks them as well as colour */
+.markdown p a:is(:not([class]), [class=""]),
+.markdown li a:is(:not([class]), [class=""]),
+.markdown td a:is(:not([class]), [class=""]) {
+  font-weight: 600;
+}
+.markdown p a:is(:not([class]), [class=""]):hover,
+.markdown li a:is(:not([class]), [class=""]):hover,
+.markdown td a:is(:not([class]), [class=""]):hover {
+  color: var(--dm-accent-strong);
+  text-decoration: none;
+}
+.hash-link {
+  color: var(--dm-contour);
+}
+
+:root {
+  --ifm-code-font-size: 92%;
+  --ifm-code-background: var(--dm-tint);
+  --ifm-code-border-radius: 7px;
+  --ifm-code-padding-horizontal: 0.32rem;
+  --ifm-pre-border-radius: 18px;
+  --ifm-pre-padding: 20px;
+  --ifm-pre-line-height: 1.6;
+  --ifm-global-shadow-lw: none;
+  --docusaurus-highlighted-code-line-bg: color-mix(in oklab, var(--dm-sign) 26%, transparent);
+}
+:not(pre) > code {
+  border: 0;
+}
+[data-theme="dark"] {
+  --docusaurus-highlighted-code-line-bg: color-mix(in oklab, var(--dm-sign) 15%, transparent);
+}
+.theme-code-block {
+  box-shadow: none !important;
+}
+
+:is(.markdown, .mdx-page) table {
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--dm-line);
+  border-collapse: separate;
+  border-spacing: 0;
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  --ifm-table-border-width: 0;
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: var(--dm-tint);
+  --ifm-table-cell-padding: 11px 15px;
+}
+.markdown td code {
+  white-space: nowrap;
+}
+:is(.markdown, .mdx-page) thead tr {
+  border: 0;
+}
+:is(.markdown, .mdx-page) thead tr:first-child th:first-child {
+  border-top-left-radius: 18px;
+}
+:is(.markdown, .mdx-page) thead tr:first-child th:last-child {
+  border-top-right-radius: 18px;
+}
+:is(.markdown, .mdx-page) th {
+  text-align: left;
+}
+:is(.markdown, .mdx-page) tbody tr + tr td {
+  border-top: 1px solid var(--dm-line);
+}
+
+.alert {
+  --ifm-alert-border-left-width: 0;
+  --ifm-alert-border-radius: 20px;
+  --ifm-alert-shadow: none;
+  --ifm-alert-padding-horizontal: 22px;
+  --ifm-alert-padding-vertical: 18px;
+  --ifm-alert-foreground-color: var(--dm-ink);
+  --ifm-link-decoration: none;
+  --ifm-link-hover-decoration: none;
+}
+.alert--secondary,
+.alert--info {
+  --ifm-alert-background-color: color-mix(in oklab, oklch(0.75 0.09 230) 20%, var(--dm-paper));
+}
+.alert--success {
+  --ifm-alert-background-color: color-mix(in oklab, oklch(0.75 0.12 160) 20%, var(--dm-paper));
+}
+.alert--warning {
+  --ifm-alert-background-color: color-mix(in oklab, var(--dm-sign) 24%, var(--dm-paper));
+}
+.alert--danger {
+  --ifm-alert-background-color: color-mix(in oklab, oklch(0.7 0.16 25) 20%, var(--dm-paper));
+}
+.alert a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.markdown details.alert,
+.markdown details {
+  --docusaurus-details-decoration-color: var(--dm-accent);
+  --docusaurus-details-summary-arrow-size: 0.42rem;
+  border: 0;
+  border-radius: 20px;
+  background: var(--dm-surface);
+  box-shadow: 0 0 0 1px var(--dm-line);
+}
+.markdown details > summary {
+  font-weight: 700;
+}
+.markdown details > div > div {
+  border-top-color: var(--dm-line) !important;
+}
+
+/* Tabs */
+.tabs {
+  --ifm-tabs-color-active: var(--dm-ink);
+  --ifm-tabs-color-active-border: var(--dm-sign);
+}
+
+/* Tags, previous and next */
+.theme-doc-footer a[class*="tag"] {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--dm-tint);
+  color: var(--dm-ink);
+}
+.pagination-nav {
+  gap: 16px;
+}
+.pagination-nav__link {
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--dm-surface);
+  box-shadow: 0 0 0 1px var(--dm-line);
+  transition: background-color 160ms var(--dm-ease);
+}
+.pagination-nav__label {
+  font-family: var(--dm-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pagination-nav__label::before,
+.pagination-nav__label::after {
+  content: none !important;
+}
+
+/* Cards on Docusaurus' own category pages: no emoji, and titles wrap */
 .theme-doc-card-icon {
   display: none;
 }
 .theme-doc-card-title.text--truncate {
   white-space: normal;
 }
-
-/* Infima underlines links inside note boxes; links here are never underlined, so use weight instead */
-.alert {
-  --ifm-link-decoration: none;
-  --ifm-link-hover-decoration: none;
+.card {
+  border-radius: 24px;
 }
-.alert a {
-  font-weight: 700;
+
+/* Markdown pages outside the docs (About Me): room for the contents list, no empty table heads */
+.mdx-page .markdown h1,
+.mdx-page h1 {
+  font-size: clamp(2.375rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.mdx-page h2 {
+  margin-top: 2.6rem;
+  font-size: 2rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+:is(.markdown, .mdx-page) thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+@media (min-width: 997px) {
+  .mdx-page .col--8 {
+    --ifm-col-width: 70%;
+  }
+  .mdx-page .col--2 {
+    --ifm-col-width: 24%;
+  }
+}
+
+/* Blog */
+.blog-wrapper h2[class*="title"] {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.blog-wrapper h2 a {
+  color: var(--dm-ink);
+}
+.blog-wrapper h2 a:hover {
+  color: var(--dm-accent);
   text-decoration: none;
+}
+
+/* Footer: the mountain's own skyline ---------------------------------------- */
+.footer.footer--dark {
+  --ifm-footer-background-color: oklch(0.27 0.045 185);
+  --ifm-footer-color: oklch(0.86 0.02 185);
+  --ifm-footer-link-color: oklch(0.86 0.02 185);
+  --ifm-footer-link-hover-color: oklch(0.87 0.17 91);
+  --ifm-footer-title-color: oklch(0.98 0.01 185);
+  --ifm-footer-link-horizontal-spacing: 0;
+  position: relative;
+  margin-top: clamp(110px, 15vw, 210px);
+  padding: 40px clamp(20px, 5vw, 72px) 40px;
+}
+[data-theme="dark"] .footer.footer--dark {
+  --ifm-footer-background-color: oklch(0.3 0.036 195);
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: clamp(90px, 13vw, 190px);
+  background: var(--ifm-footer-background-color);
+  mask: url("/terrain/skyline.svg") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.footer__title {
+  font-family: var(--dm-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.footer__link-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.footer__link-item:hover {
+  text-decoration: none;
+}
+.footer__copyright {
+  font-size: 0.9375rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navbar__items > .navbar__item.navbar__link:hover,
+  .navbar__items > .dropdown:hover > .navbar__link {
+    background: var(--dm-tint);
+    color: var(--dm-ink);
+  }
+  .pagination-nav__link:hover {
+    background: var(--dm-tint);
+  }
+}
+
+@media (max-width: 996px) {
+  .markdown {
+    --ifm-h1-font-size: 2.375rem;
+    --ifm-h2-font-size: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

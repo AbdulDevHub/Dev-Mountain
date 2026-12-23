@@ -1,6 +1,6 @@
 # ⛰️ Dev Mountain: A Developer Handbook You Can Climb
 
-[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a developer handbook you can climb, with a search box over contour lines" width="100%">](https://dev-mountain.vercel.app)
+[<img src=".github/readme-header.webp" alt="Dev Mountain home page: a 3D relief map of a mountain with five trails, a marker for every page, and a search box" width="100%">](https://dev-mountain.vercel.app)
 
 [<picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=ri:LuGlobe"><img src="https://shieldcn.dev/badge/live-site.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=ri:LuGlobe" alt="Live Site"></picture>](https://dev-mountain.vercel.app)
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=dark&amp;logo=docusaurus"><img src="https://shieldcn.dev/badge/built%20with-Docusaurus.svg?variant=secondary&amp;split=true&amp;mode=light&amp;logo=docusaurus" alt="Built With Docusaurus"></picture>
@@ -9,7 +9,7 @@
 
 ## 🧭 Project Overview
 
-Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into five "valleys": Code, Computer Science, AI, Tools, and Life & Career. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. The AI, Computer Science and Life & Career pages also have diagrams and quick checks for testing your memory, and some have step-by-step players and small tools to try. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
+Dev Mountain is my personal developer handbook, published as a website. Instead of scattered bookmarks and notes, every cheatsheet, guide and useful link I collect lands here, sorted into five "valleys": Code, Computer Science, AI, Tools, and Life & Career. Each page is written to be skimmed: short sections, copy-paste commands, and links to the best outside resources. The AI, Computer Science and Life & Career pages also have diagrams and quick checks for testing your memory, and some have step-by-step players and small tools to try. The home page is a 3D mountain you can turn: each valley is a trail and each page is a marker on it, and every page header shows where you are on the map. It runs on Docusaurus, so pages are plain Markdown, search works offline, and the whole site builds to static files hosted on Vercel.
 
 ---
 

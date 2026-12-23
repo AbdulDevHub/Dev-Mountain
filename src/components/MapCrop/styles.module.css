@@ -1,0 +1,37 @@
+.map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.contours {
+  position: absolute;
+  inset: 0;
+  background: var(--dm-accent);
+  opacity: 0.42;
+  mask-repeat: no-repeat;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--dm-ink);
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.other {
+  fill: var(--dm-surface);
+  stroke: var(--dm-ink);
+}
+
+.marker {
+  fill: var(--dm-sign);
+  stroke: var(--dm-sign-ink);
+}
