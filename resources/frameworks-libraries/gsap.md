@@ -2,196 +2,129 @@
 id: gsap
 title: GSAP (GreenSock Animation Platform)
 sidebar_label: GSAP
+description: "A GSAP refresher in plain words: moving things, easing, timelines and scroll animations, with live demos to compare them."
 tags: [animation, javascript, frontend]
 ---
 
-GSAP (GreenSock Animation Platform) is a JavaScript animation library for
-tweening basically any property of any JS object — DOM styles, SVG
-attributes, canvas, Three.js objects, React state via setters, etc. It's
-framework-agnostic and works alongside React, Vue, Svelte, or vanilla JS.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import { EaseDemo, TimelineDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-Since 2024 GSAP is **100% free**, including plugins that used to be
-"Club GreenSock only" (ScrollTrigger, SplitText, MorphSVG, DrawSVG, etc.) —
-Webflow acquired GreenSock and open-sourced everything.
+GSAP moves things on a web page. You say **what**, **where to** and **how long**, and it works out every step in between.
 
-## Installation
-
-```bash
-npm install gsap
-```
-
-```js
-import { gsap } from "gsap";
-```
-
-For plugins, import and register them explicitly:
-
-```js
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-```
-
-Forgetting to `registerPlugin` is the #1 cause of "my ScrollTrigger just
-doesn't do anything" bugs.
-
-## Core mental model
-
-Everything in GSAP boils down to a **tween**: animate property(ies) of a
-target from one value to another over time. Timelines are just containers
-that sequence tweens.
-
-| Method              | What it does                                              |
-| -------------------- | ---------------------------------------------------------- |
-| `gsap.to(target, {})`     | Animates **from current value → given value**        |
-| `gsap.from(target, {})`   | Animates **from given value → current value** (useful for "enter" animations) |
-| `gsap.fromTo(target, {}, {})` | Explicitly set both start and end state             |
-| `gsap.set(target, {})`    | Instantly sets properties, no animation (shorthand for a 0-duration tween) |
+<Flow
+  caption="One movement is called a tween."
+  steps={[
+    { title: "What", note: "\".box\"" },
+    { title: "Where to", note: "x: 200" },
+    { title: "How long", note: "duration: 1" },
+    { title: "What it feels like", note: "ease: \"power2.out\"" },
+  ]}
+/>
 
 ```js
 gsap.to(".box", { x: 200, duration: 1, ease: "power2.out" });
-
-gsap.from(".card", { opacity: 0, y: 40, duration: 0.6, stagger: 0.1 });
-
-gsap.fromTo(
-  ".logo",
-  { scale: 0 },
-  { scale: 1, duration: 0.5, ease: "back.out(1.7)" }
-);
 ```
 
-### Common vars (properties) object
+## If You Only Remember Five Things
 
-- `duration` — seconds (default 0.5)
-- `delay` — seconds before start
-- `ease` — see [Easing](#easing)
-- `repeat` — number of repeats (`-1` = infinite)
-- `yoyo` — reverses on alternate repeats (needs `repeat`)
-- `stagger` — delay between each element in a selection (number or object: `{ each, from, grid, amount }`)
-- `onComplete`, `onStart`, `onUpdate`, `onRepeat` — callbacks
-- `x`, `y`, `xPercent`, `yPercent`, `rotation`, `scale`, `opacity` — GSAP-optimized shorthand props that use transforms instead of triggering layout/reflow
+1. **`to`** goes from now to there. **`from`** starts there and comes back to now.
+2. **Move with `x`, `y`, `scale`, `rotation` and `opacity`.** Moving `left`, `top` or `width` can stutter.
+3. **`.out` for arriving, `.in` for leaving.**
+4. **More than one step? Use a timeline.**
+5. **Register plugins first,** or they do nothing.
 
-:::tip
-Prefer `x`/`y` (which map to `translate`) and `xPercent`/`yPercent` over
-animating `left`/`top`/`margin`. Transform-based animation is GPU
-accelerated and doesn't cause reflow — this is the single biggest perf win
-in GSAP.
-:::
+## 1. The Four Commands
 
-## Easing
+<Compare
+  caption="The finished look comes from your CSS. from() ends there."
+  items={[
+    { level: "good", title: "gsap.to", text: "now -> x: 200", note: "Hover, click, leaving" },
+    { level: "good", title: "gsap.from", text: "opacity: 0 -> now", note: "Things appearing" },
+    { level: "ok", title: "gsap.fromTo", text: "x: 0 -> x: 200", note: "You set both ends" },
+    { level: "ok", title: "gsap.set", text: "x: 200, right away", note: "No movement" },
+  ]}
+/>
 
-Easing controls the rate of change over the tween's duration.
+| Setting | What it does |
+|---|---|
+| `duration`, `delay` | Seconds. Without a duration, it takes 0.5 |
+| `ease` | How it speeds up and slows down |
+| `repeat: -1` | Forever |
+| `yoyo: true` | Goes back again on each repeat |
+| `stagger: 0.1` | With several items, each starts 0.1 seconds after the last |
+| `onComplete` | A function to run at the end |
+
+## 2. Easing: What It Feels Like
+
+Real things don't start and stop at full speed. Both balls take the same time.
+
+<EaseDemo />
+
+The number after `power` is the strength, from 1 (gentle) to 4 (sharp).
+
+## 3. Timelines: One After Another
+
+A timeline plays tweens in order. The last value says **when** the next one starts.
+
+<TimelineDemo />
+
+| Write this | It starts |
+|---|---|
+| Nothing | At the end of the timeline |
+| `"-=0.3"` | 0.3 seconds before the end |
+| `"+=0.2"` | 0.2 seconds after the end |
+| `"<"` | With the previous one |
+| `">"` | When the previous one ends |
+| `1.5` | 1.5 seconds in |
+| `"intro"` | At a label you added with `tl.addLabel("intro")` |
 
 ```js
-gsap.to(".box", { x: 300, ease: "power2.inOut" });
+const tl = gsap.timeline({ defaults: { duration: 0.6, ease: "power2.out" } });
+
+tl.from(".title", { opacity: 0, y: 30 })
+  .from(".subtitle", { opacity: 0, y: 20 }, "-=0.3")
+  .from(".button", { opacity: 0, scale: 0.8 }, "-=0.3");
 ```
 
-Common built-ins: `"power1"` → `"power4"` (subtle → strong), each with
-`.in`, `.out`, `.inOut` (e.g. `"power2.out"`), plus `"back"`, `"elastic"`,
-`"bounce"`, `"circ"`, `"expo"`, `"sine"`, and `"none"` (linear).
+You can control all of it together: `tl.pause()`, `tl.play()`, `tl.reverse()`.
 
-- `.out` = fast start, slow finish — good for elements entering/settling
-- `.in` = slow start, fast finish — good for elements exiting
-- `.inOut` = slow-fast-slow — good for continuous/looping motion
+## 4. Scrolling
 
-Use the [GSAP ease visualizer](https://gsap.com/docs/v3/Eases) to preview
-these rather than guessing.
-
-## Timelines
-
-A `gsap.timeline()` lets you sequence and overlap tweens with a shared
-playback controller (play/pause/reverse/seek the whole sequence at once).
+**ScrollTrigger** links an animation to the page's scroll.
 
 ```js
-const tl = gsap.timeline({ defaults: { duration: 0.5, ease: "power2.out" } });
-
-tl.to(".title", { opacity: 1, y: 0 })
-  .to(".subtitle", { opacity: 1, y: 0 }, "-=0.3") // start 0.3s before previous ends
-  .to(".cta", { opacity: 1, y: 0 }, "<")           // start at same time as previous
-  .to(".bg", { scale: 1 }, "+=0.2");               // start 0.2s after previous ends
-```
-
-### Position parameter cheatsheet
-
-The 3rd argument to `.to()`/`.from()`/`.fromTo()` in a timeline controls
-where the tween is inserted relative to the playhead:
-
-| Value       | Meaning                                   |
-| ----------- | ------------------------------------------ |
-| (omitted)   | Right after the previous tween ends        |
-| `"+=1"`     | 1 second after the previous tween ends     |
-| `"-=0.5"`   | 0.5 seconds before the previous tween ends (overlap) |
-| `"<"`       | At the **start** of the previous tween     |
-| `">"`       | At the **end** of the previous tween (same as default) |
-| `"1.5"`     | At the absolute time 1.5s on the timeline  |
-| `"myLabel"` | At a named label — set with `tl.addLabel("myLabel")` |
-
-## Staggering multiple elements
-
-```js
-gsap.to(".card", {
-  opacity: 1,
-  y: 0,
-  duration: 0.6,
-  stagger: {
-    each: 0.1,
-    from: "start", // "start" | "end" | "center" | "edges" | "random" | index
-  },
-});
-```
-
-For grids: `stagger: { each: 0.05, grid: "auto", from: "center" }`.
-
-## ScrollTrigger
-
-The most-used plugin: ties animation progress (or start/end) to scroll
-position.
-
-```js
+import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
 gsap.registerPlugin(ScrollTrigger);
 
-gsap.to(".panel", {
-  x: -500,
+gsap.from(".card", {
+  opacity: 0,
+  y: 60,
   scrollTrigger: {
-    trigger: ".panel",
-    start: "top center",   // when top of trigger hits center of viewport
-    end: "bottom top",
-    scrub: true,            // tie progress directly to scroll (or a number for smoothing, e.g. 1)
-    pin: true,               // pin the trigger element while active
-    markers: true,           // debug visual markers — REMOVE before shipping
+    trigger: ".card",
+    start: "top 85%",       // when the card's top is 85% down the screen
   },
 });
 ```
 
-Key `scrollTrigger` options:
+<Choose
+  caption="Two different ideas."
+  rows={[
+    { when: "Play it when it comes into view", pick: "Just start", why: "As above" },
+    { when: "Scrolling moves it, forwards and backwards", pick: "scrub: true", why: "Also set an end" },
+    { when: "Hold the section still while it plays", pick: "pin: true" },
+    { when: "See where it starts and ends", pick: "markers: true", why: "Remove it before you publish" },
+  ]}
+/>
 
-- `trigger` — element that starts/stops the animation (defaults to the tween's target)
-- `start` / `end` — `"<trigger-position> <viewport-position>"`, e.g. `"top 80%"`
-- `scrub` — `true` (tightly linked) or a number (seconds of "catch-up" smoothing, e.g. `0.5`)
-- `pin` — pins the element in place for the duration of the scroll trigger
-- `toggleActions` — `"play pause resume reset"` style string for onEnter/onLeave/onEnterBack/onLeaveBack
-- `markers` — visual start/end markers, dev-only
+## 5. With React
 
-:::caution
-`ScrollTrigger.refresh()` is your friend when layout shifts (images
-loading, fonts swapping, content resizing) — otherwise trigger positions
-go stale. In React, this is usually handled automatically inside
-`useGSAP`'s cleanup, but manual setups often need it wired to
-`window.addEventListener("load", ...)`.
-:::
-
-## Using GSAP with React
-
-Use the official `@gsap/react` hook instead of raw `useEffect` — it
-handles cleanup (reverting all animations/ScrollTriggers created inside
-it) automatically on unmount, which prevents duplicate/ghost triggers on
-re-render or React StrictMode double-invocation.
+Use `useGSAP` instead of `useEffect`. It cleans up for you.
 
 ```bash
-npm install @gsap/react
+npm install gsap @gsap/react
 ```
 
 ```jsx
@@ -199,108 +132,118 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 
-function Box() {
-  const container = useRef();
+gsap.registerPlugin(useGSAP);
+
+export function Spinner() {
+  const box = useRef(null);
 
   useGSAP(
     () => {
-      // gsap.context() scoping happens automatically here —
-      // selectors like ".box" only match inside `container`
-      gsap.to(".box", { rotation: 360, duration: 2, repeat: -1 });
+      gsap.to(".dot", { rotation: 360, duration: 2, repeat: -1, ease: "none" });
     },
-    { scope: container } // scopes selectors + auto-cleanup on unmount
+    { scope: box }          // ".dot" only means the ones in here
   );
 
-  return (
-    <div ref={container}>
-      <div className="box" />
-    </div>
-  );
+  return <div ref={box}><div className="dot">★</div></div>;
 }
 ```
 
-`useGSAP` accepts a dependency array as a second option too:
-`useGSAP(() => {...}, { dependencies: [someState], scope: container })`.
+To run it again when something changes, add `dependencies: [value]` next to `scope`.
 
-## Other plugins worth knowing
+**Animating on a click?** Wrap that function in `contextSafe`, so it's cleaned up too: `const { contextSafe } = useGSAP({ scope: box })`.
 
-| Plugin | Use case |
-| ------ | -------- |
-| `ScrollTrigger` | Scroll-linked animation & pinning |
-| `SplitText` | Split text into chars/words/lines to animate individually |
-| `Draggable` | Drag-to-interact elements (works with inertia) |
-| `Flip` | Animate layout changes (FLIP technique) smoothly — great for reordering lists/grids |
-| `MotionPathPlugin` | Animate elements along an SVG path |
-| `ScrollSmoother` | Buttery smooth-scroll wrapper that pairs with ScrollTrigger |
-| `TextPlugin` | Typewriter-style text swapping |
+## 6. Respect People Who Get Dizzy
 
-## Gotchas / things I learned the hard way
-
-- **Register plugins before use** — `gsap.registerPlugin(ScrollTrigger)` or nothing fires, silently.
-- **`gsap.from` uses current CSS as the end state** — if the element's
-  final CSS isn't already correct in your stylesheet, `from` will animate
-  to the wrong place.
-- **Transforms stack per-element, not per-property** — animating `x` and
-  `rotation` together works fine (GSAP manages the transform string for
-  you), but mixing GSAP transforms with manual CSS `transform` in the same
-  stylesheet rule will conflict.
-- **Kill or revert tweens on cleanup** — in vanilla JS/SPA routers, call
-  `tween.kill()` / `ScrollTrigger.getAll().forEach(t => t.kill())` when a
-  component/page unmounts, or you get memory leaks and stacked triggers.
-  In React, `useGSAP`'s auto-cleanup handles this for you.
-- **`will-change` / layout thrashing** — for heavy scroll-scrubbed
-  animations, animating `x`/`y`/`scale`/`opacity`/`rotation` is cheap;
-  animating `width`, `height`, `top`, `left` is expensive and can cause
-  jank.
-- **`immediateRender`** — `gsap.from()` renders the "from" state
-  immediately by default, even before the tween starts (e.g. before a
-  ScrollTrigger is in view). Set `immediateRender: false` if you don't
-  want that flash.
-- **StrictMode double effects** — raw `useEffect` GSAP setups often run
-  twice in dev, duplicating ScrollTriggers. `useGSAP` avoids this.
-- **z-index / 3D transforms** — animating `rotationY`/`rotationX` can
-  trigger unexpected stacking context issues; add `transformPerspective`
-  and `backfaceVisibility: "hidden"` for cleaner 3D flips.
-
-## Quick reference snippets
-
-**Fade + slide in on scroll:**
+Some people ask their computer for less movement. Check before you animate:
 
 ```js
-gsap.from(".reveal", {
+gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+  gsap.from(".hero", { y: 60, opacity: 0 });
+});
+```
+
+## 7. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "A plugin does nothing", pick: "gsap.registerPlugin(...)" },
+    { when: "from() ends in the wrong place", pick: "Fix the CSS", why: "It ends at whatever the CSS says" },
+    { when: "It flashes before it animates", pick: "Hide it in CSS, then animate autoAlpha", why: "visibility: hidden, then from { autoAlpha: 0 }" },
+    { when: "Scroll positions are off", pick: "ScrollTrigger.refresh()", why: "Images or fonts changed the height" },
+    { when: "It runs twice in React", pick: "Use useGSAP" },
+    { when: "It jumps when it starts", pick: "Remove the CSS transition", why: "The two fight over the same thing" },
+    { when: "It stutters", pick: "Animate x and y, not left and top" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What's the difference between to and from?", answer: "to goes from how it is now to your values. from starts at your values and ends at how it is now." },
+    { ask: "Which ease for a menu sliding in?", answer: "One ending in .out, so it arrives fast and settles." },
+    { ask: "What does \"-=0.3\" do in a timeline?", answer: "Starts 0.3 seconds before the end, so the two overlap." },
+    { ask: "Why x instead of left?", answer: "The browser can move it without working out the layout again, so it's smoother." },
+    { ask: "Your scroll animation does nothing. What did you forget?", answer: "Probably gsap.registerPlugin(ScrollTrigger)." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Do I even need it?</summary>
+
+For one simple hover or fade, a CSS transition is enough. Reach for GSAP when you have several steps, scroll effects, or drawings that move.
+
+It's free, including the plugins that used to cost money, since [Webflow bought it](https://gsap.com/pricing/). It isn't open source, though: the licence doesn't let you use it to build a tool that competes with Webflow's.
+
+</details>
+
+<details>
+<summary>More plugins</summary>
+
+| Plugin | What it does |
+|---|---|
+| `SplitText` | Animates letters, words or lines one by one |
+| `Flip` | Smoothly moves things to a new layout |
+| `Draggable` | Lets people drag things |
+| `DrawSVG`, `MorphSVG` | Draws a line, or turns one shape into another |
+| `MotionPathPlugin` | Moves something along a curve |
+| `ScrollSmoother` | Makes scrolling glide |
+
+</details>
+
+<details>
+<summary>Stagger patterns</summary>
+
+```js
+gsap.from(".tile", {
   opacity: 0,
-  y: 60,
-  duration: 0.8,
-  ease: "power3.out",
-  scrollTrigger: { trigger: ".reveal", start: "top 85%" },
+  scale: 0.5,
+  stagger: { each: 0.05, from: "center", grid: "auto" },
 });
 ```
 
-**Looping pulse:**
+`from` can be `"start"`, `"center"`, `"edges"`, `"end"` or `"random"`.
+
+</details>
+
+<details>
+<summary>Cleaning up without React</summary>
+
+When part of the page goes away, stop its animations, or they pile up.
 
 ```js
-gsap.to(".pulse", {
-  scale: 1.1,
-  duration: 0.8,
-  ease: "sine.inOut",
-  repeat: -1,
-  yoyo: true,
+const ctx = gsap.context(() => {
+  gsap.to(".box", { x: 100 });
 });
+
+ctx.revert();        // later: stops everything made inside, and undoes it
 ```
 
-**Sequenced hero intro:**
+</details>
 
-```js
-gsap
-  .timeline()
-  .from(".hero-title", { opacity: 0, y: 30, duration: 0.6 })
-  .from(".hero-subtitle", { opacity: 0, y: 20, duration: 0.5 }, "-=0.3")
-  .from(".hero-cta", { opacity: 0, scale: 0.8, duration: 0.4 }, "-=0.2");
-```
-
-## Further reading
-
-- [Official docs](https://gsap.com/docs/v3/)
-- [Ease visualizer](https://gsap.com/docs/v3/Eases)
-- [ScrollTrigger docs](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
-- [React guide (`@gsap/react`)](https://gsap.com/resources/React/)
+**Go deeper:** [GSAP docs](https://gsap.com/docs/v3/), the [ease visualizer](https://gsap.com/docs/v3/Eases), [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) and [GSAP with React](https://gsap.com/resources/React/).

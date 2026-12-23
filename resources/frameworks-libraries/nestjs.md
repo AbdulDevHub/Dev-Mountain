@@ -2,81 +2,89 @@
 id: nestjs
 title: NestJS
 sidebar_label: NestJS
+description: "A NestJS refresher in plain words: modules, controllers and services, what happens to a request, checking data, guards and testing."
 tags: [nodejs, backend, typescript, framework]
 ---
 
-> A progressive Node.js framework for building efficient, scalable server-side applications, built with and fully supporting TypeScript. Heavily inspired by Angular's architecture (modules, decorators, dependency injection).
+import { Choose, Flow, Nest } from "@site/src/components/Diagrams"
+import { RequestTrip } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## Why NestJS?
+NestJS is a way to build a server with TypeScript where **everything has a set place**. Express gives you an empty room. NestJS gives you a restaurant with the jobs already named.
 
-- Brings **structure and convention** to Node.js backends (unlike the "bring your own architecture" feel of Express).
-- **TypeScript-first**, though plain JavaScript is supported.
-- Built on top of **Express** by default (can swap to **Fastify** for better performance).
-- Encourages **SOLID principles** through modules, dependency injection, and separation of concerns.
-- Great for teams coming from Angular, Spring, or .NET — the mental model (DI, decorators, modules) will feel familiar.
+<Flow
+  caption="Each part has one job, so you always know where to look."
+  steps={[
+    { title: "Request", note: "GET /users/42" },
+    { value: "Controller", title: "The waiter", note: "Takes the order, brings the answer" },
+    { value: "Service", title: "The kitchen", note: "Does the real work" },
+    { value: "Database", title: "The pantry", note: "Where things are kept" },
+  ]}
+/>
 
-## Core Building Blocks
+## If You Only Remember Five Things
 
-### 1. Modules
+1. **Controller:** which address does what. Keep it thin.
+2. **Service:** the real work. Marked with `@Injectable()`.
+3. **Module:** a box that lists which controllers and services belong together.
+4. **You never write `new UsersService()`.** Ask for it in the constructor, and Nest hands it to you.
+5. **"Nest can't resolve dependencies"** usually means a service is missing from `providers` or `exports`.
 
-Every Nest app has at least one root module (`AppModule`). Modules organize the app into cohesive blocks of functionality.
+## 1. The Three Building Blocks
+
+<Nest
+  caption="A module is a department. Other departments can only use what it exports."
+  boxes={[
+    { label: "AppModule", note: "the whole app", row: true, inside: [
+      { label: "UsersModule", on: true, inside: [
+        { label: "UsersController" },
+        { label: "UsersService", note: "exported" },
+      ] },
+      { label: "OrdersModule", note: "imports UsersModule", inside: [
+        { label: "OrdersController" },
+        { label: "OrdersService", note: "can use UsersService" },
+      ] },
+    ] },
+  ]}
+/>
 
 ```ts
-import { Module } from '@nestjs/common';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
+// src/users/users.controller.ts
+import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { CreateUserDto } from "./create-user.dto.js";
+import { UsersService } from "./users.service.js";
 
-@Module({
-  imports: [],               // other modules this module depends on
-  controllers: [UsersController],
-  providers: [UsersService],
-  exports: [UsersService],   // makes UsersService available to modules that import this one
-})
-export class UsersModule {}
-```
-
-**Key idea:** modules are singletons by default — imported once, shared everywhere it's imported (unless registered as scoped, see below).
-
-### 2. Controllers
-
-Handle incoming requests and return responses. Route handling lives here — logic should not.
-
-```ts
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
-
-@Controller('users') // prefix: /users
+@Controller("users")                 // everything here starts with /users
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly users: UsersService) {}
 
-  @Get()
+  @Get()                             // GET /users
   findAll() {
-    return this.usersService.findAll();
+    return this.users.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  @Get(":id")                        // GET /users/42
+  findOne(@Param("id") id: string) {
+    return this.users.findOne(id);
   }
 
-  @Post()
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
+  @Post()                            // POST /users
+  create(@Body() data: CreateUserDto) {
+    return this.users.create(data);
   }
 }
 ```
 
-### 3. Providers / Services
-
-Where business logic lives. Anything decorated with `@Injectable()` can be injected via Nest's DI container.
-
 ```ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+// src/users/users.service.ts
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { CreateUserDto } from "./create-user.dto.js";
+
+type User = CreateUserDto & { id: string };
 
 @Injectable()
 export class UsersService {
-  private users = [];
+  private users: User[] = [];
 
   findAll() {
     return this.users;
@@ -84,62 +92,71 @@ export class UsersService {
 
   findOne(id: string) {
     const user = this.users.find((u) => u.id === id);
-    if (!user) throw new NotFoundException(`User ${id} not found`);
+    if (!user) throw new NotFoundException(`User ${id} not found`);   // becomes a 404
     return user;
   }
 
-  create(dto: CreateUserDto) {
-    const user = { id: crypto.randomUUID(), ...dto };
+  create(data: CreateUserDto) {
+    const user = { ...data, id: crypto.randomUUID() };
     this.users.push(user);
     return user;
   }
 }
 ```
 
-## Dependency Injection (DI)
-
-Nest's DI container resolves providers automatically based on constructor parameter types.
-
 ```ts
-constructor(private readonly usersService: UsersService) {}
+// src/users/users.module.ts
+import { Module } from "@nestjs/common";
+import { UsersController } from "./users.controller.js";
+import { UsersService } from "./users.service.js";
+
+@Module({
+  controllers: [UsersController],
+  providers: [UsersService],
+  exports: [UsersService],           // lets other modules use it
+})
+export class UsersModule {}
 ```
 
-- `providers` array in a module tells Nest "this class can be injected."
-- `exports` makes a provider available to modules that import this module.
-- Custom providers can use `useValue`, `useClass`, `useFactory`, or `useExisting` for more control:
+**Why `.js` at the end of imports?** New projects use modern JavaScript modules, which want the name of the finished file. Older projects leave it off.
 
-```ts
-{
-  provide: 'CONFIG_OPTIONS',
-  useFactory: () => ({ apiKey: process.env.API_KEY }),
-}
-```
+### Dependency Injection, in One Picture
 
-### Provider Scopes
+<Flow
+  caption="You say what you need, and it arrives ready. In a test, you can hand over a fake one instead."
+  steps={[
+    { title: "Controller asks", note: "constructor(users: UsersService)" },
+    { title: "Nest looks", note: "Is it in providers?" },
+    { title: "Nest makes one", note: "And shares that same one" },
+    { title: "Controller uses it", note: "this.users.findAll()" },
+  ]}
+/>
 
-| Scope | Behavior |
+## 2. What Happens to a Request?
+
+Pick a request and see how far it gets. **Guards run before pipes,** so a guard can't trust the data yet.
+
+<RequestTrip />
+
+| Part | Question it answers |
 |---|---|
-| `DEFAULT` | Singleton, shared across the whole app (default, most performant) |
-| `REQUEST` | New instance per incoming request |
-| `TRANSIENT` | New instance every time it's injected |
+| **Middleware** | Anything to do with every request? |
+| **Guard** | Are you allowed in? |
+| **Pipe** | Is the data right, and in the right form? |
+| **Interceptor** | Anything to do both before and after? |
+| **Exception filter** | What do we say when it goes wrong? |
 
-```ts
-@Injectable({ scope: Scope.REQUEST })
-export class RequestScopedService {}
-```
+## 3. Checking the Data
 
-⚠️ Request-scoped providers bubble up — anything injecting them also becomes request-scoped, which can hurt performance if overused.
-
-## DTOs & Validation
-
-DTOs (Data Transfer Objects) define the shape of incoming data. Pair with `class-validator` and `class-transformer` for automatic validation.
+A **DTO** (data transfer object) is a list of what you expect to receive.
 
 ```bash
 npm install class-validator class-transformer
 ```
 
 ```ts
-import { IsEmail, IsString, MinLength } from 'class-validator';
+// src/users/create-user.dto.ts
+import { IsEmail, IsString, MinLength } from "class-validator";
 
 export class CreateUserDto {
   @IsString()
@@ -151,315 +168,253 @@ export class CreateUserDto {
 }
 ```
 
-Enable globally in `main.ts`:
+Switch the checks on once, for the whole app:
 
 ```ts
-import { ValidationPipe } from '@nestjs/common';
+// src/main.ts
+import { ValidationPipe } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module.js";
 
-app.useGlobalPipes(new ValidationPipe({
-  whitelist: true,        // strips properties not in the DTO
-  forbidNonWhitelisted: true, // throws if extra properties are sent
-  transform: true,        // auto-transforms payloads into DTO instances
-}));
+const app = await NestFactory.create(AppModule);
+app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true,        // drop anything not on the list
+    transform: true,        // turn plain data into the class
+  })
+);
+await app.listen(process.env.PORT ?? 3000);
 ```
 
-## Pipes
+For one value, use a ready-made pipe: `@Param("id", ParseIntPipe) id: number` turns `"42"` into `42`, or answers 400.
 
-Transform or validate input data before it hits the route handler.
+**Prefer Zod?** Version 12 takes it directly: `@Body({ schema: createUserSchema })`, with `StandardSchemaValidationPipe` switched on instead.
 
-- Built-in: `ValidationPipe`, `ParseIntPipe`, `ParseUUIDPipe`, `DefaultValuePipe`.
-- Can be applied at parameter, handler, controller, or global level.
-
-```ts
-@Get(':id')
-findOne(@Param('id', ParseIntPipe) id: number) {
-  return this.usersService.findOne(id);
-}
-```
-
-## Guards
-
-Handle **authorization** — decide whether a request should proceed. Run before route handlers.
+## 4. Guards: Who Gets In
 
 ```ts
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+// src/auth.guard.ts
+import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
+import type { Request } from "express";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest();
-    return !!request.headers.authorization;
+    const request = context.switchToHttp().getRequest<Request>();
+    return Boolean(request.headers.authorization);   // false becomes a 403
   }
 }
 ```
 
-```ts
-@UseGuards(AuthGuard)
-@Get('profile')
-getProfile() { ... }
+This only shows the shape. A real guard has to **check that the token is genuine**, usually with `@nestjs/jwt`. Throw `UnauthorizedException` to answer 401.
+
+Put it on one route or a whole controller with `@UseGuards(AuthGuard)`.
+
+## 5. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "\"Nest can't resolve dependencies\"", pick: "Check providers, exports and imports", why: "The service's module must export it, and yours must import that module" },
+    { when: "404 on a route you wrote", pick: "Is its module in AppModule's imports?" },
+    { when: "Bad data gets through", pick: "Switch on ValidationPipe", why: "Without it, the DTO's rules do nothing" },
+    { when: "Two services need each other", pick: "Move the shared part to a third", why: "forwardRef() works, but hides the problem" },
+    { when: "Passwords show up in answers", pick: "@Exclude() and ClassSerializerInterceptor", why: "Only works if you return class instances" },
+    { when: "A global guard can't use a service", pick: "Register it with APP_GUARD in a module" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "Where does the real work go: controller or service?", answer: "The service. The controller only connects addresses to it." },
+    { ask: "OrdersService wants UsersService. What two things are needed?", answer: "UsersModule must export UsersService, and OrdersModule must import UsersModule." },
+    { ask: "Which runs first, a guard or a pipe?", answer: "The guard. So it can't rely on checked data." },
+    { ask: "You throw NotFoundException in a service. What does the visitor get?", answer: "A 404." },
+    { ask: "Why not write new UsersService() yourself?", answer: "Nest shares one copy, fills in what it needs, and lets tests swap in a fake." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Starting a project, and commands</summary>
+
+```bash
+npm install -g @nestjs/cli
+nest new my-api
+nest generate resource users      # module, controller, service and DTOs in one go
+nest generate guard auth          # or: module, controller, service, pipe, interceptor, filter
 ```
 
-Common real-world pattern: `JwtAuthGuard` + `RolesGuard` combo, with a custom `@Roles()` decorator and metadata via `Reflector`.
+NestJS runs on **Express** underneath. You can swap in **Fastify** (`@nestjs/platform-fastify`) for more speed.
 
-## Interceptors
+</details>
 
-Wrap around request/response handling — great for logging, response transformation, caching, timeout handling. Powered by RxJS.
+<details>
+<summary>Interceptor: time every request</summary>
 
 ```ts
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+// src/timing.interceptor.ts
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from "@nestjs/common";
+import { tap } from "rxjs";
 
 @Injectable()
-export class LoggingInterceptor implements NestInterceptor {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const now = Date.now();
+export class TimingInterceptor implements NestInterceptor {
+  intercept(context: ExecutionContext, next: CallHandler) {
+    const start = Date.now();                                        // before
     return next.handle().pipe(
-      tap(() => console.log(`Request took ${Date.now() - now}ms`)),
+      tap(() => console.log(`Took ${Date.now() - start}ms`))         // after
     );
   }
 }
 ```
 
-## Exception Filters
+</details>
 
-Centralize error handling and shape error responses consistently.
+<details>
+<summary>Exception filter: your own error format</summary>
 
 ```ts
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException } from '@nestjs/common';
+// src/http-error.filter.ts
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
+import type { Response } from "express";
 
 @Catch(HttpException)
-export class HttpExceptionFilter implements ExceptionFilter {
-  catch(exception: HttpException, host: ArgumentsHost) {
-    const ctx = host.switchToHttp();
-    const response = ctx.getResponse();
-    const status = exception.getStatus();
-
-    response.status(status).json({
-      statusCode: status,
-      timestamp: new Date().toISOString(),
-      message: exception.message,
+export class HttpErrorFilter implements ExceptionFilter {
+  catch(error: HttpException, host: ArgumentsHost) {
+    const status = error.getStatus();
+    host.switchToHttp().getResponse<Response>().status(status).json({
+      status,
+      error: error.getResponse(),        // includes which fields were wrong
+      time: new Date().toISOString(),
     });
   }
 }
 ```
 
-## Request Lifecycle (order matters!)
+</details>
 
-```
-Incoming Request
-   → Middleware
-   → Guards
-   → Interceptors (pre-controller)
-   → Pipes
-   → Route Handler (Controller)
-   → Interceptors (post-controller)
-   → Exception Filters (if error thrown)
-   → Response
-```
-
-This ordering trips people up a lot — e.g. Guards run **before** Pipes, so you can't rely on a validated/transformed DTO inside a Guard.
-
-## Middleware
-
-Closer to raw Express middleware — runs before guards, has access to `req`/`res`/`next`. No access to the `ExecutionContext`.
+<details>
+<summary>Middleware, and getting the current user</summary>
 
 ```ts
-import { Injectable, NestMiddleware } from '@nestjs/common';
+// src/app.module.ts
+import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
+import type { NextFunction, Request, Response } from "express";
+import { UsersModule } from "./users/users.module.js";
 
-@Injectable()
-export class LoggerMiddleware implements NestMiddleware {
-  use(req: Request, res: Response, next: NextFunction) {
-    console.log(`${req.method} ${req.originalUrl}`);
-    next();
-  }
+function logger(req: Request, res: Response, next: NextFunction) {
+  console.log(req.method, req.originalUrl);
+  next();                               // carry on
 }
-```
 
-Applied in the module via `configure()`:
-
-```ts
+@Module({ imports: [UsersModule] })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(logger).forRoutes("*path");
   }
 }
 ```
 
-## Custom Decorators
-
-Useful for pulling data out of the request cleanly.
-
 ```ts
-import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+// src/current-user.decorator.ts
+import { createParamDecorator, ExecutionContext } from "@nestjs/common";
 
-export const CurrentUser = createParamDecorator(
-  (data: unknown, ctx: ExecutionContext) => {
-    const request = ctx.switchToHttp().getRequest();
-    return request.user;
-  },
-);
+// Use it as: getMe(@CurrentUser() user)
+export const CurrentUser = createParamDecorator((_data: unknown, context: ExecutionContext) => {
+  return context.switchToHttp().getRequest().user;    // your guard put it there
+});
 ```
 
-```ts
-@Get('me')
-getMe(@CurrentUser() user: User) {
-  return user;
-}
-```
+</details>
 
-## Database Integration
-
-Most common combos:
-
-- **TypeORM** (`@nestjs/typeorm`) — mature, decorator-based, works well with Nest's DI.
-- **Prisma** — great DX and type safety, but integrates as a service rather than natively like TypeORM.
-- **Mongoose** (`@nestjs/mongoose`) — for MongoDB.
-
-Example with TypeORM:
-
-```ts
-@Entity()
-export class User {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
-  @Column()
-  email: string;
-}
-```
-
-```ts
-@Module({
-  imports: [TypeOrmModule.forFeature([User])],
-  ...
-})
-export class UsersModule {}
-```
-
-```ts
-constructor(
-  @InjectRepository(User)
-  private usersRepository: Repository<User>,
-) {}
-```
-
-## Configuration
-
-Use `@nestjs/config` for environment variables with validation.
+<details>
+<summary>Settings and databases</summary>
 
 ```bash
-npm install @nestjs/config
+npm install @nestjs/config zod
 ```
 
 ```ts
-ConfigModule.forRoot({
+// src/settings.ts
+import { ConfigModule } from "@nestjs/config";
+import { z } from "zod";
+
+// Add this to AppModule's imports. The app won't start if one is missing.
+export const Settings = ConfigModule.forRoot({
   isGlobal: true,
-  envFilePath: '.env',
-  validationSchema: Joi.object({
-    DATABASE_URL: Joi.string().required(),
-    PORT: Joi.number().default(3000),
+  validationSchema: z.object({
+    DATABASE_URL: z.string(),
+    PORT: z.coerce.number().default(3000),
   }),
 });
 ```
 
-## Testing
+| Database tool | Good to know |
+|---|---|
+| **TypeORM** | Tables written as classes. Has its own Nest package |
+| **Prisma** | Very good types. You wrap it in a small service |
+| **Mongoose** | For MongoDB |
 
-Nest ships with Jest by default and a testing utility module for building isolated test modules.
+With TypeORM, put `TypeOrmModule.forFeature([User])` in the module's imports, then ask for it with `@InjectRepository(User) private users: Repository<User>`.
+
+</details>
+
+<details>
+<summary>Testing</summary>
+
+New projects use **Vitest**. Older ones use Jest. The test looks the same.
 
 ```ts
-import { Test } from '@nestjs/testing';
+// src/users/users.service.spec.ts
+import { Test } from "@nestjs/testing";
+import { beforeEach, describe, expect, it } from "vitest";
+import { UsersService } from "./users.service.js";
 
-describe('UsersService', () => {
-  let service: UsersService;
+describe("UsersService", () => {
+  let users: UsersService;
 
   beforeEach(async () => {
-    const module = await Test.createTestingModule({
-      providers: [UsersService],
-    }).compile();
-
-    service = module.get(UsersService);
+    const module = await Test.createTestingModule({ providers: [UsersService] }).compile();
+    users = module.get(UsersService);
   });
 
-  it('should create a user', () => {
-    const user = service.create({ name: 'Alice', email: 'a@b.com' });
-    expect(user).toHaveProperty('id');
+  it("adds a user", () => {
+    const user = users.create({ name: "Sam", email: "sam@example.com" });
+    expect(users.findOne(user.id)).toEqual(user);
   });
 });
 ```
 
-- Unit tests: mock dependencies with `useValue` in the test module's providers.
-- e2e tests: use `supertest` against a full compiled Nest app instance (`app.getHttpServer()`).
+To use a fake: `providers: [UsersService, { provide: Database, useValue: fakeDatabase }]`. To test the whole server, send real requests with `supertest`.
 
-## Microservices & Other Transports
+</details>
 
-Nest isn't just HTTP — it has first-class support for:
+<details>
+<summary>One copy, or one for each request?</summary>
 
-- **Microservices**: TCP, Redis, NATS, Kafka, RabbitMQ, gRPC (`@nestjs/microservices`).
-- **WebSockets**: `@nestjs/websockets` with Gateways (`@WebSocketGateway()`).
-- **GraphQL**: `@nestjs/graphql`, supports both code-first (decorators) and schema-first approaches.
-- **CRON / scheduled tasks**: `@nestjs/schedule` with `@Cron()`, `@Interval()`, `@Timeout()`.
+| Scope | How many copies |
+|---|---|
+| Default | One, shared by everyone |
+| `Scope.REQUEST` | A new one for each request |
+| `Scope.TRANSIENT` | A new one for each class that asks |
 
-## CLI Cheatsheet
+Stay with the default. Anything that uses a request-scoped service becomes request-scoped too, which slows things down.
 
-```bash
-# install CLI
-npm i -g @nestjs/cli
+</details>
 
-# new project
-nest new project-name
+<details>
+<summary>More than web requests</summary>
 
-# generate resources (CRUD scaffold w/ controller, service, module, DTOs)
-nest g resource users
+- **Scheduled jobs:** `@nestjs/schedule`, with `@Cron()`.
+- **Live connections:** `@nestjs/websockets`.
+- **GraphQL:** `@nestjs/graphql`.
+- **Many small services:** `@nestjs/microservices`, over Redis, Kafka, RabbitMQ and others.
 
-# generate individual pieces
-nest g module orders
-nest g controller orders
-nest g service orders
-nest g guard auth
-nest g interceptor logging
-nest g pipe validation
-nest g filter http-exception
-```
+</details>
 
-## Project Structure (typical)
-
-```
-src/
-├── main.ts                # entry point, bootstraps the app
-├── app.module.ts          # root module
-├── common/                 # shared guards, pipes, interceptors, decorators
-├── config/                  # configuration module & env validation
-└── modules/
-    └── users/
-        ├── users.module.ts
-        ├── users.controller.ts
-        ├── users.service.ts
-        ├── dto/
-        │   ├── create-user.dto.ts
-        │   └── update-user.dto.ts
-        └── entities/
-            └── user.entity.ts
-```
-
-## Gotchas / Things I Learned the Hard Way
-
-- **Circular dependencies between modules/services**: use `forwardRef(() => OtherModule)` — but treat frequent circular deps as a sign of a design smell, not just a bug to patch around.
-- **Global pipes/guards/interceptors** set in `main.ts` (`app.useGlobalPipes(...)`) won't have DI access to other providers the same way module-level ones do — if you need DI inside a global pipe/guard, register it as a provider in `AppModule` using the `APP_PIPE` / `APP_GUARD` / `APP_INTERCEPTOR` tokens instead:
-
-  ```ts
-  providers: [
-    { provide: APP_GUARD, useClass: AuthGuard },
-  ]
-  ```
-
-- **Request-scoped providers hurt performance** if injected widely — a new instance gets created per request for the whole injection chain.
-- **`exports` vs `providers`**: forgetting to `export` a provider from its module is the #1 cause of "Nest can't resolve dependencies" errors when another module tries to use it.
-- Default HTTP adapter is **Express**; swap to **Fastify** (`@nestjs/platform-fastify`) for meaningfully better raw throughput, but double check third-party middleware compatibility first.
-- `class-transformer`'s `@Exclude()` / `@Expose()` + a global `ClassSerializerInterceptor` is the clean way to strip sensitive fields (like `password`) from responses instead of manually deleting keys.
-
-## Useful Links
-
-- [Official docs](https://docs.nestjs.com)
-- [GitHub](https://github.com/nestjs/nest)
-- [Awesome Nest (curated resources)](https://github.com/nestjs/awesome-nestjs)
+**Go deeper:** [NestJS docs](https://docs.nestjs.com), the [version 12 migration guide](https://docs.nestjs.com/migration-guide) and [Awesome Nest](https://github.com/nestjs/awesome-nestjs). To compare it with others, see [Backend Frameworks](./backend-frameworks-comparison.md).

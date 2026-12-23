@@ -2,263 +2,239 @@
 id: electronjs
 title: Electron.js
 sidebar_label: Electron.js
-description: Notes on Electron.js architecture, processes, IPC, APIs, packaging, and security.
+description: "An Electron refresher in plain words: the main process, windows, the preload bridge, staying safe, and turning it into an installer."
 tags: [electron, desktop, nodejs, javascript]
 ---
 
-## What is Electron?
+import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-Electron is a framework for building cross-platform desktop apps using web
-technologies (HTML, CSS, JS). It works by bundling **Chromium** (for
-rendering UI) and **Node.js** (for system-level access) into a single
-runtime, so a web app can also read files, spawn processes, create native
-menus, etc.
+Electron turns a web page into a desktop app. It packs a browser and Node.js together, so your HTML can also open files, show menus and sit in the taskbar. VS Code, Slack and Discord are made with it.
 
-Notable apps built with it: VS Code, Slack, Discord, Figma (desktop), Notion.
+<Nest
+  caption="Like a bank: customers at the counter, a teller's window, and staff with the keys."
+  boxes={[
+    { label: "Your app", row: true, inside: [
+      { label: "Renderer: the customer", note: "Your web page. Can't touch the computer" },
+      { label: "Preload: the teller's window", note: "The few things a page may ask for", on: true },
+      { label: "Main: the staff", note: "Node.js. Files, menus, windows" },
+    ] },
+  ]}
+/>
 
-**Trade-off to remember:** you get "write once, ship everywhere" desktop
-apps, but at the cost of shipping an entire Chromium + Node runtime per app
-(~100–200MB installs) and higher memory usage than a native app.
+## If You Only Remember Five Things
 
----
+1. **Main** runs the app and can touch the computer. There's only one.
+2. **Renderer** is the web page in each window. It's locked in on purpose.
+3. **Preload** is the small, safe bridge between them.
+4. **Never turn on `nodeIntegration`** to make an error go away. Add a function to the preload instead.
+5. **Don't trust what a page sends you.** Check it in main.
 
-## Core architecture: Main vs Renderer
+## 1. A Tiny App
 
-Electron apps are **multi-process**, mirroring Chromium's own architecture.
-
-### Main process
-
-- Entry point of the app (the file referenced in `package.json`'s `"main"`).
-- Exactly **one** main process per app.
-- Runs in a full Node.js environment.
-- Owns app lifecycle, creates/controls `BrowserWindow` instances, has access
-  to native OS APIs (menus, tray, dialogs, notifications, file system).
-- Think of it as the "backend" of your desktop app.
-
-### Renderer process
-
-- One renderer process per `BrowserWindow` (or `<webview>`).
-- Runs the actual web page (your UI) inside a Chromium browser context.
-- By default (modern Electron), renderers are **sandboxed** and do **not**
-  have direct Node.js or Electron API access — this is a deliberate
-  security boundary, not a limitation to "fix" by disabling it.
-- Think of it as the "frontend."
-
-### Why the split matters
-
-Chromium's multi-process model means a crash in one renderer (one window/tab)
-doesn't take down the whole app. It also means untrusted or remote web
-content (if you ever load any) is isolated from OS-level capabilities.
-
-```
-┌─────────────────────┐
-│   Main Process       │  Node.js, full OS access, app lifecycle
-│  (background.js)     │
-└─────────┬────────────┘
-          │ creates
-          ▼
-┌─────────────────────┐      ┌─────────────────────┐
-│ Renderer Process #1  │      │ Renderer Process #2  │
-│ (BrowserWindow, UI)  │      │ (another window)     │
-│ Sandboxed, no Node   │      │ Sandboxed, no Node   │
-└─────────────────────┘      └─────────────────────┘
-```
-
----
-
-## The preload script (the bridge)
-
-Since renderers can't touch Node/Electron APIs directly, you need a
-**preload script** — it runs in a special context that has access to a
-limited set of Node APIs *and* the renderer's `window`, before the web page
-loads.
-
-The safe pattern is `contextBridge` + `ipcRenderer`, **never** just setting
-`nodeIntegration: true` and calling it done.
+Three files and a page. This one opens a file picker.
 
 ```js
-// preload.js
-const { contextBridge, ipcRenderer } = require('electron')
-
-contextBridge.exposeInMainWorld('api', {
-  openFile: () => ipcRenderer.invoke('dialog:openFile'),
-  onUpdateCounter: (callback) =>
-    ipcRenderer.on('update-counter', (_event, value) => callback(value)),
-})
-```
-
-```js
-// renderer.js (in your web page, no Node access, but window.api exists)
-document.getElementById('open-btn').addEventListener('click', async () => {
-  const filePath = await window.api.openFile()
-  console.log(filePath)
-})
-```
-
-**Mental model:** the preload script is like a controlled API surface you
-hand to the frontend — you decide exactly which functions it can call,
-instead of exposing all of Node.
-
----
-
-## IPC (Inter-Process Communication)
-
-Because main and renderer are separate processes, they can't just call each
-other's functions directly — they talk via message passing.
-
-| Pattern | Direction | API |
-|---|---|---|
-| Renderer → Main (fire and forget) | one-way | `ipcRenderer.send` / `ipcMain.on` |
-| Renderer → Main (request/response) | two-way | `ipcRenderer.invoke` / `ipcMain.handle` |
-| Main → Renderer | one-way | `webContents.send` / `ipcRenderer.on` |
-
-```js
-// main.js
-const { ipcMain, dialog } = require('electron')
-
-ipcMain.handle('dialog:openFile', async () => {
-  const { canceled, filePaths } = await dialog.showOpenDialog()
-  return canceled ? null : filePaths[0]
-})
-```
-
-`invoke`/`handle` is the modern preferred pattern for anything that returns
-a value, since it's promise-based instead of relying on manually named
-"reply" channels.
-
----
-
-## Key building blocks / APIs
-
-- **`app`** — app lifecycle events (`ready`, `window-all-closed`,
-  `before-quit`), path helpers (`app.getPath('userData')`), single-instance
-  locking.
-- **`BrowserWindow`** — creates and controls a native OS window that hosts a
-  renderer. Configured via `webPreferences` (this is where
-  `preload`, `contextIsolation`, `sandbox`, `nodeIntegration` live).
-- **`Menu` / `MenuItem`** — native application and context menus.
-- **`Tray`** — system tray / menu bar icon.
-- **`dialog`** — native open/save/message boxes.
-- **`shell`** — interact with the OS shell (open external URLs/files in the
-  default app, move items to trash).
-- **`Notification`** — native OS notifications.
-- **`autoUpdater`** — built-in auto-update mechanism (commonly paired with
-  a service like [electron-builder](https://www.electron.build/) +
-  GitHub Releases, or Squirrel).
-- **`webContents`** — the underlying renderer content object; used for
-  things like `send()`, executing JS, printing to PDF, devtools control.
-
----
-
-## Security checklist
-
-Electron's security model assumes you'll load your *own* trusted local
-files, but the defaults exist because historically many apps got this
-wrong. Rules of thumb:
-
-1. **Keep `contextIsolation: true`** (default since Electron 12). Keeps the
-   preload script's JS context separate from the page's, so a compromised
-   page can't reach into Node internals via prototype pollution.
-2. **Keep `nodeIntegration: false`** in renderers (default). Never enable
-   this just to avoid writing a preload bridge.
-3. **Keep `sandbox: true`** where possible (default since Electron 20).
-4. Only expose the *specific* functions a renderer needs via
-   `contextBridge`, not entire modules (`ipcRenderer` itself, `fs`, etc).
-5. Validate/sanitize anything coming over IPC from the renderer in the main
-   process — treat it like input from an untrusted client, especially if
-   you ever load remote content.
-6. Set a `Content-Security-Policy` if loading any remote/web content.
-7. Don't disable `webSecurity`.
-
----
-
-## Packaging & distribution
-
-Electron itself doesn't produce installers — you use a separate tool:
-
-- **[electron-builder](https://www.electron.build/)** — most popular;
-  handles NSIS installers (Windows), DMG (macOS), AppImage/deb/rpm (Linux),
-  code signing, and auto-update feeds in one config.
-- **[Electron Forge](https://www.electronforge.io/)** — official Electron
-  team tool; more "batteries included" scaffolding (webpack/vite templates,
-  makers, publishers).
-- **electron-packager** — lower-level, just bundles the app without
-  installers.
-
-Typical `package.json` scripts:
-
-```json
-{
-  "scripts": {
-    "start": "electron .",
-    "package": "electron-builder --dir",
-    "dist": "electron-builder"
-  }
-}
-```
-
-Code signing matters in practice: unsigned macOS builds get Gatekeeper
-warnings, and unsigned Windows builds trigger SmartScreen warnings.
-
----
-
-## Common gotchas / lessons learned
-
-- `__dirname` behaves as expected in the main process, but be careful with
-  paths after packaging (`app.asar`) — files inside the asar archive aren't
-  a normal filesystem path for some Node APIs; use `app.getAppPath()` /
-  `path.join` carefully, or `asarUnpack` specific files if needed.
-- Opening external links: use `shell.openExternal(url)`, and intercept
-  `window.open` / navigation events (`will-navigate`, `setWindowOpenHandler`)
-  so links don't hijack your app window or open unsandboxed windows.
-- Memory: each `BrowserWindow` is basically a Chrome tab's worth of
-  overhead — don't spin up dozens of hidden windows if you can avoid it.
-- Dev vs prod loading: typically `win.loadURL('http://localhost:5173')` in
-  dev (pointing at a Vite/webpack dev server) and
-  `win.loadFile('dist/index.html')` in production.
-- Native modules (anything with a `.node` binary, e.g. `better-sqlite3`)
-  need to be rebuilt against Electron's Node/ABI version — tools like
-  `electron-rebuild` or `@electron/rebuild` handle this.
-
----
-
-## Minimal working example
-
-```js
-// main.js
-const { app, BrowserWindow } = require('electron')
-const path = require('node:path')
+// main.js: the staff
+const { app, BrowserWindow, dialog, ipcMain } = require("electron");
+const path = require("node:path");
 
 function createWindow() {
   const win = new BrowserWindow({
     width: 900,
     height: 600,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-    },
-  })
-  win.loadFile('index.html')
+    webPreferences: { preload: path.join(__dirname, "preload.js") },
+  });
+  win.loadFile("index.html");
 }
 
-app.whenReady().then(() => {
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
+ipcMain.handle("open-file", async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog({ properties: ["openFile"] });
+  return canceled ? null : filePaths[0];
+});
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})
+app.whenReady().then(() => {
+  createWindow();
+  app.on("activate", () => {                       // Mac: clicking the dock icon
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();   // Mac apps stay open
+});
 ```
 
----
+```js
+// preload.js: the teller's window
+const { contextBridge, ipcRenderer } = require("electron");
 
-## Further reading
+contextBridge.exposeInMainWorld("api", {
+  openFile: () => ipcRenderer.invoke("open-file"),
+});
+```
 
-- [Official Electron docs](https://www.electronjs.org/docs/latest/)
-- [Electron security guidelines](https://www.electronjs.org/docs/latest/tutorial/security)
-- [electron-builder docs](https://www.electron.build/)
-- [Electron Forge docs](https://www.electronforge.io/)
+```js
+// renderer.js: the customer, loaded by index.html
+document.getElementById("open").addEventListener("click", async () => {
+  const file = await window.api.openFile();
+  console.log(file);
+});
+```
+
+## 2. How the Two Sides Talk
+
+They're separate programs, so they send messages. This is called **IPC**.
+
+<Flow
+  caption="The same path every time: page, bridge, main, and back."
+  loop="The answer comes back the same way"
+  steps={[
+    { title: "Page asks", note: "window.api.openFile()" },
+    { title: "Preload passes it on", note: "ipcRenderer.invoke" },
+    { title: "Main does it", note: "ipcMain.handle" },
+  ]}
+/>
+
+<Choose
+  caption="The first one covers most cases."
+  rows={[
+    { when: "The page wants an answer", pick: "invoke and handle" },
+    { when: "The page just tells main something", pick: "send and on" },
+    { when: "Main tells the page something", pick: "webContents.send and on", why: "Such as \"the download finished\"" },
+  ]}
+/>
+
+## 3. Staying Safe
+
+If a bad script gets into your page, it can do whatever your page can do. So give the page very little.
+
+<Compare
+  caption="The defaults are already safe. Most trouble comes from switching them off."
+  items={[
+    { level: "bad", title: "The whole toolbox", text: "exposeInMainWorld(\"ipc\",\n  ipcRenderer)", note: "The page can send anything" },
+    { level: "good", title: "One small job", text: "exposeInMainWorld(\"api\", {\n  openFile: () => ...\n})", note: "It can only do this" },
+  ]}
+/>
+
+- **Leave these alone:** `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true`.
+- **Check every message in main,** as if a stranger sent it. A page that can say "delete this path" can delete any path.
+- **Check who sent it too,** with `event.senderFrame.url`, if your app ever shows other people's pages.
+- **Open outside links in the real browser.** Otherwise a stranger's page loads in your window and gets your `window.api`:
+
+```js
+// add this in main.js, after making the window
+const { shell } = require("electron");
+
+win.webContents.setWindowOpenHandler(({ url }) => {
+  if (url.startsWith("https://")) shell.openExternal(url);
+  return { action: "deny" };        // no new windows inside the app
+});
+
+win.webContents.on("will-navigate", (event) => {
+  event.preventDefault();           // an ordinary link: don't leave our page
+  if (event.url.startsWith("https://")) shell.openExternal(event.url);
+});
+```
+
+- **Add a Content-Security-Policy** to your page, so only your own scripts run.
+- **Update Electron often.** It contains a whole browser, and browsers get security fixes all the time.
+
+## 4. Is It the Right Tool?
+
+<Choose
+  caption="The price of Electron is size and memory: every app brings its own browser."
+  rows={[
+    { when: "You know web, and want Windows, Mac and Linux", pick: "Electron" },
+    { when: "The app must be tiny", pick: "Tauri", why: "Uses the browser already on the computer. Its backend is in Rust" },
+    { when: "It doesn't need files, menus or the taskbar", pick: "A normal website", why: "People can still install it as a PWA" },
+  ]}
+/>
+
+## 5. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "\"require is not defined\" in the page", pick: "Move that code to main, and add a bridge function" },
+    { when: "window.api is undefined", pick: "Check the preload path, and its console errors" },
+    { when: "Preload can't load a package", pick: "Bundle it", why: "A sandboxed preload can only require electron and a few others" },
+    { when: "Works in development, not once packaged", pick: "Check your file paths", why: "Your files are now inside one file, app.asar" },
+    { when: "Saving next to the app fails", pick: "Save in app.getPath(\"userData\")" },
+    { when: "\"compiled against a different Node.js version\"", pick: "Run @electron/rebuild", why: "Happens with packages like better-sqlite3" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "Which part can read files: main or renderer?", answer: "Main. The renderer has to ask." },
+    { ask: "What is the preload script for?", answer: "It gives the page a few safe functions to call." },
+    { ask: "The page wants an answer from main. Which pair do you use?", answer: "ipcRenderer.invoke and ipcMain.handle." },
+    { ask: "Why not expose all of ipcRenderer?", answer: "A bad script in the page could then send any message to main." },
+    { ask: "Why are Electron apps big?", answer: "Each one brings its own browser and Node.js." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Making an installer</summary>
+
+| Tool | Good to know |
+|---|---|
+| **Electron Forge** | The official one. Starts, packages and publishes your app |
+| **electron-builder** | Very popular, with lots of installer options and auto-update |
+| **electron-vite** | Fast setup with Vite. Packages through one of the two above |
+
+```bash
+npx create-electron-app@latest my-app      # start with Forge
+cd my-app
+npm start                                  # run it
+npm run make                               # build the installer
+```
+
+**Code signing** proves who made the app. Without it, Windows and Mac warn people not to open it.
+
+</details>
+
+<details>
+<summary>Useful parts of Electron</summary>
+
+| Part | What it's for |
+|---|---|
+| `app` | Starting, quitting, and folders like `app.getPath("userData")` |
+| `BrowserWindow` | A window |
+| `Menu`, `Tray` | Menus, and the small icon by the clock |
+| `dialog` | Open, save and message boxes |
+| `shell` | Open links and files in their normal app |
+| `Notification` | System notifications |
+| `autoUpdater` | Installing new versions |
+
+</details>
+
+<details>
+<summary>Development and the finished app</summary>
+
+While working, load your dev server so changes show right away. In the finished app, load the built files.
+
+```js
+if (app.isPackaged) win.loadFile("dist/index.html");
+else win.loadURL("http://localhost:5173");
+```
+
+Each window uses about as much memory as a browser tab, so don't keep many hidden ones.
+
+</details>
+
+<details>
+<summary>import instead of require</summary>
+
+Main can use `import` if `package.json` has `"type": "module"`. A sandboxed preload can't, so keep `require` there and name the file `preload.cjs`.
+
+</details>
+
+**Go deeper:** [Electron docs](https://www.electronjs.org/docs/latest/), the [security checklist](https://www.electronjs.org/docs/latest/tutorial/security), [Electron Forge](https://www.electronforge.io/) and [electron-builder](https://www.electron.build/).

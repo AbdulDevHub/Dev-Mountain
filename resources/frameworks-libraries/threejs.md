@@ -3,261 +3,296 @@ id: threejs
 title: Three.js
 sidebar_label: Three.js
 sidebar_position: 1
+description: "A Three.js refresher in plain words: scene, camera, light and materials, with a small 3D scene you can change, and fixes for a black screen."
 tags: [webgl, 3d, javascript, graphics]
 ---
 
-Three.js is a JavaScript library that wraps WebGL (and can target WebGPU) to make building 3D graphics for the browser dramatically easier. Instead of writing raw shaders and buffer management, you work with a **scene graph** made of familiar objects: cameras, lights, meshes, and materials.
+import { Choose, Flow, Nest } from "@site/src/components/Diagrams"
+import { SceneDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## The Core Trio
+Three.js draws 3D in a web page. Think of a **film set**: you place things on a stage, add lights, point a camera, and take 60 photos a second.
 
-Every Three.js app needs three things:
+<Flow
+  caption="Every three.js project has these parts."
+  loop="Again for each frame, about 60 times a second"
+  steps={[
+    { value: "Scene", title: "The stage", note: "Holds everything" },
+    { value: "Mesh", title: "The things on it", note: "A shape and a surface" },
+    { value: "Light", title: "The lamps", note: "No light, black screen" },
+    { value: "Camera", title: "The viewer's eye" },
+    { value: "Renderer", title: "Takes the photo", note: "Draws it on the page" },
+  ]}
+/>
 
-1. **Scene** — the container/tree that holds everything you want to render.
-2. **Camera** — defines the viewpoint (most commonly `PerspectiveCamera`).
-3. **Renderer** — draws the scene from the camera's point of view into a `<canvas>`.
+## If You Only Remember Six Things
+
+1. **Scene, camera, renderer.** You always need all three.
+2. **Mesh = geometry (shape) + material (surface).**
+3. **All black? Add a light.**
+4. **Nothing at all? Move the camera back.** It starts in the middle, inside your object.
+5. **Movement is you changing a number a little, every frame.**
+6. **Angles are in radians.** `Math.PI` is half a turn.
+
+## 1. Try It
+
+Switch off the light, then try the basic material. Then move the camera.
+
+<SceneDemo />
+
+- **Moving closer** makes the box bigger, and near corners stretch.
+- **A wider angle** (a bigger `fov`) fits more in, so everything looks smaller. Like a wide lens on a phone.
+
+## 2. The Smallest Full Example
+
+```bash
+npm install three
+```
 
 ```js
-import * as THREE from 'three';
+// src/main.js
+import * as THREE from "three";
 
+// The stage, the eye and the photographer
 const scene = new THREE.Scene();
-
 const camera = new THREE.PerspectiveCamera(
-  75,                                   // fov (degrees)
-  window.innerWidth / window.innerHeight, // aspect ratio
-  0.1,                                  // near clipping plane
-  1000                                  // far clipping plane
+  50,                                        // how wide it sees, in degrees
+  window.innerWidth / window.innerHeight,    // the shape of the picture
+  0.1,                                       // nothing closer than this is drawn
+  1000                                       // nothing further than this is drawn
 );
-camera.position.z = 5;
+camera.position.z = 5;                       // step back
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   // sharp, but not too much work
 document.body.appendChild(renderer.domElement);
-```
 
-:::tip
-`renderer.setPixelRatio(window.devicePixelRatio)` sharpens things up on high-DPI (Retina) screens. It's easy to forget and the result looks blurry without it.
-:::
-
-## Cameras
-
-- **PerspectiveCamera** — mimics human vision, objects farther away look smaller. Used for almost everything (games, product viewers, most scenes).
-- **OrthographicCamera** — no perspective distortion, parallel lines stay parallel. Used for 2D-ish UI overlays, isometric games, CAD-style views, minimaps.
-
-```js
-const aspect = window.innerWidth / window.innerHeight;
-const d = 5;
-const orthoCam = new THREE.OrthographicCamera(
-  -d * aspect, d * aspect, d, -d, 0.1, 1000
+// Something to look at
+const cube = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: 0x3fb27f })
 );
-```
-
-## Geometry + Material = Mesh
-
-A `Mesh` is the combination of a **shape** (geometry) and a **surface appearance** (material).
-
-```js
-const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshStandardMaterial({ color: 0x2194ce });
-const cube = new THREE.Mesh(geometry, material);
 scene.add(cube);
-```
 
-### Common built-in geometries
+// Light
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.position.set(5, 10, 7);
+scene.add(sun, new THREE.AmbientLight(0xffffff, 0.5));
 
-`BoxGeometry`, `SphereGeometry`, `PlaneGeometry`, `CylinderGeometry`, `TorusGeometry`, `ConeGeometry`, `BufferGeometry` (for fully custom vertex data).
-
-### Common materials
-
-| Material | Reacts to light? | Typical use |
-|---|---|---|
-| `MeshBasicMaterial` | No | Flat color, UI elements, wireframes, unlit stylized look |
-| `MeshStandardMaterial` | Yes (PBR) | Realistic, physically-based rendering — default go-to |
-| `MeshPhysicalMaterial` | Yes (PBR+) | Adds clearcoat, transmission (glass), sheen |
-| `MeshPhongMaterial` | Yes (non-PBR) | Cheaper shiny look, older approach |
-| `MeshToonMaterial` | Yes | Cel-shaded/cartoon look |
-
-:::note
-If your `MeshStandardMaterial` object looks pitch black, it's almost always because **there's no light in the scene**. `MeshBasicMaterial` ignores lights entirely, which is a handy way to debug "is this a lighting problem or a positioning problem?"
-:::
-
-## Lights
-
-- `AmbientLight` — flat light from everywhere, no shadows, no direction. Good baseline fill light.
-- `DirectionalLight` — parallel rays, like the sun. Casts shadows.
-- `PointLight` — radiates from a single point, like a bulb. Falls off with distance.
-- `SpotLight` — cone-shaped, like a flashlight/stage light.
-- `HemisphereLight` — blends a sky color and ground color, nice for outdoor scenes.
-
-```js
-scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-
-const dirLight = new THREE.DirectionalLight(0xffffff, 1);
-dirLight.position.set(5, 10, 7);
-dirLight.castShadow = true;
-scene.add(dirLight);
-```
-
-To actually see shadows you need **three** things enabled: renderer, light, and each mesh.
-
-```js
-renderer.shadowMap.enabled = true;
-dirLight.castShadow = true;
-mesh.castShadow = true;
-ground.receiveShadow = true;
-```
-
-## The Animation Loop
-
-Three.js has no built-in game loop — you drive it yourself, typically with `requestAnimationFrame`.
-
-```js
-function animate() {
-  requestAnimationFrame(animate);
-
-  cube.rotation.x += 0.01;
-  cube.rotation.y += 0.01;
-
+// Every frame
+const timer = new THREE.Timer();
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  cube.rotation.y += timer.getDelta();       // one radian a second, on any screen
   renderer.render(scene, camera);
-}
-animate();
-```
+});
 
-For frame-rate-independent motion, use `THREE.Clock` and multiply by `deltaTime` instead of adding a fixed constant every frame:
-
-```js
-const clock = new THREE.Clock();
-
-function animate() {
-  requestAnimationFrame(animate);
-  const delta = clock.getDelta(); // seconds since last frame
-  cube.rotation.y += delta * 1.0; // 1 radian/sec, regardless of FPS
-  renderer.render(scene, camera);
-}
-```
-
-## Handling Resize
-
-Forgetting this is one of the most common "why is my scene stretched/blurry" bugs.
-
-```js
-window.addEventListener('resize', () => {
+// When the window changes size
+window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix(); // required after changing camera params
+  camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 ```
 
-## Controls (OrbitControls)
+**Why `getDelta()`?** It's the time since the last frame. Without it, things move twice as fast on a 120 Hz screen.
 
-Not part of core three.js — it's an "example" module you import separately. Lets the user drag to orbit, scroll to zoom.
+## 3. Where Things Go
+
+| Direction | Which way |
+|---|---|
+| `x` | Right |
+| `y` | Up |
+| `z` | Towards you |
+
+One unit is whatever you decide. Most people treat it as one metre.
+
+<Nest
+  caption="Put things in a Group, and moving the group moves them all."
+  boxes={[
+    { label: "Scene", inside: [
+      { label: "Car", note: "a Group", row: true, on: true, inside: [
+        { label: "Body" },
+        { label: "Wheel, left" },
+        { label: "Wheel, right" },
+      ] },
+      { label: "Road" },
+    ] },
+  ]}
+/>
+
+## 4. Choosing a Material
+
+<Choose
+  caption="Start with Standard."
+  rows={[
+    { when: "It should look real", pick: "MeshStandardMaterial", why: "Set roughness and metalness" },
+    { when: "Glass, car paint, fabric", pick: "MeshPhysicalMaterial", why: "Looks better, costs more" },
+    { when: "A flat colour, or checking if light is the problem", pick: "MeshBasicMaterial", why: "Ignores light" },
+    { when: "A cartoon look", pick: "MeshToonMaterial" },
+  ]}
+/>
+
+## 5. Choosing a Light
+
+| Light | Like |
+|---|---|
+| `AmbientLight` | A soft glow from everywhere. No shadows |
+| `DirectionalLight` | The sun |
+| `PointLight` | A bulb |
+| `SpotLight` | A torch |
+| `HemisphereLight` | Sky above, ground below |
+
+A bulb gets weaker with distance, so `PointLight` and `SpotLight` often need a big number, such as `50`.
+
+**Shadows need four switches:**
 
 ```js
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+renderer.shadowMap.enabled = true;
+sun.castShadow = true;
+cube.castShadow = true;
+ground.receiveShadow = true;
+```
+
+## 6. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "Everything is black", pick: "Add a light", why: "Test with MeshBasicMaterial" },
+    { when: "Nothing shows", pick: "Move the camera back, or camera.lookAt(0, 0, 0)" },
+    { when: "It's stretched", pick: "Update camera.aspect, then updateProjectionMatrix()" },
+    { when: "It's blurry", pick: "setPixelRatio" },
+    { when: "A flat shape disappears from behind", pick: "side: THREE.DoubleSide" },
+    { when: "A loaded model is missing", pick: "Check its size", why: "It may be tiny or huge" },
+    { when: "It gets slower over time", pick: "Call dispose() on what you remove" },
+  ]}
+/>
+
+While working, `scene.add(new THREE.AxesHelper(5))` draws the directions: red is x, green is y, blue is z.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "Which three things does every project need?", answer: "A scene, a camera and a renderer." },
+    { ask: "What makes up a mesh?", answer: "A geometry (the shape) and a material (the surface)." },
+    { ask: "Your object is pure black. What's the first thing to check?", answer: "Is there a light?" },
+    { ask: "Why multiply movement by the time since the last frame?", answer: "So it moves at the same speed on every screen." },
+    { ask: "How do you turn something by 90 degrees?", answer: "Set its rotation to Math.PI / 2." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Let people drag to look around</summary>
+
+```js
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; // smooth, inertia-like movement
+controls.enableDamping = true;      // glides to a stop
 
-// inside the animate loop:
-controls.update(); // required every frame when damping is enabled
+// then, inside the animation loop:
+controls.update();
 ```
 
-## Loading Models
+</details>
 
-Most real projects load `.glb`/`.gltf` files rather than building geometry by hand.
+<details>
+<summary>Load a 3D model</summary>
+
+Use `.glb` files. They hold everything in one file.
 
 ```js
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const loader = new GLTFLoader();
-loader.load(
-  '/models/character.glb',
-  (gltf) => {
-    scene.add(gltf.scene);
-  },
-  (progress) => console.log(`${(progress.loaded / progress.total) * 100}% loaded`),
-  (error) => console.error(error)
-);
+const model = await new GLTFLoader().loadAsync("/models/fox.glb");
+scene.add(model.scene);
 ```
 
-`.glb` (binary, single file) is generally preferable to `.gltf` (json + separate assets) for web delivery — fewer requests, smaller.
+</details>
 
-## Raycasting (Mouse Picking)
+<details>
+<summary>Find out what was clicked</summary>
 
-How you detect clicks/hovers on 3D objects — cast an invisible ray from the camera through the mouse position and see what it hits.
+Shoot an invisible line from the camera through the mouse, and see what it hits. This is called **raycasting**.
 
 ```js
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
-window.addEventListener('click', (event) => {
+window.addEventListener("click", (event) => {
+  // the raycaster wants -1 to 1, not pixels
   mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
   raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects(scene.children);
-
-  if (intersects.length > 0) {
-    console.log('Clicked:', intersects[0].object);
-  }
+  const [hit] = raycaster.intersectObjects(scene.children);
+  if (hit) console.log("Clicked", hit.object);
 });
 ```
 
-## Coordinate System & Units
+This works when the picture fills the window. Otherwise, measure from the canvas.
 
-- Three.js is **right-handed**: +X right, +Y up, +Z **toward the camera** (out of the screen).
-- No built-in real-world unit — "1" is just whatever scale you decide (commonly treated as 1 meter for physics/game-like scenes).
-- Rotations are in **radians**, not degrees (`Math.PI / 2` for 90°).
+</details>
 
-## Performance Notes / Gotchas
+<details>
+<summary>Keeping it fast</summary>
 
-- **Dispose your resources.** Removing a mesh from the scene doesn't free GPU memory — call `geometry.dispose()` and `material.dispose()` (and `texture.dispose()`) when you're done with them, or you'll leak memory on dynamic scenes.
-- **Reuse geometries/materials** across many meshes instead of creating new ones per object.
-- **InstancedMesh** for rendering thousands of copies of the same geometry (e.g. grass, particles, trees) in a single draw call instead of one mesh per object.
-- **Texture sizes should be powers of two** (256, 512, 1024, 2048...) where possible for best compatibility/performance.
-- Avoid creating new objects (`new THREE.Vector3()`, etc.) inside the animation loop — allocate once outside and mutate in place to avoid garbage-collection stutter.
-- `renderer.setPixelRatio()` — capping at 2 (`Math.min(window.devicePixelRatio, 2)`) avoids murdering performance on very high-DPI mobile screens.
+- **Share** geometries and materials between objects.
+- **Thousands of the same thing** (grass, trees)? Use `InstancedMesh`, which draws them all in one go.
+- **Don't make new objects inside the loop.** Make one `Vector3` outside and reuse it.
+- **Free what you remove:** `geometry.dispose()`, `material.dispose()`, `texture.dispose()`.
 
-## Useful Helpers While Developing
+</details>
 
-```js
-scene.add(new THREE.AxesHelper(5));           // red/green/blue = x/y/z
-scene.add(new THREE.GridHelper(10, 10));      // ground reference grid
-scene.add(new THREE.DirectionalLightHelper(dirLight)); // visualize light direction
-```
+<details>
+<summary>With React</summary>
 
-## React Integration
-
-For React projects, **React Three Fiber (`@react-three/fiber`)** is the standard wrapper — it lets you write the scene graph declaratively as JSX instead of imperative `.add()` calls, while still being "real" three.js underneath. **`@react-three/drei`** adds a big library of ready-made helpers (`OrbitControls`, loaders, text, environment maps, etc.) on top of it.
+**React Three Fiber** lets you write the scene as components. **Drei** adds ready-made parts.
 
 ```jsx
-import { Canvas } from '@react-three/fiber';
+import { useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
 
-function App() {
+function Cube() {
+  const cube = useRef(null);
+  useFrame((_, delta) => { cube.current.rotation.y += delta; });
+  return (
+    <mesh ref={cube}>
+      <boxGeometry />
+      <meshStandardMaterial color="seagreen" />
+    </mesh>
+  );
+}
+
+export default function App() {
   return (
     <Canvas camera={{ position: [0, 0, 5] }}>
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 10, 7]} />
-      <mesh>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color="hotpink" />
-      </mesh>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[5, 10, 7]} intensity={3} />
+      <Cube />
+      <OrbitControls />
     </Canvas>
   );
 }
 ```
 
-## Quick Reference: Mental Model
+</details>
 
-- **Scene** = the world
-- **Camera** = your eye
-- **Renderer** = the thing that paints what the eye sees onto the canvas
-- **Mesh** = geometry (shape) + material (surface)
-- **Light** = required for any material that reacts to light (everything except Basic/normal materials)
-- **Animation loop** = you drive every frame yourself via `requestAnimationFrame`
+<details>
+<summary>Two kinds of camera, and WebGPU</summary>
 
-## Further Reading
+- **PerspectiveCamera:** far things look smaller, like real life. The usual choice.
+- **OrthographicCamera:** things stay the same size at any distance. For maps, plans and some games.
+- **WebGPU** is the newer way for browsers to draw. Use `WebGPURenderer` from `three/webgpu`, which falls back to WebGL 2.
+- **Older code** uses `THREE.Clock`. It's been replaced by `THREE.Timer`.
 
-- [Official docs](https://threejs.org/docs/)
-- [Three.js Journey](https://threejs-journey.com/) — widely regarded as the best paid course
-- [Discover three.js](https://discoverthreejs.com/) — free, well-written book
-- [React Three Fiber docs](https://docs.pmnd.rs/react-three-fiber)
+</details>
+
+**Go deeper:** [Three.js docs](https://threejs.org/docs/), the free book [Discover three.js](https://discoverthreejs.com/), the paid course [Three.js Journey](https://threejs-journey.com/) and [React Three Fiber](https://r3f.docs.pmnd.rs/).

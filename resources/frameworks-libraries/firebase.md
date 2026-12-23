@@ -1,211 +1,216 @@
 ---
 title: Firebase for Web
 sidebar_label: Firebase
-description: "Firebase web cheatsheet for the modular SDK: Auth, Firestore, Storage, security rules, the CLI, Hosting, the emulators, pricing and common gotchas."
+description: "A Firebase refresher in plain words: logins, saving data, live updates, security rules, putting it online, and what costs money."
 tags: [firebase, firestore, auth, backend, cheatsheet]
 ---
 
-Firebase is Google's backend-as-a-service: auth, databases, file storage and hosting without running your own server. This page covers the **modular SDK** (v9 and later), where you import only the functions you use.
+import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Related
-Firebase pairs well with a React front end. See [React](./react.md) for components and hooks.
-:::
+Firebase is a ready-made backend from Google. Logins, a database and file storage are already running, so your web page talks to them directly and you don't write a server.
 
-## What Each Product Does
+<Flow
+  caption="There's no server of yours in the middle. That's why the rules matter so much."
+  loop="Changes come back to the page by themselves"
+  steps={[
+    { title: "Your page", note: "React, Vue or plain JavaScript" },
+    { title: "Who are you?", note: "Authentication" },
+    { title: "Are you allowed?", note: "Security rules" },
+    { title: "Read or save", note: "Firestore, the database" },
+  ]}
+/>
 
-| Product | What it does | Use it for |
-| --- | --- | --- |
-| Authentication | Sign-in with email, Google, GitHub, phone and more | Users and login |
-| Cloud Firestore | Document database with queries and live updates | Most app data (the default choice) |
-| Realtime Database | One big JSON tree with very low latency sync | Presence, chat cursors, simple live data |
-| Cloud Storage | File storage for uploads | Images, videos, documents |
-| Hosting | Fast CDN for static sites and SPAs | Deploying your built front end |
-| Cloud Functions | Server code that runs on events or HTTP requests | Secrets, webhooks, scheduled jobs |
-| App Hosting | Managed hosting for server-rendered apps (Next.js, Angular) | Full-stack frameworks, builds from GitHub |
-| Emulator Suite | Local copies of the services | Safe testing without touching production |
+## If You Only Remember Five Things
 
-## Project Setup
+1. **Security rules are the lock on the door.** Anyone can knock, because your page's code is public.
+2. **The `apiKey` isn't a secret.** Real secrets, like a Stripe key, never go in the page.
+3. **On first load, nobody seems logged in.** Wait for `onAuthStateChanged` before you decide.
+4. **You pay for each document you read.** Don't load a whole collection to show ten things.
+5. **Stop listening when you leave.** `onSnapshot` gives you a function to call.
 
-1. Create a project in the [Firebase console](https://console.firebase.google.com/).
-2. Add a **Web app** (the `</>` icon) and copy the config object.
-3. Install the SDK.
+## 1. What's in the Box
+
+| Part | What it does |
+|---|---|
+| **Authentication** | Logins: email, Google, GitHub, phone |
+| **Firestore** | The main database. Start here |
+| **Storage** | Photos, videos and other files |
+| **Hosting** | Puts your site online |
+| **Cloud Functions** | Small pieces of server code, for secrets and scheduled jobs |
+| **Realtime Database** | The older database. Still good for "who's online right now" |
+| **App Hosting** | For apps that need a server, like [Next.js](./nextjs.md) |
+| **Emulators** | Pretend versions on your computer, for safe testing |
+
+## 2. Connecting
+
+Make a project in the [Firebase console](https://console.firebase.google.com/), add a **web app**, and copy its settings.
 
 ```bash
 npm install firebase
 ```
-
-### Initialize the App
 
 ```ts
 // src/firebase.ts
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
-const firebaseConfig = {
+const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
-
-const app = initializeApp(firebaseConfig);
+});
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 ```
 
-- Initialize **once** and export the services. Calling `initializeApp` twice with a different config throws.
-- Env prefixes depend on the tool: `VITE_` for Vite, `NEXT_PUBLIC_` for Next.js.
+Do this once, in one file. `VITE_` is for Vite. Next.js uses `NEXT_PUBLIC_`.
 
-## Authentication
+## 3. Logging In
 
-Turn on each sign-in method in the console under **Authentication > Sign-in method**.
-
-### Email and Password
+Switch on each way to log in first: **Authentication → Sign-in method** in the console.
 
 ```ts
+// src/login.ts
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { auth } from "./firebase";
 
-await createUserWithEmailAndPassword(auth, email, password);
-await signInWithEmailAndPassword(auth, email, password);
-await signOut(auth);
+export const signUp = (email: string, password: string) =>
+  createUserWithEmailAndPassword(auth, email, password);
+
+export const logIn = (email: string, password: string) =>
+  signInWithEmailAndPassword(auth, email, password);
+
+export const logInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
+
+export const logOut = () => signOut(auth);
 ```
 
-### Google Sign-In
-
-```ts
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-
-const result = await signInWithPopup(auth, new GoogleAuthProvider());
-console.log(result.user.displayName, result.user.uid);
-```
-
-- On mobile browsers, `signInWithRedirect` can work better than a popup.
-- Add your deployed domain under **Authentication > Settings > Authorized domains**.
-
-### Track the Signed-In User
+**Who's logged in?** Firebase needs a moment to check, so there are three answers, not two.
 
 ```tsx
+// src/useUser.ts
+import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "./firebase";
 
-useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
-    setUser(user);
-    setLoading(false);
-  });
-  return unsubscribe;
-}, []);
+// undefined: still checking.  null: logged out.  User: logged in.
+export function useUser() {
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  return user;
+}
 ```
 
-- `auth.currentUser` is `null` on first load. Wait for `onAuthStateChanged` before deciding someone is logged out.
+## 4. Saving and Reading Data
 
-## Firestore
+Firestore is like folders of index cards. A **collection** is a folder, and a **document** is a card with fields on it.
 
-Data lives in **collections** of **documents** (JSON-like objects). Documents can hold subcollections.
-
-### Create, Read, Update, Delete
+<Nest
+  caption="The path to that card is todos/abc123."
+  boxes={[
+    { label: "todos", note: "a collection", row: true, inside: [
+      { label: "abc123", note: "title: \"Buy tea\", done: false, uid: \"sam\"", on: true },
+      { label: "def456", note: "title: \"Call mum\", done: true, uid: \"sam\"" },
+    ] },
+  ]}
+/>
 
 ```ts
+// src/todos.ts
 import {
-  collection, doc, addDoc, setDoc, getDoc, getDocs,
-  updateDoc, deleteDoc, serverTimestamp,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit,
+  orderBy, query, serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
-import { auth, db } from "./firebase";
+import { db } from "./firebase";
 
-// The user must be signed in, or uid is undefined and Firestore rejects the write
-// Create with an auto id
-const ref = await addDoc(collection(db, "todos"), {
-  title: "Learn Firebase",
-  done: false,
-  uid: auth.currentUser?.uid,
-  createdAt: serverTimestamp(),
-});
+const todos = collection(db, "todos");
 
-// Create or overwrite with a chosen id
-await setDoc(doc(db, "users", uid), { name: "Sam" }, { merge: true });
+export const addTodo = (uid: string, title: string) =>
+  addDoc(todos, { uid, title, done: false, createdAt: serverTimestamp() });
 
-// Read one
-const snap = await getDoc(doc(db, "todos", ref.id));
-if (snap.exists()) console.log(snap.data());
+export const finishTodo = (id: string) => updateDoc(doc(db, "todos", id), { done: true });
 
-// Read many
-const all = await getDocs(collection(db, "todos"));
-all.forEach((d) => console.log(d.id, d.data()));
+export const removeTodo = (id: string) => deleteDoc(doc(db, "todos", id));
 
-// Update some fields, then delete
-await updateDoc(doc(db, "todos", ref.id), { done: true });
-await deleteDoc(doc(db, "todos", ref.id));
+// You choose the id. merge keeps the other fields.
+export const saveName = (uid: string, name: string) =>
+  setDoc(doc(db, "users", uid), { name }, { merge: true });
+
+export async function getTodo(id: string) {
+  const card = await getDoc(doc(db, "todos", id));
+  return card.exists() ? card.data() : null;
+}
+
+export async function newestTodos(uid: string) {
+  const newest = query(todos, where("uid", "==", uid), orderBy("createdAt", "desc"), limit(20));
+  const cards = await getDocs(newest);
+  return cards.docs.map((card) => ({ id: card.id, ...card.data() }));
+}
 ```
 
-### Queries
+The first time you mix `where` and `orderBy` like this, you'll get an error with a link. Click it, and Firebase makes the **index** it needs.
 
-```ts
-import { query, where, orderBy, limit, getDocs } from "firebase/firestore";
+### Live Updates
 
-const q = query(
-  collection(db, "todos"),
-  where("uid", "==", user.uid),
-  where("done", "==", false),
-  orderBy("createdAt", "desc"),
-  limit(20)
-);
-const snapshot = await getDocs(q);
-const todos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-```
-
-- Combining `where` on one field with `orderBy` on another needs a **composite index**. The error message includes a link that creates it.
-- Firestore has no full-text search or joins. Shape your data around how you read it.
-
-### Live Updates with onSnapshot
+<Compare
+  caption="Ask once, or stay on the line."
+  items={[
+    { level: "ok", title: "getDocs", text: "One answer, then done.\nAsk again to see changes.", note: "Reports, one-off pages" },
+    { level: "good", title: "onSnapshot", text: "An answer now, and a new one\neach time something changes.", note: "Chats, shared lists" },
+  ]}
+/>
 
 ```tsx
-import { onSnapshot } from "firebase/firestore";
+// src/TodoList.tsx
+import { useEffect, useState } from "react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "./firebase";
 
-useEffect(() => {
-  const unsubscribe = onSnapshot(q, (snapshot) => {
-    setTodos(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
-  });
-  return unsubscribe; // stop listening on unmount
-}, []);
+type Todo = { id: string; title: string };
+
+export function TodoList({ uid }: { uid: string }) {
+  const [todos, setTodos] = useState<Todo[]>([]);
+
+  useEffect(() => {
+    const mine = query(collection(db, "todos"), where("uid", "==", uid));
+    const stop = onSnapshot(mine, (cards) => {
+      setTodos(cards.docs.map((card) => ({ id: card.id, title: card.data().title })));
+    });
+    return stop;          // hang up when you leave the page
+  }, [uid]);
+
+  return <ul>{todos.map((todo) => <li key={todo.id}>{todo.title}</li>)}</ul>;
+}
 ```
 
-- `onSnapshot` fires once with current data, then again on every change.
-- Always call the returned unsubscribe function, or listeners leak and you pay for extra reads.
+## 5. Security Rules
 
-## Security Rules
-
-Rules run on Google's servers and decide who can read and write. They are your real protection.
+The rules run on Google's computers, so nobody can skip them. **Everything is blocked until a rule allows it.**
 
 ```text
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Each user can only touch their own profile
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    match /users/{uid} {
+      allow read, write: if request.auth.uid == uid;      // only your own card
     }
-
-    // Todos: owner only, and the title must be a short string
-    match /todos/{todoId} {
-      allow read, delete: if request.auth != null
-                          && resource.data.uid == request.auth.uid;
-      allow create: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid
+    match /todos/{id} {
+      allow read, delete: if request.auth.uid == resource.data.uid;
+      allow create: if request.auth.uid == request.resource.data.uid
                     && request.resource.data.title is string
                     && request.resource.data.title.size() < 200;
-      allow update: if request.auth != null
-                    && resource.data.uid == request.auth.uid
+      allow update: if request.auth.uid == resource.data.uid
                     && request.resource.data.uid == resource.data.uid
                     && request.resource.data.title is string
                     && request.resource.data.title.size() < 200;
@@ -214,70 +219,95 @@ service cloud.firestore {
 }
 ```
 
-- Rules are **deny by default**. Nothing is allowed unless a rule says so.
-- `request.auth` is the signed-in user, `resource.data` is the stored document, `request.resource.data` is the incoming one.
-- Never ship "test mode" rules (`allow read, write: if true`). They expose your whole database.
-- Rules are not filters: a query must itself match what the rules allow, or the whole query fails.
-- Test rules in the Emulator Suite or the console Rules Playground.
+| In a rule | Means |
+|---|---|
+| `request.auth` | The person asking. Nobody's logged in? Then the rule fails, which blocks them |
+| `resource.data` | The card as it is now |
+| `request.resource.data` | The card as they want it to be |
 
-## Storage
+- **Never publish `allow read, write: if true`.** Anyone could read or delete everything.
+- **Rules don't filter.** If people may only read their own todos, your query has to ask for only their own, or the whole thing is refused.
+- **Asking for a card that doesn't exist is refused too** with these rules, because there's no owner to compare. So `getTodo` can throw an error instead of giving `null`.
+- **"Test mode" stops working after 30 days,** so write real rules early.
 
-```ts
-import { ref, uploadBytes, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { storage } from "./firebase";
+## 6. What Costs Money?
 
-async function uploadAvatar(file: File, uid: string) {
-  const fileRef = ref(storage, `avatars/${uid}/${file.name}`);
-  await uploadBytes(fileRef, file);
-  return getDownloadURL(fileRef);
-}
-```
+<Choose
+  caption="Limits change, so check the pricing page before you rely on one."
+  rows={[
+    { when: "Email and Google logins, Firestore, Hosting", pick: "Free to start", why: "The Spark plan. No card needed" },
+    { when: "Storing files", pick: "Needs a card", why: "The Blaze plan. Small amounts are still free" },
+    { when: "Cloud Functions, App Hosting, logins by text message", pick: "Needs a card", why: "The Blaze plan" },
+  ]}
+/>
 
-- Use `uploadBytesResumable` when you need a progress bar.
-- Storage has its own rules file (`storage.rules`). Example: allow users to write only under their own folder.
+Spark stops when you reach the limit. Blaze keeps going and sends a bill, so **set a budget alert**. An alert only warns you. It doesn't switch anything off.
 
-```text
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /avatars/{userId}/{file} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == userId
-                   && request.resource.size < 5 * 1024 * 1024;
-    }
-  }
-}
-```
+Storage used to work without a card. [That ended in February 2026](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024).
 
-## Firebase CLI
+## 7. When It Breaks
+
+<Choose
+  caption="Match the message."
+  rows={[
+    { when: "\"Missing or insufficient permissions\"", pick: "A rule said no", why: "Are they logged in? Does your query match the rule?" },
+    { when: "\"The query requires an index\"", pick: "Click the link in the error" },
+    { when: "The login page flashes for logged-in people", pick: "Wait for onAuthStateChanged" },
+    { when: "Google login fails on the live site", pick: "Add the address to Authorized domains" },
+    { when: "Every update arrives twice", pick: "You didn't stop the old listener" },
+    { when: "\"Unsupported field value: undefined\"", pick: "Use null, or leave the field out" },
+    { when: "A date looks strange", pick: "Call .toDate() on it" },
+    { when: "Code has firebase.firestore()", pick: "It's an old tutorial", why: "Import each function, as on this page" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "Anyone can see your apiKey. Why is that fine?", answer: "It only says which project this is. The security rules protect the data." },
+    { ask: "What happens if you write no rules?", answer: "Everything is blocked." },
+    { ask: "getDocs or onSnapshot for a chat?", answer: "onSnapshot. It sends you each new message." },
+    { ask: "Why does currentUser say null right after loading?", answer: "Firebase is still checking. Wait for onAuthStateChanged." },
+    { ask: "Where does a Stripe secret key go?", answer: "In Cloud Functions or your own server. Never in the page." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Putting it online</summary>
 
 ```bash
 npm install -g firebase-tools
-firebase login                    # sign in with Google
-firebase init                     # pick Hosting, Firestore, Functions, Emulators
-firebase emulators:start          # run everything locally
-firebase deploy                   # deploy everything configured
-firebase deploy --only hosting    # deploy one product
+firebase login
+firebase init                               # choose what you use
+npm run build                               # build first
+firebase deploy --only hosting
 firebase deploy --only firestore:rules
-firebase hosting:channel:deploy preview   # temporary preview URL
+firebase hosting:channel:deploy preview     # a temporary address to share
 ```
 
-| File | Purpose |
-| --- | --- |
-| `firebase.json` | Which products and folders to deploy |
-| `.firebaserc` | Links the folder to your project id |
-| `firestore.rules` | Firestore security rules |
-| `storage.rules` | Storage security rules |
-| `firestore.indexes.json` | Composite indexes |
+For a Vite app, the public folder is `dist`, and say **yes** to "single-page app".
 
-- For a Vite or CRA app, set the Hosting public folder to `dist` or `build` and answer **yes** to "single-page app".
-- Run `npm run build` before `firebase deploy --only hosting`.
+`firebase.json` says what to publish, `.firebaserc` says to which project, and `firestore.rules` holds your rules.
 
-### Emulator Suite
+</details>
+
+<details>
+<summary>Testing safely with the emulators</summary>
+
+```bash
+firebase emulators:start        # then open http://localhost:4000
+```
 
 ```ts
+// src/emulators.ts
 import { connectAuthEmulator } from "firebase/auth";
 import { connectFirestoreEmulator } from "firebase/firestore";
+import { auth, db } from "./firebase";
 
 if (import.meta.env.DEV) {
   connectAuthEmulator(auth, "http://127.0.0.1:9099");
@@ -285,48 +315,56 @@ if (import.meta.env.DEV) {
 }
 ```
 
-- The Emulator UI runs at `http://localhost:4000`.
-- Emulator data is wiped on exit unless you use `--export-on-exit`.
+The data is wiped when you stop, unless you add `--export-on-exit=./data`, and `--import=./data` next time.
 
-## Config and Secrets
+</details>
 
-- The **web config is not secret**. The `apiKey` only identifies your project and ships in every browser bundle.
-- What protects your data is **security rules** plus Auth, not hiding the config.
-- You can still restrict the API key to your domains in Google Cloud Console.
-- Keep it in a gitignored `.env` for convenience and so you can swap projects (dev and prod).
-- Real secrets (Stripe keys, admin credentials, the Admin SDK service account) must **never** go in client code. Put them in Cloud Functions or a server.
+<details>
+<summary>Uploading files</summary>
 
-## Pricing
+```ts
+// src/upload.ts
+import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 
-| Plan | Cost | Notes |
-| --- | --- | --- |
-| Spark | Free | Daily and monthly quotas. No card needed. Some products (Cloud Functions, newer Storage buckets) are not available |
-| Blaze | Pay as you go | Free quota included, then billed by usage. Needed for Cloud Functions |
+export async function uploadAvatar(uid: string, file: File) {
+  const spot = ref(getStorage(), `avatars/${uid}/${file.name}`);
+  await uploadBytes(spot, file);
+  return getDownloadURL(spot);
+}
+```
 
-- Set a **budget alert** in Google Cloud on Blaze so a bug cannot surprise you.
-- Firestore bills per document read, write and delete, so avoid reading whole collections on every render.
+For a progress bar, use `uploadBytesResumable`. Files have their own rules, in `storage.rules`:
 
-## Common Gotchas
+```text
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /avatars/{uid}/{file} {
+      allow read: if true;
+      allow create, update: if request.auth.uid == uid
+                            && request.resource.size < 5 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth.uid == uid;
+    }
+  }
+}
+```
 
-- **"Missing or insufficient permissions"**: a rule denied the request. Check the user is signed in and the rule matches the query.
-- **Test mode expires**: default test rules stop working after 30 days. Write real rules.
-- **Auth state is async**: render a loading state until `onAuthStateChanged` fires.
-- **Unsubscribe listeners**: forgetting `onSnapshot` cleanup causes duplicate updates and extra cost.
-- **Old tutorials**: `firebase.firestore()` and `import firebase from "firebase/app"` are the old v8 style. Use the modular imports shown here.
-- **Missing index**: a query error with a console link means you need a composite index.
-- **Timestamps**: use `serverTimestamp()` for write time, and call `.toDate()` to read a Firestore `Timestamp`.
-- **`undefined` values**: Firestore rejects them. Use `null` or leave the field out.
-- **Authorized domains**: Google sign-in fails on a new domain until you add it in Auth settings.
-- **Document size**: a document is limited to 1 MiB. Use subcollections for growing lists.
+</details>
 
-### Learn More
+<details>
+<summary>Popup or redirect for Google login?</summary>
 
-- [Firebase Docs](https://firebase.google.com/docs)
-- [Get Started with Firebase for Web](https://firebase.google.com/docs/web/setup)
-- [Authentication](https://firebase.google.com/docs/auth/web/start)
-- [Cloud Firestore](https://firebase.google.com/docs/firestore)
-- [Security Rules](https://firebase.google.com/docs/rules)
-- [Cloud Storage for Web](https://firebase.google.com/docs/storage/web/start)
-- [Firebase CLI Reference](https://firebase.google.com/docs/cli)
-- [Emulator Suite](https://firebase.google.com/docs/emulator-suite)
-- [Pricing](https://firebase.google.com/pricing)
+Use `signInWithPopup`. `signInWithRedirect` fails in most browsers when your site isn't on Firebase Hosting, unless you do [extra setup](https://firebase.google.com/docs/auth/web/redirect-best-practices).
+
+</details>
+
+<details>
+<summary>What Firestore can't do</summary>
+
+- The normal (Standard) edition has no text search and no joins. Copy the data you need onto the card instead. The paid Enterprise edition [adds both](https://firebase.blog/posts/2026/04/firestore-pipelines-ga/).
+- One document holds up to 1 MiB. Put a list that keeps growing in its own collection.
+
+</details>
+
+**Go deeper:** [Firebase for web](https://firebase.google.com/docs/web/setup), [Firestore](https://firebase.google.com/docs/firestore), [security rules](https://firebase.google.com/docs/rules) and [pricing](https://firebase.google.com/pricing).
