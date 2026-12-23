@@ -1,0 +1,149 @@
+---
+id: software-design-principles
+title: "Software Design: Code That's Easy to Change"
+sidebar_label: Software Design Principles
+description: "SOLID, clean code and architecture in plain words: how to write software that doesn't fight you when plans change."
+tags: [software-engineering, solid, clean-code, architecture, microservices]
+---
+
+import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
+
+Good design has one test: **when the plan changes, how much code do you have to touch?** The plan always changes.
+
+Think of a kitchen. If the plates, pans and spices each have their own place, anyone can cook. If everything is in one drawer, every meal starts with a search.
+
+## If You Only Remember Five Things
+
+1. **Things that change together belong together.** Things that don't, don't.
+2. **Each piece does one job,** and its name says which.
+3. **Depend on a promise, not on a particular thing.** ("Something that can save", not "this database".)
+4. **Don't build for a future you're only guessing at.**
+5. **Start with one simple app.** Split it when it hurts, not before.
+
+## 1. Two Words Worth Knowing
+
+- **Cohesion:** how well the things inside one piece belong together. You want it **high**.
+- **Coupling:** how much pieces depend on each other's insides. You want it **low**.
+
+Nearly every rule below is a way to get those two.
+
+## 2. SOLID
+
+| Letter | In plain words | You're breaking it when |
+|---|---|---|
+| **S**ingle responsibility | One reason to change | The class name has "And" or "Manager" in it |
+| **O**pen/closed | Add new behaviour without editing old code | Every new type means another `if` in five files |
+| **L**iskov substitution | A child can stand in for its parent with no surprises | A `Penguin` is a `Bird`, but `fly()` crashes |
+| **I**nterface segregation | Small, focused promises | You write empty methods just to satisfy an interface |
+| **D**ependency inversion | Depend on a promise, and be handed the real thing | `new MySqlDatabase()` deep inside your logic |
+
+The last one makes the biggest difference day to day:
+
+```python
+class Shop:
+    def __init__(self, payments):          # handed in, not created here
+        self.payments = payments
+
+    def buy(self, amount):
+        return "thanks" if self.payments.charge(amount) else "try another card"
+
+class FakePayments:                        # for tests: no real money
+    def charge(self, amount):
+        return amount < 100
+
+Shop(FakePayments()).buy(20)  # 'thanks'
+```
+
+That's **dependency injection**. The shop doesn't care who takes the money, so you can test it without a bank, and change banks without touching it.
+
+**Prefer "has a" to "is a".** Building an object out of smaller parts (composition) bends more easily than a tall family tree of classes (inheritance).
+
+For ready-made solutions, see [Design Patterns](./design-patterns.md).
+
+## 3. Clean Code
+
+<Compare
+  caption="The same check. One of them needs no comment."
+  items={[
+    { level: "bad", title: "What is this?", text: "if (u.a > 17 && u.s == 2)" },
+    { level: "good", title: "Oh, that", text: "if (user.isAdult()\n    && user.isActive())" },
+  ]}
+/>
+
+- **Names say what, comments say why.** If a comment explains *what* the code does, try a better name first.
+- **Small functions, one level of detail each.**
+- **Leave early.** Deal with odd cases at the top, so the main path isn't buried in `if`s.
+- **Repeated three times? Share it.** Twice is often a coincidence, and the wrong shared code is worse than a copy.
+- **Refactor in small steps, with tests running.** Don't change behaviour and tidy up in the same commit.
+
+**Smells worth sniffing out:** very long functions, five or more parameters, the same `if` in many places, and one change that touches ten files.
+
+## 4. Layers
+
+<Nest
+  caption="Arrows only point inwards. The middle doesn't know that a website or a database exists."
+  boxes={[
+    { label: "Outside", note: "web pages, database, email", inside: [
+      { label: "Adapters", note: "translate between outside and inside", inside: [
+        { label: "Use cases", note: "\"place an order\"", inside: [
+          { label: "Rules", note: "\"an order needs at least one item\"", on: true },
+        ] },
+      ] },
+    ] },
+  ]}
+/>
+
+This is called **clean architecture** (or *hexagonal*, or *ports and adapters*). It pays off when an app lives for years. For a weekend project, it's far too much.
+
+## 5. One App or Many?
+
+<Compare
+  caption="Neither is more modern. They solve different problems."
+  items={[
+    { level: "good", title: "Monolith", text: "One app,\none deploy", note: "Easy to run, test and debug. The right start." },
+    { level: "ok", title: "Microservices", text: "Many small apps\ntalking over a network", note: "Teams work alone and parts scale alone, but the network fails, data is spread out, and bugs cross borders" },
+  ]}
+/>
+
+<Choose
+  caption="When should you split a piece off?"
+  rows={[
+    { when: "A small team, or a new product", pick: "Don't", why: "You don't know where the lines are yet" },
+    { when: "Teams keep blocking each other's releases", pick: "Split along team lines" },
+    { when: "One part needs far more power than the rest", pick: "Split that part" },
+    { when: "It feels messy", pick: "Tidy up inside first", why: "A messy app becomes a messy network" },
+  ]}
+/>
+
+**If you do split,** expect calls to fail. Set time limits, retry carefully, and stop calling a service that's down (a **circuit breaker**). See [Reliability](../system-design/system-reliability-and-metrics.md).
+
+## 6. From Idea to Release
+
+<Flow
+  caption="Small loops beat one big plan."
+  loop="Every week or two"
+  steps={[
+    { title: "Pick the most useful thing" },
+    { title: "Build it small", note: "With tests" },
+    { title: "Review", note: "A second pair of eyes" },
+    { title: "Release", note: "Automatically" },
+    { title: "Listen", note: "Do people use it?" },
+  ]}
+/>
+
+**Waterfall** (all the planning first, then all the building) still fits when mistakes are very expensive and the needs won't change, as in a medical device. See [Agile](../project-management/agile.md) and [Scrum](../project-management/scrum.md).
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What's the test of good design?", answer: "When plans change, you only have to touch a little code." },
+    { ask: "Cohesion and coupling: which do you want high?", answer: "Cohesion high (things inside belong together), coupling low (pieces don't depend on each other's insides)." },
+    { ask: "What does dependency injection mean?", answer: "An object is handed what it needs instead of creating it, so you can swap it, for example in tests." },
+    { ask: "What's wrong with a Penguin that is a Bird with fly()?", answer: "It can't stand in for its parent. That breaks Liskov substitution." },
+    { ask: "Should a new project start with microservices?", answer: "Usually not. Start with one app, and split when a real problem calls for it." },
+  ]}
+/>

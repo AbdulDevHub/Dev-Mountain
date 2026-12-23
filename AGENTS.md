@@ -33,6 +33,8 @@ Verify-full: yarn build
 - Writing style (Abdul, 2026-12-22): pages are refreshers for Abdul after he has forgotten the topic. Lead with the fundamentals in plain words: a one-line picture, a short "If You Only Remember..." list, everyday comparisons, and every term explained the first time it appears. Prefer a diagram to a paragraph. Put specialist terms, exact figures and edge cases in `<details>` fold-outs. Sample: `resources/ai-systems/ai-factory-infrastructure.md`.
 - Working rhythm (Abdul, 2026-12-22): keep `yarn start` running and check changes there; commit locally. Run `yarn build` only right before a push, and push only when he asks.
 - The mountain map (homepage, page headers, footer) is generated: `uv run scripts/make_terrain.py` writes `static/terrain/` and `trails.json`. Never edit those by hand. Page markers place themselves from `sidebars-resources.ts`; only a new valley needs a new bearing in the script.
+- Maths has no formula plugin: write formulas in backticks or code blocks. Pages are MDX, so keep `<` and `{` out of plain text.
+- Course pages (Abdul, 2026-12-23): own words only, never copied slides, exams or solutions; never student numbers, UTORids or classmates' names; nothing from CSC367.
 - Group resource links under `###` headings.
 - Every resource page has a picture tile on its valley page: add a line to `scripts/make_icons.mjs` (a logo or a line icon) and run `node scripts/make_icons.mjs`. Never edit `src/components/PageTiles/icons.json` by hand.
 - There is no blog (Abdul removed it on 2026-12-23; old posts are in the git history, how to bring it back is in `docs/tutorial-basics/create-a-blog-post.md`).

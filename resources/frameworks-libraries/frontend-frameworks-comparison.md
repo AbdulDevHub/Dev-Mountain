@@ -81,7 +81,7 @@ You don't combine the two: Next.js has its own engine, called Turbopack. Moving 
 | **Angular** | Google's all-in-one kit, with everything decided for you | The most to learn |
 | **Astro** | Sends plain HTML, and adds JavaScript only where you ask | Not made for busy, app-like sites |
 
-[NestJS](./nestjs.md) borrows a lot from Angular, so knowing one helps with the other.
+Learning Angular? Start with the [Angular guide](./angular.md). [NestJS](./nestjs.md) borrows a lot from it, so knowing one helps with the other.
 
 ### The Same Counter in Three of Them
 

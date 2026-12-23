@@ -6,7 +6,7 @@
 
 ## Current state
 
-- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 95 resource pages in five valleys, all with `tags:` frontmatter.
+- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 132 resource pages in five valleys, all with `tags:` frontmatter.
 - "Relief Map" look (2026-12-22, second round and push 2026-12-23): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
@@ -19,6 +19,7 @@
 
 ## In progress
 
+- **Course pages (2026-12-23), not pushed yet.** 37 new pages: Angular, Algorithms (8), Machine Learning (5), Classic AI (5), Theory (3), Maths (3), Systems Programming (3), two database pages, software design, UX research, Digital Media (4), research and essays. Written from Abdul's local course files in our own words; parallel programming from scratch. **Next: Abdul checks them.** The original course files stay until Abdul approves deleting them. About 130 handwritten or scanned PDFs (many duplicates) have no readable text; only the CSC258 notes were looked at as pictures (RISC-V, pipelines, caches).
 - **Resume here.** Every resource page was rewritten in the plain-word style on 2026-12-22 (item c). Nothing is half done. The whole site was then redesigned ("Relief Map"). Abdul liked the design; his first notes (2026-12-23) are done: tabs with a slider, one search box, picture tiles, guide merged into About, blog removed. **Next: Abdul reads the pages, one valley at a time, starting with Code, and sends rough notes** ("too long", "confusing", "delete this"); fix them as they come.
   - Decided: the NetworkChuck hacking guide is skipped and stays in its old style. Unused course screenshots and `Snap Scrolling.png` were deleted.
   - `vercel.json` sets `cleanUrls: true`, which `trailingSlash: false` needs on Vercel. Do not remove it. It also redirects the old RAG & MCP, blog and guide URLs.

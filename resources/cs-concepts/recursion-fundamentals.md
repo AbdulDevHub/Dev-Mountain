@@ -322,6 +322,6 @@ int factorialTail(int n, int accumulator) {
 |---|---|
 | **Stack frame** | One waiting call on the pile, with its own variables |
 | **LIFO** | Last in, first out, like a pile of plates |
-| **Dynamic programming** | Solving a big problem by saving answers to smaller ones. Memoization is one way to do it. |
+| **Dynamic programming** | Solving a big problem by saving answers to smaller ones. Memoization is one way to do it. See [Dynamic Programming](../algorithms/dynamic-programming.md). |
 
 </details>

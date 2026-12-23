@@ -17,10 +17,10 @@ Here you’ll find focused references across frontend development, scripting, to
 Every page sits in one of five valleys. Pick one here, or from the tabs at the top.
 
 - **[Code](/resources/valleys/code)**: Web Fundamentals · Programming Languages · Frameworks & Libraries · Design & UI · Quality, Testing & Performance
-- **[Computer Science](/resources/valleys/computer-science)**: Computer Science Concepts · System Design
-- **[AI](/resources/valleys/ai)**: architecture, agent skills, RAG and MCP, local models, prompting
+- **[Computer Science](/resources/valleys/computer-science)**: Computer Science Concepts · Algorithms · System Design · Systems Programming · Theory · Maths
+- **[AI](/resources/valleys/ai)**: Working With AI · Machine Learning · Classic AI
 - **[Tools](/resources/valleys/tools)**: Terminal & Shell · Tools & Workflow · Scripting & Automation · Infrastructure & DevOps · Security & Privacy · Getting Started
-- **[Life & Career](/resources/valleys/life-and-career)**: References & Knowledge · Project Management
+- **[Life & Career](/resources/valleys/life-and-career)**: References & Knowledge · Digital Media · Project Management
 
 ---
 

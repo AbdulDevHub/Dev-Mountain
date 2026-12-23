@@ -418,6 +418,8 @@ You can store a graph as a list of neighbours for each point (an **adjacency lis
 
 </details>
 
+**Go deeper:** [Graph Search and Spanning Trees](../algorithms/graph-algorithms.md), [Shortest Paths](../algorithms/shortest-paths.md), and [what happens inside a dictionary](../algorithms/balanced-trees-and-hashing.md).
+
 ## 9. Two Special Ones
 
 ### Trie

@@ -10,10 +10,11 @@
 resources/            Main content (second docs plugin instance, id "resources", route /resources)
   index.md            Resources landing page
   <category>/         One folder per sidebar category; ids are "<category>/<file>"
-                      ai-systems, cs-concepts, design-ui, frameworks-libraries, getting-started,
-                      infrastructure-devops, programming-languages, project-management,
+                      ai-systems, algorithms, classic-ai, cs-concepts, cs-theory, design-ui, digital-media,
+                      frameworks-libraries, getting-started, infrastructure-devops, machine-learning,
+                      maths, programming-languages, project-management,
                       quality-testing-performance, references-knowledge, scripting-automation,
-                      security-privacy, system-design, terminal-shell, tools-workflow, web-fundamentals
+                      security-privacy, system-design, systems-programming, terminal-shell, tools-workflow, web-fundamentals
 docs/                 How-to guides about the site (default docs instance, sidebars.ts), linked from the About page. Keep tutorial-basics/ and tutorial-extras/.
 src/pages/            index.tsx (homepage), about.tsx (project page, with how the site is built), about-me.md (bio source of truth)
 plugins/page-index.ts Shares the valley > category > page list with the site (read it with useValleys())

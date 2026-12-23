@@ -61,6 +61,7 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "frameworks-libraries/react" },
             { type: "doc", id: "frameworks-libraries/nextjs" },
             { type: "doc", id: "frameworks-libraries/redux" },
+            { type: "doc", id: "frameworks-libraries/angular" },
             { type: "doc", id: "frameworks-libraries/react-native" },
             { type: "doc", id: "frameworks-libraries/firebase" },
             { type: "doc", id: "frameworks-libraries/nestjs" },
@@ -84,6 +85,7 @@ const sidebars: SidebarsConfig = {
           items: [
             { type: "doc", id: "design-ui/ui-libraries-and-animation" },
             { type: "doc", id: "design-ui/ui-motion-and-inspiration" },
+            { type: "doc", id: "design-ui/ux-research" },
           ],
         },
         {
@@ -114,7 +116,7 @@ const sidebars: SidebarsConfig = {
         slug: "/valleys/computer-science",
         title: "Computer Science",
         description:
-          "Data structures, algorithms and system design, for interviews and for building things that scale.",
+          "Data structures, algorithms, system design, theory and maths, for interviews and for building things that scale.",
       },
       items: [
         {
@@ -128,8 +130,24 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "cs-concepts/two-pointers-sliding-window" },
             { type: "doc", id: "cs-concepts/sorting-algorithms" },
             { type: "doc", id: "cs-concepts/design-patterns" },
+            { type: "doc", id: "cs-concepts/software-design-principles" },
             { type: "doc", id: "cs-concepts/uml-diagrams" },
             { type: "doc", id: "cs-concepts/regex-cheatsheet" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Algorithms",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "algorithms/divide-and-conquer" },
+            { type: "doc", id: "algorithms/greedy-algorithms" },
+            { type: "doc", id: "algorithms/dynamic-programming" },
+            { type: "doc", id: "algorithms/graph-algorithms" },
+            { type: "doc", id: "algorithms/shortest-paths" },
+            { type: "doc", id: "algorithms/network-flow" },
+            { type: "doc", id: "algorithms/hard-problems-np" },
+            { type: "doc", id: "algorithms/balanced-trees-and-hashing" },
           ],
         },
         {
@@ -141,9 +159,41 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "system-design/computer-and-network-fundamentals" },
             { type: "doc", id: "system-design/api-design-fundamentals" },
             { type: "doc", id: "system-design/database-selection-guide" },
+            { type: "doc", id: "system-design/database-design" },
+            { type: "doc", id: "system-design/transactions-and-indexes" },
             { type: "doc", id: "system-design/scaling-databases" },
             { type: "doc", id: "system-design/system-reliability-and-metrics" },
             { type: "doc", id: "system-design/hld-lld-video-streaming-case-study" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Systems Programming",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "systems-programming/how-a-cpu-works" },
+            { type: "doc", id: "systems-programming/processes-and-pipes" },
+            { type: "doc", id: "systems-programming/parallel-programming" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Theory",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "cs-theory/proofs-and-induction" },
+            { type: "doc", id: "cs-theory/finite-automata" },
+            { type: "doc", id: "cs-theory/computability" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Maths",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "maths/calculus" },
+            { type: "doc", id: "maths/linear-algebra" },
+            { type: "doc", id: "maths/probability" },
           ],
         },
       ],
@@ -161,18 +211,49 @@ const sidebars: SidebarsConfig = {
         slug: "/valleys/ai",
         title: "AI",
         description:
-          "Prompting, agents, local models and the systems behind them.",
+          "Prompting, agents and local models, plus how machine learning and classic AI work underneath.",
       },
       items: [
-        { type: "doc", id: "ai-systems/ai-agents-for-beginners-openclaw" },
-        { type: "doc", id: "ai-systems/prompt-engineering-fundamentals" },
-        { type: "doc", id: "ai-systems/ai-architecture-workflow" },
-        { type: "doc", id: "ai-systems/agent-skills" },
-        { type: "doc", id: "ai-systems/rag-fundamentals" },
-        { type: "doc", id: "ai-systems/mcp-fundamentals" },
-        { type: "doc", id: "ai-systems/local-model-guide" },
-        { type: "doc", id: "ai-systems/copying-network-requests-for-ai" },
-        { type: "doc", id: "ai-systems/ai-factory-infrastructure" },
+        {
+          type: "category",
+          label: "Working With AI",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "ai-systems/ai-agents-for-beginners-openclaw" },
+            { type: "doc", id: "ai-systems/prompt-engineering-fundamentals" },
+            { type: "doc", id: "ai-systems/ai-architecture-workflow" },
+            { type: "doc", id: "ai-systems/agent-skills" },
+            { type: "doc", id: "ai-systems/rag-fundamentals" },
+            { type: "doc", id: "ai-systems/mcp-fundamentals" },
+            { type: "doc", id: "ai-systems/local-model-guide" },
+            { type: "doc", id: "ai-systems/copying-network-requests-for-ai" },
+            { type: "doc", id: "ai-systems/ai-factory-infrastructure" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Machine Learning",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "machine-learning/machine-learning-basics" },
+            { type: "doc", id: "machine-learning/classic-ml-models" },
+            { type: "doc", id: "machine-learning/neural-networks" },
+            { type: "doc", id: "machine-learning/image-models-cnn" },
+            { type: "doc", id: "machine-learning/sequence-and-generative-models" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Classic AI",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "classic-ai/search-and-heuristics" },
+            { type: "doc", id: "classic-ai/game-trees" },
+            { type: "doc", id: "classic-ai/constraint-satisfaction" },
+            { type: "doc", id: "classic-ai/logic-and-proofs-in-ai" },
+            { type: "doc", id: "classic-ai/reasoning-with-uncertainty" },
+          ],
+        },
       ],
     },
 
@@ -284,7 +365,7 @@ const sidebars: SidebarsConfig = {
         slug: "/valleys/life-and-career",
         title: "Life & Career",
         description:
-          "Learning, roles, project management and money, including topics outside development.",
+          "Learning, roles, project management, money and digital media, including topics outside development.",
       },
       items: [
         {
@@ -293,6 +374,7 @@ const sidebars: SidebarsConfig = {
           collapsed: true,
           items: [
             { type: "doc", id: "references-knowledge/learning-platforms" },
+            { type: "doc", id: "references-knowledge/research-and-essays" },
             { type: "doc", id: "references-knowledge/asset-filenames" },
             {
               type: "doc",
@@ -300,6 +382,17 @@ const sidebars: SidebarsConfig = {
             },
             { type: "doc", id: "references-knowledge/web-monetization" },
             { type: "doc", id: "references-knowledge/halal-investing" },
+          ],
+        },
+        {
+          type: "category",
+          label: "Digital Media",
+          collapsed: true,
+          items: [
+            { type: "doc", id: "digital-media/tech-ethics" },
+            { type: "doc", id: "digital-media/media-theory" },
+            { type: "doc", id: "digital-media/game-design" },
+            { type: "doc", id: "digital-media/immersive-media" },
           ],
         },
         {

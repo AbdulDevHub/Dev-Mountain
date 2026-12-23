@@ -339,7 +339,7 @@ If a customer's address sits in every order, changing it means fixing every orde
 - **2NF:** if the key is made of two columns, every other column depends on both.
 - **3NF:** columns depend on the key, not on each other.
 
-People sometimes copy data on purpose (**denormalize**) to make reading faster, mostly for reports.
+People sometimes copy data on purpose (**denormalize**) to make reading faster, mostly for reports. More in [Database Design](../system-design/database-design.md).
 
 </details>
 
