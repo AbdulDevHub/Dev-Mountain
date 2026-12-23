@@ -2,224 +2,223 @@
 id: learn-cybersecurity
 title: Learn Cybersecurity
 sidebar_label: Learn Cybersecurity
-description: Essential cybersecurity mental models, threat modeling (STRIDE), OWASP top risks, and web security fundamentals.
+description: Web security in plain words - the attacks to know, how logging in works, what OAuth does, and the checks to run before you ship.
 tags: [cybersecurity, security, owasp, stride, auth, web-security]
 ---
 
-Security isn't a separate skill you bolt on at the end of a project — it's a way of thinking that shapes how you design, write, and review code from the start. This page covers the core mental models and vulnerability classes every developer should know: how to think like an attacker (STRIDE), what the most common web risks are (OWASP), how authentication actually works under the hood, and how to defend against the attacks you're most likely to run into.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import { InjectionDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip How to use this page
-Each section below is meant to stand alone as a reference. Skim the tables for a quick refresher, or read the prose for the "why" behind each concept.
-:::
+Security is like locking up a shop. You check every door, not just the front one, and you do it while you're building, not after a break-in.
 
----
+<Flow
+  steps={[
+    { title: "Browser", note: "Anyone can change what it sends" },
+    { title: "Your server", note: "Check everything here" },
+    { title: "Database", note: "Only your server talks to it" },
+  ]}
+  caption="The line to remember: never trust what comes from the browser"
+/>
 
-## Thinking Like an Attacker: STRIDE
+## If You Only Remember Five Things
 
-**STRIDE** is a threat-modeling framework. Instead of guessing at what might go wrong, it gives you six categories of questions to ask about any system you build — a login form, an API endpoint, a file upload, anything.
+1. **Check permissions on the server, every time.** Hiding a button isn't security.
+2. **Treat everything people type as text**, never as code.
+3. **Don't build your own login or encryption.** Use a well-known one.
+4. **Keep secrets out of your code**, and keep your packages up to date.
+5. **Before you ship, ask "how would I break this?"**
 
-| Letter | Threat | Ask yourself | Example |
-| --- | --- | --- | --- |
-| **S** | Spoofing | Could someone pretend to be someone else? | Logging in as another user by guessing/stealing their session token |
-| **T** | Tampering | Could someone change data they shouldn't? | Editing a hidden form field to change the price of an item before checkout |
-| **R** | Repudiation | Could someone do something and deny it later? | A user deletes a record and there's no log proving they did it |
-| **I** | Information Disclosure | Could private data leak out? | An error message reveals database schema or internal file paths |
-| **D** | Denial of Service | Could someone stop the app from working? | Flooding a login endpoint with requests until the server falls over |
-| **E** | Elevation of Privilege | Could someone get powers they shouldn't have? | A regular user finds an API route that lets them perform admin actions |
-
-The value of STRIDE is that it's proactive. Before you ship a feature, run through the six letters and ask whether your design opens any of these doors. It's much cheaper to close a hole at design time than after an incident.
-
----
-
-## The OWASP Top 10
-
-Where STRIDE helps you *think* about threats, the [OWASP Top 10](https://owasp.org/www-project-top-ten/) is a concrete, regularly-updated list of the most common and impactful vulnerabilities found in real web applications. If you only memorize one security list, make it this one.
-
-<div style={{maxWidth: '900px', margin: '0 auto'}}>
-<img src="/learn-cybersecurity/owasp-top-10.png" alt="OWASP Top 10 web application security risks table" style={{width: '100%', height: 'auto', maxHeight: '500px', objectFit: 'contain', display: 'block', margin: '1rem auto'}} />
-</div>
-
-| # | Risk | What it means | How to defend against it |
-| --- | --- | --- | --- |
-| 1 | Broken Access Control | Users can access or change data they shouldn't. | Enforce permission checks on the server for every request, never trust the client. |
-| 2 | Cryptographic Failures | Sensitive data isn't properly protected. | Encrypt data in transit (TLS) and at rest; never roll your own crypto. |
-| 3 | Injection | Untrusted input is executed as code. | Use parameterized queries and validate/escape all input. |
-| 4 | Insecure Design | The system was never designed with security in mind. | Threat model early (see STRIDE above) instead of patching after the fact. |
-| 5 | Security Misconfiguration | Default passwords, open admin panels, exposed debug info. | Harden defaults, disable verbose errors in production, review configs regularly. |
-| 6 | Vulnerable & Outdated Components | Using libraries or frameworks with known exploits. | Keep dependencies patched; monitor for CVEs (e.g. `npm audit`). |
-| 7 | Identification & Authentication Failures | Weak login, token reuse, or session handling flaws. | Use strong session/token management (see below), rate-limit login attempts. |
-| 8 | Software & Data Integrity Failures | The app trusts unverified updates or plugins. | Verify signatures/checksums on anything you install or auto-update. |
-| 9 | Security Logging & Monitoring Failures | Breaches go unnoticed or untraceable. | Log security-relevant events and actually monitor/alert on them. |
-| 10 | Server-Side Request Forgery (SSRF) | The server is tricked into fetching something on behalf of an attacker. | Validate and allow-list any URLs the server fetches on a user's behalf. |
-
----
-
-## How Authentication Actually Works
-
-"Authentication" isn't one thing — there are a few different models for proving who a user is on each request, and each comes with different trade-offs.
-
-### Stateful sessions vs. opaque bearer tokens
-
-<div style={{maxWidth: '900px', margin: '0 auto'}}>
-<img src="/learn-cybersecurity/stateful-vs-token-auth.png" alt="Stateful sessions vs opaque bearer tokens comparison table" style={{width: '100%', height: 'auto', maxHeight: '500px', objectFit: 'contain', display: 'block', margin: '1rem auto'}} />
-</div>
-
-In a **stateful session**, the server creates a session object when you log in and gives your browser a cookie containing just the session ID. The browser doesn't need to do anything special — the cookie is sent automatically on every request. This is the classic model for traditional server-rendered web apps.
-
-An **opaque bearer token** looks similar in spirit (the server still keeps a lookup table), but the client has to explicitly attach the token to each request, usually in an `Authorization` header. This fits APIs and mobile apps better, since there's no browser managing cookies for you.
-
-| Concept | Stateful Sessions & Cookies | Opaque Bearer Tokens |
-| --- | --- | --- |
-| Where identity lives | Server | Server |
-| What the server stores | A user session object | A token → user lookup entry |
-| What the client stores | A cookie with the session ID | The token itself |
-| How identity is sent | Automatically via `Set-Cookie` | Explicitly via `Authorization` header |
-| Best fit | Traditional web apps | APIs and mobile apps |
-
-### Opaque tokens vs. JWTs
-
-<div style={{maxWidth: '900px', margin: '0 auto'}}>
-<img src="/learn-cybersecurity/token-types-comparison.png" alt="Opaque bearer tokens vs JWT comparison table" style={{width: '100%', height: 'auto', maxHeight: '500px', objectFit: 'contain', display: 'block', margin: '1rem auto'}} />
-</div>
-
-Not all tokens are created equal. An **opaque token** is just a random string — meaningless on its own, useful only because the server can look it up. A **JSON Web Token (JWT)** actually *contains* the user's claims (like their ID and role), cryptographically signed so the server can trust them without a database lookup at all.
-
-| Concept | Opaque Bearer Tokens | JWT |
-| --- | --- | --- |
-| What the token contains | A random, unguessable string | Encoded claims (user ID, role, etc.) |
-| How the server verifies it | Looks it up in a table | Verifies the signature, then reads the claims |
-| Server storage needed | A lookup mapping | None |
-| Where identity "lives" | On the server (in the lookup) | Inside the token itself |
-
-The catch with JWTs: because the server doesn't check a database on every request, there's no easy way to revoke a JWT before it expires. If a JWT is stolen, it's valid until it naturally expires — which is why short expiration times plus refresh tokens are a common pattern.
-
-### Comparing the architectures
-
-<div style={{maxWidth: '900px', margin: '0 auto'}}>
-<img src="/learn-cybersecurity/identity-architecture-models.png" alt="Identity architecture models and trade-offs matrix" style={{width: '100%', height: 'auto', maxHeight: '500px', objectFit: 'contain', display: 'block', margin: '1rem auto'}} />
-</div>
-
-| Model | Identity lives... | Optimizes for | Trade-off |
-| --- | --- | --- | --- |
-| Stateful | On the server | Control & immediacy (instant revocation) | Scaling and syncing session state across servers |
-| Stateless (Opaque) | On the server (lookup) | Light server load | Still needs a lookup on every request |
-| Stateless (JWT) | In the token | No server-side lookup at all | Hard to revoke before expiry |
-| Delegated (OAuth) | With an external provider | Offloading trust to a provider like Google/GitHub | OAuth flow complexity, dependency on a third party |
-
-There's no universally "best" option — the right choice depends on whether you need instant revocation, how many servers you're running, and whether you want to build your own identity system at all versus delegating to an OAuth provider.
-
----
-
-## OAuth 2.0: Delegated Authorization
-
-OAuth 2.0 solves a different problem than the session/token models above: instead of *your* app verifying a password, it lets a user grant your app limited access to their data on another service — without ever handing your app their password for that service. It's how "Sign in with Google" or "Connect your GitHub account" buttons work.
-
-The key word is **authorization**, not authentication. OAuth was designed to answer "can this app do X on my behalf?", not "who is this user?" (that distinction matters — see the OpenID Connect note below).
-
-### The four roles
-
-| Role | Who it is | Example |
-| --- | --- | --- |
-| **Resource Owner** | The user granting access | You, logging into a third-party app |
-| **Client** | The app requesting access | The third-party app itself |
-| **Authorization Server** | Issues tokens after the user approves | Google's/GitHub's OAuth server |
-| **Resource Server** | Hosts the protected data | Google Drive API, GitHub API |
-
-### The Authorization Code flow (the one you'll use most)
-
-This is the standard flow for a server-side web app:
-
-1. Your app redirects the user to the authorization server's login/consent screen, including your `client_id`, a `redirect_uri`, and the `scope` (what permissions you're asking for).
-2. The user logs in (on the *authorization server's* site, not yours) and approves the requested scopes.
-3. The authorization server redirects back to your `redirect_uri` with a short-lived **authorization code**.
-4. Your server exchanges that code — plus your `client_secret` — for an **access token** (and often a **refresh token**) via a direct server-to-server request.
-5. Your app uses the access token to call the resource server's API on the user's behalf.
-
-The reason step 4 happens server-to-server rather than in the browser: the authorization code alone is useless without the `client_secret`, so even if it leaks in a browser redirect, an attacker can't complete the exchange.
-
-### PKCE: the fix for public clients
-
-Mobile apps and single-page apps can't safely hold a `client_secret` — anything shipped to the client can be extracted. **PKCE** (Proof Key for Code Exchange, pronounced "pixy") fixes this: the client generates a random secret (`code_verifier`) before the flow starts, sends a hashed version (`code_challenge`) with the initial request, then proves it holds the original secret when exchanging the code for a token. This binds the code exchange to the same client that started the flow, without needing a stored secret at all. PKCE is now recommended for *all* clients, not just public ones.
-
-### Scopes and tokens
-
-- **Scopes** limit what the access token can do (e.g. `repo:read` vs `repo:write`) — always request the minimum your app actually needs.
-- **Access tokens** are typically short-lived and are what you attach to API calls (see the Opaque vs. JWT comparison above — OAuth access tokens can be either format depending on the provider).
-- **Refresh tokens** are long-lived and stored securely server-side; they're used to get a new access token without asking the user to log in again. A leaked refresh token is far more dangerous than a leaked access token, since it can mint new access indefinitely until revoked.
-
-### OAuth vs. OpenID Connect (OIDC)
-
-OAuth alone tells you nothing about *who* the user is — only that your app was granted some access. **OpenID Connect** is a thin identity layer built on top of OAuth 2.0 that adds an `id_token` (a JWT containing the user's identity claims). If you see "Sign in with Google" actually logging you in — not just granting access to your Google data — that's OIDC, not bare OAuth.
-
-**Common mistake:** using a bare OAuth access token as proof of identity. An access token proves the bearer has some delegated permission; it doesn't prove who that bearer is. Use the OIDC `id_token` for authentication, and reserve OAuth access tokens for authorization to APIs.
-
----
-
-## Defending Against Denial-of-Service
-
-A **denial-of-service (DoS)** attack tries to make a system unavailable to legitimate users — by overwhelming it with traffic, exhausting a resource, or exploiting a slow code path. A **distributed** denial-of-service (DDoS) attack does the same thing from many sources at once, making it much harder to block by simply banning one IP address.
-
-<div style={{maxWidth: '900px', margin: '0 auto'}}>
-<img src="/learn-cybersecurity/ddos-defense.png" alt="DDoS defense strategies slide" style={{width: '100%', height: 'auto', maxHeight: '500px', objectFit: 'contain', display: 'block', margin: '1rem auto'}} />
-</div>
-
-No single defense stops a DDoS attack — it takes layers:
-
-- **Redundancy** — run multiple instances/regions (the "rule of 3") so no single point of failure takes the whole system down.
-- **Rate limiting / throttling** — cap how much and how fast any one client can hit an endpoint.
-- **Filtering** — decide what traffic, from whom, and from where is allowed in at all (e.g. a WAF or firewall rules).
-- **Hardening** — turn off unnecessary services and accounts so there's less surface area to attack.
-- **Patching** — keep software current, since many DDoS techniques exploit known, fixed bugs.
-- **Monitoring** — know your normal traffic baseline so you can spot an attack starting.
-- **Incident response** — have a plan (often automated via SOAR tooling) for what happens the moment an attack is detected.
-
-A simple first line of defense you can implement yourself is rate limiting on sensitive endpoints (login, password reset, search) — for example, using a middleware like `express-rate-limit` in a Node.js app to cap requests per IP per minute.
-
----
-
-## Common Vulnerabilities & How to Prevent Them
-
-<div style={{maxWidth: '900px', margin: '0 auto'}}>
-<img src="/learn-cybersecurity/web-vulnerabilities-attacks.png" alt="Common web vulnerabilities and attacks slide" style={{width: '100%', height: 'auto', maxHeight: '500px', objectFit: 'contain', display: 'block', margin: '1rem auto'}} />
-</div>
-
-### Cross-Site Scripting (XSS)
-
-XSS happens when an attacker gets their own JavaScript to run in another user's browser, usually by injecting it into content your app later renders unescaped — a comment field, a username, a URL parameter.
-
-```js
-// Dangerous: renders raw user input as HTML
-element.innerHTML = userComment;
-
-// Safer: treat it as text, not markup
-element.textContent = userComment;
-```
-
-**Defenses:** escape/encode any user-supplied content before rendering it as HTML, use a templating engine or framework that escapes by default (React, for instance, escapes strings rendered in JSX automatically), and set a `Content-Security-Policy` header to restrict which scripts can run at all.
+## 1. The Two Classic Attacks
 
 ### SQL Injection
 
-SQL injection happens when user input is concatenated directly into a database query, letting an attacker rewrite the query's logic.
+Someone types a bit of database command into a form, and your app runs it.
+
+<InjectionDemo />
 
 ```js
-// Dangerous: attacker input becomes part of the query itself
-const query = `SELECT * FROM users WHERE email = '${email}'`;
+// Dangerous: what they typed becomes part of the command
+db.execute(`SELECT * FROM users WHERE email = '${email}'`)
 
-// Safer: parameterized query — input is always treated as data, never code
-const query = 'SELECT * FROM users WHERE email = ?';
-db.execute(query, [email]);
+// Safe: the ? is a placeholder, so it stays plain text
+db.execute("SELECT * FROM users WHERE email = ?", [email])
 ```
 
-**Defenses:** always use parameterized queries or an ORM that does this for you, validate input shape and type (a library like [Zod](https://zod.dev/) is great for this in Node.js), and apply the principle of least privilege to your database user so even a successful injection can't do much damage.
+Check that what people type looks right too, such as a real email or a sensible number. [Zod](https://zod.dev/) is good for this in JavaScript.
 
-### Denial-of-Service (DoS)
+Also give your app's database login only the access it needs, so a mistake does less damage.
 
-As covered above — an attack on availability rather than confidentiality or integrity. Beyond network-level DDoS, DoS can also come from within your own code: an unbounded loop, an unindexed database query that gets slower as data grows, or an endpoint that lets a user trigger an expensive operation with no rate limit.
+### Cross-Site Scripting (XSS)
 
-**Defenses:** rate limit and validate input size/complexity, set timeouts on external calls, and load-test endpoints that do expensive work.
+Someone leaves a comment with code in it, and it runs in the browser of everyone who reads it.
 
----
+```js
+element.innerHTML = comment // Dangerous: runs as part of the page
+element.textContent = comment // Safe: shown as text
+```
 
-## Where to Go From Here
+- **React does the safe thing by default**, unless you use `dangerouslySetInnerHTML`.
+- **A `Content-Security-Policy` header** is a second lock. It says which scripts may run.
 
-Security is a practice, not a checklist you complete once. A good habit: every time you build a new feature, spend five minutes running it through STRIDE, and check whether it touches any of the OWASP Top 10 categories above. Most real-world breaches come from missing one of these fundamentals — not from some exotic zero-day.
+## 2. Six Questions to Ask
+
+Run a new feature past these. The first letters spell **STRIDE**.
+
+| | Could someone... | For example |
+| --- | --- | --- |
+| **S**poofing | Pretend to be someone else? | They steal a login cookie |
+| **T**ampering | Change something they shouldn't? | They edit the price before paying |
+| **R**epudiation | Do something, then deny it? | There's no record of who deleted it |
+| **I**nformation disclosure | See private data? | An error message shows your file names |
+| **D**enial of service | Stop it working for everyone? | They flood the login page |
+| **E**levation of privilege | Get powers they shouldn't have? | A normal user opens an admin page |
+
+## 3. What Goes Wrong Most
+
+The [OWASP Top 10](https://owasp.org/Top10/2025/) is a well-known list of the biggest risks for web apps. This is the 2025 one:
+
+| | Risk | In plain words | What to do |
+| --- | --- | --- | --- |
+| 1 | Broken access control | People reach things that aren't theirs. Or they trick your server into opening a private address (**SSRF**) | Check permissions on the server, and limit which addresses it may open |
+| 2 | Security misconfiguration | Default passwords, open admin pages | Change defaults, hide detailed errors |
+| 3 | Software supply chain failures | A package you use is bad or hacked | Use few packages, update them, run `npm audit` |
+| 4 | Cryptographic failures | Private data isn't scrambled | Use HTTPS, encrypt private data you store, and hash passwords with Argon2 or bcrypt |
+| 5 | Injection | Typed text runs as code | Placeholders, as above |
+| 6 | Insecure design | Nobody asked what could go wrong | Ask the six questions early |
+| 7 | Authentication failures | Logging in is weak | Two-step login, and limit wrong guesses |
+| 8 | Integrity failures | You trust an update without checking it | Only take code from places you can verify |
+| 9 | Logging and alerting failures | Nobody notices a break-in | Record important events, and get alerts |
+| 10 | Mishandled errors | When something fails, it lets people in | When in doubt, say no |
+
+## 4. How a Website Remembers You
+
+After you log in, the site gives your browser something to show on each visit. There are two kinds:
+
+<Compare
+  items={[
+    { title: "Session", text: "A coat check ticket", note: "It's just a number. The server keeps the coat, and can cancel the ticket any time", level: "good" },
+    { title: "JWT", text: "A signed wristband", note: "Your details are written on it. Quick to check, but hard to take back", level: "ok" },
+  ]}
+  caption="Two ways to stay logged in"
+/>
+
+<Choose
+  rows={[
+    { when: "A normal website", pick: "Session cookie", why: "The browser sends it by itself" },
+    { when: "A phone app, or an API", pick: "A token", why: "Your app adds it to each request" },
+    { when: "Many servers that can't share a list", pick: "JWT, kept short", why: "Each server can check it alone" },
+    { when: "I don't want to handle passwords", pick: "Sign in with Google or GitHub" },
+  ]}
+  caption="Which one should I use?"
+/>
+
+- **Anyone can read a JWT.** It's signed, not hidden, so don't put secrets in it.
+- **A stolen JWT works until it runs out**, so make it last minutes, not months.
+- **Lock down login cookies** with `HttpOnly`, `Secure` and `SameSite=Lax`.
+
+<details>
+<summary>All Four Ways, Side by Side</summary>
+
+| Way | Who knows who you are | Good | Bad |
+| --- | --- | --- | --- |
+| **Session** | The server | You can log someone out at once | All your servers must share the list |
+| **Opaque token** (random text) | The server | The same, and it suits apps and APIs | A lookup each time |
+| **JWT** | The token itself | No lookup | Hard to cancel early |
+| **OAuth or OpenID Connect** | Google, GitHub and so on | They handle the password | More steps, and you depend on them |
+
+A session is sent in the `Cookie` header. A token usually goes in the `Authorization` header.
+
+</details>
+
+## 5. "Sign in With Google"
+
+This uses **OAuth**. It's like a hotel key card: the front desk gives an app a card that opens some doors, and you never hand over your master key.
+
+<Flow
+  steps={[
+    { title: "Your app sends you to Google", note: "And says what it wants to see" },
+    { title: "You say yes", note: "Google sees your password. The app doesn't" },
+    { title: "Google sends back a code", note: "It works once, for a short time" },
+    { title: "Your server swaps the code for a token" },
+    { title: "The app uses the token", note: "Only for what you agreed to" },
+  ]}
+  caption="How it works, called the authorization code flow"
+/>
+
+- **OAuth is about permission:** what may this app do?
+- **OpenID Connect adds identity:** who is this? It's a small layer on top, and Google's sign-in button uses it.
+- **GitHub is different.** Its sign-in is plain OAuth, so your server uses the token to ask GitHub who the person is.
+- **Ask for as little as you can.** Each permission is called a **scope**.
+
+<details>
+<summary>The Words You'll Meet</summary>
+
+| Word | In plain words |
+| --- | --- |
+| **Resource owner** | You |
+| **Client** | The app that wants access |
+| **Authorization server** | The one that asks you and hands out tokens, such as Google |
+| **Resource server** | Where your data is, such as Google Drive |
+| **Access token** | The key card. Lasts a short time |
+| **Refresh token** | Gets a new key card without asking you again. Guard it well |
+| **ID token** | Says who you are. Comes from OpenID Connect |
+| **Client secret** | The app's own password. Only for servers |
+| **PKCE** (say "pixy") | Proves that the app that started is the one that finished. Use it for every app |
+
+**Why the swap in step 4?** Someone could see the code in the browser's address bar. Without the client secret or PKCE, it's no use to them.
+
+**A common mistake** is accepting any access token as proof of who someone is, because it may have been made for another app. Use the ID token if there is one.
+
+</details>
+
+## 6. When Someone Floods Your Site
+
+A **denial-of-service** attack sends so much traffic that real visitors can't get in. When it comes from many computers at once, it's called **DDoS**.
+
+<Choose
+  rows={[
+    { when: "One visitor asks too often", pick: "Rate limiting", why: "For example, 5 login tries a minute" },
+    { when: "Thousands of computers at once", pick: "A service in front, such as Cloudflare", why: "It soaks up the flood before it reaches you" },
+    { when: "One slow page ties everything up", pick: "Time limits and size limits", why: "Sometimes your own code is the problem" },
+    { when: "One server goes down", pick: "Have more than one" },
+  ]}
+  caption="What helps?"
+/>
+
+In Node.js, [express-rate-limit](https://www.npmjs.com/package/express-rate-limit) adds rate limiting in a few lines.
+
+<details>
+<summary>The Full List of Defences</summary>
+
+- **Redundancy:** more than one server, in more than one place
+- **Rate limiting:** how much, and how fast
+- **Filtering:** what gets in, from whom and from where
+- **Hardening:** turn off what you don't use
+- **Patching:** keep software up to date
+- **Monitoring:** know what normal looks like, so you spot what isn't
+- **Incident response:** decide now what you'll do when it happens. Tools that do this for you are called SOAR
+
+</details>
+
+## Before You Ship
+
+- [ ] Can a logged-out person, or a different user, open this address directly?
+- [ ] Does anything people type end up in a query, or in the page as HTML?
+- [ ] Are there any keys or passwords in the code?
+- [ ] Do error messages give away too much?
+- [ ] Is there a limit on login tries?
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "You hide the Delete button from normal users. Is that enough?", answer: "No. They can still send the request. The server has to check." },
+    { ask: "What stops SQL injection?", answer: "Placeholders. What people type is sent separately, so it can't become part of the command." },
+    { ask: "You need to log someone out right now. Session or JWT?", answer: "Session. The server can cancel it. A JWT keeps working until it runs out." },
+    { ask: "OAuth or OpenID Connect: which one says who you are?", answer: "OpenID Connect. OAuth on its own only gives permission." },
+    { ask: "What does STRIDE help you do?", answer: "Think of what could go wrong before you build it." },
+  ]}
+/>
+
+**Go deeper:** the [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) have short advice for each topic, and PortSwigger's [Web Security Academy](https://portswigger.net/web-security) has free practice labs.
