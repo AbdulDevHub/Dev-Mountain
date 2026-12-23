@@ -19,7 +19,7 @@ docs/                 How-to guides about the site (default docs instance, sideb
 src/pages/            index.tsx (homepage), about.tsx (project page, with how the site is built), about-me.md (bio source of truth)
 plugins/page-index.ts Shares the valley > category > page list with the site (read it with useValleys())
 scripts/make_terrain.py  Builds the mountain: static/terrain/ and src/components/Mountain/trails.json
-scripts/make_icons.mjs   Picks the picture for each page and category tile: src/components/PageTiles/icons.json
+scripts/make_icons.mjs   Picks the picture for each page and category tile (src/components/PageTiles/icons.json) and website button (src/components/SiteLinks/icons.json)
 src/components/       Mountain/ (homepage map, one chapter per valley, then About; Sky.tsx is the GitHub flag, the About label and the theme dot; link.ts connects it to the search box), SiteTabs/ (the sliding tabs on the homepage, and the phone menu rows), SiteSearch/ (the search box), SiteTools/ (home link, theme button and search on every other page), PageTiles/ (picture tiles on valley pages and category tiles on the homepage), MapCrop/ (map in page headers), TryIt/ (homepage demos), Diagrams/, StepPlayer/, SortPlayer/, AlgoPlayer/, Playground/, QuickCheck/ (visuals and interactive pieces for resource pages, see UI_RULES.md), Tag.js, Highlight.js, Counter.js
 src/theme/            Replaced theme parts: Navbar (no bar: page tools and the phone Menu button), Navbar/MobileSidebar/Header (top of the phone menu), DocSidebar/Desktop/Content (tools above the sidebar), DocItem/Content (page header), DocCategoryGeneratedIndexPage (valley pages), ColorModeToggle (two states), NavbarItem/ComponentTypes (adds "custom-tabs")
 src/css/custom.css    Infima theme variables and global overrides
@@ -47,7 +47,7 @@ sidebars-resources.ts Sidebar for resources/ (every page must be listed here)
 | GitHub flag, sun and moon button | `src/components/Mountain/Sky.tsx` |
 | About tunnel (place, size, stone, light) | `src/components/Mountain/tunnel.ts` |
 | Search and theme button on reading pages | `src/components/SiteTools/`, `src/theme/Navbar/` |
-| Picture on a page or category tile | `scripts/make_icons.mjs`, then run it with `node` |
+| Picture on a page tile, category tile or website button | `scripts/make_icons.mjs`, then run it with `node` |
 | Homepage | `src/pages/index.tsx`, `src/components/Mountain/`, `src/components/TryIt/` |
 | Mountain shape or trails | `scripts/make_terrain.py`, then run it with `uv run` (about a minute) |
 | Theme colours and fonts | `src/css/custom.css` (tokens in `context/UI_TOKENS.md`) |

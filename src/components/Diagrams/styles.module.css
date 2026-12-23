@@ -204,6 +204,24 @@
   color: var(--dm-accent);
 }
 
+.pick a {
+  display: inline-block;
+  margin: -9px -6px;
+  padding: 9px 6px;
+  border-radius: 8px;
+}
+
+.pick a:hover {
+  background: var(--dm-tint);
+  color: var(--dm-accent-strong);
+  text-decoration: none;
+}
+
+.pick .or {
+  color: var(--dm-muted);
+  font-weight: 400;
+}
+
 .pick::before {
   content: "";
   position: absolute;

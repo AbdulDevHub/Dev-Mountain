@@ -9,16 +9,16 @@ tags: [python, cheatsheet, reference, leetcode, data-structures]
 import { Choose, Cells, Compare } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Python reads almost like English, and indentation does the job that `{ }` does in other languages. This page is for the parts that slip away when you haven't used it for a while.
+Python reads almost like English, and indentation does the job that `{ }` does in other languages. This page covers the parts that slip away when you haven't used it for a while.
 
 ## If You Only Remember Six Things
 
-1. **Indentation is the structure.** No brackets, no semicolons.
-2. **Counting starts at 0, and the end is left out.** `nums[1:3]` gives items 1 and 2.
-3. **`.sort()` changes the list and gives back nothing.** `sorted()` gives you a new one.
-4. **`d.get(key, 0)`** looks something up without crashing when it's missing.
-5. **Use a set or dictionary to check "have I seen this?"** A list has to look through everything.
-6. **`f"Hi {name}"`** puts values inside text.
+1. **Indentation is the structure.** The spaces at the start of a line show what belongs together, so there are no brackets or semicolons.
+2. **Counting starts at 0, and the end is left out**, so `nums[1:3]` gives you items 1 and 2.
+3. **`.sort()` changes the list itself and gives back nothing**, while `sorted()` leaves it alone and gives you a new one.
+4. **`d.get(key, 0)`** looks something up in a dictionary and gives you 0 instead of crashing when it's missing.
+5. **Use a set or dictionary to check "have I seen this?"**, because a list has to look through every item to answer.
+6. **`f"Hi {name}"`** puts a value inside text, as long as you remember the `f` in front.
 
 ## 1. Which Container?
 
@@ -49,7 +49,7 @@ len(nums)            # 2
 nums.index(4)        # 1, or an error if it isn't there
 ```
 
-**Slicing** takes a piece: `[start:end]`, with the end left out.
+**Slicing** takes a piece of a list. You write `[start:end]`, and the item at the end position is left out.
 
 <Cells
   caption="The start is included, and the end is left out. Negative numbers count from the end."
@@ -133,7 +133,7 @@ s.startswith("Hello")        # True
 "abc".isalpha()              # True: only letters, and not empty
 ```
 
-Text can't be changed in place. Every one of these gives you a **new** string.
+Text can't be changed in place, so every one of these gives you a **new** string and leaves the old one as it was.
 
 ### Putting Values Into Text
 
@@ -174,11 +174,11 @@ set([1, 1, 2])     # {1, 2}
 bool("")           # False
 ```
 
-**Counts as false:** `False`, `None`, `0`, `0.0`, and anything empty: `""`, `[]`, `{}`, `()`, `set()`. Almost everything else counts as true, so `if nums:` means "if the list isn't empty".
+**Some values count as false** in an `if`: `False`, `None`, `0`, `0.0`, and anything empty, such as `""`, `[]`, `{}`, `()` or `set()`. Almost everything else counts as true, so `if nums:` means "if the list isn't empty".
 
 ## 4. Loops in One Line
 
-A **comprehension** builds a list from another list. Read it as "give me *this*, for each *that*, if *something*".
+A **comprehension** builds a list from another list in a single line. Read it as "give me *this*, for each *that*, if *something*".
 
 ```python
 [x * x for x in range(5)]                 # [0, 1, 4, 9, 16]
@@ -220,7 +220,7 @@ greet("Ada", greeting="Hey")       # "Hey Ada"
 
 ### Lambda: A Tiny Function With No Name
 
-`lambda x: x * 2` means "take x, give back x times 2". Its main use is telling another function **how to compare things**:
+`lambda x: x * 2` means "take x, and give back x times 2". You'll mostly use one to tell another function **how to compare things**, such as what to sort by:
 
 ```python
 words = ["banana", "kiwi", "fig"]
@@ -235,7 +235,7 @@ sorted(words, reverse=True)                  # Z to A
 <details>
 <summary>map, filter and reduce</summary>
 
-A comprehension is usually easier to read, but you'll see these in other people's code.
+A comprehension is usually easier to read, but you'll see these three in other people's code.
 
 ```python
 from functools import reduce
@@ -249,7 +249,7 @@ reduce(lambda total, x: total + x, [1, 2, 3]) # 6
 
 ## 6. Classes
 
-A **class** is a blueprint. An **object** is a thing built from it.
+A **class** is a blueprint, and an **object** is a thing built from it. One `Dog` class can make as many dogs as you like, each with its own name.
 
 ```python
 class Dog:
@@ -298,7 +298,7 @@ Ticket()
 Ticket.sold                  # 2
 ```
 
-**Watch out:** `my_ticket.sold = 5` doesn't change the shared number. It makes a new one on that ticket only.
+**Watch out for `my_ticket.sold = 5`.** It leaves the shared number alone and makes a new one that belongs to that ticket only.
 
 </details>
 
@@ -362,7 +362,7 @@ phone.price = 50                       # no brackets, but the check runs
 <details>
 <summary>Decorators: wrapping a function</summary>
 
-The `@` line above a function wraps it in another one, to add something before or after.
+The `@` line above a function wraps it in another function, so you can add something before or after it runs.
 
 ```python
 def shout(func):
@@ -377,14 +377,14 @@ def hello(name):
 hello("ada")       # "HELLO, ADA"
 ```
 
-`@shout` is short for `hello = shout(hello)`.
+Writing `@shout` is short for `hello = shout(hello)`.
 
 </details>
 
 <details>
 <summary>Methods with double underscores</summary>
 
-Python calls these for you:
+You write these methods, but Python is the one that calls them, at the moments shown here:
 
 | Method | Runs when you write |
 |---|---|
@@ -396,7 +396,7 @@ Python calls these for you:
 | `__len__` | `len(a)` |
 | `__hash__` | Putting it in a set or using it as a dictionary key |
 
-`rex.__dict__` shows everything stored on an object: `{"name": "Rex"}`.
+To see everything stored on an object, look at `rex.__dict__`, which here gives `{"name": "Rex"}`.
 
 </details>
 
@@ -436,7 +436,7 @@ heapq.heappush(heap, 0)
 heapq.heappop(heap)           # 0
 ```
 
-**Linked lists and trees** come with a class like this already written. You mostly read `.val`, `.next`, `.left` and `.right`.
+**Linked lists and trees** come with a class like one of these already written, so you mostly just read `.val`, `.next`, `.left` and `.right`.
 
 ```python
 class ListNode:
@@ -463,7 +463,7 @@ to_list(ListNode(1, ListNode(2)))    # [1, 2]
 <details>
 <summary>Sorting by comparing two items: cmp_to_key</summary>
 
-Sometimes `key=` isn't enough, because the order depends on the pair. The classic: arrange numbers to make the biggest one.
+Sometimes `key=` isn't enough, because the order depends on both items together. The classic example is arranging numbers so that they join into the biggest one possible.
 
 ```python
 from functools import cmp_to_key
@@ -502,7 +502,7 @@ True ^ False                        # True when exactly one is true
 min(nums[:2])                       # smallest of the first two
 ```
 
-**Watch the direction:** `nums[3:0]` is empty, because the start is after the end.
+**Watch the direction when you slice.** `nums[3:0]` is empty, because the start comes after the end.
 
 </details>
 
@@ -514,22 +514,22 @@ price = 10
 assert price >= 0, "price can't be negative"    # does nothing when it's true
 ```
 
-It stops the program with your message when it's false. Use it to catch your own mistakes, not to check what users type: running Python with `-O` removes every assert.
+When the check is false, `assert` stops the program with your message. Use it to catch your own mistakes and not to check what users type, because running Python with `-O` removes every assert.
 
 </details>
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "What does nums[1:3] give you?", answer: "The items at positions 1 and 2. The end is left out." },
-    { ask: "What's wrong with nums = nums.sort()?", answer: "sort() gives back None, so you lose your list. Use nums.sort() alone, or sorted(nums)." },
-    { ask: "How do you look up a key that might not be there?", answer: "d.get(key), or d.get(key, 0) for your own fallback." },
-    { ask: "You check \"is it in here?\" thousands of times. List or set?", answer: "Set. It finds the answer right away, while a list looks through everything." },
-    { ask: "What is self?", answer: "This particular object, such as this one dog." },
+    { ask: "What does nums[1:3] give you?", answer: "The items at positions 1 and 2, because the end is left out." },
+    { ask: "What's wrong with nums = nums.sort()?", answer: "sort() changes the list and gives back None, so you lose your list. Use nums.sort() on its own, or nums = sorted(nums)." },
+    { ask: "How do you look up a key that might not be there?", answer: "Use d.get(key), which gives None when it's missing, or d.get(key, 0) to choose your own fallback." },
+    { ask: "You check \"is it in here?\" thousands of times. List or set?", answer: "A set, because it finds the answer right away, while a list has to look through its items one by one." },
+    { ask: "What is self?", answer: "The particular object the method was called on, such as this one dog and not dogs in general." },
   ]}
 />
 
-**Next:** [uv](./uv-python.md) for installing Python and packages, and [Data Structures](../cs-concepts/data-structures.md) for when to use each one. For a full course on classes, look for freeCodeCamp's object-oriented Python course.
+**Next:** read [uv](./uv-python.md) to install Python and packages, and [Data Structures](../cs-concepts/data-structures.md) to learn when to use each container. For a full course on classes, look for freeCodeCamp's object-oriented Python course.

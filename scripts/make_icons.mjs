@@ -4,7 +4,8 @@
  *     node scripts/make_icons.mjs
  *
  * New page or category? Add a line below and run it. Without a line it gets a plain mountain icon.
- * Logos: Simple Icons (CC0). Other icons: Lucide (ISC). Writes src/components/PageTiles/icons.json.
+ * Logos: Simple Icons (CC0). Other icons: Lucide (ISC). Writes src/components/PageTiles/icons.json,
+ * and src/components/SiteLinks/icons.json for the buttons that open other websites.
  *
  * "si:react" is a logo in its brand colour, "react #123456" a Lucide icon on a colour of your choice,
  * and a plain name a Lucide icon on the site's green.
@@ -179,6 +180,47 @@ const categories = {
 }
 for (const [slug, name] of Object.entries(categories)) icons[`category:${slug}`] = name
 
+// One per website, for the link buttons (SiteLinks). Kept in its own file so the homepage doesn't load it.
+const sites = {
+  "": "external-link",
+  "ai-agents": "bot",
+  "ai-errors": "triangle-alert",
+  algoexpert: "circle-play",
+  apple: "si:apple",
+  chrome: "si:googlechrome",
+  "claude-vs-chatgpt": "scale",
+  "context-rot": "history",
+  coursera: "si:coursera",
+  cost: "coins",
+  deeplearning: "brain-circuit #f65b66",
+  "design-md": "palette",
+  doppler: "key-round",
+  drawio: "si:diagramsdotnet",
+  excalidraw: "si:excalidraw",
+  freecodecamp: "si:freecodecamp",
+  git: "si:git",
+  "github-actions": "si:githubactions",
+  hackerrank: "si:hackerrank",
+  "hidden-jobs": "search",
+  hyperframes: "clapperboard",
+  jobright: "briefcase-business",
+  leetcode: "si:leetcode",
+  linkedin: "graduation-cap #0a66c2",
+  manim: "sigma",
+  ollama: "si:ollama",
+  react: "si:react",
+  rea: "scan-search",
+  remotion: "film #0b84f3",
+  scrimba: "si:scrimba",
+  "start-dev": "code-xml",
+  "test-automation": "test-tube-diagonal",
+  trendshift: "trending-up",
+  udemy: "si:udemy",
+  unreal: "si:unrealengine",
+  w3schools: "si:w3schools",
+  "wispr-flow": "mic",
+}
+
 async function get(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`${response.status} ${url}`)
@@ -192,30 +234,34 @@ const slugOf = (brand) =>
 const colours = new Map(brands.map((brand) => [slugOf(brand), `#${brand.hex.toLowerCase()}`]))
 
 const problems = []
-const made = await Promise.all(
-  Object.entries({ "": "mountain", ...icons }).map(async ([id, wanted]) => {
-    const [name, colour] = wanted.split(" ")
-    const logo = name.startsWith("si:")
-    try {
-      const svg = await get(logo ? `${LOGOS}/icons/${name.slice(3)}.svg` : `${SHAPES}/${name}.svg`)
-      const inside = svg
-        .replace(/^[\s\S]*?<svg[^>]*>/, "")
-        .replace(/<\/svg>\s*$/, "")
-        .replace(/<title>.*?<\/title>/, "")
-        .replace(/\s+/g, " ")
-        .trim()
-      if (/<script|\son\w+=|href/i.test(inside)) throw new Error(`Unexpected content in ${name}`)
-      return [id, { svg: inside, ...(logo && { logo }), ...((colour ?? logo) && { colour: colour ?? colours.get(name.slice(3)) }) }]
-    } catch (error) {
-      problems.push(`${id || "(default)"}: ${error.message}`)
-      return null
-    }
-  }),
-)
+async function draw([id, wanted]) {
+  const [name, colour] = wanted.split(" ")
+  const logo = name.startsWith("si:")
+  try {
+    const svg = await get(logo ? `${LOGOS}/icons/${name.slice(3)}.svg` : `${SHAPES}/${name}.svg`)
+    const inside = svg
+      .replace(/^[\s\S]*?<svg[^>]*>/, "")
+      .replace(/<\/svg>\s*$/, "")
+      .replace(/<title>.*?<\/title>/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+    if (/<script|\son\w+=|href/i.test(inside)) throw new Error(`Unexpected content in ${name}`)
+    return [id, { svg: inside, ...(logo && { logo }), ...((colour ?? logo) && { colour: colour ?? colours.get(name.slice(3)) }) }]
+  } catch (error) {
+    problems.push(`${id || "(default)"}: ${error.message}`)
+    return null
+  }
+}
+const files = {
+  PageTiles: await Promise.all(Object.entries({ "": "mountain", ...icons }).map(draw)),
+  SiteLinks: await Promise.all(Object.entries(sites).map(draw)),
+}
 if (problems.length) {
   console.error(problems.join("\n"))
   process.exit(1)
 }
-const file = new URL("../src/components/PageTiles/icons.json", import.meta.url)
-fs.writeFileSync(file, `${JSON.stringify(Object.fromEntries(made), null, 1)}\n`)
-console.log(`${made.length} icons, ${Math.round(fs.statSync(file).size / 1024)} KB`)
+for (const [folder, made] of Object.entries(files)) {
+  const file = new URL(`../src/components/${folder}/icons.json`, import.meta.url)
+  fs.writeFileSync(file, `${JSON.stringify(Object.fromEntries(made), null, 1)}\n`)
+  console.log(`${folder}: ${made.length} icons, ${Math.round(fs.statSync(file).size / 1024)} KB`)
+}

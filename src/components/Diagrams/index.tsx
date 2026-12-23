@@ -1,4 +1,5 @@
-import type { JSX } from "react"
+import { Fragment, type JSX } from "react"
+import Link from "@docusaurus/Link"
 import styles from "./styles.module.css"
 
 /**
@@ -63,12 +64,17 @@ export function Bars({ bars, caption }: { bars: Bar[]; caption: string }): JSX.E
   )
 }
 
-/** "Which one do I pick?" rows: a situation on the left, the answer on the right. */
+type Pick = { name: string; to: string }
+
+/**
+ * "Which one do I pick?" rows: a situation on the left, the answer on the right.
+ * When the answer is a website or a page, give `pick` as a list of links instead of text.
+ */
 export function Choose({
   rows,
   caption,
 }: {
-  rows: { when: string; pick: string; why?: string }[]
+  rows: { when: string; pick: string | Pick[]; why?: string }[]
   caption: string
 }): JSX.Element {
   return (
@@ -78,7 +84,16 @@ export function Choose({
           <li key={row.when} className={styles.choice}>
             <span>{row.when}</span>
             <span className={styles.pick}>
-              <span className={styles.stepTitle}>{row.pick}</span>
+              <span className={styles.stepTitle}>
+                {typeof row.pick === "string"
+                  ? row.pick
+                  : row.pick.map((pick, i) => (
+                      <Fragment key={pick.to}>
+                        {i > 0 && <span className={styles.or}> or </span>}
+                        <Link to={pick.to}>{pick.name}</Link>
+                      </Fragment>
+                    ))}
+              </span>
               {row.why && <span className={styles.note}>{row.why}</span>}
             </span>
           </li>

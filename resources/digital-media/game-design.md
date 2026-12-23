@@ -9,21 +9,21 @@ tags: [games, game-design, playtesting, prototyping, ux]
 import { Choose, Flow, Tiers } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A game is **a set of rules that makes a struggle enjoyable**. You could just carry the golf ball to the hole. The rules make it hard, and that's the fun.
+A game is **a set of rules that makes a struggle enjoyable**. In golf, you could just carry the ball to the hole, but the rules make you use a club, and that difficulty is what makes it fun.
 
-You don't design the fun directly. You design rules, watch what players do, and adjust.
+You can't design the fun directly. What you can do is design the rules, watch what players do with them, and adjust until it feels right.
 
 ## If You Only Remember Five Things
 
-1. **Test a rough version early.** Paper is fine.
-2. **Not too hard, not too easy.** Boredom on one side, frustration on the other.
-3. **Every action needs a clear answer** you can see, hear or feel.
-4. **Watch what players do, and keep quiet.** Don't explain.
-5. **Respect the player's time and money.** Tricks work until people notice.
+1. **Test a rough version early.** Paper is good enough to find out whether an idea works.
+2. **Keep it between too hard and too easy**, because players get frustrated on one side and bored on the other.
+3. **Every action needs a clear answer** that players can see, hear or feel, so they know it worked.
+4. **Watch what players do, and keep quiet.** If you explain the game, you won't see where it's confusing.
+5. **Respect the player's time and money.** Tricks only work until people notice them.
 
 ## 1. Rules, Play, Feeling
 
-Known as **MDA** (Hunicke, LeBlanc and Zubek, 2004):
+A useful way to think about a game is **MDA**, which splits it into three layers (Hunicke, LeBlanc and Zubek, 2004):
 
 <Flow
   caption="You build from left to right. The player feels it from right to left."
@@ -34,11 +34,11 @@ Known as **MDA** (Hunicke, LeBlanc and Zubek, 2004):
   ]}
 />
 
-So start with the feeling you want, and work back to a rule that causes it.
+Since the player only meets the last layer, start with the feeling you want and work back to a rule that causes it.
 
-**The core loop** is what players do over and over: explore, fight, get loot, get stronger. If one round of that isn't fun with grey boxes, better graphics won't save it.
+**The core loop** is what players do over and over, such as explore, fight, get loot and get stronger. If one round of that isn't fun with plain grey boxes, better graphics won't save it.
 
-**Four kinds of play** (Roger Caillois):
+Roger Caillois described **four kinds of play**, and many games mix more than one:
 
 | Kind | Fun from | Example |
 |---|---|---|
@@ -49,7 +49,7 @@ So start with the feeling you want, and work back to a rule that causes it.
 
 ## 2. Keeping Players in Flow
 
-**Flow** (Csikszentmihalyi) is when you forget the time. It needs a clear goal, quick feedback, and a challenge that fits your skill.
+**Flow** is the state where you're so absorbed that you forget the time (the term comes from Csikszentmihalyi). Players get there when they have a clear goal, quick feedback, and a challenge that fits their skill.
 
 <Tiers
   caption="As players get better, the game has to keep up."
@@ -60,11 +60,13 @@ So start with the feeling you want, and work back to a rule that causes it.
   ]}
 />
 
-- **Difficulty should go in waves,** not a straight line: hard, then a breather.
-- **Teach by playing:** show the idea in a safe place, then with a small risk, then mixed with something else.
-- **Losing should feel fair.** "My mistake, one more try."
+- **Raise the difficulty in waves** instead of a straight line, so that a hard part is followed by a breather.
+- **Teach by playing.** Show the idea in a safe place first, then with a small risk, and then mixed with something the player already knows.
+- **Make losing feel fair**, so the player thinks "my mistake, one more try" and doesn't blame the game.
 
 ## 3. Rewards
+
+When a reward arrives matters as much as what it is:
 
 | When it comes | Feels like | Example |
 |---|---|---|
@@ -73,19 +75,19 @@ So start with the feeling you want, and work back to a rule that causes it.
 | **After a set time** | A reason to come back | A daily quest |
 | **After a random time** | Keeps you checking | A rare monster appears |
 
-**Random rewards are the strongest and the easiest to misuse.** Players who enjoy something for its own sake can even lose interest once you pay them for it.
+**Random rewards are the strongest, and also the easiest to misuse.** Rewards can backfire too, because players who enjoy something for its own sake may lose interest once you pay them for it.
 
-**Dark patterns in games:** punishing people for not logging in, grinding made dull so you'll pay to skip it, made-up currencies that hide the price, and pressure through friends. See [Tech Ethics](./tech-ethics.md).
+**Dark patterns** are designs that work against the player. In games, that means punishing people for not logging in, making the grind dull so they'll pay to skip it, hiding prices behind made-up currencies, and using friends as pressure. There's more about this in [Tech Ethics](./tech-ethics.md).
 
 ## 4. Worlds, Stories and Characters
 
-- **Show it in the place.** An abandoned dinner table tells a story without a word (Jenkins calls this *environmental storytelling*).
-- **A world has its own rules.** It can be strange, but it must stay consistent.
-- **Straight or branching?** Branches make choices matter, and cost a lot to make. Many games split and then join up again.
-- **An avatar is three people:** you, the character, and who you want that character to be (James Paul Gee).
-- **Make characters recognizable by their outline alone.**
+- **Let the place tell the story.** An abandoned dinner table says that something happened here without a single word. Jenkins calls this *environmental storytelling*.
+- **Give the world its own rules.** It can be as strange as you like, as long as it stays consistent.
+- **Decide between a straight story and a branching one.** Branches make choices matter, but they cost a lot to make, so many games split and then join up again.
+- **Remember that an avatar is three people at once:** you, the character, and who you want that character to be (James Paul Gee).
+- **Make each character recognizable by their outline alone**, so players can tell who it is at a glance.
 
-**Sound does half the work.** It says what just happened, where danger is and how to feel. Silence is a tool too.
+**Sound carries a lot of this.** It tells players what just happened, where the danger is and how to feel, and a sudden silence can do the same.
 
 ## 5. Test It
 
@@ -102,15 +104,15 @@ So start with the feeling you want, and work back to a rule that causes it.
 
 **During a playtest:**
 
-- Say "please think out loud", then say nothing more. If you have to explain, you've found a problem.
-- Write down where they stop, smile, sigh or get lost.
-- Afterwards, ask "what were you trying to do there?", not "did you like it?"
-- **Players are right about the problem, and often wrong about the fix.**
+- Say "please think out loud", and then say nothing more. If you find yourself having to explain something, you've found a problem to fix.
+- Write down the moments where they stop, smile, sigh or get lost.
+- Afterwards, ask "what were you trying to do there?" instead of "did you like it?", because people tend to be polite about the second one.
+- **Trust players about the problem, but be careful with their fix.** They're right that something feels wrong, and often wrong about how to solve it.
 
 ## 6. More People Can Play
 
 <Choose
-  caption="Cheap to add early, expensive later. They help everyone."
+  caption="These are cheap to add early and expensive later, and they help everyone."
   rows={[
     { when: "Can't hear well, or on a bus", pick: "Subtitles", why: "Large, with the speaker's name" },
     { when: "Colour-blind", pick: "Shapes as well as colours" },
@@ -124,14 +126,14 @@ So start with the feeling you want, and work back to a rule that causes it.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "What does MDA stand for?", answer: "Mechanics (rules), dynamics (what happens in play), aesthetics (how it feels)." },
+    { ask: "What does MDA stand for?", answer: "Mechanics are the rules, dynamics are what happens when people play, and aesthetics are how it feels." },
     { ask: "What keeps a player in flow?", answer: "A clear goal, quick feedback, and a challenge that matches their skill." },
-    { ask: "What's the main rule when watching a playtest?", answer: "Keep quiet and don't explain." },
-    { ask: "Which reward pattern is hardest to stop?", answer: "Random rewards, as in a slot machine." },
-    { ask: "What is a core loop?", answer: "The few actions players repeat all the time. It has to be fun by itself." },
+    { ask: "What's the main rule when watching a playtest?", answer: "Keep quiet and don't explain, because you want to see where the game confuses people." },
+    { ask: "Which reward pattern is hardest to stop?", answer: "Rewards that come after a random number of actions, as in a slot machine." },
+    { ask: "What is a core loop?", answer: "The few actions players repeat all the time. It has to be fun by itself, because everything else is built on top of it." },
   ]}
 />
