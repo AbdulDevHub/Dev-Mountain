@@ -1,93 +1,80 @@
 ---
 title: Redux Toolkit
 sidebar_label: Redux Toolkit
-description: Redux Toolkit cheatsheet covering store setup, slices, typed hooks, async thunks, RTK Query, DevTools and Next.js App Router usage.
+description: "A Redux Toolkit refresher in plain words: the store, actions and slices, a live store you can rewind, loading data and Next.js."
 tags: [redux, redux-toolkit, react, state-management, typescript, cheatsheet]
 ---
 
-Redux Toolkit (RTK) is the official, modern way to write Redux. It removes the boilerplate of the old `createStore` style and ships with Immer, thunks, DevTools and RTK Query built in.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import { StoreDemo } from "@site/src/components/Playground"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Related
-Know [React](./react.md) hooks and Context first. Redux is the next step when plain state stops scaling.
-:::
+Redux keeps your app's shared data in **one place**, and lets you change it in **one way**. Think of a bank: you can't walk into the vault. You fill in a slip, and the teller updates your account.
 
-## When to Use Redux
+<Flow
+  caption="Data only travels in this circle, so you can always tell what changed and why."
+  loop="The screen is ready for the next click"
+  steps={[
+    { title: "Click", note: "In a component" },
+    { value: "dispatch", title: "Send an action", note: "The slip: what happened" },
+    { value: "reducer", title: "Work out the new state", note: "The teller" },
+    { value: "store", title: "Save it", note: "The vault" },
+    { title: "Screen updates", note: "Only parts that use it" },
+  ]}
+/>
 
-| Need | Pick |
-| --- | --- |
-| State for one component or a small subtree | `useState` / `useReducer` |
-| Rarely changing values (theme, locale, current user) | Context |
-| Small shared client state, minimal setup | Zustand |
-| Large shared state, many features, strict structure, time-travel debugging | Redux Toolkit |
-| Server data (caching, loading, refetching) | RTK Query or TanStack Query |
+## If You Only Remember Five Things
 
-- Context re-renders every consumer on any change, so it suits low-frequency data.
-- Pick Redux when many parts of the app read and write the same state, or a team needs one predictable pattern.
-- Do not put server data in Redux by hand. Use RTK Query for that.
+1. **Store:** the one place all shared data lives.
+2. **Action:** a note saying what happened, like `counter/addBy`.
+3. **Reducer:** the function that turns the old state and an action into the new state.
+4. **Slice:** the state, reducers and actions for one feature, kept together.
+5. **Always use Redux Toolkit.** Plain Redux from old tutorials takes far more code.
 
-## Install
+## 1. Try It
+
+Send some actions, then click an older entry to go back in time. The Redux DevTools let you look back like this across your whole app. (One difference: here, a new action after going back drops the later ones.)
+
+<StoreDemo />
+
+## 2. Do I Need It?
+
+Often, no. Start at the top and only go down when it hurts.
+
+<Choose
+  caption="Most apps need something for server data, and very little else."
+  rows={[
+    { when: "One component, or a few close together", pick: "useState" },
+    { when: "Rarely changes: theme, language, who's logged in", pick: "Context" },
+    { when: "A bit of shared state", pick: "Zustand", why: "Much less to set up" },
+    { when: "Data from a server", pick: "RTK Query or TanStack Query" },
+    { when: "Lots of shared state, a big team, and you want a full history", pick: "Redux Toolkit" },
+  ]}
+/>
+
+## 3. Setting It Up
 
 ```bash
 npm install @reduxjs/toolkit react-redux
 ```
 
-## Store Setup
-
-```ts
-// src/app/store.ts
-import { configureStore } from "@reduxjs/toolkit";
-import counterReducer from "../features/counter/counterSlice";
-
-export const store = configureStore({
-  reducer: {
-    counter: counterReducer,
-  },
-});
-
-// Types inferred from the store itself
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
-```
-
-`configureStore` combines reducers, adds the thunk middleware and turns on Redux DevTools automatically.
-
-### Provider
-
-```tsx
-// src/main.tsx
-import { Provider } from "react-redux";
-import { store } from "./app/store";
-
-root.render(
-  <Provider store={store}>
-    <App />
-  </Provider>
-);
-```
-
-## Slices
-
-A slice holds the state, reducers and actions for one feature.
+**Step 1: a slice for each feature.**
 
 ```ts
 // src/features/counter/counterSlice.ts
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-interface CounterState {
-  value: number;
-}
-
-const initialState: CounterState = { value: 0 };
+const initialState = { value: 0 };
 
 const counterSlice = createSlice({
   name: "counter",
   initialState,
   reducers: {
     increment(state) {
-      state.value += 1; // "mutating" is safe, Immer handles it
+      state.value += 1;                 // looks like changing it, but it's safe here
     },
     addBy(state, action: PayloadAction<number>) {
-      state.value += action.payload;
+      state.value += action.payload;    // payload: what came with the action
     },
     reset: () => initialState,
   },
@@ -97,13 +84,22 @@ export const { increment, addBy, reset } = counterSlice.actions;
 export default counterSlice.reducer;
 ```
 
-- Action types are generated for you, for example `counter/increment`.
-- Keep slices by feature (`features/todos`, `features/auth`), not by file type.
-- Selectors can live in the slice via a `selectors` field: `selectors: { selectValue: (s) => s.value }`.
+**Step 2: put the slices in a store.**
 
-## Typed Hooks
+```ts
+// src/app/store.ts
+import { configureStore } from "@reduxjs/toolkit";
+import counterReducer from "../features/counter/counterSlice";
 
-Create typed versions once, then use them everywhere instead of the plain hooks.
+export const store = configureStore({
+  reducer: { counter: counterReducer },
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+```
+
+**Step 3: make hooks that know your types.** You only do this once.
 
 ```ts
 // src/app/hooks.ts
@@ -114,17 +110,36 @@ export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
 export const useAppSelector = useSelector.withTypes<RootState>();
 ```
 
+**Step 4: wrap your app, so every component can reach the store.**
+
 ```tsx
+// src/main.tsx
+import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import { store } from "./app/store";
+import { Counter } from "./features/counter/Counter";
+
+createRoot(document.getElementById("root")!).render(
+  <Provider store={store}>
+    <Counter />
+  </Provider>
+);
+```
+
+**Step 5: read and change it.**
+
+```tsx
+// src/features/counter/Counter.tsx
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { increment, addBy } from "./counterSlice";
 
 export function Counter() {
-  const value = useAppSelector((state) => state.counter.value);
+  const value = useAppSelector((state) => state.counter.value);   // read
   const dispatch = useAppDispatch();
 
   return (
     <>
-      <span>{value}</span>
+      <p>{value}</p>
       <button onClick={() => dispatch(increment())}>+1</button>
       <button onClick={() => dispatch(addBy(5))}>+5</button>
     </>
@@ -132,83 +147,43 @@ export function Counter() {
 }
 ```
 
-- Select the smallest piece of state you need. A component re-renders when its selected value changes.
-- Never return a new object or array from a selector without memoizing (`createSelector`), or it re-renders every time.
+## 4. The Rules Inside a Reducer
 
-## Async Logic With createAsyncThunk
+Redux Toolkit uses a library called **Immer**. It lets you write as if you're changing the state, then makes a new copy behind the scenes.
 
-```ts
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+<Compare
+  caption="Do one or the other, never both."
+  items={[
+    { level: "good", title: "Change the draft", text: "todos.push(todo);", note: "Return nothing" },
+    { level: "good", title: "Or return something new", text: "return todos.filter(\n  (t) => !t.done);", note: "Change nothing" },
+  ]}
+/>
 
-export const fetchUser = createAsyncThunk(
-  "user/fetch",
-  async (id: string, { rejectWithValue }) => {
-    const res = await fetch(`/api/users/${id}`);
-    if (!res.ok) return rejectWithValue("User not found");
-    return (await res.json()) as { id: string; name: string };
-  }
-);
+- **Only inside a reducer.** Anywhere else, changing state gives an error while developing.
+- **No waiting, no random numbers, no network calls in here.** The same input must always give the same result.
 
-interface UserState {
-  data: { id: string; name: string } | null;
-  status: "idle" | "loading" | "failed";
-  error: string | null;
-}
+## 5. Loading Data: RTK Query
 
-const userSlice = createSlice({
-  name: "user",
-  initialState: { data: null, status: "idle", error: null } as UserState,
-  reducers: {},
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchUser.pending, (state) => {
-        state.status = "loading";
-      })
-      .addCase(fetchUser.fulfilled, (state, action) => {
-        state.status = "idle";
-        state.data = action.payload;
-      })
-      .addCase(fetchUser.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = (action.payload as string) ?? action.error.message ?? "Error";
-      });
-  },
-});
-```
-
-```ts
-dispatch(fetchUser("42"));
-```
-
-- Each thunk gives three actions: `pending`, `fulfilled`, `rejected`.
-- Use `createAsyncThunk.withTypes<{ state: RootState; dispatch: AppDispatch }>()` once to avoid retyping in every thunk.
-- Use `extraReducers` to respond to actions defined outside the slice.
-
-## RTK Query Basics
-
-RTK Query handles fetching, caching, loading flags and refetching, and generates hooks.
+You describe the requests. It writes the hooks, remembers the answers, and tracks loading and errors.
 
 ```ts
 // src/services/postsApi.ts
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-export interface Post {
-  id: number;
-  title: string;
-}
+export interface Post { id: number; title: string }
 
 export const postsApi = createApi({
   reducerPath: "postsApi",
   baseQuery: fetchBaseQuery({ baseUrl: "/api" }),
   tagTypes: ["Post"],
   endpoints: (build) => ({
-    getPosts: build.query<Post[], void>({
+    getPosts: build.query<Post[], void>({        // query: reads
       query: () => "posts",
       providesTags: ["Post"],
     }),
-    addPost: build.mutation<Post, Partial<Post>>({
+    addPost: build.mutation<Post, Partial<Post>>({   // mutation: changes
       query: (body) => ({ url: "posts", method: "POST", body }),
-      invalidatesTags: ["Post"],
+      invalidatesTags: ["Post"],                 // so the list loads again
     }),
   }),
 });
@@ -216,46 +191,133 @@ export const postsApi = createApi({
 export const { useGetPostsQuery, useAddPostMutation } = postsApi;
 ```
 
-Wire it into the store:
+Add it to the store. Both lines are needed:
 
 ```ts
+// src/app/storeWithApi.ts
+import { configureStore } from "@reduxjs/toolkit";
+import { postsApi } from "../services/postsApi";
+
 export const store = configureStore({
-  reducer: {
-    [postsApi.reducerPath]: postsApi.reducer,
-  },
+  reducer: { [postsApi.reducerPath]: postsApi.reducer },
   middleware: (getDefault) => getDefault().concat(postsApi.middleware),
 });
 ```
 
-Use it in a component:
-
 ```tsx
-const { data: posts, isLoading, error } = useGetPostsQuery();
-const [addPost, { isLoading: saving }] = useAddPostMutation();
+// src/features/posts/Posts.tsx
+import { useGetPostsQuery, useAddPostMutation } from "../../services/postsApi";
+
+export function Posts() {
+  const { data: posts, isLoading, error } = useGetPostsQuery();
+  const [addPost, { isLoading: saving }] = useAddPostMutation();
+
+  if (isLoading) return <p>Loading...</p>;
+  if (error || !posts) return <p>Something went wrong</p>;
+  return (
+    <>
+      <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>
+      <button disabled={saving} onClick={() => addPost({ title: "New" })}>Add</button>
+    </>
+  );
+}
 ```
 
-- Queries are cached by endpoint and arguments. Two components asking for the same data share one request.
-- `providesTags` and `invalidatesTags` refetch data automatically after a mutation.
-- Import from `@reduxjs/toolkit/query/react` to get hooks.
-- Handy options: `skip`, `pollingInterval`, `refetchOnFocus` (needs `setupListeners(store.dispatch)`).
+**Tags connect the two.** "This list shows Posts" and "this button changes Posts", so pressing the button loads the list again. Two components that ask for the same data share one request.
 
-## Redux DevTools
+## 6. When Something's Off
 
-- Install the Redux DevTools browser extension. `configureStore` connects to it with no setup (in development).
-- You can inspect every action, the state diff, and time travel by jumping between actions.
-- Name actions and slices clearly, since they show up in the log.
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "A component renders again and again", pick: "Your selector makes a new list each time", why: "Wrap .filter or .map in createSelector" },
+    { when: "\"A non-serializable value was detected\"", pick: "Store plain data only", why: "No Date, Map, class or function. Save dates as text" },
+    { when: "RTK Query never refreshes", pick: "The middleware line is missing" },
+    { when: "Two copies of the same data disagree", pick: "Keep it in one place", why: "Don't copy props or server data into a slice" },
+    { when: "Nothing happens on dispatch(increment)", pick: "Add the brackets: increment()" },
+  ]}
+/>
 
-## Next.js App Router
+## Quick Check
 
-On the server, a module level store is shared between requests, which can leak one user's data to another. Create the store **per request** and keep it stable on the client.
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What are the steps from a click to a new screen?", answer: "The component dispatches an action, the reducer works out the new state, the store saves it, and the screen updates." },
+    { ask: "What's in a slice?", answer: "The state, reducers and actions for one feature." },
+    { ask: "Why is state.value += 1 allowed in a reducer?", answer: "Immer turns it into a new copy behind the scenes. It isn't allowed anywhere else." },
+    { ask: "Where should data from your server go?", answer: "In RTK Query or TanStack Query, not a slice you fill by hand." },
+    { ask: "You only need to share a theme. Redux?", answer: "No. Context is enough for things that rarely change." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>createAsyncThunk: loading data by hand</summary>
+
+A **thunk** is an action that can wait. Use RTK Query for ordinary loading, and this for unusual cases.
+
+```ts
+// src/features/user/userSlice.ts
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+
+interface User { id: string; name: string }
+
+export const fetchUser = createAsyncThunk("user/fetch", async (id: string) => {
+  const res = await fetch(`/api/users/${id}`);
+  if (!res.ok) throw new Error("User not found");
+  return (await res.json()) as User;
+});
+
+interface UserState {
+  data: User | null;
+  status: "idle" | "loading" | "failed";
+  error: string | null;
+}
+
+const initialState: UserState = { data: null, status: "idle", error: null };
+
+const userSlice = createSlice({
+  name: "user",
+  initialState,
+  reducers: {},
+  extraReducers: (builder) => {            // react to actions made elsewhere
+    builder
+      .addCase(fetchUser.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchUser.fulfilled, (state, action) => {
+        state.status = "idle";
+        state.data = action.payload;
+      })
+      .addCase(fetchUser.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.error.message ?? "Something went wrong";
+      });
+  },
+});
+
+export default userSlice.reducer;
+```
+
+Start it with `dispatch(fetchUser("42"))`. To send back your own error details, use `rejectWithValue`.
+
+</details>
+
+<details>
+<summary>With Next.js</summary>
+
+A server handles many visitors at once. One shared store could show one person's data to another, so make a new store for each visit.
 
 ```ts
 // src/lib/store.ts
 import { configureStore } from "@reduxjs/toolkit";
 import counterReducer from "../features/counter/counterSlice";
 
-export const makeStore = () =>
-  configureStore({ reducer: { counter: counterReducer } });
+export const makeStore = () => configureStore({ reducer: { counter: counterReducer } });
 
 export type AppStore = ReturnType<typeof makeStore>;
 export type RootState = ReturnType<AppStore["getState"]>;
@@ -263,56 +325,33 @@ export type AppDispatch = AppStore["dispatch"];
 ```
 
 ```tsx
-// src/app/StoreProvider.tsx
+// src/lib/StoreProvider.tsx
 "use client";
 
 import { useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { makeStore } from "../lib/store";
+import { makeStore } from "./store";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [store] = useState(makeStore); // created once per client mount
+  const [store] = useState(makeStore);     // made once, then kept
   return <Provider store={store}>{children}</Provider>;
 }
 ```
 
-```tsx
-// src/app/layout.tsx (Server Component)
-import { StoreProvider } from "./StoreProvider";
+Wrap `{children}` with it in `app/layout.tsx`, and make the hooks from step 3 import their types from this file. Files that use Redux hooks need `"use client"`. Load most data on the server, and keep Redux for things like a cart or filters.
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        <StoreProvider>{children}</StoreProvider>
-      </body>
-    </html>
-  );
-}
-```
+</details>
 
-- Redux hooks only work in Client Components, so any file using them needs `"use client"`.
-- Do not call `makeStore()` directly in the render body. That makes a new store on every render and loses state.
-- Fetch most data in Server Components. Keep Redux for interactive client state (cart, filters, UI).
+<details>
+<summary>Handy extras</summary>
 
-## Common Gotchas
+- **`createSelector`** remembers a result until its inputs change.
+- **`createEntityAdapter`** stores a list by id, so finding and updating one item is quick.
+- **`selectors`** can live in the slice: `selectors: { selectValue: (state) => state.value }`.
+- **RTK Query options:** `skip` (don't ask yet), `pollingInterval` (ask again every few seconds) and `refetchOnFocus` (needs `setupListeners(store.dispatch)`).
+- **Organise by feature,** such as `features/cart/`, not by kind of file.
+- **Redux DevTools** is a browser extension. `configureStore` connects to it by itself.
 
-- **Immer rule**: either mutate the draft or return a new value from a reducer, never both.
-- **Do not mutate state outside a reducer.** State is frozen in development, so you get an error.
-- **Non-serializable values** (class instances, `Date`, `Map`, functions, Promises) trigger a console warning from the serializability check. Store ISO strings or plain objects instead.
-- **Only plain objects as actions.** Use thunks for async work, never dispatch a Promise.
-- **Do not copy props into the store.** Keep one source of truth.
-- **Normalize lists** with `createEntityAdapter` when you look items up by id.
-- **Forgot the middleware** for RTK Query: caching and refetching silently fail without `api.middleware`.
-- **Do not use legacy `createStore`.** It is deprecated. Use `configureStore`.
-- **Selector returns a new reference** each call (like `.filter(...)`): memoize with `createSelector` to avoid extra renders.
+</details>
 
-### Learn More
-
-- [Redux Toolkit Docs](https://redux-toolkit.js.org)
-- [Redux Essentials Tutorial](https://redux.js.org/tutorials/essentials/part-1-overview-concepts)
-- [Usage With TypeScript](https://redux-toolkit.js.org/usage/usage-with-typescript)
-- [RTK Query Overview](https://redux-toolkit.js.org/rtk-query/overview)
-- [React Redux Docs](https://react-redux.js.org)
-- [Redux With Next.js](https://redux-toolkit.js.org/usage/nextjs)
-- [Redux Style Guide](https://redux.js.org/style-guide/)
+**Go deeper:** [Redux Essentials tutorial](https://redux.js.org/tutorials/essentials/part-1-overview-concepts), [Redux Toolkit docs](https://redux-toolkit.js.org), [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) and [using it with Next.js](https://redux-toolkit.js.org/usage/nextjs).

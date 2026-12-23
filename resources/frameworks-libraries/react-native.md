@@ -1,36 +1,256 @@
 ---
 title: React Native with Expo
 sidebar_label: React Native
-description: "React Native cheatsheet using Expo: setup, core components, Expo Router, lists, device APIs, EAS Build and Submit, debugging and common gotchas."
+description: "A React Native refresher in plain words: how it differs from the web, layout, lists, moving between screens, phone features and the app stores."
 tags: [react-native, expo, mobile, react, cheatsheet]
 ---
 
-React Native lets you build real iOS and Android apps with React and JavaScript or TypeScript. **Expo** is the recommended way to start: it wraps the native tooling so you rarely touch Xcode or Android Studio.
+import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-:::tip Related
-React Native builds on React. See [React](./react.md) for components, hooks and state.
-:::
+React Native lets you make real iPhone and Android apps with [React](./react.md). You write `<Text>`, and each phone shows its own kind of text. **Expo** is the toolbox around it, so you rarely open Xcode or Android Studio.
 
-## React Native vs React Web
+<Flow
+  caption="One codebase, two real apps."
+  steps={[
+    { title: "Write React", note: "View, Text, Pressable" },
+    { title: "Test on your phone", note: "npx expo start" },
+    { title: "Build in the cloud", note: "EAS Build. No Mac needed" },
+    { title: "Send to the stores", note: "EAS Submit" },
+  ]}
+/>
 
-You keep React (components, props, state, hooks). What changes is what you render.
+## If You Only Remember Six Things
 
-| React web | React Native | Notes |
-| --- | --- | --- |
-| `<div>` | `<View>` | Container, a flex box |
-| `<p>`, `<span>`, `<h1>` | `<Text>` | All text must live inside `<Text>` |
-| `<img>` | `<Image>` | Needs `source`, not `src` |
-| `<button>` | `<Pressable>` / `<Button>` | `onPress`, not `onClick` |
-| `<input>` | `<TextInput>` | `onChangeText` gives the string directly |
-| `<ul>` + `map` | `<FlatList>` | Virtualized, only renders visible rows |
-| CSS files | `StyleSheet.create` | JS objects, camelCase keys |
+1. **There's no HTML.** Use `View` for boxes and `Text` for words.
+2. **Every word goes inside `<Text>`,** or the app breaks.
+3. **Things stack downwards** unless you say `flexDirection: "row"`.
+4. **It's `onPress`,** not `onClick`.
+5. **Long list? Use `FlatList`.** It only draws what's near the screen.
+6. **Add phone packages with `npx expo install`,** so the versions match.
 
-- There is **no DOM**: no `document`, no `window`, no HTML tags, no CSS selectors.
-- Layout uses **flexbox**, and `flexDirection` defaults to `column` (web defaults to `row`).
-- Sizes are unitless numbers (density-independent pixels), not `px` or `rem`.
-- Styles do not cascade. Text styles do not inherit from a parent `View`.
+## 1. What Changes From the Web
 
-## Create a Project
+Components, props, state and hooks all work the same. What you put on the screen is different.
+
+| On the web | In React Native | Watch out for |
+|---|---|---|
+| `<div>` | `<View>` | |
+| `<p>`, `<h1>`, `<span>` | `<Text>` | |
+| `<img src>` | `<Image source>` | Images from the internet need a width and height |
+| `<button onClick>` | `<Pressable onPress>` | Put a `<Text>` inside |
+| `<input onChange>` | `<TextInput onChangeText>` | Gives you the text directly |
+| A scrolling page | `<ScrollView>` | Screens don't scroll by themselves |
+| `.map()` for a long list | `<FlatList>` | |
+| CSS files | `StyleSheet.create` | `fontSize: 24`, with no `px` |
+
+```tsx
+// src/app/index.tsx
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+export default function Home() {
+  const [name, setName] = useState("");
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.title}>Hello, {name || "friend"}</Text>
+      <TextInput value={name} onChangeText={setName} placeholder="Your name" />
+      <Pressable onPress={() => setName("")}>
+        <Text>Clear</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12 },
+  title: { fontSize: 24, fontWeight: "bold" },
+});
+```
+
+## 2. Layout
+
+It's [flexbox](../web-fundamentals/css-quick-reference.md), but it starts as a column.
+
+<Compare
+  caption="So justifyContent moves things up and down, and alignItems moves them left and right."
+  items={[
+    { level: "ok", title: "On the web: a row", text: "[A] [B] [C]" },
+    { level: "good", title: "On a phone: a column", text: "[A]\n[B]\n[C]" },
+  ]}
+/>
+
+- **`flex: 1` means "fill the space".** The outer box of a screen usually needs it.
+- **Styles don't pass down.** Text doesn't pick up a colour from the `View` around it.
+- **Two styles at once:** `style={[styles.box, isOn && styles.on]}`.
+- **Notches:** wrap the screen in `SafeAreaView` from `react-native-safe-area-context`.
+- **Your own images:** `source={require("../assets/logo.png")}`. These don't need a size.
+- **Screen size:** `useWindowDimensions()`.
+
+## 3. Long Lists
+
+```tsx
+// src/components/TaskList.tsx
+import { FlatList, Text, View } from "react-native";
+
+type Task = { id: string; title: string };
+
+export function TaskList({ tasks }: { tasks: Task[] }) {
+  return (
+    <FlatList
+      data={tasks}
+      keyExtractor={(task) => task.id}
+      renderItem={({ item }) => <Text>{item.title}</Text>}
+      ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+      ListEmptyComponent={<Text>Nothing here yet</Text>}
+    />
+  );
+}
+```
+
+`ScrollView` draws everything at once, so keep it for short screens. Don't put a `FlatList` inside a vertical `ScrollView`, because it stops saving work. `SectionList` adds headings between groups.
+
+## 4. Moving Between Screens
+
+Expo Router turns files into screens, like [Next.js](./nextjs.md) does.
+
+```text
+src/app/
+  _layout.tsx        the frame around the screens
+  index.tsx          /
+  about.tsx          /about
+  post/[id].tsx      /post/42
+  (tabs)/            groups screens without changing the address
+```
+
+```tsx
+// src/app/_layout.tsx
+import { Stack } from "expo-router";
+
+export default function Layout() {
+  return <Stack />;
+}
+```
+
+<Nest
+  caption="A Stack is a pile of cards. Opening a screen puts one on top, and going back takes it off."
+  boxes={[
+    { label: "Post 42", note: "on top: the one you see", on: true },
+    { label: "Home", note: "waiting underneath" },
+  ]}
+/>
+
+```tsx
+// src/app/links.tsx
+import { Link, router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+
+export default function Links() {
+  return (
+    <View>
+      <Link href="/post/42">Open post 42</Link>
+      <Pressable onPress={() => router.back()}>
+        <Text>Go back</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
+
+```tsx
+// src/app/post/[id].tsx
+import { Stack, useLocalSearchParams } from "expo-router";
+import { Text } from "react-native";
+
+export default function Post() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <>
+      <Stack.Screen options={{ title: `Post ${id}` }} />
+      <Text>Post {id}</Text>
+    </>
+  );
+}
+```
+
+`router.push` adds a card, `router.replace` swaps the top one, and `router.back()` removes it.
+
+## 5. Using the Phone
+
+Always **ask first**, and plan for "no".
+
+```tsx
+// src/lib/position.ts
+import * as Location from "expo-location";
+
+export async function getPosition() {
+  const { granted } = await Location.requestForegroundPermissionsAsync();
+  if (!granted) return null;               // they said no
+  const position = await Location.getCurrentPositionAsync({});
+  return position.coords;                  // latitude, longitude
+}
+```
+
+| I need | Package |
+|---|---|
+| Camera or barcodes | `expo-camera` |
+| Where they are | `expo-location` |
+| Photos | `expo-image-picker` |
+| Notifications | `expo-notifications` |
+| Files | `expo-file-system` |
+| A small buzz | `expo-haptics` |
+| To save a password or token | `expo-secure-store` |
+| To save anything else small | `@react-native-async-storage/async-storage` |
+
+## 6. Expo Go or Your Own Build?
+
+<Choose
+  caption="Start with Expo Go, and move on when it says no."
+  rows={[
+    { when: "Learning, or trying an idea", pick: "Expo Go", why: "A ready-made app. Scan the code and go" },
+    { when: "A package isn't in Expo Go", pick: "Development build", why: "Your own version of Expo Go" },
+    { when: "A real app you'll publish", pick: "Development build" },
+  ]}
+/>
+
+On an iPhone, Expo Go can take extra steps. Check the [setup guide](https://docs.expo.dev/get-started/set-up-your-environment/).
+
+## 7. When It Breaks
+
+<Choose
+  caption="Match the symptom."
+  rows={[
+    { when: "\"Text strings must be rendered within a <Text>\"", pick: "Wrap the words in <Text>", why: "{count && ...} can cause it too, by showing a 0" },
+    { when: "The screen is empty", pick: "Add flex: 1 to the outer box" },
+    { when: "An image doesn't show", pick: "Give it a width and height" },
+    { when: "Phone can't reach your computer", pick: "Use the same Wi-Fi", why: "Or npx expo start --tunnel" },
+    { when: "Android emulator can't reach localhost", pick: "Use 10.0.2.2" },
+    { when: "Strange version errors", pick: "npx expo-doctor" },
+    { when: "Old code keeps running", pick: "npx expo start --clear" },
+    { when: "A web package fails", pick: "Find a React Native one", why: "There's no page or document here" },
+  ]}
+/>
+
+Press `j` in the terminal to open the debugger, or `m` for the menu on the phone.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "Which two components replace div and p?", answer: "View and Text." },
+    { ask: "Your three boxes stack downwards. How do you put them side by side?", answer: "flexDirection: \"row\" on the box around them." },
+    { ask: "Why use FlatList for 1,000 items?", answer: "It only draws the ones near the screen. ScrollView draws all of them." },
+    { ask: "When do you need a development build?", answer: "When a package isn't in Expo Go, or for a real app." },
+    { ask: "Can you build an iPhone app without a Mac?", answer: "Yes. EAS builds it in the cloud. You still need a paid Apple Developer account to publish." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Starting a project</summary>
 
 ```bash
 npx create-expo-app@latest my-app
@@ -38,261 +258,58 @@ cd my-app
 npx expo start
 ```
 
-- The default template includes TypeScript and **Expo Router**.
-- Press `i` (iOS simulator), `a` (Android emulator) or `w` (web) in the terminal, or scan the QR code with a phone.
-- `npm run reset-project` in the default template moves the demo code to `app-example/` and gives you a blank `app/`.
+Press `a` for Android, `i` for the iPhone simulator (Mac only) or `w` for the web, or scan the code with your phone.
 
-### Expo Go vs Development Builds
+`npm run reset-project` moves the demo code to `example/` and gives you an empty `src/app/`. Older projects keep their screens in `app/` instead.
 
-| | Expo Go | Development build |
-| --- | --- | --- |
-| What it is | Prebuilt sandbox app from the store | Your own app with `expo-dev-client` |
-| Setup | Install and scan the QR code | Build once with EAS or locally |
-| Custom native code | No, only bundled Expo modules | Yes, any native library |
-| Best for | Learning, quick prototypes | Real projects, anything beyond the Expo Go set |
+</details>
+
+<details>
+<summary>Going to the app stores</summary>
+
+**EAS** is Expo's cloud service. It builds the app, so you don't need a Mac.
+
+```bash
+npm install -g eas-cli
+eas login
+eas build:configure                                  # makes eas.json
+eas build --platform android --profile production
+eas submit --platform android                        # send it to Google Play
+```
+
+Use `--platform ios` for Apple. Apple charges every year, and Google charges once. The free EAS plan limits how many builds you get.
+
+- **Profiles** in `eas.json`: `development` for you, `preview` for testers, `production` for the store.
+- **`eas update`** sends small JavaScript fixes without a new store review.
+
+To make a development build:
 
 ```bash
 npx expo install expo-dev-client
 eas build --profile development --platform android
 ```
 
-Start in Expo Go. Switch to a development build when a library needs native code that Expo Go does not include.
+</details>
 
-## Project Structure
-
-```text
-my-app/
-  app/                 routes (Expo Router)
-    _layout.tsx        root layout
-    index.tsx          the "/" screen
-  assets/              images and fonts
-  components/          shared UI
-  app.json             app name, icons, permissions
-  eas.json             EAS build profiles
-```
-
-## Core Components
+<details>
+<summary>Different code for each phone</summary>
 
 ```tsx
-import { useState } from "react";
-import { View, Text, Image, Pressable, TextInput, ScrollView } from "react-native";
-
-export default function Card() {
-  const [name, setName] = useState("");
-  return (
-    <View style={{ padding: 16 }}>
-      <Image source={{ uri: "https://example.com/a.png" }} style={{ width: 80, height: 80 }} />
-      <Text>Hello, {name || "friend"}</Text>
-      <TextInput value={name} onChangeText={setName} placeholder="Your name" />
-      <Pressable onPress={() => alert("Hi")}>
-        <Text>Tap me</Text>
-      </Pressable>
-    </View>
-  );
-}
-```
-
-- Local images: `source={require("../assets/logo.png")}`.
-- `ScrollView` renders all children at once. Use it only for short content.
-- `SafeAreaView` (from `react-native-safe-area-context`) keeps content out of notches and status bars.
-- `ActivityIndicator` is the built-in spinner.
-
-## Styling
-
-```tsx
-import { StyleSheet, View, Text } from "react-native";
-
-export default function Box() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Hello</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", alignItems: "center" },
-  title: { fontSize: 24, fontWeight: "bold", color: "#222" },
-});
-```
-
-- `flex: 1` means "fill the available space". A screen root usually needs it.
-- Main axis is vertical by default, so `justifyContent` runs top to bottom and `alignItems` runs left to right.
-- Combine styles with an array: `style={[styles.a, isOn && styles.b]}`.
-- Use `Dimensions` or `useWindowDimensions()` for screen size.
-- Shadows differ by platform: `shadow*` props on iOS, `elevation` on Android.
-
-## Lists
-
-```tsx
-import { FlatList, Text, View } from "react-native";
-
-<FlatList
-  data={items}
-  keyExtractor={(item) => item.id}
-  renderItem={({ item }) => <Text>{item.title}</Text>}
-  ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-  ListEmptyComponent={<Text>Nothing here</Text>}
-  onEndReached={loadMore}
-/>
-```
-
-- Always give `keyExtractor` (or a `key` on items) a stable id.
-- `FlatList` is virtualized, so long lists stay fast. Do not nest it inside a vertical `ScrollView`.
-- `SectionList` is the same idea with grouped headers.
-- Add `refreshing` and `onRefresh` for pull to refresh.
-
-## Navigation with Expo Router
-
-Expo Router maps files in `app/` to screens, like Next.js.
-
-```text
-app/
-  _layout.tsx          Stack or Tabs wrapper
-  index.tsx            /
-  about.tsx            /about
-  post/[id].tsx        /post/123 (dynamic)
-  (tabs)/
-    _layout.tsx        tab bar
-    home.tsx
-    settings.tsx
-```
-
-```tsx
-// app/_layout.tsx
-import { Stack } from "expo-router";
-export default function Layout() {
-  return <Stack />;
-}
-```
-
-```tsx
-// app/index.tsx
-import { Pressable, Text } from "react-native";
-import { Link, router } from "expo-router";
-
-export default function Home() {
-  return (
-    <>
-      <Link href="/about">About</Link>
-      <Link href="/post/42">Post 42</Link>
-      <Pressable onPress={() => router.push("/about")}><Text>Go</Text></Pressable>
-    </>
-  );
-}
-```
-
-```tsx
-// app/post/[id].tsx
-import { useLocalSearchParams } from "expo-router";
-
-export default function Post() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <Text>Post {id}</Text>;
-}
-```
-
-- Folders in parentheses like `(tabs)` group routes without adding to the URL.
-- `router.push`, `router.replace` and `router.back()` navigate in code.
-- Set screen titles with `<Stack.Screen options={{ title: "About" }} />`.
-
-## Platform-Specific Code
-
-```tsx
+// src/components/box.ts
 import { Platform, StyleSheet } from "react-native";
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   box: {
     padding: Platform.OS === "ios" ? 20 : 12,
-    ...Platform.select({ ios: { shadowOpacity: 0.2 }, android: { elevation: 4 } }),
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
   },
 });
 ```
 
-- File extensions pick the file per platform: `Button.ios.tsx`, `Button.android.tsx`, `Button.web.tsx`. Import it as `./Button`.
-- `Platform.OS` is `"ios"`, `"android"` or `"web"`.
+For bigger differences, make `Button.ios.tsx` and `Button.android.tsx`, then import `./Button`. The right one is picked for you.
 
-## Device APIs
+Older code sets shadows twice: `shadowOpacity` and friends for iPhone, and `elevation` for Android.
 
-Install Expo modules with `npx expo install` so versions match your SDK.
+</details>
 
-```bash
-npx expo install expo-camera expo-location expo-image-picker expo-secure-store
-```
-
-| Need | Module |
-| --- | --- |
-| Camera, barcode scan | `expo-camera` |
-| GPS location | `expo-location` |
-| Photos and gallery | `expo-image-picker` |
-| Encrypted key-value storage | `expo-secure-store` |
-| Push notifications | `expo-notifications` |
-| Haptics | `expo-haptics` |
-| Files | `expo-file-system` |
-| Fast images | `expo-image` |
-
-```tsx
-import * as Location from "expo-location";
-
-async function getPosition() {
-  const { status } = await Location.requestForegroundPermissionsAsync();
-  if (status !== "granted") return;
-  const pos = await Location.getCurrentPositionAsync({});
-  console.log(pos.coords.latitude, pos.coords.longitude);
-}
-```
-
-- Always **ask for permission** first and handle a "denied" answer.
-- Use `@react-native-async-storage/async-storage` for simple non-secret storage.
-
-## EAS Build and Submit
-
-**EAS** (Expo Application Services) builds and ships your app in the cloud.
-
-```bash
-npm install -g eas-cli
-eas login
-eas build:configure                      # creates eas.json
-eas build --platform android --profile production
-eas build --platform ios --profile production
-eas submit --platform ios                # upload to App Store Connect
-eas submit --platform android            # upload to Google Play
-```
-
-- **iOS builds work without a Mac.** EAS compiles on cloud Macs. You still need a paid Apple Developer account to sign and submit.
-- Google Play needs a one-time developer fee. Apple charges a yearly fee.
-- Profiles in `eas.json`: `development`, `preview` (share an installable test build), `production`.
-- `eas update` pushes JavaScript-only fixes over the air without a new store review.
-- The free EAS plan has a monthly build limit.
-
-## Debugging
-
-- Press `j` in the Expo terminal to open the debugger (React Native DevTools).
-- Press `m` to open the dev menu, or shake the device.
-- `console.log` output shows in the terminal and DevTools.
-- You do not need a separate debugger app: the built-in DevTools cover components, network and profiling.
-- `npx expo-doctor` checks for version mismatches and config problems.
-- `npx expo start --clear` clears the Metro bundler cache.
-
-## Common Gotchas
-
-- **Text outside `<Text>`** crashes the app with a "Text strings must be rendered within a `<Text>`" error. Wrap every string.
-- **No `onClick`**. Use `onPress` on `Pressable`.
-- **Layout flipped**: remember the default is `column`, not `row`.
-- **Nothing shows**: the parent needs `flex: 1` or a fixed height.
-- **Version mismatch**: use `npx expo install <pkg>` instead of `npm install` for Expo modules.
-- **Works in Expo Go, fails in release**: a library may need a development build or config plugin.
-- **Phone cannot reach the dev server**: phone and computer must share one Wi-Fi network, or run `npx expo start --tunnel`.
-- **Android emulator and localhost**: use `10.0.2.2` instead of `localhost` for a server on your computer.
-- **Web libraries**: anything that touches the DOM (jQuery, most chart libraries) will not work.
-- **Images**: remote images need explicit `width` and `height`.
-
-### Learn More
-
-- [Expo Docs](https://docs.expo.dev/)
-- [Expo Router Introduction](https://docs.expo.dev/router/introduction/)
-- [EAS Build](https://docs.expo.dev/build/introduction/)
-- [EAS Submit](https://docs.expo.dev/submit/introduction/)
-- [React Native Docs](https://reactnative.dev/docs/getting-started)
-- [React Native Core Components](https://reactnative.dev/docs/components-and-apis)
-- [Expo SDK Reference](https://docs.expo.dev/versions/latest/)
+**Go deeper:** [Expo docs](https://docs.expo.dev/), [Expo Router](https://docs.expo.dev/router/introduction/), [React Native components](https://reactnative.dev/docs/components-and-apis) and [EAS Build](https://docs.expo.dev/build/introduction/). For Apple only, see [Swift](../programming-languages/swift.md).
