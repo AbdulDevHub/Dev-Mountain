@@ -4,7 +4,7 @@ import Link from "@docusaurus/Link"
 import useIsBrowser from "@docusaurus/useIsBrowser"
 import { useLocation } from "@docusaurus/router"
 import { useValleys } from "../Mountain/places"
-import { goToValley, useChapter } from "../Mountain/link"
+import { useChapter } from "../Mountain/link"
 import styles from "./styles.module.css"
 
 type Tab = { label: string; to: string; slug?: string }
@@ -31,7 +31,7 @@ function useTabs(): { tabs: Tab[]; current: number; home: boolean } {
   return { tabs, home, current: home ? chapter : about ? tabs.length - 1 : inValley }
 }
 
-/** The five valleys and About as one switch with a sliding yellow marker. On the homepage it walks the mountain. */
+/** The five valleys and About as one switch with a sliding yellow marker. On the homepage the marker follows the valley on screen. */
 export default function SiteTabs({ className, only }: { className?: string; only?: "valleys" }): JSX.Element {
   const { tabs, current, home } = useTabs()
   const shown = only === "valleys" ? tabs.filter((tab) => tab.slug) : tabs
@@ -76,10 +76,6 @@ export default function SiteTabs({ className, only }: { className?: string; only
           to={tab.to}
           data-current={i === current ? "" : undefined}
           aria-current={i === current ? (home ? "location" : "true") : undefined}
-          onClick={(event) => {
-            if (event.ctrlKey || event.metaKey || event.shiftKey) return
-            if (home && tab.slug && goToValley(tab.slug)) event.preventDefault()
-          }}
         >
           {tab.label}
         </Link>

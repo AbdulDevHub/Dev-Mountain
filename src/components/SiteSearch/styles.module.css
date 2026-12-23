@@ -2,12 +2,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: clamp(280px, 25vw, 440px);
-  height: 52px;
+  gap: 8px;
+  width: clamp(252px, 17vw, 320px);
+  height: 44px;
   margin: 0;
-  padding: 0 5px 0 18px;
-  border-radius: 26px;
+  padding: 0 4px 0 14px;
+  border-radius: 22px;
   background: var(--dm-surface);
   box-shadow: var(--dm-shadow);
   color: var(--dm-muted);
@@ -32,7 +32,7 @@
   background: none;
   color: var(--dm-ink);
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
 }
 
 .box::placeholder {
@@ -46,7 +46,7 @@
 
 .search .keys {
   flex: none;
-  padding: 3px 8px;
+  padding: 2px 6px;
   border: 1px solid var(--dm-line);
   border-radius: 8px;
   background: none;
@@ -61,13 +61,14 @@
 
 .go {
   flex: none;
-  height: 42px;
-  padding: 0 18px;
+  height: 36px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 21px;
+  border-radius: 18px;
   background: var(--dm-sign);
   color: var(--dm-sign-ink);
   font: inherit;
+  font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -138,7 +139,7 @@
   }
 }
 
-@media (max-width: 1439px) {
+@media (max-width: 1879px) {
   .search .keys {
     display: none;
   }
@@ -147,8 +148,8 @@
 /* Little room: a round yellow button that opens into the full box over the bar */
 @media (max-width: 1219px) {
   .search:not([data-open]) {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     justify-content: center;
     background: var(--dm-sign);
@@ -170,7 +171,17 @@
     z-index: 2;
     top: 8px;
     right: 12px;
-    width: min(560px, calc(100% - 24px));
+    width: min(480px, calc(100% - 24px));
+    height: 52px;
+    border-radius: 26px;
+  }
+  /* Under 16px, iPhones zoom the page in when the box is tapped */
+  .box {
+    font-size: 1rem;
+  }
+  .search[data-open] .go {
+    height: 44px;
+    border-radius: 22px;
   }
   .results {
     width: 100%;
