@@ -1,0 +1,261 @@
+.view {
+  --rope: color-mix(in oklab, var(--dm-contour) 70%, var(--dm-ink));
+  display: grid;
+  align-items: center;
+  /* Two lines of work fit, so the buttons below rarely move */
+  min-height: 236px;
+  overflow-x: auto;
+  border: 1px solid var(--dm-line);
+  border-radius: 12px;
+  background: var(--dm-paper);
+}
+
+.view svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.line,
+.stem {
+  fill: none;
+  stroke: var(--rope);
+  stroke-width: 3;
+}
+
+.stem {
+  stroke-width: 1.5;
+}
+
+.dot,
+.label,
+.stem {
+  transition: transform 280ms var(--dm-ease);
+}
+
+.view text {
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.dot text {
+  fill: var(--dm-ink);
+  font-size: 14px;
+}
+
+.dot circle {
+  fill: var(--dm-surface);
+  stroke: var(--rope);
+  stroke-width: 2.5;
+}
+
+.here circle {
+  fill: var(--dm-accent);
+  stroke: var(--dm-accent);
+}
+
+.here text {
+  fill: var(--dm-surface);
+}
+
+.lost {
+  stroke-dasharray: 5 5;
+  stroke-width: 2;
+}
+
+.lost circle {
+  fill: var(--dm-paper);
+  stroke-dasharray: 5 4;
+  stroke-width: 2;
+}
+
+.lost text {
+  fill: var(--dm-muted);
+}
+
+.pop {
+  animation: pop 260ms var(--dm-ease);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.label text {
+  fill: var(--dm-ink);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13px;
+}
+
+.label rect {
+  fill: var(--dm-surface);
+  stroke: var(--rope);
+  stroke-width: 1.5;
+}
+
+/* Yellow means "here" on this site */
+.head rect {
+  fill: var(--dm-sign);
+  stroke: var(--dm-sign-ink);
+}
+
+.head text {
+  fill: var(--dm-sign-ink);
+}
+
+.github rect {
+  fill: var(--dm-tint);
+  stroke: none;
+}
+
+/* Room for a short answer, so the page below doesn't jump each time */
+.answer {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 5em;
+  /* Clear of the Menu button on phones */
+  scroll-margin-bottom: 80px;
+  line-height: 1.5;
+}
+
+.ran span {
+  color: var(--ifm-color-danger);
+  font-weight: 600;
+}
+
+.won {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--dm-accent) 14%, var(--dm-surface));
+}
+
+.output {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--dm-tint);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.commands button {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.9375rem;
+}
+
+.prompt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.prompt label {
+  font-weight: 600;
+}
+
+.prompt input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--dm-muted);
+  border-radius: 8px;
+  background: var(--dm-paper);
+  color: var(--dm-ink);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 1rem;
+}
+
+.prompt input::placeholder {
+  color: var(--dm-muted);
+  opacity: 1;
+}
+
+.prompt button,
+.next {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dm-accent);
+  color: var(--dm-paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.tools button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dm-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tools button[aria-disabled="true"] {
+  color: var(--dm-muted);
+  cursor: not-allowed;
+}
+
+.next {
+  justify-self: start;
+}
+
+.mark {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tools button:not([aria-disabled="true"]):hover {
+    background: var(--dm-tint);
+  }
+  .prompt button:hover,
+  .next:hover {
+    background: var(--dm-accent-strong);
+  }
+}
+
+@media (max-width: 560px) {
+  .prompt {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .prompt label {
+    grid-column: 1 / -1;
+  }
+  .next {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .label,
+  .stem {
+    transition: none;
+  }
+  .pop {
+    animation: none;
+  }
+}

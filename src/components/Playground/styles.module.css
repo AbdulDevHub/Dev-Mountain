@@ -504,3 +504,19 @@
 .snapPage:nth-child(even) {
   background: color-mix(in oklab, var(--dm-accent) 18%, var(--dm-surface));
 }
+
+/* ConflictDemo: buttons that run a command */
+.codeChips button:not(.plainChip) {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.9375rem;
+}
+
+.chips button[aria-disabled="true"] {
+  color: var(--dm-muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.field .file {
+  border-color: var(--dm-muted);
+}

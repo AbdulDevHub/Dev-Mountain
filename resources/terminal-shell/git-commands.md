@@ -8,7 +8,7 @@ tags: [git, cli, version-control]
 import { Choose } from "@site/src/components/Diagrams"
 import { UndoPicker } from "@site/src/components/Playground"
 
-A page to look things up. Forgotten how Git works? Start with [Git & GitHub](../tools-workflow/git-cheatsheet.md), which has a simulator.
+A page to look things up. Forgotten how Git works? Start with [Git & GitHub](../tools-workflow/git-cheatsheet.md), which has a playground to practise in.
 
 <Choose
   rows={[
