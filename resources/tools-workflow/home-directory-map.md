@@ -2,154 +2,129 @@
 id: home-directory-map
 title: What's in My Home Directory
 sidebar_label: Home Directory Map
-description: A reference for every folder and file living directly in C:\Users\your-username, so I remember what installed it and why it's there.
+description: What each folder in my Windows home directory belongs to, and whether it's safe to delete.
 tags: [windows, powershell, environment, configuration, directory-structure]
 ---
 
-This page exists so that the next time I open PowerShell, run `ls` in
-`C:\Users\your-username`, and think *"wait, what is `.cagent` again?"* — I don't have
-to re-discover it from scratch. Every top-level folder and file gets AI
-tooling (config, cache, or state) folders dropped into `%USERPROFILE%` on
-Windows without asking, so this list will keep growing. Treat this as a
-living document: update it whenever something new shows up in `ls`.
+import { Choose, Tiers } from "@site/src/components/Diagrams"
 
-:::info Snapshot date
-Captured from `ls` output on **2026-07-16**, PowerShell 7.6.3, Windows.
-:::
+Your home directory is `C:\Users\your-username`. Every tool you try leaves a folder there, usually starting with a dot. This page says what each one is.
 
-## How to read this page
+**Can I delete it?**
 
-Folders are grouped by what they're *for*, not alphabetically, because that's
-more useful when I'm trying to remember "which of these can I safely delete
-if I'm low on disk space." Within each group, entries are alphabetical.
+<Tiers
+  tiers={[
+    { range: ".cache, npm-cache", title: "Yes", note: "Only saved downloads. They come back when needed", level: "good" },
+    { range: ".m2\\repository, .ollama\\models", title: "Yes, but it's a big download again", note: "Anything you built yourself won't come back", level: "ok" },
+    { range: "Folders of tools you removed", title: "Yes, after a look inside", note: "You lose its settings and chat history", level: "ok" },
+    { range: ".ssh, .claude, .gitconfig", title: "No", note: "Keys, sign-ins and settings you'd miss", level: "bad" },
+  ]}
+  caption="From safe to not safe"
+/>
 
-A rough rule of thumb for `.dotfolders` in `%USERPROFILE%` on Windows: almost
-all of them are **config/cache directories that a CLI tool or IDE created on
-first run**, mirroring the `~/.toolname` convention from Linux/macOS. They are
-usually safe to delete if the tool is uninstalled (you'll just lose saved
-settings, chat history, or cached models) — but back up anything with API
-keys or auth tokens first (see the [Security-Sensitive Folders](#security-sensitive-folders)
-section).
+## Find Out for Yourself
 
----
+**What is this folder?** Look inside. The names usually give it away:
 
-## AI coding agents & IDEs
+```powershell
+ls -Force ~\.mystery
+```
 
-These are config/state directories for AI-assisted coding tools — CLIs, VS
-Code–based IDEs, and JetBrains plugins that live in the terminal or editor.
-This is the fastest-growing category, so expect to prune it periodically.
+**What's taking the space?** This lists the ten biggest folders. It can take a few minutes:
 
-| Folder | Tool | Notes |
-|---|---|---|
-| `.agent` / `.agents` | Generic agent-runner config (varies by tool) | Some coding-agent CLIs use a plain `.agent`/`.agents` folder for local agent definitions or run history. Worth checking `ls .agent` next time to confirm which tool owns it, since the name isn't tool-specific. |
-| `.antigravity` | **Google Antigravity** (legacy) | Google's agent-first IDE, built on VS Code. Note: Google split the app's data into two separate folders after the Antigravity 2.0 update — old data lives here, new installs use `.antigravity-ide`. |
-| `.antigravity-ide` | **Google Antigravity IDE** (current) | The active data folder for the standalone Antigravity IDE app (post-split). If `.antigravity` looks stale, this is the one actually in use. |
-| `.augment` | **Augment Code** | AI coding assistant plugin (VS Code/JetBrains) — config, index cache, and session data. |
-| `.cagent` | **Docker cagent** | Docker's CLI for defining and running AI agents (or teams of agents) declaratively via YAML — think "Docker Compose for AI agents." Auto-installed tool binaries live under `.cagent/tools/`. |
-| `.claude` | **Claude Code** | Anthropic's agentic CLI. Holds local config, project memory, and session data for Claude Code. |
-| `.claude.json` (file) | **Claude Code** | Root-level config/session file paired with the `.claude` folder. |
-| `.cline` | **Cline** | Autonomous coding agent extension for VS Code (formerly Claude Dev). |
-| `.codeium` | **Codeium** | AI code-completion/chat extension config and cache. |
-| `.copilot` | **GitHub Copilot** (CLI) | Config/cache for the Copilot CLI (distinct from the editor extension, which usually stores state under `.vscode`/`.config`). |
-| `.gemini` | **Gemini CLI** | Google's terminal-based Gemini agent. Also doubles as a shared config root for Antigravity's global skills (`~/.gemini/config/skills/`) since both are part of the same Google ecosystem. |
-| `.insforge` | **InsForge CLI** | CLI for InsForge, an agent-native backend-as-a-service (DB, auth, storage, edge functions) that coding agents call directly — this folder holds its auth/session config. |
-| `.kilocode` | **Kilo Code** | Open-source autonomous coding agent extension for VS Code. |
-| `.qoder` | **Qoder** | Alibaba's agentic coding IDE/JetBrains plugin/CLI — deep codebase indexing plus autonomous multi-file agents. |
-| `.qwen` | **Qwen CLI** | Alibaba's terminal-based coding agent (Qwen model family), CLI equivalent of tools like Gemini CLI/Claude Code. |
-| `.roo` | **Roo Code** | Another autonomous coding agent VS Code extension (fork lineage related to Cline). |
-| `.securecoder` | Likely **Cisco SecureCoder** or a related secure-coding assistant | Given `.cisco` also being present, this is probably a Cisco-ecosystem AI/secure-coding tool config folder. Worth confirming which product installed it next time it's touched, since it's not one of the mainstream agent CLIs. |
-| `.trae` | **Trae** | ByteDance's AI-native IDE (also VS Code–based), config and cache. |
+```powershell
+Get-ChildItem ~ -Directory -Force | ForEach-Object {
+  $size = (Get-ChildItem $_ -Recurse -File -Force -ErrorAction SilentlyContinue |
+    Measure-Object Length -Sum).Sum
+  [pscustomobject]@{ GB = [math]::Round($size / 1GB, 1); Folder = $_.Name }
+} | Sort-Object GB -Descending | Select-Object -First 10
+```
 
-## Editors, runtimes & language tooling
+**Not sure if it's needed?** Rename it, such as `.thing` to `.thing-old`. If nothing breaks for a week, delete it.
 
-| Folder / File | What it is |
-|---|---|
-| `.vscode` | Global VS Code user settings that apply outside of any specific project (as opposed to a project-level `.vscode/` folder, which lives inside a repo). |
-| `.vscode-shared` | Custom/shared VS Code configuration — not a folder VS Code creates by default, so this was likely set up manually (e.g., for syncing settings across machines or profiles). |
-| `.bun` | **Bun** — the JS/TS runtime and package manager. Holds its installed binary, global packages, and cache. |
-| `.config` | XDG-style config root. On Windows this shows up when cross-platform CLI tools (many Node/Rust/Go tools) follow the Linux convention of writing to `~/.config/<tool>/` instead of `%AppData%`. |
-| `.local` | XDG-style data root (`~/.local/share`, `~/.local/bin`), same story as `.config` — cross-platform tools writing Linux-style paths on Windows. |
-| `.m2` | **Maven** local repository — every JAR/dependency ever downloaded for a Java project lives here. Can get large; safe to delete, Maven just re-downloads on next build. |
-| `.nuxt` / `.nuxtrc` | **Nuxt.js** — `.nuxt` is normally a per-project build cache (finding it in the home root is unusual and may be a leftover from a project run outside its folder); `.nuxtrc` is the global Nuxt CLI config file. |
-| `.ollama` | **Ollama** — local LLM runner. This is where downloaded model weights are cached, so it's often one of the largest folders in the whole profile. |
-| `.vuerc` | Global config for the **Vue CLI** (preferences picked when scaffolding new Vue projects). |
-| `.angular-config.json` | Global **Angular CLI** config (analytics opt-in/out, CLI defaults). |
-| `.czrc` | Config for **Commitizen** (`cz`) — standardizes conventional-commit prompts across all repos. |
-| `.gitconfig` | Global **Git** configuration — user name/email, aliases, default editor, etc. |
-| `.lesshst` | History file for the `less` pager (search terms used in `less`). |
-| `.viminfo` | **Vim** history — command history, search patterns, marks, registers across editing sessions. |
-| `.yarnrc` | Global **Yarn** config (registry URL, install preferences). |
-| `.lemminx` | Cache/config for the **LemMinX** XML language server, usually pulled in as a dependency of a VS Code/Eclipse XML extension. |
-| `tsconfig.json` | A **TypeScript** config file sitting directly in the home root. Confirmed (2026-07-17) to be the **stock, untouched output of `tsc --init`** — just the default template with its usual commented-out options and only `target`, `module`, `esModuleInterop`, `forceConsistentCasingInFileNames`, `strict`, and `skipLibCheck` set. No custom `paths`/`baseUrl`, so nothing else appears to `extend` it. Almost certainly a stray leftover from running `tsc --init` in the wrong directory rather than an intentional shared base config — safe to delete unless something's quietly relying on it. |
-| `.prismic` | CLI config for **Prismic**, a headless CMS — auth token and project settings for the `prismic-cli`. |
-| `.degit` | Cache for **degit**, a tool that scaffolds projects by cloning git repos without their `.git` history. |
+## Take Care With These
 
-## Cloud, containers & infra
+Never put these in a repo or send them to anyone. Back them up before you delete them.
 
-| Folder | What it is |
-|---|---|
-| `.docker` | **Docker Desktop / Docker CLI** config — contexts, credential store references, and CLI settings. |
-| `.cisco` | Config for a Cisco application — most likely **Cisco Secure Client / AnyConnect** (VPN client) or another Cisco security tool. |
-| `.insforge` | *(see AI agents table above — it's infra-flavored but primarily agent-facing, so listed there.)* |
+| Name | What it is |
+| --- | --- |
+| `.ssh` | Keys that let you into GitHub and servers |
+| `.claude` and `.claude.json` | Claude Code: sign-in, settings, skills and memory |
+| `.docker`, `.copilot`, `.gemini`, `.insforge`, `.prismic` | Can hold a sign-in for that service |
+| `.gitconfig` | Your Git name, email and shortcuts |
 
-## Security-sensitive folders
+## AI Tools
 
-Handle these with more care — back up before deleting, and never commit them
-to a repo.
+The group that grows fastest.
 
-| Folder | What it is | Why it's sensitive |
-|---|---|---|
-| `.ssh` | SSH keypairs and `known_hosts` | Contains private keys used to authenticate to GitHub/servers. **Never delete without backing up first**, and never share its contents. |
-| `.claude.json` | Claude Code session/auth state | May contain session identifiers tied to your account. |
+| Folder | Belongs to |
+| --- | --- |
+| `.agents` | My own skills repo, shared between AI tools |
+| `.agent` | Skills for tools that look here instead |
+| `.antigravity`, `.antigravity-ide` | Google Antigravity. The first is from before version 2, and the second is the one in use |
+| `.augment` | Augment Code |
+| `.cagent` | Docker's tool for running AI agents |
+| `.claude`, `.claude.json` | Claude Code |
+| `.cline` | Cline |
+| `.codeium` | Codeium, now called Windsurf |
+| `.copilot` | GitHub Copilot in the terminal |
+| `.gemini` | Gemini CLI. Antigravity keeps things here too |
+| `.insforge` | InsForge, a backend for AI agents |
+| `.kilocode` | Kilo Code |
+| `.ollama` | Ollama. Holds the AI models, so it's often huge |
+| `.qoder` | Qoder, from Alibaba |
+| `.qwen` | Qwen's coding tool, from Alibaba |
+| `.roo` | Roo Code |
+| `.securecoder` | Not sure. It holds only an ignore file |
+| `.trae` | Trae, from ByteDance |
 
-## Cache & temp-ish folders
+## Coding Tools
 
-Generally safe to delete for disk space — tools will regenerate them, though
-you may lose cached downloads (meaning slower re-installs) or local history.
+| Name | Belongs to |
+| --- | --- |
+| `.vscode` | VS Code's **extensions**. Your settings are in `%APPDATA%\Code\User` |
+| `.vscode-shared` | Also VS Code. It makes this itself |
+| `.bun` | Bun, and what you installed with it |
+| `.m2` | Maven: every Java library you've used. Keep `settings.xml`, which can hold passwords |
+| `.nuxt`, `.nuxtrc` | Nuxt |
+| `.vuerc`, `.angular-config.json` | Vue and Angular choices for new projects |
+| `.yarnrc`, `.czrc` | Yarn and Commitizen settings |
+| `.degit` | Copies of project templates |
+| `.lemminx` | XML help in VS Code |
+| `.docker` | Docker |
+| `.cisco` | Cisco's VPN app |
+| `.bash_history`, `.lesshst`, `.viminfo` | What you typed in Bash, less and Vim |
 
-| Folder | What it is |
-|---|---|
-| `.cache` | Generic cache root used by many cross-platform CLI tools (again, the XDG `~/.cache` convention showing up on Windows). |
-| `npm-cache` | Explicit npm cache directory (separate from npm's default cache location — likely set via `npm config set cache`). |
-| `pip` / `pipx` | Config and installed-app directories for Python's `pip` and `pipx` (isolated CLI tool installer). |
-| `.thumbnails` | Cached thumbnail images generated by Windows Explorer or a media tool. |
-| `.bash_history` | Command history for Bash sessions (e.g., via Git Bash or WSL interop) — not PowerShell history, which lives elsewhere (`(Get-PSReadlineOption).HistorySavePath`). |
+## Shared by Many Tools
 
-## Standard Windows user folders
+These come from Linux, where every program uses them:
 
-The usual suspects that Windows creates for every profile — not
-tooling-related, just documented here for completeness:
+| Folder | Holds | Delete it? |
+| --- | --- | --- |
+| `.config` | Settings | No |
+| `.local` | Programs and their data. `.local\bin` has commands I use | No |
+| `.cache` | Saved downloads | Yes |
+| `.thumbnails` | Small previews of pictures | Yes |
+| `npm-cache` | Old npm downloads. npm now keeps them in `AppData\Local` | Yes |
+| `pip`, `pipx` | Python tools installed with them | Only if you don't use those tools |
 
-- **3D Objects, Contacts, Favorites, Links, Music, Saved Games, Searches,
-  Videos** — default Windows shell folders, several marked read-only
-  (`d-r--`) because they're special shell folders rather than plain
-  directories.
-- **Documents, Downloads** — standard user folders, actively used.
-- **Creative Cloud Files** — sync folder for **Adobe Creative Cloud**.
-- **OneDrive** — Microsoft's cloud sync folder (marked `dar--`: directory,
-  archive, read-only, reparse point — it's a sync junction, not a plain
-  folder).
-- **source** — commonly a self-created or Visual Studio–created folder
-  (`source\repos` is Visual Studio's default clone location) for local git
-  checkouts.
-- **%AppData%** *(literally named that, not a real env-var expansion)* —
-  worth double-checking this one; if it's a real folder named
-  `%AppData%` rather than the actual `AppData` folder, something created it
-  by treating the environment variable as a literal string instead of
-  expanding it (a common scripting bug: using `mkdir %AppData%\foo` in a
-  context where the variable isn't expanded).
+## Windows's Own
 
----
+Leave these alone: **Documents, Downloads, Music, Videos, Contacts, Favorites, Links, Saved Games, Searches** and **3D Objects**.
 
-## Maintenance checklist
+- **OneDrive** and **Creative Cloud Files** are copies of your online files. Deleting something there deletes it online too.
+- **source** is where Visual Studio puts projects.
+- **`%AppData%`** with the percent signs is a mistake. Some program was meant to use the real `AppData` folder, and made one with that name instead. Mine is empty.
 
-Things to do periodically so this page stays accurate:
+## When a New One Appears
 
-- [ ] Re-run `ls` in the home directory every couple of months and diff
-      against this list.
-- [ ] For any new AI-tool folder, note **which tool created it** and roughly
-      **how big it gets** (some, like `.ollama` and `.m2`, can balloon).
-- [ ] Confirm the identity of `.securecoder`, `.agent`/`.agents`, and the
-      `%AppData%` folder — these were inferred/flagged as uncertain above.
-- [ ] Check whether `.antigravity` (legacy) can be safely deleted now that
-      `.antigravity-ide` is the active one.
+<Choose
+  rows={[
+    { when: "It starts with a dot", pick: "A tool made it", why: "Search the web for its name" },
+    { when: "I just installed something", pick: "Probably that", why: "Sort by date: ls -Force ~ | sort CreationTime" },
+    { when: "I know what it is now", pick: "Add it to this page" },
+  ]}
+  caption="Working out what it is"
+/>
+
+This list is from July 2026, and I checked in December that these folders are still there.

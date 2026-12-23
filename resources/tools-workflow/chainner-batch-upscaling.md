@@ -2,186 +2,155 @@
 id: chainner-batch-upscaling
 title: Image Upscaling & Enhancement with chaiNNer
 sidebar_label: chaiNNer & PyTorch Guide
-description: A complete reference guide for batch image upscaling using chaiNNer, PyTorch models (DAT, ESRGAN, SwinIR), node workflows, and performance optimization.
+description: How to make a whole folder of pictures bigger and sharper with chaiNNer, which model to pick, and what to do when it runs out of memory.
 tags: [chainner, ai-upscaling, pytorch, dat-model, image-processing]
 ---
 
-This guide covers setting up node-based batch image upscaling workflows in **chaiNNer**, understanding model architectures (such as **4x-Nomos8kDAT**), optimizing VRAM usage, and mastering advanced model chaining.
+import { Choose, Compare, Flow, Tiers } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
----
+chaiNNer makes pictures bigger and sharper, a whole folder at a time. You build it like toy train tracks: each box does one job, and you join them with lines.
 
-## 1. Quick Start: Batch Upscaling Workflow
+<Flow
+  steps={[
+    { title: "Load Images", note: "A folder of small pictures" },
+    { title: "Upscale Image", note: "The AI model redraws each one bigger" },
+    { title: "Save Image", note: "Into another folder" },
+  ]}
+  caption="The whole idea. A Load Model box plugs into the middle one"
+/>
 
-The workflow below takes a folder of images, passes each image through a PyTorch model (`4x-Nomos8kDAT.pth`), and saves the upscaled results to an output folder.
+## If You Only Remember Four Things
 
-### Node Flow Diagram
+1. **The model does the work.** chaiNNer only runs it, so picking the right one matters most.
+2. **It guesses the missing detail.** It looks sharp, but it's invented. Don't trust it for faces or text that matter.
+3. **Out of memory?** Choose a smaller tile size.
+4. **Try one picture first**, then do the folder.
 
-```mermaid
-flowchart LR
-    LM[Load Model
-PyTorch] -->|Model| UP[Upscale Image
-PyTorch Processing]
-    LI[Load Images
-Batch Input] -->|Image| UP
-    UP -->|Image| SI[Save Image
-Output Settings]
-```
+## 1. Set It Up
 
-### Step-by-Step Setup
+1. Install [chaiNNer](https://github.com/chaiNNer-org/chaiNNer/releases).
+2. Open the **Dependency Manager** at the top right, and install **PyTorch**. That's the engine that runs the models.
+3. Download a model, such as [4x-Nomos8kDAT](https://openmodeldb.info/models/4x-Nomos8kDAT). It's a `.pth` file.
 
-1. **Verify PyTorch Dependency**
-   * Open chaiNNer.
-   * Click the **Dependency Manager** (puzzle piece/download icon in the top-right header).
-   * Ensure **PyTorch** is installed. (Required for running `.pth` models).
+**No Nvidia graphics card?** On Windows, install **NCNN** instead and use models made for it. PyTorch would run on your processor, which is very slow.
 
-2. **Add Required Nodes**
-   Search for and place the following four nodes onto the canvas grid:
-   * **`Load Model (PyTorch)`** *(PyTorch > Load)*
-   * **`Load Images`** *(Image > Batch Processing)*
-   * **`Upscale Image`** *(PyTorch > Processing)*
-   * **`Save Image`** *(Image > Input & Output)*
+## 2. Upscale a Folder
 
-3. **Connect Node Handles**
-   * `Load Model (PyTorch)` → `Model Output` ➔ `Upscale Image` → `Model Input`
-   * `Load Images` → `Image Output` ➔ `Upscale Image` → `Image Input`
-   * `Upscale Image` → `Image Output` ➔ `Save Image` → `Image Input`
+Add these four boxes by searching for their names:
 
-4. **Configure Node Inputs**
-   * **`Load Model (PyTorch)`**: Select your downloaded `4x-Nomos8kDAT.pth` file.
-   * **`Load Images`**: Browse and select the source directory containing input images.
-   * **`Save Image`**: Choose the output destination directory and configure file naming (e.g., `[name]_4x_DAT.[ext]`).
+| Box | Set |
+| --- | --- |
+| **Load Model** (PyTorch) | Your `.pth` file |
+| **Load Images** | The folder of small pictures |
+| **Upscale Image** (PyTorch) | Leave tile size on Auto |
+| **Save Image** | A different, empty folder |
 
-5. **Execute Workflow**
-   * Click the green **Play** button ($lacktriangleright$) in the top navigation bar to begin processing the batch.
+Then join them:
 
----
+1. Load Model → the **Model** input of Upscale Image
+2. Load Images → the **Image** input of Upscale Image
+3. Upscale Image → the **Image** input of Save Image
+4. Load Images **Name** → the **Image Name** input of Save Image
 
-## 2. Model Architecture Breakdown
+**Don't skip the last one.** Without it, every picture gets the same name and replaces the one before.
 
-Understanding the architecture of your `.pth` model helps in choosing the right model for specific image types.
+Press the green **Run** button at the top.
 
-| Architecture | Description | Strengths | Best Used For |
-| :--- | :--- | :--- | :--- |
-| **DAT** *(Dual Aggregation Transformer)* | Combines spatial and channel attention mechanisms across dual transformer branches. | Exceptional detail preservation, high fidelity, sharp text & fine textures without heavy artifacts. | High-quality photos, textures, fine line art, architectural shots. |
-| **ESRGAN** *(Enhanced Super-Resolution GAN)* | Classical Convolutional Neural Network (CNN) based on residual-in-residual dense blocks. | Fast inference, crisp lines, strong hallucinatory reconstruction for blurry sources. | General photos, textures, game textures. |
-| **RealESRGAN** | Variant of ESRGAN trained on realistic synthetic degraded images. | Heavy noise removal, compression artifact removal. | Low-res internet images, compressed JPEGs, legacy photos. |
-| **SwinIR / HAT** | Swin Transformer / Hybrid Attention Transformer architectures. | Top-tier perceptual quality and structural accuracy. | Maximum quality renders, archival photo restoration (High VRAM required). |
-| **Compact / UltraCompact** | Lightweight convolutional networks. | Extremely lightweight, low memory overhead, very fast execution. | Video frames, low VRAM GPUs, real-time preview batching. |
+## 3. Which Model?
 
-### Featured Model: 4x-Nomos8kDAT
+<Choose
+  rows={[
+    { when: "Good photos that are too small", pick: "DAT", why: "Such as 4x-Nomos8kDAT. Fine detail, but slow" },
+    { when: "Blurry pictures saved from the web", pick: "Real-ESRGAN", why: "Made to clean up JPEG blocks and noise" },
+    { when: "The best quality, however long it takes", pick: "HAT or SwinIR", why: "Needs a lot of memory" },
+    { when: "A weak graphics card, or video", pick: "Compact", why: "Small and fast" },
+    { when: "Not sure", pick: "Compare them", why: "OpenModelDB shows before and after pictures" },
+  ]}
+  caption="What are your pictures like?"
+/>
 
-`4x-Nomos8kDAT` is the model used in the Quick Start workflow above, so it's worth knowing what it's good at:
+Find models at [OpenModelDB](https://openmodeldb.info/). The `4x` in a name means four times wider and four times taller.
 
-* **Source:** [OpenModelDB Model Page](https://openmodeldb.info/models/4x-Nomos8kDAT)
-* **Architecture:** DAT (Dual Aggregation Transformer)
-* **Scale:** 4x
-* **Trained on:** High-resolution 8K photography
-* **Best Used For:** High-resolution photography, raw camera renders, detailed digital paintings, and fine textures.
-* **Key Strength:** Preserves sharp natural details (skin texture, fabric, hair, foliage, stone) without producing the "waxy" or over-smoothed artifacts typical of older GAN architectures.
+<details>
+<summary>File Types: .pth, .safetensors and .onnx</summary>
 
----
+| File | What it is |
+| --- | --- |
+| `.pth` | The usual one, for PyTorch. It can hide harmful code, so only download from places you trust |
+| `.safetensors` | The same thing in a safer wrapper that can't run code. Pick this when there's a choice |
+| `.onnx` | Works with other engines too |
 
-## 3. Model File Formats Explained
+</details>
 
-AI upscaling models come in several file formats:
+## 4. Tile Size
 
-* **`.pth` / `.pt` (PyTorch Checkpoint)**
-  * **Pros:** Native format for most super-resolution research models; widely compatible in chaiNNer.
-  * **Cons:** Requires PyTorch runtime; slower initial load times.
-* **`.onnx` (Open Neural Network Exchange)**
-  * **Pros:** Highly portable across runtimes (DirectML, TensorRT, NCNN, OpenVINO); faster execution on non-Nvidia GPUs.
-  * **Cons:** Requires conversion from PyTorch; may lock batch sizes or resolution constraints if improperly converted.
-* **`.safetensors`**
-  * **Pros:** Safe binary format that prevents arbitrary code execution risks inherent to Python pickling (`.pth`). Fast loading.
+A big picture may not fit in your graphics card's memory (VRAM). So chaiNNer cuts it into tiles, does them one by one, and joins them again.
 
----
+**Start with Auto.** If it runs out of memory, choose a size yourself:
 
-## 4. VRAM & Performance Optimization
+<Tiers
+  tiers={[
+    { range: "4 to 6 GB", title: "256", level: "warn" },
+    { range: "8 to 12 GB", title: "512", level: "ok" },
+    { range: "16 GB or more", title: "1024", level: "good" },
+  ]}
+  caption="Rough starting points for each amount of VRAM. DAT models may need smaller tiles"
+/>
 
-Large transformer models like **DAT** can easily consume significant VRAM at high resolutions. chaiNNer provides built-in mechanisms to handle large images safely.
+Bigger tiles look better, because the model sees more of the picture at once.
 
-### Tile-Based Processing
+## 5. Two Useful Extras
 
-Instead of feeding a full 4K image into the GPU at once (which can crash with Out-Of-Memory / OOM errors):
+**Clean it first.** Upscaling a noisy picture makes the noise bigger too. Put a clean-up model before the main one. These have `1x` in the name, because they don't change the size.
 
-* Enable **Tile Size** inside the `Upscale Image` node settings.
-* **Recommended Tile Sizes**:
-  * **4GB – 6GB VRAM:** `256` or `384`
-  * **8GB – 12GB VRAM:** `512` or `768`
-  * **16GB+ VRAM:** `1024` or Auto
-* **Tile Margin / Padding:** Always set a small overlap (e.g., `16` or `32` pixels) to ensure seamless blending between tiles and prevent visible grid seams.
+<Compare
+  items={[
+    { title: "Straight to 4x", text: "Noisy picture → 4x model", note: "Big and noisy", level: "bad" },
+    { title: "Clean, then 4x", text: "Noisy picture → 1x clean-up → 4x model", note: "Big and clean", level: "good" },
+  ]}
+  caption="Fix the picture before you enlarge it"
+/>
 
----
+**Fix faces.** Add a second **Load Model** box with a face model, such as GFPGAN or CodeFormer, and an **Upscale Face** box. Then:
 
-## 5. Advanced Workflow Patterns
+1. Plug the face model into its **Model** input.
+2. Plug the **original** picture into its **Image** input.
+3. Plug the upscaled picture into **Upscaled Background**.
+4. Plug its result into **Save Image**, in place of the upscaled picture.
+5. Set **Output Scale** to the same number as your model, such as 4.
 
-### Pattern A: Two-Stage Upscaling (Restore + Scale)
+It redraws the faces and puts them back. They can end up looking like someone else.
 
-For heavily degraded or noisy images, running a 4x DAT model directly can amplify noise. Chain a restoration model before scaling:
+## 6. When It Breaks
 
-```mermaid
-flowchart LR
-    LI[Load Images] --> DN[Upscale/Denoise Node
-1x RealESRGAN Denoise]
-    DN --> UP[Upscale Node
-4x Nomos8kDAT]
-    UP --> SI[Save Image]
-```
+<Choose
+  rows={[
+    { when: "Out of memory", pick: "Use a smaller tile size", why: "And close games and other heavy apps" },
+    { when: "You can see a grid", pick: "Use a bigger tile size" },
+    { when: "Load Model shows a warning", pick: "Reinstall PyTorch", why: "In the Dependency Manager, then restart" },
+    { when: "Only one picture was saved", pick: "Connect Name to Image Name" },
+    { when: "All-black pictures with NCNN", pick: "Use a smaller tile size", why: "It ran out of memory" },
+  ]}
+  caption="What went wrong?"
+/>
 
-### Pattern B: Face Restoration Pipeline
+## 7. Or Use Something Simpler
 
-When upscaling photos with human faces, add a face restoration node after the main upscaler:
+| App | Good for |
+| --- | --- |
+| **[Upscayl](https://upscayl.org/)** | One click, no boxes. Free. Start here for a few pictures |
+| **[QualityScaler](https://github.com/Djdefrag/QualityScaler)** | A simple Windows app that also does video |
+| **[ComfyUI](https://github.com/Comfy-Org/ComfyUI)** | Boxes and lines too, but for making AI pictures as well |
+| **[Topaz Gigapixel](https://www.topazlabs.com/topaz-gigapixel)** | Paid, for photographers |
 
-```mermaid
-flowchart LR
-    LI[Load Images] --> UP[Upscale Image
-4x Nomos8kDAT]
-    UP --> FR[Restore Faces
-CodeFormer / GFPGAN]
-    FR --> SI[Save Image]
-```
+## Quick Check
 
----
-
-## 6. Troubleshooting Common Issues
-
-:::caution PyTorch Dependency Error
-**Symptom:** `Load Model (PyTorch)` node displays a warning or fails to load.
-**Fix:** Open **Dependency Manager** ($\downarrow$ icon top-right) $\rightarrow$ Reinstall **PyTorch** $\rightarrow$ Restart chaiNNer.
-:::
-
-:::danger CUDA Out of Memory (OOM)
-**Symptom:** Workflow halts halfway through with `torch.cuda.OutOfMemoryError`.
-**Fix:** Reduce the **Tile Size** on the `Upscale Image` node (e.g., lower from 512 to 256) and ensure no heavy background GPU tasks are running.
-:::
-
-:::info Seams / Grid Lines on Output
-**Symptom:** Grid patterns appear on the upscaled output image.
-**Fix:** Increase the **Tile Padding / Overlap** setting in the processing node to `32px` or higher.
-:::
-
----
-
-## 7. Where to Find Models
-
-1. **[OpenModelDB](https://openmodeldb.info/)**
-   * Centralized community database for finding and comparing upscaling models with side-by-side visual comparisons and architecture tags.
-
-2. **[Hugging Face](https://huggingface.co/)**
-   * Search for model repos under tags like `super-resolution`, `esrgan`, `dat`, or `hat`.
-
-3. **[GitHub Releases](https://github.com)**
-   * Original research repositories (e.g., Philip Hofmann's Nomos series, Xinntao's Real-ESRGAN, etc.) host raw `.pth` checkpoints under their Releases tabs.
-
----
-
-## 8. Alternative GUI Tools to chaiNNer
-
-| Tool | Type | License / Price | Best For |
-| --- | --- | --- | --- |
-| **[Upscayl](https://www.upscayl.org/)** | Desktop App | Free & Open-Source | Quick, one-click batch processing without setting up visual node trees. |
-| **[QualityScaler](https://github.com/Djdefrag/QualityScaler)** | Desktop App | Free & Open-Source | Simple Windows UI focusing on PyTorch / BSRGAN models with automatic tiling. |
-| **[ComfyUI](https://github.com/comfyanonymous/ComfyUI)** | Node-Based UI | Free & Open-Source | Deep pipelines integrating upscaling models directly with Stable Diffusion / Flux generation pipelines. |
-| **[Topaz Gigapixel AI](https://www.topazlabs.com/topaz-gigapixel-ai)** | Commercial | Paid | Dedicated commercial desktop suite for RAW photo processing and print workflows. |
-
----
+<QuickCheck
+  questions={[
+    { ask: "It stops with an out of memory error. What do you change?", answer: "The tile size on Upscale Image. Go smaller, such as from 512 to 256." },
+    { ask: "You ran 50 pictures and got one file. Why?", answer: "They all had the same name. Connect Name from Load Images to Image Name on Save Image." },
+    { ask: "Can upscaling make a blurry number plate readable?", answer: "Not reliably. The model invents detail that looks right, so the numbers could be wrong." },
+    { ask: "Your pictures are noisy. What goes before the 4x model?", answer: "A 1x clean-up model, so the noise doesn't get enlarged." },
+  ]}
+/>

@@ -2,169 +2,175 @@
 id: publishing-npm-packages
 title: Publishing custom NPM packages
 sidebar_label: NPM Package Publishing
-description: Guide for initializing, authoring, and publishing an ES Module package to the NPM registry.
+description: How to put your own JavaScript package on npm - make it, test it, publish it and update it.
 tags: [npm, nodejs, javascript, packaging, workflow]
 ---
 
-Guide for initializing, authoring, and publishing an ES Module package to the NPM registry.
+import { Choose, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## Prerequisites
+npm is a public library of code. Publishing puts your own book on the shelf, so anyone can run `npm install your-package`.
 
-- **Node.js**: Ensure Node.js (v14+) is installed.
-- **NPM Account**: An account registered at [npmjs.com](https://www.npmjs.com/signup) with a verified email address.
+<Flow
+  steps={[
+    { title: "Make", value: "package.json", note: "Plus your code and a README" },
+    { title: "Look", value: "npm pack --dry-run", note: "See what would go out" },
+    { title: "Publish", value: "npm publish", note: "Now it's public" },
+    { title: "Update", value: "npm version patch", note: "Then publish again" },
+  ]}
+  caption="From your computer to everyone's"
+/>
 
-```bash
-# Verify Node and NPM installation
-node -v
-npm -v
-```
+## If You Only Remember Four Things
 
----
+1. **It's public, and hard to take back.** Check what's going out first.
+2. **The name must be free.** `@your-name/my-package` always is, because `@your-name` is yours.
+3. **You can't publish the same version twice.** Raise the number each time.
+4. **Never include secrets.** List the files to send, instead of the ones to leave out.
 
-## 1. Environment & Package Initialization
+## 1. Get an Account
 
-1. Create a workspace directory for your package (package names must be unique across the entire NPM registry):
-
-```bash
-mkdir my-custom-package
-cd my-custom-package
-```
-
-1. Generate the default `package.json` manifest:
-
-```bash
-npm init -y
-```
-
-1. Update `package.json` to enable ES module support and declare the package entry point:
-
-```json
-{
-  "name": "my-custom-package",
-  "version": "1.0.0",
-  "description": "A lightweight utility package",
-  "main": "index.js",
-  "type": "module",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "Your Name",
-  "license": "ISC"
-}
-```
-
-*Note: Setting `"type": "module"` enables native ES `import`/`export` syntax within Node.js.*
-
----
-
-## 2. Module Implementation
-
-Create `index.js` in the project root to define the package logic:
-
-```javascript
-/**
- * Generates a random integer within a specified range [min, max].
- * 
- * @param {number} min - Lower bound (inclusive, default: 0)
- * @param {number} max - Upper bound (inclusive, default: 100)
- * @returns {number}
- */
-const randomNumberGenerator = (min = 0, max = 100) => {
-  return Math.round(Math.random() * (max - min) + min);
-};
-
-export default randomNumberGenerator;
-```
-
----
-
-## 3. Package Documentation (`README.md`)
-
-Create a `README.md` file in the root directory. This content renders on the package's NPM registry page:
-
-```markdown
-# my-custom-package
-
-A lightweight utility for generating bounded random numbers.
-
-## Installation
-
-```bash
-npm i my-custom-package
-```
-
-## Usage
-
-```javascript
-import randomNumberGenerator from 'my-custom-package';
-
-// Returns a random number between 5 and 95
-const num = randomNumberGenerator(5, 95);
-console.log(num);
-```
-
-## Parameters
-
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `min` | `number` | `0` | Minimum boundary value |
-| `max` | `number` | `100` | Maximum boundary value |
-
----
-
-## 4. Authentication & Publishing
-
-Authenticate the CLI session with your NPM account:
+[Sign up at npmjs.com](https://www.npmjs.com/signup), confirm your email and turn on two-step login, which npm wants before it lets you publish. Then:
 
 ```bash
 npm login
+npm whoami      # shows your username if it worked
 ```
 
-Verify active authentication session:
+## 2. Make the Package
 
 ```bash
-npm whoami
+mkdir my-package
+cd my-package
+npm init -y
 ```
 
-Publish the package to the public registry:
+Change `package.json` to this:
+
+```json title="package.json"
+{
+  "name": "@your-name/my-package",
+  "version": "1.0.0",
+  "description": "Picks a random whole number",
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js"],
+  "license": "MIT"
+}
+```
+
+| Line | What it does |
+| --- | --- |
+| `name` | What people type to install it. Use your npm username |
+| `type` | Lets you write `import` and `export` |
+| `exports` | The file people get when they import it |
+| `files` | The only files to send. `package.json`, the README and the license always go too |
+
+And the code:
+
+```js title="index.js"
+/** A random whole number from min to max, including both. */
+export default function randomNumber(min = 0, max = 100) {
+  return Math.floor(Math.random() * (max - min + 1)) + min
+}
+```
+
+Add a `README.md` that shows how to install and use it. It becomes the package's page on npm.
+
+## 3. Try It Before You Publish
+
+**See what would go out:**
 
 ```bash
+npm pack --dry-run
+```
+
+Read the list of files. There should be nothing you'd mind strangers seeing.
+
+**Use it like a stranger would.** Make a real package file, and install that in another folder:
+
+```bash
+npm pack
+mkdir ../try-it
+cd ../try-it
+npm init -y
+npm install ../my-package/your-name-my-package-1.0.0.tgz
+```
+
+```js title="test.mjs"
+import randomNumber from "@your-name/my-package"
+
+console.log(randomNumber(1, 10))
+```
+
+Run it with `node test.mjs`.
+
+## 4. Publish
+
+Back in the package's folder:
+
+```bash
+npm publish --access public
+```
+
+Names that start with `@` are private by default, which costs money. `--access public` makes it free, and you only need it the first time.
+
+## 5. Update It
+
+```bash
+npm version patch
 npm publish
 ```
 
----
+<Choose
+  rows={[
+    { when: "Fixed a bug", pick: "npm version patch", why: "1.0.0 becomes 1.0.1" },
+    { when: "Added something, and old code still works", pick: "npm version minor", why: "1.0.0 becomes 1.1.0" },
+    { when: "Changed something that breaks old code", pick: "npm version major", why: "1.0.0 becomes 2.0.0" },
+  ]}
+  caption="Which number goes up?"
+/>
 
-## 5. End-to-End Verification
+In a Git project, `npm version` also makes a commit and a tag, so commit your other work first.
 
-Verify the live package within an isolated environment:
+## 6. When It Breaks
 
-Create a separate test directory outside the package repository:
+<Choose
+  rows={[
+    { when: "You do not have permission", pick: "Someone has that name", why: "Use @your-name/..." },
+    { when: "You must sign up for private packages", pick: "Add --access public" },
+    { when: "Cannot publish over the previous versions", pick: "npm version patch" },
+    { when: "You published a mistake", pick: "Fix it and publish a new version", why: "npm deprecate warns people off the old one" },
+    { when: "You published a password", pick: "Change the password now", why: "Assume somebody has it" },
+  ]}
+  caption="What went wrong?"
+/>
 
-```bash
-mkdir ../test-environment
-cd ../test-environment
-npm init -y
+<details>
+<summary>Taking a Package Down</summary>
 
-```
-
-Configure `package.json` for ES modules and install the published package:
-
-```bash
-npm pkg set type="module"
-npm install my-custom-package
-```
-
-Create `test.js` to execute the published module:
-
-```javascript
-import randomNumberGenerator from 'my-custom-package';
-
-console.log('Result:', randomNumberGenerator(1, 10));
-```
-
-Execute test script:
+`npm unpublish` works in the first 72 hours, as long as no other package depends on yours. After that the [rules are stricter](https://docs.npmjs.com/policies/unpublish). To warn people instead:
 
 ```bash
-node test.js
+npm deprecate @your-name/my-package "Use another-package instead"
 ```
+
+</details>
+
+<details>
+<summary>Publish From GitHub</summary>
+
+GitHub Actions can publish for you when you make a release. Use npm's [trusted publishing](https://docs.npmjs.com/trusted-publishers) for this: npm trusts that one workflow, so there's no password to store or leak.
+
+</details>
+
+## Quick Check
+
+<QuickCheck
+  questions={[
+    { ask: "How do you see which files will be public?", answer: "Run npm pack --dry-run and read the list." },
+    { ask: "You fixed a typo in your code, but npm refuses to publish. Why?", answer: "That version is already there. Run npm version patch, then publish." },
+    { ask: "You renamed a function that people use. Which number goes up?", answer: "The first one: npm version major. Their code will break." },
+    { ask: "Why list files in package.json?", answer: "Only those get sent, so a forgotten secret stays on your computer." },
+  ]}
+/>
