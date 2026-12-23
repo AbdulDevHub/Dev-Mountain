@@ -24,6 +24,10 @@
   gap: 16px;
 }
 
+.compact {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
 .field {
   display: grid;
   gap: 4px;
@@ -180,4 +184,38 @@
   background: color-mix(in oklab, var(--dm-accent) 35%, var(--dm-surface));
   box-shadow: inset 0 0 0 1px var(--dm-accent);
   color: var(--dm-ink);
+}
+
+.stage {
+  display: flex;
+  min-height: 260px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px dashed var(--dm-contour);
+  border-radius: 8px;
+  background: var(--dm-paper);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.block,
+.blockOff {
+  min-width: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--dm-accent);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--dm-accent) 22%, var(--dm-surface));
+  font-weight: 600;
+  text-align: center;
+}
+
+.blockOff {
+  border-color: var(--dm-contour);
+  background: transparent;
+  color: var(--dm-muted);
 }

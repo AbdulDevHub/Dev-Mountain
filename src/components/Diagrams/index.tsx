@@ -4,7 +4,7 @@ import styles from "./styles.module.css"
 /**
  * Small diagrams for resource pages, drawn with HTML so they follow the theme and stay readable
  * on phones and to screen readers. Import in any .md page:
- *   import { Flow, Bars, Choose, Tiers, Compare, WordMap, Cells, Nodes, Growth } from "@site/src/components/Diagrams"
+ *   import { Flow, Bars, Choose, Tiers, Compare, WordMap, Cells, Nodes, Growth, Nest } from "@site/src/components/Diagrams"
  */
 
 type Step = { title: string; value?: string; note?: string }
@@ -324,6 +324,38 @@ export function Growth({ caption }: { caption: string }): JSX.Element {
           )
         })}
       </svg>
+      <figcaption className={styles.caption}>{caption}</figcaption>
+    </figure>
+  )
+}
+
+type Box = { label: string; note?: string; on?: boolean; row?: boolean; inside?: Box[] }
+
+function NestBox({ label, note, on, row, inside }: Box): JSX.Element {
+  return (
+    <li className={on ? `${styles.nestBox} ${styles.nestOn}` : styles.nestBox}>
+      <span className={styles.stepTitle}>{label}</span>
+      {note && <span className={styles.note}> {note}</span>}
+      {inside && (
+        <ul className={row ? `${styles.nest} ${styles.nestRow}` : styles.nest}>
+          {inside.map((box) => (
+            <NestBox key={box.label} {...box} />
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
+
+/** Boxes inside boxes, such as the parts of a page. `row` puts a box's contents side by side. */
+export function Nest({ boxes, caption }: { boxes: Box[]; caption: string }): JSX.Element {
+  return (
+    <figure className={styles.figure}>
+      <ul className={styles.nest}>
+        {boxes.map((box) => (
+          <NestBox key={box.label} {...box} />
+        ))}
+      </ul>
       <figcaption className={styles.caption}>{caption}</figcaption>
     </figure>
   )

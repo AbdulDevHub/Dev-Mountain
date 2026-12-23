@@ -400,3 +400,35 @@
   stroke: var(--dm-accent);
   stroke-width: 2.5;
 }
+
+/* Nest */
+.nest {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nestRow {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.nestBox {
+  margin: 0 !important;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--dm-contour);
+  border-radius: 8px;
+  background: var(--dm-surface);
+  line-height: 1.35;
+}
+
+.nestBox > .nest {
+  margin-top: 8px;
+}
+
+.nestOn {
+  border-color: var(--dm-accent);
+  background: color-mix(in oklab, var(--dm-accent) 22%, var(--dm-surface));
+}

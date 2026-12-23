@@ -2,365 +2,295 @@
 id: sass-cheatsheet
 title: Sass Cheat Sheet
 sidebar_label: Sass Cheat Sheet
+description: "A Sass refresher in plain words: variables, nesting, mixins, modules and loops, and when plain CSS is enough."
 tags: [css, sass, scss, preprocessor]
 ---
 
-Sass (**S**yntactically **A**wesome **S**tyle **S**heets) is a CSS preprocessor — it compiles down to plain CSS but adds programming-language features CSS lacks: variables, nesting, functions, loops, and modules.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-There are two syntaxes:
+Sass is CSS with shortcuts: reusable pieces, loops and sums. Browsers can't read it, so a tool turns it into normal CSS first.
 
-| Syntax | Extension | Notes |
-|---|---|---|
-| **SCSS** (Sassy CSS) | `.scss` | Superset of CSS. Uses `{}` and `;` like normal CSS. **This is the one almost everyone uses today.** |
-| **Sass** (indented) | `.sass` | Older, whitespace-significant, no braces/semicolons. Rare in the wild now. |
+<Flow
+  caption="By the time a browser sees it, all the Sass is gone."
+  steps={[
+    { title: "styles.scss", note: "What you write" },
+    { value: "sass", title: "Convert", note: "Vite and Next.js do it for you" },
+    { title: "styles.css", note: "What the browser gets" },
+  ]}
+/>
 
-All examples below use SCSS.
+## If You Only Remember Five Things
 
-## Installing / Compiling
+1. **Use `.scss` files.** Any normal CSS works in them.
+2. **`&` means "the thing I'm inside of".**
+3. **`@mixin` is a reusable block of styles.** `@include` drops it in.
+4. **`@use` brings in another file.** The old `@import` is going away.
+5. **Sass variables are fixed before the page loads.** For dark mode, use CSS variables.
 
-```bash
-npm install -D sass
-```
+## 1. Do I Still Need Sass?
 
-```bash
-# one-off compile
-sass input.scss output.css
+CSS has learned some of its tricks, so plain CSS is often enough.
 
-# watch mode
-sass --watch src/styles:dist/css
+<Choose
+  caption="Reach for Sass when you'd otherwise be copying and pasting."
+  rows={[
+    { when: "Variables", pick: "Plain CSS", why: "--brand and var(--brand)" },
+    { when: "Rules inside rules", pick: "Plain CSS", why: "Nesting works in today's browsers" },
+    { when: "Reusable blocks with options", pick: "Sass", why: "@mixin" },
+    { when: "Making many classes with a loop", pick: "Sass", why: "@each, @for" },
+  ]}
+/>
 
-# compressed output for production
-sass --style=compressed input.scss output.css
-```
+## 2. Variables and Nesting
 
-Most modern setups (Vite, webpack, Next.js) compile Sass automatically once the `sass` package is installed — no extra config needed for `.scss` imports.
+<Compare
+  caption="What you write, and what the browser gets."
+  items={[
+    { level: "ok", title: "Sass", text: "$brand: #0b7a4b;\n\n.card {\n  color: $brand;\n\n  .title { font-weight: 700; }\n  &:hover { opacity: 0.9; }\n  &.is-active { color: red; }\n}" },
+    { level: "good", title: "CSS", text: ".card { color: #0b7a4b; }\n\n.card .title { font-weight: 700; }\n.card:hover { opacity: 0.9; }\n.card.is-active { color: red; }" },
+  ]}
+/>
 
-## Variables
+- **`&` matters.** `&:hover` is the card being hovered. Without the `&`, it means anything hovered inside the card.
+- **`&__title`** makes `.card__title`, which is handy for BEM, a way of naming classes `block__part`. Plain CSS nesting can't do this.
+- **Stay within three levels.** Deeper rules get too specific and are hard to override.
+- **A variable made inside `{ }`** only exists there.
 
-```scss
-$primary-color: #3498db;
-$spacing-unit: 8px;
-$font-stack: 'Helvetica Neue', sans-serif;
-
-.button {
-  background: $primary-color;
-  padding: $spacing-unit * 2;
-}
-```
-
-- Variables are scoped like block-scoped variables — declared inside a `{}` they don't leak out, unless marked `!global`.
-- Naming convention: kebab-case (`$primary-color`, not `$primaryColor`).
-
-## Nesting
-
-```scss
-.card {
-  padding: 1rem;
-  border: 1px solid #ddd;
-
-  .card-title {
-    font-weight: bold;
-  }
-
-  &:hover {
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
-  }
-
-  &.is-active {
-    border-color: $primary-color;
-  }
-}
-```
-
-- `&` refers to the parent selector — essential for pseudo-classes (`&:hover`), pseudo-elements (`&::before`), and modifier classes (`&.is-active`, useful for BEM: `&__element`, `&--modifier`).
-- **Don't nest more than 3 levels deep** — it produces overly specific selectors and bloated CSS. Prefer flatter structures with BEM-style naming instead.
-
-## Partials & Modules (`@use` / `@forward`)
-
-> `@import` is **deprecated** (removed in Dart Sass 3.0). Use `@use` and `@forward` instead.
-
-A **partial** is a file meant to be imported, prefixed with `_` (e.g. `_variables.scss`). The underscore tells Sass not to compile it to its own CSS file.
-
-```
-styles/
-  _variables.scss
-  _mixins.scss
-  _buttons.scss
-  main.scss
-```
+## 3. Mixins: Reusable Blocks
 
 ```scss
-// _variables.scss
-$primary-color: #3498db;
-$radius: 4px;
-```
-
-```scss
-// main.scss
-@use 'variables' as v;
-
-.button {
-  background: v.$primary-color;
-  border-radius: v.$radius;
-}
-```
-
-Key differences from old `@import`:
-- `@use` only loads a file **once**, no matter how many times it's used elsewhere (avoids duplicate CSS output).
-- Everything loaded with `@use` is **namespaced** (`v.$primary-color`) unless you add `as *` to load it into the global namespace.
-- `@forward` re-exports another file's members, useful for building a single "barrel" entry point:
-
-```scss
-// _index.scss (barrel file)
-@forward 'variables';
-@forward 'mixins';
-@forward 'buttons';
-```
-
-```scss
-// consumer
-@use 'styles' as s;
-```
-
-## Mixins (`@mixin` / `@include`)
-
-Reusable chunks of styles, optionally parameterized.
-
-```scss
-@mixin flex-center($direction: row) {
+@mixin flex-center($direction: row) {     // row, unless you say otherwise
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: $direction;
 }
 
-.header {
-  @include flex-center;
-}
-
-.modal {
-  @include flex-center(column);
-}
+.header { @include flex-center; }
+.modal  { @include flex-center(column); }
 ```
 
-Mixins can also take a content block via `@content`:
+**`@content`** lets you pass in your own styles. The classic use is screen sizes:
 
 ```scss
-@mixin responsive($breakpoint) {
-  @media (min-width: $breakpoint) {
-    @content;
-  }
-}
+@use "sass:map";
 
-.container {
-  width: 100%;
+$breakpoints: (sm: 576px, md: 768px, lg: 992px);   // a map: names and values
 
-  @include responsive(768px) {
-    width: 750px;
-  }
-}
-```
-
-## Functions (`@function`)
-
-Unlike mixins (which output styles), functions **return a value**.
-
-```scss
-@function rem($px, $base: 16px) {
-  @return math.div($px, $base) * 1rem;
-}
-
-.title {
-  font-size: rem(24px); // 1.5rem
-}
-```
-
-## `@extend` (Inheritance)
-
-Lets one selector inherit the styles of another. Best used with **placeholder selectors** (`%name`) so nothing is output unless it's actually extended.
-
-```scss
-%button-base {
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  border: none;
-  cursor: pointer;
-}
-
-.btn-primary {
-  @extend %button-base;
-  background: $primary-color;
-  color: white;
-}
-
-.btn-secondary {
-  @extend %button-base;
-  background: #eee;
-}
-```
-
-⚠️ **Caution:** `@extend` merges selectors together in the compiled CSS, which can create unexpectedly large/specific selector lists. Prefer mixins for anything parameterized; use `@extend` mainly for small shared bases.
-
-## Control Directives
-
-```scss
-// @if / @else
-@mixin theme($mode) {
-  @if $mode == dark {
-    background: #111;
-    color: #fff;
-  } @else if $mode == light {
-    background: #fff;
-    color: #111;
-  } @else {
-    @warn "Unknown theme: #{$mode}";
-  }
-}
-
-// @each — loop over a list or map
-$sizes: (small: 8px, medium: 16px, large: 24px);
-
-@each $name, $size in $sizes {
-  .p-#{$name} {
-    padding: $size;
-  }
-}
-
-// @for — numeric loop
-@for $i from 1 through 5 {
-  .col-#{$i} {
-    width: math.div(100%, 5) * $i;
-  }
-}
-
-// @while
-$i: 1;
-@while $i <= 3 {
-  .m-#{$i} {
-    margin: $i * 4px;
-  }
-  $i: $i + 1;
-}
-```
-
-## Maps
-
-Sass's key-value data structure — great for design tokens.
-
-```scss
-$breakpoints: (
-  sm: 576px,
-  md: 768px,
-  lg: 992px,
-  xl: 1200px,
-);
-
-@mixin bp($name) {
+@mixin from($name) {
   @media (min-width: map.get($breakpoints, $name)) {
     @content;
   }
 }
 
 .sidebar {
-  @include bp(md) {
-    display: block;
+  display: none;
+  @include from(md) { display: block; }
+}
+```
+
+### Mixin, Function or Extend?
+
+<Choose
+  caption="When in doubt, use a mixin."
+  rows={[
+    { when: "Reuse a block of styles", pick: "@mixin" },
+    { when: "Work out one value", pick: "@function" },
+    { when: "Share a small, fixed base", pick: "@extend", why: "Joins the selectors together, which can get messy" },
+  ]}
+/>
+
+```scss
+@use "sass:math";
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+.title { font-size: rem(24px); }     // 1.5rem
+
+%button-base {                       // % means: only output this if someone extends it
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+}
+
+.btn-primary { @extend %button-base; background: green; }
+```
+
+## 4. Splitting Into Files
+
+```text
+styles/
+  _variables.scss    the _ means "don't make a CSS file from this one"
+  _mixins.scss
+  main.scss
+```
+
+```scss
+// _variables.scss
+$brand: #0b7a4b;
+$radius: 4px;
+```
+
+```scss
+// main.scss
+@use "variables" as v;      // no _ and no .scss
+
+.button {
+  background: v.$brand;     // v. says where it came from
+  border-radius: v.$radius;
+}
+```
+
+- `@use` lines go at the top of the file.
+- Each file is loaded once, however many times you use it.
+- `@use "variables" as *` skips the `v.` part.
+- Two files can't `@use` each other.
+
+<details>
+<summary>One file that hands out all the others</summary>
+
+`@forward` passes a file along, so others need a single `@use`.
+
+```scss
+// styles/_index.scss
+@forward "variables";
+@forward "mixins";
+```
+
+```scss
+// anywhere else
+@use "styles" as s;     // finds styles/_index.scss
+```
+
+</details>
+
+## 5. Loops and Choices
+
+```scss
+$sizes: (small: 8px, medium: 16px, large: 24px);
+
+@each $name, $size in $sizes {
+  .p-#{$name} { padding: $size; }       // #{ } drops a value into a name
+}
+// .p-small { padding: 8px; }  .p-medium { padding: 16px; }  .p-large { padding: 24px; }
+
+@for $i from 1 through 3 {
+  .m-#{$i} { margin: $i * 4px; }        // .m-1, .m-2, .m-3
+}
+
+@mixin theme($mode) {
+  @if $mode == dark {
+    background: #111;
+  } @else {
+    background: #fff;
   }
 }
 ```
 
-## Built-in Modules
+There's also `@while`, but `@each` and `@for` cover nearly everything. Combine tests with `and`, `or` and `not`.
 
-Since Dart Sass moved away from global functions, most utilities now live in `sass:` modules that you `@use`:
-
-```scss
-@use 'sass:math';
-@use 'sass:color';
-@use 'sass:list';
-@use 'sass:map';
-@use 'sass:string';
-```
-
-| Module | Common functions |
-|---|---|
-| `sass:math` | `math.div()`, `math.round()`, `math.ceil()`, `math.floor()`, `math.abs()`, `math.min()`, `math.max()` |
-| `sass:color` | `color.adjust()`, `color.scale()`, `color.mix()`, `color.channel()` |
-| `sass:list` | `list.append()`, `list.length()`, `list.nth()`, `list.join()` |
-| `sass:map` | `map.get()`, `map.merge()`, `map.keys()`, `map.values()`, `map.has-key()` |
-| `sass:string` | `string.quote()`, `string.slice()`, `string.to-upper-case()` |
-
-⚠️ Note: plain `/` division is deprecated for math — use `math.div()` instead of `$a / $b`.
-
-## Operators
+## 6. Sums, Colours and Other Helpers
 
 ```scss
+@use "sass:math";
+@use "sass:color";
+
 .box {
-  width: 100px + 20px;     // arithmetic
-  height: 100% - 20px;
-  margin: -$spacing-unit;  // negation
-}
-
-// comparison: ==  !=  <  >  <=  >=
-// logical:    and  or  not
-```
-
-## Interpolation `#{}`
-
-Used to inject a Sass value into a place that expects a literal string — selector names, property names, strings.
-
-```scss
-$side: top;
-
-.mt-4 {
-  margin-#{$side}: 4px;
-}
-
-@each $name, $color in (primary: blue, danger: red) {
-  .text-#{$name} {
-    color: $color;
-  }
+  width: 100px + 20px;                              // 120px
+  width: math.div(100%, 3);                         // not 100% / 3
+  height: calc(100% - 20px);                        // different units need calc()
+  background: color.scale(#3498db, $lightness: -20%);  // darker
+  border-color: color.mix(red, blue);
 }
 ```
 
-## Useful At-Rules
+| Module | Handy functions |
+|---|---|
+| `sass:math` | `div`, `round`, `ceil`, `floor`, `min`, `max` |
+| `sass:color` | `scale`, `adjust`, `mix`, `channel` |
+| `sass:map` | `get`, `merge`, `keys`, `values`, `has-key` |
+| `sass:list` | `nth`, `length`, `append`, `join` |
+| `sass:string` | `quote`, `slice`, `to-upper-case` |
 
-- `@debug` — prints a value to the console during compilation, for debugging.
-- `@warn` — prints a warning without stopping compilation.
-- `@error` — stops compilation with an error message (good for validating mixin/function arguments).
+## 7. Old Code You'll Run Into
+
+| Old | Now | Why |
+|---|---|---|
+| `@import "file"` | `@use "file"` | Goes away in Sass 3 |
+| `$a / 2` | `math.div($a, 2)` | `/` no longer divides |
+| `darken($c, 10%)` | `color.adjust($c, $lightness: -10%)` | Gone in Sass 2 |
+| `map-get($m, a)` | `map.get($m, a)` | Goes away in Sass 3 |
+| `if($x, 1, 2)` | `if(sass($x): 1; else: 2)` | Now matches CSS's own `if()` |
+
+**Watch out:** in Sass 2, an old `darken()` or `/` may not give an error. It's copied into your CSS as it is, and the browser ignores it.
+
+## Sass Variables or CSS Variables?
+
+<Compare
+  caption="Need it to change while someone uses the page? Then it has to be a CSS variable."
+  items={[
+    { level: "ok", title: "Sass: $brand", text: "Swapped for its value early.\nThe browser never sees it.", note: "Good for screen sizes, loops and sums" },
+    { level: "good", title: "CSS: --brand", text: "Still there in the browser.\nCan change at any time.", note: "Good for themes and dark mode" },
+  ]}
+/>
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What does &:hover mean inside .card?", answer: ".card:hover. The & stands for the thing you're inside of." },
+    { ask: "What's the difference between a mixin and a function?", answer: "A mixin gives you styles. A function gives you one value." },
+    { ask: "Why does _variables.scss start with an underscore?", answer: "So Sass doesn't make a separate CSS file from it. It's only there to be used." },
+    { ask: "Can $brand change when someone turns on dark mode?", answer: "No. It's swapped for its value before the page loads. Use a CSS variable." },
+    { ask: "What replaced @import?", answer: "@use, which puts a name in front: v.$brand." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Installing and running it</summary>
+
+```bash
+npm install -D sass
+
+npx sass input.scss output.css                       # once
+npx sass --watch src/styles:dist/css                 # again on every save
+npx sass --style=compressed input.scss output.css    # small, for the live site
+```
+
+With Vite or Next.js, install `sass` and import `.scss` files. There's nothing else to set up.
+
+</details>
+
+<details>
+<summary>.scss or .sass?</summary>
+
+`.scss` looks like CSS, with `{ }` and `;`. `.sass` is the older style that uses indentation instead. Nearly everyone uses `.scss`.
+
+</details>
+
+<details>
+<summary>Messages while it builds</summary>
 
 ```scss
+@use "sass:math";
+
 @mixin square($size) {
-  @if not (unitless($size) == false) {
-    @error "Size must include a unit, got #{$size}.";
+  @if math.is-unitless($size) {
+    @error "Size needs a unit, got #{$size}.";   // stops
   }
   width: $size;
   height: $size;
 }
 ```
 
-## Common Pitfalls / Gotchas
+`@warn` shows a warning and carries on. `@debug` prints a value.
 
-- **`@import` is deprecated** — new projects should use `@use`/`@forward` exclusively.
-- Overusing nesting leads to overly specific, hard-to-override selectors.
-- `@extend` across unrelated selectors can bloat output CSS in surprising ways — prefer mixins when in doubt.
-- Sass variables are **not** the same as CSS custom properties (`--my-var`). Sass variables are compile-time only and disappear from the output; CSS custom properties persist at runtime and can be changed via JS or media queries. For theming that needs to change at runtime (e.g. dark mode toggle), use CSS custom properties, optionally generated *with* Sass.
-- File load order matters with `@use` — circular imports will throw an error.
+</details>
 
-## Quick Reference Cheat Sheet
-
-```scss
-$var: value;                     // variable
-%placeholder { }                 // extend-only selector
-@mixin name($arg: default) { }   // reusable style block
-@include name(value);            // use a mixin
-@function name($arg) { @return; }// reusable value
-@use 'file' as alias;            // import a module
-@forward 'file';                 // re-export a module
-@extend %placeholder;            // inherit styles
-&                                 // parent selector reference
-#{$var}                          // interpolation
-```
-
-## Further Reading
-
-- [Official Sass docs](https://sass-lang.com/documentation/)
-- [Sass built-in modules reference](https://sass-lang.com/documentation/modules/)
+**Go deeper:** [Sass documentation](https://sass-lang.com/documentation/) and its [built-in modules](https://sass-lang.com/documentation/modules/).

@@ -2,348 +2,393 @@
 id: typescript-quick-reference
 title: TypeScript Quick Reference
 sidebar_label: TS Quick Reference
-description: A cheat sheet for TypeScript types, syntax, and common patterns.
+description: "A TypeScript refresher in plain words: describing your data, narrowing, generics, the handy built-in types and which settings to use."
 tags: [typescript, ts, javascript, frontend, cheatsheet, reference]
 ---
 
-A syntax refresher for when you've been away from TS for a while.
+import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
+import QuickCheck from "@site/src/components/QuickCheck"
 
-## Basic Types
+TypeScript is JavaScript with labels. You say what kind of thing each value is, and your editor warns you about mistakes **before** you run anything.
+
+<Flow
+  caption="The types are only for checking. They're gone by the time the code runs."
+  steps={[
+    { title: "You write .ts", note: "JavaScript plus types" },
+    { title: "TypeScript checks", note: "Red lines in your editor" },
+    { title: "Types are removed" },
+    { title: "Plain .js runs", note: "In the browser or Node" },
+  ]}
+/>
+
+## If You Only Remember Six Things
+
+1. **Label the inputs of functions.** TypeScript works out most of the rest.
+2. **`?` means "might not be there".** `|` means "or".
+3. **Check a value, and TypeScript remembers.** After `if (typeof x === "string")`, x is a string.
+4. **Avoid `any`: it turns checking off.** Use `unknown` and check first.
+5. **`as` and `!` mean "trust me".** Nothing is checked when the code runs.
+6. **Types vanish when the code runs,** so data from outside can still be wrong.
+
+## 1. The Basics
 
 ```ts
-let id: number = 5;
-let name: string = "Al";
-let active: boolean = true;
-let tags: string[] = ["a", "b"];
-let tuple: [string, number] = ["age", 30];
-let anything: any = "avoid me";
-let unknown: unknown = "safer than any";
-let nothing: void = undefined; // typically a function return type
-let never: never; // a function that never returns (throws/loops forever)
+let count: number = 5;
+let title = "Hello";                        // worked out for you: string
+let tags: string[] = ["a", "b"];            // a list of text
+let pair: [string, number] = ["age", 30];   // exactly two things, in this order
+let size: "small" | "large" = "small";      // only these words allowed
 
-// Literal types
-let direction: "up" | "down" | "left" | "right";
+function add(a: number, b: number): number {   // the last one is what it gives back
+  return a + b;
+}
+
+const greet = (name: string, greeting = "Hi", suffix?: string) =>
+  `${greeting} ${name}${suffix ?? ""}`;
+
+function sum(...nums: number[]): number {      // any number of inputs
+  return nums.reduce((a, b) => a + b, 0);
+}
 ```
 
-## Interfaces vs Type Aliases
+## 2. Describing an Object
 
 ```ts
-// Interface — best for objects/classes, can be extended & merged
 interface User {
-  id: number;
+  readonly id: number;     // can't be changed later
   name: string;
-  email?: string;       // optional
-  readonly createdAt: Date; // can't be reassigned after creation
+  email?: string;          // might not be there
 }
 
 interface Admin extends User {
   permissions: string[];
 }
 
-// Type alias — more flexible, can represent unions, primitives, tuples
-type ID = number | string;
-type Point = { x: number; y: number };
-type Callback = (data: string) => void;
-
-// Merging: interfaces of the same name auto-merge, types do not
-interface Box { width: number }
-interface Box { height: number } // merges into one Box
+type ID = number | string;                       // one or the other
+type Compare = (a: number, b: number) => number; // a function
+type Named = { name: string } & { age: number }; // must have both
+type Scores = Record<string, number>;            // any names, number values
 ```
 
-**Rule of thumb:** use `interface` for object shapes you might extend; use `type` for unions, tuples, or function signatures.
+<Choose
+  caption="For a plain object, either works. Pick one and stick with it."
+  rows={[
+    { when: "The shape of an object or class", pick: "interface" },
+    { when: "A choice between things (|)", pick: "type" },
+    { when: "A function, or a fixed pair", pick: "type" },
+  ]}
+/>
 
-## Functions
+<details>
+<summary>One real difference between them</summary>
+
+Two interfaces with the same name join together. Two types with the same name are an error.
 
 ```ts
-function add(a: number, b: number): number {
-  return a + b;
-}
-
-// Optional & default params
-function greet(name: string, greeting: string = "Hello"): string {
-  return `${greeting}, ${name}`;
-}
-
-function log(message?: string): void {
-  console.log(message ?? "no message");
-}
-
-// Arrow function with types
-const multiply = (a: number, b: number): number => a * b;
-
-// Function type
-type MathOp = (a: number, b: number) => number;
-const divide: MathOp = (a, b) => a / b;
-
-// Rest params
-function sum(...nums: number[]): number {
-  return nums.reduce((a, b) => a + b, 0);
-}
+interface Settings { width: number }
+interface Settings { height: number }   // Settings now needs both
 ```
 
-## Union & Intersection Types
+Libraries use this to let you add to their types.
+
+</details>
+
+## 3. Narrowing: Check First, Then Use
+
+When a value could be several things, a normal `if` tells TypeScript which one it is.
 
 ```ts
-// Union — one of several types
-let value: string | number;
-
-function printId(id: string | number) {
+function show(id: string | number) {
   if (typeof id === "string") {
-    console.log(id.toUpperCase()); // narrowed to string here
-  } else {
-    console.log(id.toFixed(2));    // narrowed to number here
+    return id.toUpperCase();     // here it's a string
+  }
+  return id.toFixed(2);          // so here it must be a number
+}
+```
+
+| To check for | Write |
+|---|---|
+| Text, a number, true or false | `typeof x === "string"` |
+| Something missing | `x != null` (covers `null` and `undefined`) |
+| A class | `error instanceof Error` |
+| A list | `Array.isArray(x)` |
+| A property | `"email" in user` |
+
+### The Most Useful Pattern
+
+Give each case a label. TypeScript then knows exactly what goes with it.
+
+```ts
+type Result =
+  | { status: "loading" }
+  | { status: "done"; data: string[] }
+  | { status: "failed"; message: string };
+
+function describe(result: Result): string {
+  switch (result.status) {
+    case "loading": return "Loading...";
+    case "done": return `${result.data.length} items`;   // data only exists here
+    case "failed": return result.message;
   }
 }
-
-// Intersection — combine multiple types into one
-type Named = { name: string };
-type Aged = { age: number };
-type Person = Named & Aged; // must have both name AND age
 ```
 
-## Generics
+<details>
+<summary>Writing your own check</summary>
+
+`obj is User` tells TypeScript what a `true` answer means. It believes you, so check everything you rely on.
 
 ```ts
-function identity<T>(value: T): T {
-  return value;
+function isUser(obj: unknown): obj is User {
+  return typeof obj === "object" && obj !== null
+    && "id" in obj && typeof obj.id === "number"
+    && "name" in obj && typeof obj.name === "string";
+}
+```
+
+For data from an API, a library such as Zod does this for you.
+
+</details>
+
+## 4. any, unknown and never
+
+<Compare
+  caption="Both accept anything. Only one keeps you safe."
+  items={[
+    { level: "bad", title: "any: checking is off", text: "let x: any = 5;\nx.toUpperCase();", note: "No warning, then it crashes" },
+    { level: "good", title: "unknown: check first", text: "let x: unknown = 5;\nx.toUpperCase();", note: "Stopped in your editor" },
+  ]}
+/>
+
+`void` means a function gives nothing back. `never` means it can't happen, such as a function that always throws.
+
+## 5. Generics: A Type to Fill In Later
+
+A generic is a blank. `T` stands for "whatever type you give me".
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
 }
 
-identity<string>("hello");
-identity(42); // T inferred as number
+first([1, 2, 3]);      // number | undefined
+first(["a", "b"]);     // string | undefined
 
-// Generic interfaces
 interface ApiResponse<T> {
   data: T;
   error: string | null;
 }
 
-const response: ApiResponse<User> = { data: user, error: null };
+const response: ApiResponse<User> = { data: { id: 1, name: "Ada" }, error: null };
+```
 
-// Generic with constraints
-function getLength<T extends { length: number }>(item: T): number {
-  return item.length;
+<details>
+<summary>Limits, and more than one blank</summary>
+
+```ts
+// T must have a length
+function longest<T extends { length: number }>(a: T, b: T): T {
+  return a.length >= b.length ? a : b;
 }
 
-// Multiple type params
-function pair<A, B>(a: A, b: B): [A, B] {
+// K must be the name of something in T
+function get<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+function makePair<A, B>(a: A, b: B): [A, B] {
   return [a, b];
 }
+```
 
-// Common generic utility patterns
-class Box<T> {
-  constructor(private value: T) {}
-  get(): T {
-    return this.value;
+</details>
+
+## 6. Ready-Made Types
+
+Build a new type from one you have, so you never write it twice.
+
+<Choose
+  caption="Starting from User."
+  rows={[
+    { when: "Everything becomes optional", pick: "Partial<User>", why: "Good for updates" },
+    { when: "Everything becomes required", pick: "Required<User>" },
+    { when: "Nothing can be changed", pick: "Readonly<User>" },
+    { when: "Only these parts", pick: "Pick<User, \"id\" | \"name\">" },
+    { when: "Everything but these", pick: "Omit<User, \"email\">" },
+  ]}
+/>
+
+```ts
+Record<string, number>                  // any names, number values
+Exclude<"a" | "b" | "c", "a">           // "b" | "c"
+Extract<"a" | "b", "b" | "z">           // "b"
+NonNullable<string | null>              // string
+ReturnType<typeof add>                  // number
+Parameters<typeof add>                  // [a: number, b: number]
+Awaited<Promise<string>>                // string
+typeof add                              // the type of something you already wrote
+keyof User                              // "id" | "name" | "email"
+```
+
+## 7. "Trust Me"
+
+```ts
+const box = document.getElementById("box") as HTMLDivElement;   // I say it's a div
+const button = document.querySelector("button")!;               // I say it isn't null
+```
+
+TypeScript only stops you if it's clearly impossible, like text `as number`. If you're wrong, it crashes later. An `if` is safer.
+
+Two that do help:
+
+```ts
+const config = { mode: "dark" } as const;   // exactly "dark", and can't be changed
+
+// check the shape, but keep the exact details
+const colors = { red: "#f00", blue: "#00f" } satisfies Record<string, string>;
+colors.red;                                 // it still knows which names exist
+```
+
+## 8. Common Surprises
+
+**It only cares about the shape.** Anything with the right parts fits, whatever it's called.
+
+**Extra parts are only caught when you write the object right there:**
+
+```ts
+interface Point { x: number; y: number }
+function draw(p: Point) {}
+
+// @ts-expect-error: z isn't part of Point
+draw({ x: 1, y: 2, z: 3 });
+
+const spot = { x: 1, y: 2, z: 3 };
+draw(spot);                     // fine: the extra z is ignored
+```
+
+**Data from outside isn't checked.** `const user: User = await res.json()` is only a promise you're making. If the server sends something else, TypeScript won't know.
+
+## Quick Check
+
+Answer from memory first, then look.
+
+<QuickCheck
+  questions={[
+    { ask: "What does email?: string mean?", answer: "It may be missing. If it's there, it's text." },
+    { ask: "Why is unknown better than any?", answer: "unknown makes you check before using it. any turns checking off." },
+    { ask: "You have string | number. How do you safely use toUpperCase?", answer: "Check first: if (typeof x === \"string\"). Inside, TypeScript knows it's a string." },
+    { ask: "What's the T in first<T>?", answer: "A blank for a type. TypeScript fills it in from what you pass." },
+    { ask: "Does TypeScript check data from an API while the app runs?", answer: "No. Types are gone by then, so check the data yourself." },
+  ]}
+/>
+
+## Extra Details
+
+<details>
+<summary>Settings: tsconfig.json</summary>
+
+`npx tsc --init` makes one with good defaults. A small one for an app built with Vite or similar:
+
+```json
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true
   }
 }
 ```
 
-## Utility Types
+- **`strict`** turns on all the important checks. It's on by default since TypeScript 6.
+- **`noUncheckedIndexedAccess`** reminds you that `list[0]` might not exist.
+- **`noEmit`** means "only check". Another tool builds the files.
+- **Upgrading from TypeScript 5?** Version 6 stopped including installed type packages by itself, so Node projects may need `"types": ["node"]`.
+
+</details>
+
+<details>
+<summary>Classes</summary>
 
 ```ts
-interface User {
-  id: number;
-  name: string;
-  email: string;
-}
-
-Partial<User>;      // all properties optional
-Required<User>;     // all properties required
-Readonly<User>;     // all properties readonly
-Pick<User, "id" | "name">;    // only id and name
-Omit<User, "email">;          // everything except email
-Record<string, number>;       // { [key: string]: number }
-Exclude<"a" | "b" | "c", "a">; // "b" | "c"
-Extract<"a" | "b" | "c", "a" | "d">; // "a"
-ReturnType<typeof myFunc>;    // the return type of a function
-Parameters<typeof myFunc>;    // tuple of a function's param types
-NonNullable<string | null | undefined>; // string
-```
-
-## Type Narrowing
-
-```ts
-// typeof
-if (typeof value === "string") { /* ... */ }
-
-// instanceof
-if (error instanceof Error) { /* ... */ }
-
-// in
-if ("email" in user) { /* ... */ }
-
-// Truthiness / equality checks also narrow
-if (value != null) { /* value is not null or undefined */ }
-
-// Custom type guards
-function isUser(obj: unknown): obj is User {
-  return typeof obj === "object" && obj !== null && "id" in obj;
-}
-```
-
-## Enums
-
-```ts
-enum Direction {
-  Up,
-  Down,
-  Left,
-  Right,
-}
-// Direction.Up === 0
-
-enum Status {
-  Active = "ACTIVE",
-  Inactive = "INACTIVE",
-}
-
-// const enum — inlined at compile time, no runtime object
-const enum Level {
-  Low,
-  High,
-}
-
-// Often preferred alternative: a union of string literals
-type Status2 = "ACTIVE" | "INACTIVE";
-```
-
-## Classes
-
-```ts
-class Animal {
-  private name: string;
-  protected age: number = 0;
-  readonly species: string;
-
-  constructor(name: string, species: string) {
-    this.name = name;
-    this.species = species;
-  }
-
-  speak(): string {
-    return `${this.name} makes a sound.`;
-  }
-}
-
-// Shorthand constructor properties
-class Point {
-  constructor(public x: number, public y: number) {}
-}
-
-// Implementing an interface
 interface Shape {
   area(): number;
 }
 
 class Circle implements Shape {
-  constructor(private radius: number) {}
+  constructor(private radius: number) {}   // makes and fills this.radius
   area(): number {
     return Math.PI * this.radius ** 2;
   }
 }
 
-// Abstract classes
-abstract class Base {
-  abstract doWork(): void; // must be implemented by subclasses
-  run(): void {
-    console.log("running...");
-  }
+abstract class Job {
+  abstract work(): void;                   // each child must write this
+  run(): void { this.work(); }             // shared by all
 }
 ```
 
-## Type Assertions
+| Word | Who can use it |
+|---|---|
+| `public` | Everyone. The default |
+| `protected` | This class and its children |
+| `private` | This class only. Checked by TypeScript, not while running (`#name` is) |
+
+</details>
+
+<details>
+<summary>Enums, and why many people skip them</summary>
 
 ```ts
-const el = document.getElementById("app") as HTMLDivElement;
-const el2 = <HTMLDivElement>document.getElementById("app"); // not allowed in .tsx files
+enum Status { Active = "ACTIVE", Inactive = "INACTIVE" }
 
-// Non-null assertion — "trust me, this isn't null/undefined"
-const value = maybeUndefined!;
-
-// as const — lock down literal types
-const config = { mode: "production" } as const; // mode: "production", not string
-const tuple = [1, 2] as const; // readonly [1, 2]
+type Status2 = "ACTIVE" | "INACTIVE";   // simpler, and adds nothing to your code
 ```
 
-## Arrays & Tuples
+Without values, an enum counts from 0. Enums also leave code behind, unlike every other type here, so tools that only strip types can't handle them.
+
+</details>
+
+<details>
+<summary>Importing types</summary>
 
 ```ts
-let list: number[] = [1, 2, 3];
-let list2: Array<number> = [1, 2, 3]; // equivalent
-
-let tuple: [string, number] = ["age", 30];
-let optionalTuple: [string, number?] = ["age"];
-let namedTuple: [name: string, age: number] = ["Al", 30]; // labels for readability
-
-// Readonly array
-let readonlyList: readonly number[] = [1, 2, 3];
-```
-
-## Modules & Type-only Imports
-
-```ts
-// Type-only import — erased at compile time, no runtime cost
 import type { User } from "./types";
-import { type User, getUser } from "./types"; // mixed
-
+import { getUser, type Admin } from "./types";   // both kinds
 export type { User };
 ```
 
-## Mapped & Conditional Types (good to recognize)
+`import type` disappears completely from the finished code.
+
+</details>
+
+<details>
+<summary>Lists and tuples in more detail</summary>
 
 ```ts
-// Mapped type
-type Optional<T> = {
-  [K in keyof T]?: T[K];
-};
-
-// Conditional type
-type IsString<T> = T extends string ? true : false;
-
-// Template literal types
-type EventName = `on${Capitalize<"click" | "hover">}`;
-// "onClick" | "onHover"
+let a: Array<number> = [1, 2];                  // the same as number[]
+let b: readonly number[] = [1, 2];              // no push, no changes
+let c: [string, number?] = ["age"];             // the second is optional
+let d: [name: string, age: number] = ["Al", 30]; // names, only to help you read it
 ```
 
-## Common Gotchas
+</details>
+
+<details>
+<summary>Advanced types you'll see in libraries</summary>
 
 ```ts
-// `any` disables type checking entirely — prefer `unknown` and narrow it
-function process(data: unknown) {
-  if (typeof data === "string") {
-    console.log(data.toUpperCase()); // safe
-  }
-}
+// go through every property
+type AllOptional<T> = { [K in keyof T]?: T[K] };
 
-// Excess property checks only apply to object literals directly assigned
-interface Config { name: string }
-const c: Config = { name: "x", extra: 1 }; // ERROR: excess property
-const obj = { name: "x", extra: 1 };
-const c2: Config = obj; // OK — no excess check via a variable
+// an if for types
+type IsText<T> = T extends string ? true : false;
 
-// Structural typing — TS cares about shape, not declared type name
-interface Point { x: number; y: number }
-function log(p: Point) { console.log(p); }
-log({ x: 1, y: 2, z: 3 }); // OK, extra props allowed when not a literal
-
-// Non-null assertion (!) doesn't actually check anything at runtime
-const el = document.getElementById("missing")!; // could still be null!
+// build words
+type Handler = `on${Capitalize<"click" | "hover">}`;   // "onClick" | "onHover"
 ```
 
-## tsconfig.json Essentials
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2020",
-    "module": "ESNext",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "noUnusedLocals": true,
-    "noImplicitAny": true
-  }
-}
-```
-
-`strict: true` turns on the full set of strict checks (`noImplicitAny`, `strictNullChecks`, etc.) — recommended for all new projects.
+</details>
