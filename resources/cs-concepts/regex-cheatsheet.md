@@ -157,7 +157,7 @@ const parts = /(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})/;
 
 <div className="lead">
 
-Most regex bugs are one of these: it grabs too much, it works only the first time, or it never finishes.
+Three traps catch people: it grabs too much, it gives a different answer the next time, or it never finishes.
 
 </div>
 
@@ -262,8 +262,8 @@ Newer browsers have `RegExp.escape()` built in for this.
 (abc)         capturing group, numbered $1, $2...
 (?:abc)       non-capturing group, groups without creating a backreference
 (?<name>abc)  named capturing group, access via match.groups.name
-(?=abc)       positive lookahead , must be followed by abc, not consumed
-(?!abc)       negative lookahead , must NOT be followed by abc
+(?=abc)       positive lookahead, must be followed by abc, not consumed
+(?!abc)       negative lookahead, must NOT be followed by abc
 (?<=abc)      positive lookbehind, must be preceded by abc, not consumed
 (?<!abc)      negative lookbehind, must NOT be preceded by abc
 \1  \2        backreference to group 1, 2...
@@ -282,7 +282,7 @@ Newer browsers have `RegExp.escape()` built in for this.
 <summary>More Examples of matchAll and replace</summary>
 
 ```js
-"a1 b2 c3".match(/\d/g);    // ["1", "2", "3"] , flat array, no group info
+"a1 b2 c3".match(/\d/g);    // ["1", "2", "3"], flat array, no group info
 [..."a1 b2 c3".matchAll(/(\w)(\d)/g)]
   .map(m => [m[1], m[2]]);  // [["a","1"], ["b","2"], ["c","3"]], full detail
 ```

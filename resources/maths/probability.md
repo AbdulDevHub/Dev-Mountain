@@ -23,7 +23,7 @@ Probability says how sure to be, from 0 (never) to 1 (always). You can't know th
 
 <div className="lead">
 
-Multiply for "and", add for "or", and take care when the two things affect each other.
+Multiply for "and", and add for "or". Take care when one thing affects the other, or when both can happen at once.
 
 </div>
 
@@ -65,7 +65,7 @@ The second line is the **birthday problem**: with only 23 people, it's more like
 
 <div className="lead">
 
-Rare things stay unlikely, even after a good test says yes.
+A rare thing can still be unlikely, even after a good test says yes.
 
 </div>
 
@@ -167,7 +167,7 @@ The **moment generating function**, `M(t) = E[e^(tX)]`, packs up a whole distrib
 
 <div className="lead">
 
-The more you collect, the closer your average gets to the truth. To be **twice** as precise, you need **four times** the data.
+Big samples settle down, but slowly. To be **twice** as precise, you need **four times** the data.
 
 </div>
 

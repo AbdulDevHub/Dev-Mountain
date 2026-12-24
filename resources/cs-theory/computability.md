@@ -131,7 +131,7 @@ This is the same trick as for [hard problems](../algorithms/hard-problems-np.md)
 
 <div className="lead">
 
-Every tool that judges your code has to guess, give up or be strict, because a perfect one can't exist.
+A tool that judges what your code will do has to guess, give up or be strict, because a perfect one can't exist.
 
 </div>
 

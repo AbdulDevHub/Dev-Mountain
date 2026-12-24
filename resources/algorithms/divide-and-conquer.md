@@ -62,7 +62,7 @@ valley_bottom([9, 6, 2, 5, 8])  # 2
 
 <div className="lead">
 
-The full answer is left + right + **crossing**. Most mistakes come from forgetting the third one.
+Solve each half, then count what **crosses** the cut: left + right + crossing. Most mistakes come from forgetting the third one.
 
 </div>
 
@@ -143,7 +143,7 @@ It only works when every problem shrinks by the same factor. If a problem of siz
 
 <div className="lead">
 
-All of these beat the obvious way by splitting the problem and doing less work when joining the parts.
+All of these beat the obvious way by splitting the problem, then skipping work that the obvious way repeats or doesn't need.
 
 </div>
 

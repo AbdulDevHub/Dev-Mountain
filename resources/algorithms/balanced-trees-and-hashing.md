@@ -94,7 +94,7 @@ table.get(7), len(table.slots)  # (49, 16)
 
 <div className="lead">
 
-Smaller keys go left and bigger ones go right. When one side gets too tall, the tree **rotates** to stay short.
+A balanced tree keeps smaller keys on the left and bigger ones on the right. When one side gets too tall, it **rotates** to stay short.
 
 </div>
 
@@ -211,7 +211,7 @@ Adding `n` things costs less than `3n` in total. Think of each item paying 3 coi
 
 <div className="lead">
 
-If all you can do is compare two items, you need about `n log n` comparisons, however clever you are.
+If all you can do is compare two items, then in the worst case you need about `n log n` comparisons, however clever you are.
 
 </div>
 

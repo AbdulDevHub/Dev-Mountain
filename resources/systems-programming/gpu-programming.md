@@ -160,7 +160,7 @@ They jump, instead of taking one long piece each, so that neighbouring threads a
 
 <div className="lead">
 
-The faster a memory is, the smaller it is and the fewer threads can see it.
+Registers and shared memory are small, fast and seen by few threads. Global memory is big and seen by all, but slow.
 
 </div>
 
@@ -326,7 +326,7 @@ cudaStreamSynchronize(s);   // now a is safe to read
 
 <div className="lead">
 
-Measure first. Most slow GPU code spends its time copying or reading scattered data.
+Measure first. Then check the usual suspects, such as copying and scattered reads.
 
 </div>
 

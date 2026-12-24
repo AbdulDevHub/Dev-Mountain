@@ -59,15 +59,11 @@ Zoom in on a smooth curve far enough and it looks like a straight line. The slop
 
 <div className="stack">
 
-<div className="stack">
-
 | Rule | How | Example |
 |---|---|---|
 | **Product** | `(fg)' = f'g + fg'` | `(x sin x)' = sin x + x cos x` |
 | **Quotient** | `(f/g)' = (f'g - fg') / g²` | `(x / eˣ)' = (1 - x) / eˣ` |
 | **Chain** | `f(g(x))' = f'(g(x)) · g'(x)` | `(sin(x²))' = cos(x²) · 2x` |
-
-</div>
 
 </div>
 

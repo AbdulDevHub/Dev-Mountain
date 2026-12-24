@@ -130,7 +130,7 @@ Three words here sound the same, so think of a plane:
 
 <div className="lead">
 
-Ask four questions about any system, and look hardest at the last one.
+Ask whether it can grow, be understood, avoid waste and survive a part breaking.
 
 </div>
 

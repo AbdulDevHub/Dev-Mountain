@@ -107,7 +107,7 @@ Dijkstra marks the closest place as final, because any other way there starts ou
 
 <div className="lead">
 
-Use BFS when every road costs the same, and Dijkstra when they don't. The others are for special cases.
+Use BFS when every road costs the same, and Dijkstra when costs differ but none is negative. The others are for special cases.
 
 </div>
 

@@ -402,8 +402,8 @@ A graph is like a map of cities and roads, where anything can connect to anythin
 
 | | How it moves | Uses | Good for |
 |---|---|---|---|
-| **Breadth-first (BFS)** | Everything one step away, then two steps, like ripples in water | A queue | The shortest path |
-| **Depth-first (DFS)** | One road to the end, then back to try the next | A stack or recursion | Visiting everything |
+| **Breadth-first (BFS)** | Everything one step away, then two steps, like ripples in water | A queue | The path with the fewest steps |
+| **Depth-first (DFS)** | One road to the end, then back to try the next | A stack or recursion | Loops, ordering and connectivity |
 
 </div>
 
