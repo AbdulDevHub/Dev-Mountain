@@ -20,13 +20,13 @@ function Light({ name, className }: { name: "day" | "left" | "right"; className:
   )
 }
 
-/** One doorway, for the band on top of a page: the right one with its books for the guides, the left one for About Me. */
-export function CaveCrop({ door = "right" }: { door?: "left" | "right" }): JSX.Element {
+/** The right-hand doorway with its books, for the band on top of each guide. */
+export function CaveCrop(): JSX.Element {
   const folder = useBaseUrl("/cave/")
   return (
-    <div className={clsx(styles.crop, door === "left" && styles.cropLeft)} aria-hidden="true">
+    <div className={styles.crop} aria-hidden="true">
       <img className={styles.day} src={`${folder}wide-day.webp`} width={1600} height={767} alt="" />
-      <img className={styles.lamp} src={`${folder}wide-${door}.webp`} width={1600} height={767} alt="" />
+      <img className={styles.lamp} src={`${folder}wide-right.webp`} width={1600} height={767} alt="" />
     </div>
   )
 }

@@ -1,10 +1,9 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 import Layout from "@theme/Layout"
 import Heading from "@theme/Heading"
 import Link from "@docusaurus/Link"
 import { HtmlClassNameProvider } from "@docusaurus/theme-common"
-import { CaveCrop } from "@site/src/components/Cave"
-import Banner from "@site/src/components/MapCrop/Banner"
+import { Certificates, Changes, Doorway, Projects } from "@site/src/components/AboutMe"
 import cave from "./about.module.css"
 import styles from "./about-me.module.css"
 
@@ -19,63 +18,85 @@ const CONTACT = [
   { label: "Portfolio", to: "https://abdulhadikhan.vercel.app/" },
 ]
 
-const RESULTS = [
-  { what: "Processing one claim", before: "2–3 minutes", after: "seconds" },
-  { what: "A full run", before: "2 hours", after: "10 minutes" },
-  { what: "Error rate", before: "20%", after: "1.5%" },
+/** `left` is how much of the time or errors is left, out of 100. "Seconds" has no exact figure, so it gets a sliver. */
+const CHANGES = [
+  { what: "Time to Process One Claim", before: "2–3 minutes", after: "Seconds", left: 4 },
+  { what: "Time for a Full Run", before: "2 hours", after: "10 minutes", left: 8.3 },
+  { what: "Error Rate", before: "20%", after: "1.5%", left: 7.5 },
 ]
 
-const PROJECTS = [
+const PROJECTS: ComponentProps<typeof Projects>["projects"] = [
   {
     name: "Glisten AI",
+    art: "critic",
     to: "https://glisten-ai-dark.vercel.app/",
     code: `${GITHUB}/Glisten-AI`,
-    note: "Reviews a design from a screenshot or link, then writes the React code to fix it. The AI tools are still limited to approved accounts.",
-    stack: "Next.js, TypeScript, Postgres, Stripe, Claude, OpenAI and Gemini",
+    note: "Finds the flaws in a web design, then writes the code to fix them. The AI tools are open to approved accounts only for now.",
+    stack: "Next.js, TypeScript, Postgres, Stripe",
   },
   {
     name: "Opal Labs",
+    art: "opal",
     to: "https://opal-labs.vercel.app/",
     code: `${GITHUB}/Opal-Labs`,
-    note: "A Notion-style notes app, built in a team of 7. Press Demo to try it without an account.",
-    stack: "Next.js, TypeScript, Go, PostgreSQL, Playwright",
+    note: "A notes app like Notion, built in a team of 7. Press Demo to try it without an account.",
+    stack: "Next.js, TypeScript, Go, PostgreSQL",
   },
   {
     name: "Cosmic Atlas",
+    art: "planet",
     to: "https://the-cosmic-atlas.vercel.app",
     code: `${GITHUB}/Cosmic-Atlas`,
-    note: "Fly through the universe in 3D, from the cosmic web down to a black hole.",
-    stack: "Next.js, React Three Fiber, WebGL shaders",
+    note: "Fly through the universe in 3D, down to the edge of a black hole.",
+    stack: "Next.js, React Three Fiber, WebGL",
   },
   {
-    name: "Claude Code Second Brain",
+    name: "Second Brain",
+    art: "brain",
     to: "https://abduldevhub.github.io/Claude-Code-Second-Brain/",
     code: `${GITHUB}/Claude-Code-Second-Brain`,
-    note: "See everything Claude Code remembers about you as a 3D map, drawn without a graph library.",
+    note: "Everything Claude Code remembers about you, as a 3D map you can explore.",
     stack: "JavaScript, Canvas, Node.js",
   },
   {
     name: "Chess Whisperer",
-    to: `${GITHUB}/Archive-Mountain/tree/main/AI/Chess%20Whisperer`,
-    note: "Predicts the move a human would play, trained on 44,626 games. A university project in a team of 4.",
-    stack: "Python, PyTorch",
+    art: "chess",
+    to: "https://archive-mountain.netlify.app/AI/Chess%20Whisperer/demo/",
+    code: `${GITHUB}/Archive-Mountain/tree/main/AI/Chess%20Whisperer`,
+    note: "Play a neural network that guesses the move a human would make. University project, team of 4.",
+    stack: "Python, PyTorch, Three.js",
   },
   {
     name: "Archive Mountain",
+    art: "island",
     to: "https://archive-mountain.netlify.app/",
     code: `${GITHUB}/Archive-Mountain`,
-    note: "A 3D island where every older project is an object you can click.",
+    note: "A 3D island where every older project is something you can click.",
     stack: "TypeScript, Three.js",
   },
 ]
 
+const CERTIFICATES: ComponentProps<typeof Certificates>["items"] = [
+  {
+    title: "Honours Bachelor of Science, Computer Science",
+    from: "University of Toronto",
+    when: "Expected April 2027",
+    seal: "degree",
+    pending: true,
+  },
+  { title: "AWS Certified Cloud Practitioner", from: "Amazon Web Services", when: "May 24, 2025", seal: "cloud" },
+  { title: "The AI Engineer Path", from: "Scrimba", seal: "spark" },
+  { title: "The Frontend Developer Career Path", from: "Scrimba", seal: "code" },
+]
+
+/** `work` is what I used at InsideDesk */
 const SKILLS = [
-  { name: "Languages", list: "TypeScript, JavaScript, Python, SQL, Go, Java, C" },
-  { name: "Front End", list: "React, Next.js, Tailwind CSS, Material UI, Three.js" },
-  { name: "Back End", list: "Node.js, PostgreSQL, Redis, Prisma, Hono" },
-  { name: "Cloud", list: "AWS (Lambda, Fargate, S3, IAM, CloudWatch), Docker, GitHub Actions" },
-  { name: "Testing", list: "Vitest, Playwright" },
-  { name: "AI", list: "Claude Code, agent skills, tool calling, RAG, MCP" },
+  { name: "Languages", work: "TypeScript, Python", rest: "JavaScript, SQL, Go, Java, C" },
+  { name: "Front End", work: "React, Material UI", rest: "Next.js, Tailwind CSS, Three.js" },
+  { name: "Back End", work: "Node.js, Redis", rest: "PostgreSQL, Prisma, Hono" },
+  { name: "Cloud", work: "AWS (Lambda, Fargate, S3, IAM, CloudWatch)", rest: "Docker, GitHub Actions" },
+  { name: "AI", rest: "Claude Code, agent skills, tool calling, RAG, MCP" },
+  { name: "Testing", rest: "Vitest, Playwright" },
 ]
 
 export default function AboutMe(): JSX.Element {
@@ -86,16 +107,12 @@ export default function AboutMe(): JSX.Element {
         description="Abdul Hadi Khan, full-stack software engineer: TypeScript, Node.js, React and AWS. Work, projects, skills and how to reach me."
       >
         <main className={cave.passage}>
-          <div className={`markdown ${cave.page}`}>
-            <Banner map={<CaveCrop door="left" />}>
-              <Heading as="h1">Abdul Hadi Khan</Heading>
-              <p>Full-stack software engineer. TypeScript, Node.js, React and AWS.</p>
-            </Banner>
-
-            <div className="lead">
-              I&apos;m finishing Computer Science at the University of Toronto and graduating in April 2027. I&apos;m
-              looking for a full-time role: full-stack, back end or AI, remote or hybrid in Canada.
-            </div>
+          <Doorway>
+            <Heading as="h1">Abdul Hadi Khan</Heading>
+            <p>
+              I&apos;m a full-stack software engineer. I graduate from the University of Toronto in April 2027, and
+              I&apos;m looking for a full-time role: full-stack, back end or AI, remote or hybrid in Canada.
+            </p>
             <ul className={styles.contact}>
               {CONTACT.map(({ label, to }, i) => (
                 <li key={label}>
@@ -105,7 +122,9 @@ export default function AboutMe(): JSX.Element {
                 </li>
               ))}
             </ul>
+          </Doorway>
 
+          <div className={`markdown ${cave.page}`}>
             <Heading as="h2" id="work">
               Work
             </Heading>
@@ -117,18 +136,7 @@ export default function AboutMe(): JSX.Element {
               I automated how insurance claims are collected, on a platform that handles more than 220,000 of them
               a day.
             </div>
-            <dl className={styles.results}>
-              {RESULTS.map(({ what, before, after }) => (
-                <div key={what}>
-                  <dt>{what}</dt>
-                  <dd>
-                    <span className={styles.before}>{before}</span>
-                    <span className={styles.to}> to </span>
-                    <span className={styles.after}>{after}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <Changes changes={CHANGES} />
             <ul>
               <li>Built 7 scrapers that bring in more than 42,500 claims a day, about a fifth of the total.</li>
               <li>Designed cloud infrastructure on AWS with Lambda, Fargate, S3 and CloudWatch.</li>
@@ -146,24 +154,7 @@ export default function AboutMe(): JSX.Element {
             <Heading as="h2" id="projects">
               Projects
             </Heading>
-            <ul className={styles.projects}>
-              {PROJECTS.map(({ name, to, code, note, stack }) => (
-                <li key={name}>
-                  <div className={styles.names}>
-                    <Link className={styles.name} to={to}>
-                      {name}
-                    </Link>
-                    {code && (
-                      <Link className={styles.code} to={code} aria-label={`Code for ${name}`}>
-                        Code
-                      </Link>
-                    )}
-                  </div>
-                  <p>{note}</p>
-                  <p className={styles.stack}>{stack}</p>
-                </li>
-              ))}
-            </ul>
+            <Projects projects={PROJECTS} />
             <p>
               This handbook is one of mine too. <Link to="/about">See how it&apos;s built</Link>, or find the rest{" "}
               <Link to={`${GITHUB}?tab=repositories`}>on GitHub</Link>.
@@ -172,11 +163,22 @@ export default function AboutMe(): JSX.Element {
             <Heading as="h2" id="skills">
               Skills
             </Heading>
+            <p>
+              The ones in <strong className={styles.work}>amber</strong> I used at InsideDesk.
+            </p>
             <dl className={styles.skills}>
-              {SKILLS.map(({ name, list }) => (
+              {SKILLS.map(({ name, work, rest }) => (
                 <div key={name}>
                   <dt>{name}</dt>
-                  <dd>{list}</dd>
+                  <dd>
+                    {work && (
+                      <>
+                        <span className={styles.spoken}>Used at InsideDesk: </span>
+                        <strong>{work}</strong>,<span className={styles.spoken}> Also: </span>{" "}
+                      </>
+                    )}
+                    {rest}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -184,17 +186,7 @@ export default function AboutMe(): JSX.Element {
             <Heading as="h2" id="education">
               Education and Certifications
             </Heading>
-            <ul>
-              <li>
-                <strong>University of Toronto</strong>, HBSc Computer Science, 2021 – 2027
-              </li>
-              <li>
-                <strong>AWS Certified Cloud Practitioner</strong>, May 2025
-              </li>
-              <li>
-                <strong>Scrimba</strong>, The AI Engineer Path and The Frontend Developer Career Path
-              </li>
-            </ul>
+            <Certificates items={CERTIFICATES} />
           </div>
         </main>
       </Layout>
