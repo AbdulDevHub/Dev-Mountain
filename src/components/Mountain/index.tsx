@@ -54,6 +54,9 @@ function AboutChapter(): JSX.Element {
           <Link className={styles.quiet} to="/about-me">
             About Me
           </Link>
+          <Link className={styles.quiet} to="/about#docusaurus-guide">
+            Docusaurus Guide
+          </Link>
         </div>
       </div>
     </section>

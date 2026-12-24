@@ -99,7 +99,7 @@ The `docs/` folder holds short guides on how the site itself works. They are lis
    # My Guide
    ```
 
-3. It appears in the guides' sidebar by itself. Add it to `GUIDES` in `src/pages/about.tsx` so people can find it.
+3. It appears in the guides' sidebar by itself. Add it to `GUIDES` in `src/pages/about.tsx` so people can find it, and give it an icon under `guides` in `scripts/make_icons.mjs`.
 
 ### Adding a Category (Folder Group)
 

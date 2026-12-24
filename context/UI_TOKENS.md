@@ -22,6 +22,8 @@
 | `--dm-mark` (soft yellow highlight) | yellow at 45% | yellow at 22% |
 | `--dm-sky`, `--dm-mist` (homepage sky) | `oklch(0.87 0.05 225)`, `oklch(0.935 0.022 205)` | `oklch(0.16 0.035 235)`, `oklch(0.25 0.032 205)` |
 
+The About page swaps these for warm rock colours and adds `--dm-lamp` (`oklch(0.83 0.125 74)`), `--dm-lamp-strong` and `--dm-lamp-ink`: see `html.cave-page` in `custom.css`.
+
 The ground, snow, sun and moonlight colours live in the shaders in `src/components/Mountain/scene.ts`. Code colours live in `src/prism.ts`.
 
 ## Type (self-hosted through Fontsource, no Google request)

@@ -6,18 +6,19 @@ sidebar_position: 2
 
 Documents are the Markdown/MDX files that make up the **how-to guides** (`docs/`, linked from the About page) and the **resource pages** (`resources/`). They're connected via:
 
-- An **auto-generated sidebar** (from folder structure)
+- A **sidebar**: written by hand in `sidebars-resources.ts` for resources, made from the folders for `docs/`
 - **Previous / Next** navigation at the bottom of each page
 - Optional **version** support
 
 ## Adding a Resource Page
 
-Drop a new `.md` file into the `resources/` folder:
+1. Put a new `.md` file in the matching `resources/<category>/` folder, never in `resources/` itself:
 
-```md title="resources/my-new-resource.md"
+```md title="resources/terminal-shell/my-new-resource.md"
 ---
 title: My New Resource
 description: A short description shown in search results and meta tags
+tags: [terminal]
 ---
 
 ## My New Resource
@@ -25,11 +26,12 @@ description: A short description shown in search results and meta tags
 Content goes here...
 ```
 
-The file auto-appears in the Resources sidebar. No config changes needed.
+2. Add it to its category in `sidebars-resources.ts`, as `terminal-shell/my-new-resource`. It then shows up in the menu and on the mountain.
+3. Give it a picture: add a line to `scripts/make_icons.mjs` and run `node scripts/make_icons.mjs`.
 
 ## Adding a Guide Page
 
-Same idea — drop a `.md` file into `docs/` (or a subfolder like `docs/tutorial-basics/`):
+Drop a `.md` file into `docs/` (or a subfolder like `docs/tutorial-basics/`). It appears in the guides' sidebar by itself. To show it on the About page too, add it to `GUIDES` in `src/pages/about.tsx` and give it an icon under `guides` in `scripts/make_icons.mjs`.
 
 ```md title="docs/my-guide.md"
 ---
@@ -43,7 +45,7 @@ Content goes here...
 
 ## Controlling Sidebar Order
 
-Use `sidebar_position` in the frontmatter to control the order:
+For guides, use `sidebar_position` in the frontmatter to control the order (resources follow the order in `sidebars-resources.ts`):
 
 ```md
 ---

@@ -1,17 +1,81 @@
-.page {
-  width: min(100% - 40px, 860px);
-  margin: 0 auto;
-  padding-top: 72px;
-}
-
 .title {
-  font-size: clamp(2.75rem, 8vw, 5.25rem);
+  margin: 0;
+  color: var(--dm-ink);
+  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .lede {
+  max-width: 36rem;
+  margin: 16px 0 0;
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* Below the doorways: the same rock down both sides, where there is room for it */
+.passage {
+  position: relative;
+}
+
+.passage::before,
+.passage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(clamp(110px, 15vw, 210px) * -1);
+  left: 0;
+  /* Never wider than the picture, so it always fades out before it ends */
+  width: min(400px, (100% - 900px) / 2 - 16px);
+  background: url("/cave/side.webp") left top / 400px auto repeat-y;
+  mask-image: linear-gradient(to right, black, rgb(0 0 0 / 0.45) 45%, transparent), linear-gradient(to bottom, transparent, black 400px);
+  mask-composite: intersect;
+  filter: saturate(0.55);
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.passage::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+@media (max-width: 1100px) {
+  .passage::before,
+  .passage::after {
+    display: none;
+  }
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 40px, 860px);
+  margin: 0 auto;
+  padding-top: 24px;
+}
+
+.page :global(.lead) a {
+  font-weight: 600;
+}
+
+.page :global(.lead) {
+  margin-bottom: 20px;
+}
+
+.group + .group {
+  margin-top: 32px;
+}
+
+.more {
   margin-top: 24px;
-  font-size: 1.375rem;
-  line-height: 1.5;
+}
+
+.steps li + li {
+  margin-top: 12px;
 }
 
 .page .valleys {
@@ -53,7 +117,7 @@
 }
 
 .count {
-  color: var(--dm-accent);
+  color: var(--dm-lamp);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -64,20 +128,21 @@
   min-height: 48px;
   padding: 0 22px;
   border-radius: 24px;
-  background: var(--dm-accent);
-  color: var(--dm-on-accent);
+  margin-top: 8px;
+  background: var(--dm-lamp);
+  color: var(--dm-lamp-ink);
   font-weight: 700;
 }
 
 .button:hover {
-  background: var(--dm-accent-strong);
-  color: var(--dm-on-accent);
+  background: var(--dm-lamp-strong);
+  color: var(--dm-lamp-ink);
   text-decoration: none;
 }
 
 @media (max-width: 640px) {
   .page {
-    padding-top: 32px;
+    padding-top: 0;
   }
   .valley {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -109,39 +174,6 @@
 
 .folders dd {
   margin: 0;
-}
-
-.guides {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 24px 32px;
-  margin: 16px 0 28px;
-}
-
-.guides h4 {
-  margin: 0 0 4px;
-}
-
-.guides ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.guides li {
-  margin: 0;
-}
-
-.guides a {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  font-weight: 600;
-}
-
-.guides a:hover {
-  color: var(--dm-accent-strong);
-  text-decoration: none;
 }
 
 @media (max-width: 640px) {

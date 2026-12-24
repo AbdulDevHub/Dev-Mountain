@@ -592,6 +592,45 @@ input {
   }
 }
 
+/* The About page is inside the mountain: dark rock and lamplight, by day and by night ----------- */
+html.cave-page {
+  --dm-paper: oklch(0.19 0.012 65);
+  --dm-surface: oklch(0.25 0.016 65);
+  --dm-tint: oklch(0.31 0.022 65);
+  --dm-ink: oklch(0.95 0.014 80);
+  --dm-muted: oklch(0.8 0.022 75);
+  --dm-line: oklch(0.36 0.02 65);
+  --dm-contour: oklch(0.5 0.03 65);
+  --dm-lamp: oklch(0.83 0.125 74);
+  --dm-lamp-strong: oklch(0.9 0.115 82);
+  --dm-lamp-ink: oklch(0.23 0.035 65);
+  --dm-accent: var(--dm-lamp);
+  --dm-accent-strong: var(--dm-lamp-strong);
+  --dm-on-accent: var(--dm-lamp-ink);
+  color-scheme: dark;
+}
+html.cave-page .footer.footer--dark {
+  --ifm-footer-background-color: oklch(0.135 0.01 65);
+  --ifm-footer-color: oklch(0.84 0.018 75);
+  --ifm-footer-link-color: oklch(0.84 0.018 75);
+  --ifm-footer-link-hover-color: var(--dm-lamp);
+}
+/* Code keeps its day colours by day, which are made for a light box */
+html.cave-page .theme-code-block,
+html.cave-page .theme-code-block pre {
+  background: oklch(0.135 0.01 65) !important;
+}
+html.cave-page .theme-code-block :is(code, .token) {
+  color: var(--dm-ink) !important;
+}
+html.cave-page .theme-code-block button {
+  background: var(--dm-tint);
+  color: var(--dm-ink);
+}
+html.cave-page .theme-code-block .token.comment {
+  color: var(--dm-muted) !important;
+}
+
 /* Footer: the mountain's own skyline ---------------------------------------- */
 .footer.footer--dark {
   --ifm-footer-background-color: oklch(0.27 0.045 185);

@@ -18,7 +18,7 @@ Dev Mountain is my personal developer handbook, published as a website. Instead 
 | Tab | Folder | What lives here |
 |---|---|---|
 | **Code, Computer Science, AI, Tools, Life & Career** | `resources/` | The five valleys: cheatsheets, guides, links and snippets |
-| **About** | `src/pages/about.tsx` | What the site is, how it is built, and the how-to guides in `docs/` |
+| **About** | `src/pages/about.tsx` | A cave inside the mountain, with doorways to About Me and the Docusaurus guide (the how-tos in `docs/`), and how the site is built |
 
 ---
 
@@ -50,7 +50,7 @@ Dev Mountain is my personal developer handbook, published as a website. Instead 
 
 ### Adding a Guide Page
 
-1. Drop a `.md` file in `docs/`, then add it to the list in `src/pages/about.tsx`:
+1. Drop a `.md` file in `docs/`, then add it to `GUIDES` in `src/pages/about.tsx` and give it an icon under `guides` in `scripts/make_icons.mjs`:
    ```md
    ---
    sidebar_position: 7

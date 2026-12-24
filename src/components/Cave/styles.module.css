@@ -1,0 +1,269 @@
+/* The page colours in the cave are set in custom.css (html.cave-page). */
+
+.cave {
+  /* The picture shows 7 m of cave from top to bottom, 14.6 m across. --m is one metre on screen */
+  --height: clamp(560px, min(100svh, 62.5vw), 1100px);
+  --m: calc(var(--height) / 7);
+  --top: 6.05;
+  position: relative;
+  min-height: calc(var(--height) + 24px);
+  overflow: hidden;
+}
+
+.scene {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--m) * 14.6);
+  height: var(--height);
+  isolation: isolate;
+  background: black;
+  mask-image:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.5), black 30%, black 84%, transparent),
+    linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+  mask-composite: intersect;
+  transform: translateX(-50%);
+}
+
+.scene img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Daylight from the way in: full by day, a little moonlight by night */
+.day {
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .day {
+  opacity: 0.3;
+}
+
+.lamp {
+  opacity: 0.82;
+  mix-blend-mode: screen;
+  transition: opacity 420ms var(--dm-ease);
+}
+
+.cave:has(.doorLeft:is(:hover, :focus-visible)) .lampLeft,
+.cave:has(.doorRight:is(:hover, :focus-visible)) .lampRight {
+  opacity: 1;
+}
+
+.cave:has(.doorLeft:is(:hover, :focus-visible)) .lampRight,
+.cave:has(.doorRight:is(:hover, :focus-visible)) .lampLeft {
+  opacity: 0.5;
+}
+
+.words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 40px, 720px);
+  margin: 0 auto;
+  padding-top: calc(var(--m) * 0.75);
+  text-align: center;
+}
+
+.doors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* From just over the arch down to the words on the floor in front of it */
+.door {
+  position: absolute;
+  top: calc(var(--m) * (var(--top) - 3.3));
+  left: calc(50% + var(--m) * var(--side));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(var(--m) * 3.1);
+  padding-top: calc(var(--m) * 3.38);
+  border-radius: calc(var(--m) * 1.55) calc(var(--m) * 1.55) 24px 24px;
+  transform: translateX(-50%);
+  color: var(--dm-ink);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.doorLeft {
+  --side: -2;
+}
+
+.doorRight {
+  --side: 2;
+}
+
+.sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.label {
+  padding: 9px 22px 11px;
+  border-radius: 24px;
+  background: var(--dm-lamp);
+  color: var(--dm-lamp-ink);
+  font-family: var(--dm-font-display);
+  font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 180ms var(--dm-ease);
+}
+
+.note {
+  max-width: 17rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.door:hover {
+  color: var(--dm-ink);
+  text-decoration: none;
+}
+
+.door:hover .label {
+  background: var(--dm-lamp-strong);
+}
+
+.door:active .label {
+  transform: scale(0.98);
+}
+
+/* The guides ---------------------------------------------------------------- */
+
+.guides.guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  max-width: none;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guides li {
+  margin: 0;
+}
+
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  min-height: 88px;
+  padding: 16px 20px 16px 18px;
+  border-radius: 20px;
+  background: var(--dm-surface);
+  color: var(--dm-ink);
+  line-height: 1.35;
+  transition: background-color 180ms var(--dm-ease);
+}
+
+.guide svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--dm-lamp);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guide > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.guideName {
+  font-family: var(--dm-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.guideNote {
+  color: var(--dm-muted);
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.guide:hover {
+  background: var(--dm-tint);
+  color: var(--dm-ink);
+  text-decoration: none;
+}
+
+.guide:hover .guideName {
+  color: var(--dm-lamp);
+}
+
+/* The rock carries on behind the search box and the theme button */
+@media (min-width: 997px) {
+  .cave {
+    margin-top: -60px;
+  }
+}
+
+@media (max-width: 760px) {
+  .cave {
+    /* The square picture shows 7.7 m, a little more than the screen */
+    --m: calc(108vw / 7.7);
+    --height: 108vw;
+    --drop: 84px;
+    --top: 6.75;
+    min-height: calc(var(--height) + var(--drop) + 56px);
+  }
+  .scene {
+    top: var(--drop);
+    width: 108vw;
+    mask-image: linear-gradient(to bottom, transparent, black 26%, black 84%, transparent);
+  }
+  .words {
+    padding-top: 40px;
+  }
+  .doors {
+    top: var(--drop);
+  }
+  .door {
+    width: calc(var(--m) * 3.2);
+    align-items: flex-start;
+  }
+  .label {
+    padding: 9px 13px 11px;
+    font-size: 1rem;
+  }
+  .note {
+    max-width: 41vw;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .label {
+    padding: 9px 11px 11px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp,
+  .label,
+  .guide {
+    transition: none;
+  }
+}

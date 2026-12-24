@@ -319,11 +319,26 @@
 .ways {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 0;
 }
 
 .ways .more {
   margin-top: 0;
+}
+
+/* The two links share the row under the button, in line with it */
+.ways .more + .quiet {
+  margin-left: -18px;
+}
+
+.ways::before {
+  content: "";
+  order: 1;
+  width: 100%;
+}
+
+.ways .quiet {
+  order: 2;
 }
 
 .quiet {

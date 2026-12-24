@@ -33,6 +33,7 @@ Verify-full: yarn build
 - Writing style (Abdul, 2026-12-22): pages are refreshers for Abdul after he has forgotten the topic. Lead with the fundamentals in plain words: a one-line picture, a short "If You Only Remember..." list, everyday comparisons, and every term explained the first time it appears. Prefer a diagram to a paragraph. Put specialist terms, exact figures and edge cases in `<details>` fold-outs. Sample: `resources/ai-systems/ai-factory-infrastructure.md`.
 - Working rhythm (Abdul, 2026-12-22): keep `yarn start` running and check changes there; commit locally. Run `yarn build` only right before a push, and push only when he asks.
 - The mountain map (homepage, page headers, footer) is generated: `uv run scripts/make_terrain.py` writes `static/terrain/` and `trails.json`. Never edit those by hand. Page markers place themselves from `sidebars-resources.ts`; only a new valley needs a new bearing in the script.
+- The About page's cave pictures (`static/cave/`) are generated: `scripts/make_cave.py` (Blender), then `scripts/pack_cave.py`. Never edit them by hand.
 - Maths has no formula plugin: write formulas in backticks or code blocks. Pages are MDX, so keep `<` and `{` out of plain text.
 - Course pages (Abdul, 2026-12-23): own words only, never copied slides, exams or solutions; never student numbers, UTORids or classmates' names; from CSC367 only general ideas in own words, never its code, slides, exercises or solutions.
 - Reading first (Abdul, 2026-12-23): effort goes into how the text is laid out, not into components. Each section opens with its answer in a `<div className="lead">`, then one picture, then short facts to scan. Commands are always code, never squeezed into a sentence. Moving pictures play by themselves with every step written beside them (`Film`, `Flow play`); he doesn't want to sit and play around, so add no new playgrounds. Samples: `resources/tools-workflow/git-cheatsheet.md` (he likes it) and the other six sample pages, such as `resources/frameworks-libraries/react.md`. He approved rolling this out to every page; progress is in `context/PROGRESS_TRACKER.md`.
@@ -45,7 +46,7 @@ Verify-full: yarn build
 ## Boundaries
 
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
-- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are linked from the How-To Guides list in `src/pages/about.tsx`.
+- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are linked from the Docusaurus Guide section in `src/pages/about.tsx`.
 - `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
 - Pictures (Abdul, 2026-12-22): the terminal theme screenshots had his username, computer name and an open tab covered; do the same for any new screenshot.
 - Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).
