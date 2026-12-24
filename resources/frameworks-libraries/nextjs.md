@@ -8,9 +8,12 @@ tags: [nextjs, react, frontend, fullstack, cheatsheet]
 import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-React only draws the screen. Next.js adds the rest of a website: pages, links, loading data, saving data, and a server. This page is for the `app/` folder in **version 16**. Know [React](./react.md) first.
+React only draws the screen. Next.js adds the rest of a website: pages, links, loading data, saving data, and a server. This page is for the `app/` folder in **version 16**, and it helps to know [React](./react.md) first.
+
+Got an error message? Go to [When It Breaks](#9-when-it-breaks).
 
 <Flow
+  play
   caption="Visitors see something right away, because the server does the first part."
   steps={[
     { title: "Someone visits", note: "/blog/hello" },
@@ -25,12 +28,18 @@ React only draws the screen. Next.js adds the rest of a website: pages, links, l
 
 1. **Folders are addresses.** `app/about/page.tsx` is `/about`.
 2. **Components run on the server,** unless the file starts with `"use client"`.
-3. **You need `"use client"` for clicks, state and browser things.** Keep those parts small.
-4. **Load data with `await`, right in the component.** No `useEffect`.
+3. **You need `"use client"` for clicks, state and browser things,** so keep those parts small.
+4. **Load data with `await`, right in the component.** You don't need `useEffect`.
 5. **Save data with a Server Action:** a function marked `"use server"`.
 6. **Secrets stay on the server,** unless the name starts with `NEXT_PUBLIC_`.
 
 ## 1. Folders Become Pages
+
+<div className="lead">
+
+The folders inside `app/` are the addresses of your site. A folder becomes a page once it has a `page.tsx`.
+
+</div>
 
 ```text
 app/
@@ -42,7 +51,9 @@ app/
   api/todos/route.ts      /api/todos   sends data, not a page
 ```
 
-A folder only becomes a page once it has a `page.tsx`. These file names are special:
+These file names are special:
+
+<div className="stack">
 
 | File | What it does |
 |---|---|
@@ -53,11 +64,17 @@ A folder only becomes a page once it has a `page.tsx`. These file names are spec
 | `not-found.tsx` | The 404 page |
 | `route.ts` | An API address. Can't share a folder with `page.tsx` |
 
+</div>
+
+Every app needs one layout at the top, which holds the `<html>` and `<body>` tags:
+
 ```tsx
 // app/layout.tsx
 import type { ReactNode } from "react";
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+type Props = { children: ReactNode };
+
+export default function RootLayout({ children }: Props) {
   return (
     <html lang="en">
       <body>{children}</body>
@@ -68,6 +85,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ### When Part of the Address Changes
 
+Put that part in square brackets, and Next.js hands it to the page as `params`. Reading it takes a moment, so you `await` it inside a `<Suspense>`:
+
 ```tsx
 // app/blog/[slug]/page.tsx
 import { notFound } from "next/navigation";
@@ -77,7 +96,7 @@ import { getPost } from "@/lib/data";
 type Props = { params: Promise<{ slug: string }> };
 
 async function Post({ params }: Props) {
-  const { slug } = await params;        // you have to await it
+  const { slug } = await params;
   const post = await getPost(slug);
   if (!post) notFound();
   return <h1>{post.title}</h1>;
@@ -93,7 +112,7 @@ export default function Page({ params }: Props) {
 ```
 
 <details>
-<summary>More folder tricks</summary>
+<summary>More Folder Tricks</summary>
 
 | Folder name | What it does |
 |---|---|
@@ -109,8 +128,14 @@ export default function Page({ params }: Props) {
 
 ## 2. Server or Client?
 
+<div className="lead">
+
+Leave everything on the server, and switch only the small parts that need clicks, state or the browser.
+
+</div>
+
 <Choose
-  caption="Start with the server. Switch only the parts that need it."
+  caption="What does this part have to do?"
   rows={[
     { when: "Load data, use a database or a secret", pick: "Server" },
     { when: "Just show text and pictures", pick: "Server", why: "Sends no extra JavaScript" },
@@ -138,16 +163,26 @@ import { useState } from "react";
 
 export function BuyButton() {
   const [added, setAdded] = useState(false);
-  return <button onClick={() => setAdded(true)}>{added ? "Added" : "Buy"}</button>;
+  return (
+    <button onClick={() => setAdded(true)}>
+      {added ? "Added" : "Buy"}
+    </button>
+  );
 }
 ```
 
 - **`"use client"` spreads:** everything that file imports becomes client code too.
 - **Client parts can still wrap server parts,** if you pass them in as `children`.
-- **Only plain data can cross over** as props. An ordinary function can't.
-- Client components are also run once on the server to make the first HTML, so `window` isn't there yet.
+- **Only plain data can cross over** as props, so an ordinary function can't.
+- **`window` isn't there at first,** because client components also run once on the server to make the first HTML.
 
 ## 3. Loading Data
+
+<div className="lead">
+
+Make the component `async` and `await` the data right inside it. Wrap it in `<Suspense>`, so the rest of the page doesn't have to wait.
+
+</div>
 
 ```tsx
 // app/posts/page.tsx
@@ -156,28 +191,43 @@ import { getPosts } from "@/lib/data";
 
 async function PostList() {
   const posts = await getPosts();
-  return <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
+  return (
+    <ul>
+      {posts.map((post) => <li key={post.id}>{post.title}</li>)}
+    </ul>
+  );
 }
 
 export default function Page() {
   return (
     <>
-      <h1>Posts</h1>                       {/* shows right away */}
+      <h1>Posts</h1>            {/* shows right away */}
       <Suspense fallback={<p>Loading posts...</p>}>
-        <PostList />                       {/* arrives when it's ready */}
+        <PostList />            {/* arrives when it's ready */}
       </Suspense>
     </>
   );
 }
 ```
 
-**`<Suspense>` is a placeholder.** The rest of the page doesn't wait for the slow part. If the data has a saved copy (next section), it's there from the start.
+**`<Suspense>` shows its fallback until the slow part is ready.** If the data has a saved copy (next section), it's there from the start.
 
-**Need two things? Start them together:** `await Promise.all([getUser(id), getPosts()])`. One after the other takes twice as long.
+**Need two things? Start them together,** because one after the other makes the visitor wait for both in turn:
+
+```ts
+const [user, posts] = await Promise.all([
+  getUser(id),
+  getPosts(),
+]);
+```
 
 ## 4. Caching: Keeping a Copy
 
-Loading the same thing for every visitor is slow. A cache keeps a copy for a while. In version 16, **nothing is kept unless you ask.**
+<div className="lead">
+
+Loading the same thing for every visitor is slow, so a cache keeps a copy for a while. In version 16, **nothing is kept unless you ask.**
+
+</div>
 
 <Choose
   caption="For each piece of data, ask how fresh it has to be."
@@ -195,24 +245,33 @@ export type Post = { id: string; title: string };
 
 export async function getPosts(): Promise<Post[]> {
   "use cache";
-  cacheLife("hours");        // how long to keep it
-  cacheTag("posts");         // a label, so you can clear it later
+  cacheLife("hours");  // how long to keep it
+  cacheTag("posts");   // a label, so you can clear it later
   const res = await fetch("https://api.example.com/posts");
   return res.json();
 }
 
-export async function getPost(id: string): Promise<Post | undefined> {
-  return (await getPosts()).find((post) => post.id === id);
+export async function getPost(id: string) {
+  const posts = await getPosts();
+  return posts.find((post) => post.id === id);
 }
 ```
 
-| To clear a copy | Use it when |
+### Clear a Copy
+
+<div className="stack">
+
+| Write | When |
 |---|---|
-| `updateTag("posts")` | Someone just saved, and must see their change now. Only in Server Actions |
-| `revalidateTag("posts", "max")` | A short delay is fine. Shows the old copy while getting a new one |
+| `updateTag("posts")` | Someone just saved and must see their change now. It only works in Server Actions |
+| `revalidateTag("posts", "max")` | A short delay is fine. Visitors see the old copy while it gets a new one |
 | `revalidatePath("/posts")` | You want to refresh one page |
 
-**This needs a setting.** New projects have it on. For older ones, add it:
+</div>
+
+### Switch It On
+
+New projects have this setting already. In an older one, add it:
 
 ```ts
 // next.config.ts
@@ -226,10 +285,10 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-With it on, every piece of loaded data needs one or the other. Without `"use cache"` or a `<Suspense>` around it, **the build stops with an error**.
+With it on, every piece of loaded data needs either `"use cache"` or a `<Suspense>` around it. If it has neither, **the build stops with an error**.
 
 <details>
-<summary>Older projects without that setting</summary>
+<summary>Older Projects Without That Setting</summary>
 
 | Version | What `fetch` does |
 |---|---|
@@ -239,15 +298,19 @@ With it on, every piece of loaded data needs one or the other. Without `"use cac
 You ask on each request:
 
 ```ts
-await fetch(url, { next: { revalidate: 3600 } });     // keep it for an hour
-await fetch(url, { next: { tags: ["posts"] } });      // label it
+await fetch(url, { next: { revalidate: 3600 } });  // for an hour
+await fetch(url, { next: { tags: ["posts"] } });  // label it
 ```
 
 </details>
 
 ## 5. Saving Data: Server Actions
 
+<div className="lead">
+
 A Server Action is a function that runs on the server, but you can hand it straight to a form.
+
+</div>
 
 ```ts
 // app/actions.ts
@@ -282,9 +345,14 @@ export default function NewPost() {
 A Server Action is a public address, even if you never show the form. Check who's asking and what they sent, every time.
 :::
 
-To show errors or "Saving...", use React's `useActionState` in a client component. `redirect("/posts")` sends them to another page afterwards.
+| You want to | Use |
+|---|---|
+| Show errors or "Saving..." | React's `useActionState`, in a client component |
+| Send people to another page afterwards | `redirect("/posts")` |
 
-**Need an address for other apps to call?** Use a route:
+### An Address for Other Apps
+
+When something other than your own pages needs the data, write a route:
 
 ```ts
 // app/api/posts/route.ts
@@ -302,6 +370,12 @@ export async function POST(request: Request) {
 
 ## 6. Links, Images and Fonts
 
+<div className="lead">
+
+Use `Link` and `Image` in place of `<a>` and `<img>`, because they load faster and stop the page from jumping.
+
+</div>
+
 ```tsx
 // app/page.tsx
 import Image from "next/image";
@@ -311,19 +385,38 @@ export default function Home() {
   return (
     <>
       <Link href="/blog/hello">Read it</Link>
-      <Image src="/hero.png" alt="Mountains at dawn" width={800} height={400} preload />
+      <Image
+        src="/hero.png"
+        alt="Mountains at dawn"
+        width={800}
+        height={400}
+        preload
+      />
     </>
   );
 }
 ```
 
-- **`Link`** gets the next page ready early, and moves without reloading. Use `<a>` for other sites.
-- **`Image`** makes the file smaller and stops the page from jumping. Use `preload` for the big image at the top (it was called `priority`).
-- **Images from other sites** need permission in `next.config.ts`, under `images.remotePatterns`.
-- **`next/font`** stores fonts with your site, so there's no flash of the wrong font.
-- **Moving by code:** `useRouter` from `next/navigation` in client components, and `redirect()` on the server.
+<div className="stack">
+
+| For | Use | Good to know |
+|---|---|---|
+| Links inside your site | `Link` | It gets the next page ready early. Use `<a>` for other sites |
+| Pictures | `Image` | Add `preload` to the big one at the top (it was called `priority`) |
+| Pictures from other sites | `Image` | Allow the site first, in `next.config.ts` under `images.remotePatterns` |
+| Fonts | `next/font` | It stores them with your site, so the wrong font never flashes |
+| Moving by code, in the browser | `useRouter` | It comes from `next/navigation` |
+| Moving by code, on the server | `redirect()` | It also comes from `next/navigation` |
+
+</div>
 
 ## 7. Titles and Sharing
+
+<div className="lead">
+
+Export a `metadata` object from a page, and Next.js writes the title, the description and the sharing picture for you.
+
+</div>
 
 ```tsx
 // app/about/page.tsx
@@ -332,7 +425,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About",
   description: "Shown in search results.",
-  openGraph: { images: ["/og.png"] },      // the picture when someone shares it
+  openGraph: { images: ["/og.png"] },  // when someone shares it
 };
 
 export default function About() {
@@ -340,21 +433,33 @@ export default function About() {
 }
 ```
 
-For sharing pictures, also set `metadataBase: new URL("https://your-site.com")` in the root layout, so the link is complete.
-
-If the title depends on data, export an `async function generateMetadata({ params })` instead. `app/sitemap.ts` and `app/robots.ts` help search engines.
+- **For sharing pictures,** also set `metadataBase: new URL("https://your-site.com")` in the root layout, so the link is complete.
+- **If the title depends on data,** export an `async function generateMetadata({ params })` instead.
+- **For search engines,** add `app/sitemap.ts` and `app/robots.ts`.
 
 ## 8. Secrets and Settings
 
+<div className="lead">
+
+Settings go in `.env.local`. They stay on the server unless the name starts with `NEXT_PUBLIC_`.
+
+</div>
+
 ```bash
 # .env.local   (never commit this file)
-DATABASE_URL=postgres://...                        # server only
-NEXT_PUBLIC_API_URL=https://api.example.com        # anyone can see this
+DATABASE_URL=postgres://...                   # server only
+NEXT_PUBLIC_API_URL=https://api.example.com   # anyone can see it
 ```
 
 `NEXT_PUBLIC_` values are copied into the browser code when you build, so changing one means building again. When the same name is in several files, `.env.local` beats `.env`.
 
 ## 9. When It Breaks
+
+<div className="lead">
+
+Look for the words from your error message, or for what you see on the screen.
+
+</div>
 
 <Choose
   caption="Match the message."
@@ -371,22 +476,22 @@ NEXT_PUBLIC_API_URL=https://api.example.com        # anyone can see this
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "Which file makes the page /shop/cart?", answer: "app/shop/cart/page.tsx" },
     { ask: "When do you need \"use client\"?", answer: "For clicks, state, effects and browser things like localStorage." },
     { ask: "Why put <Suspense> around a slow part?", answer: "The rest of the page shows right away, and the slow part arrives later." },
-    { ask: "Is data cached by default in Next.js 16?", answer: "No. You ask for it with \"use cache\"." },
-    { ask: "Why check the user inside a Server Action?", answer: "Anyone can call it, even without your form." },
+    { ask: "Is data cached by default in Next.js 16?", answer: "No, you have to ask for it with \"use cache\"." },
+    { ask: "Why check the user inside a Server Action?", answer: "A Server Action is a public address, so anyone can call it, even without your form." },
   ]}
 />
 
 ## Extra Details
 
 <details>
-<summary>Starting a project</summary>
+<summary>Starting a Project</summary>
 
 ```bash
 npx create-next-app@latest my-app
@@ -401,7 +506,7 @@ The recommended answers give you TypeScript, Tailwind, ESLint and the new cachin
 </details>
 
 <details>
-<summary>Going live</summary>
+<summary>Going Live</summary>
 
 **On Vercel:** push to GitHub, import the project at vercel.com/new, and add your settings there. Pushing to `main` updates the live site, and every other branch gets its own preview address.
 
@@ -410,7 +515,7 @@ The recommended answers give you TypeScript, Tailwind, ESLint and the new cachin
 </details>
 
 <details>
-<summary>Proxy: code that runs before a page</summary>
+<summary>Proxy: Code That Runs Before a Page</summary>
 
 Good for quick redirects. It was called **middleware** before version 16. The file goes next to the `app/` folder, not inside it.
 

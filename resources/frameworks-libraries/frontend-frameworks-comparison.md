@@ -9,7 +9,9 @@ tags: [frontend, frameworks, react, vue, svelte, angular, astro, vite, tanstack,
 import { Choose, Compare, Nest } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-The names are confusing because they aren't all the same kind of thing. Think of a car: some are the **engine**, and some are the **whole car**.
+The names are confusing because they aren't all the same kind of thing. Think of a car, where some are the **engine** and some are the **whole car**.
+
+Just want an answer? Go to [Which One for This Project?](#2-which-one-for-this-project)
 
 <Nest
   caption="A full framework is a UI library with everything else already fitted."
@@ -26,17 +28,21 @@ The names are confusing because they aren't all the same kind of thing. Think of
 
 ## If You Only Remember Four Things
 
-1. **Strangers need to find it on Google?** Next.js, or Astro if it's mostly reading.
-2. **It's behind a login?** Vite + React.
-3. **"React or Next.js?" isn't a real choice.** Next.js is built on React.
-4. **Pick what your team knows.** Speed differences rarely matter until the app is big.
+1. **If strangers need to find it on Google,** use Next.js, or Astro if it's mostly reading.
+2. **If it's behind a login,** use Vite + React.
+3. **"React or Next.js?" isn't a real choice,** because Next.js is built on React.
+4. **Pick what your team knows,** because speed differences rarely matter until the app is big.
 
 ## 1. Vite + React, or Next.js?
 
-This is the one I'll actually reread. Do I put the pieces together myself, or take the kit?
+<div className="lead">
+
+Use Next.js for public pages, and Vite + React for tools behind a login. If you're unsure and it's small, start with Vite, because there's less to learn.
+
+</div>
 
 <Choose
-  caption="If unsure and it's small, start with Vite. There's less to learn."
+  caption="Put the pieces together yourself, or take the kit?"
   rows={[
     { when: "Public pages: shop, blog, landing page", pick: "Next.js", why: "Pages arrive ready to read, which helps search and first load" },
     { when: "Dashboard, admin panel, tool behind a login", pick: "Vite + React", why: "Search doesn't matter, so keep it simple" },
@@ -46,6 +52,8 @@ This is the one I'll actually reread. Do I put the pieces together myself, or ta
   ]}
 />
 
+<div className="stack">
+
 | | Vite + React | Next.js |
 |---|---|---|
 | **Pages and links** | Add React Router or TanStack Router | Built in: folders are pages |
@@ -53,12 +61,20 @@ This is the one I'll actually reread. Do I put the pieces together myself, or ta
 | **First thing the browser gets** | A nearly empty page, then JavaScript fills it | A finished page |
 | **Hosting** | Anywhere that serves files | Easiest on Vercel. Also runs on your own server |
 
-You don't combine the two: Next.js has its own engine, called Turbopack. Moving from Vite to Next.js later is possible, but it's real work.
+</div>
+
+You don't combine the two, because Next.js has its own engine, called Turbopack. Moving from Vite to Next.js later is possible, but it's real work.
 
 ## 2. Which One for This Project?
 
+<div className="lead">
+
+Go down the list and stop at the first line that fits.
+
+</div>
+
 <Choose
-  caption="Stop at the first line that fits."
+  caption="From the simplest answer to the most specific."
   rows={[
     { when: "A few simple pages", pick: "Plain HTML, CSS and JavaScript" },
     { when: "Mostly reading: blog, docs, marketing", pick: "Astro" },
@@ -72,6 +88,14 @@ You don't combine the two: Next.js has its own engine, called Turbopack. Moving 
 
 ## 3. Each One in a Sentence
 
+<div className="lead">
+
+They all do the same job. They differ in how much they decide for you, and how many people use them.
+
+</div>
+
+<div className="stack">
+
 | Name | In plain words | The catch |
 |---|---|---|
 | **Plain JavaScript** | Nothing to install, nothing extra to download | You build everything yourself, which hurts as it grows |
@@ -80,6 +104,8 @@ You don't combine the two: Next.js has its own engine, called Turbopack. Moving 
 | **Svelte** | Does most of its work before the visitor arrives, so there's less to download | Smaller community |
 | **Angular** | Google's all-in-one kit, with everything decided for you | The most to learn |
 | **Astro** | Sends plain HTML, and adds JavaScript only where you ask | Not made for busy, app-like sites |
+
+</div>
 
 Learning Angular? Start with the [Angular guide](./angular.md). [NestJS](./nestjs.md) borrows a lot from it, so knowing one helps with the other.
 
@@ -109,20 +135,24 @@ Learning Angular? Start with the [Angular guide](./angular.md). [NestJS](./nestj
 
 ## 4. TanStack: Useful Whatever You Pick
 
-A family of separate tools. You can use just one.
+<div className="lead">
 
-- **TanStack Query** loads data from a server, keeps a copy and refreshes it. The one to learn first.
+TanStack is a family of separate tools, and you can use just one. Start with Query.
+
+</div>
+
+- **TanStack Query** loads data from a server, keeps a copy and refreshes it.
 - **TanStack Router** handles pages, and TypeScript catches broken links.
 - **TanStack Start** is a full framework that competes with Next.js. [Version 1.0 came out in October 2026](https://tanstack.com/blog/tanstack-start-1-0), so it has fewer answers online.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "Why is \"React or Next.js?\" the wrong question?", answer: "Next.js is built on React. The real question is Vite + React or Next.js." },
-    { ask: "An admin panel behind a login. Which one?", answer: "Vite + React. Nobody needs to find it on Google." },
+    { ask: "An admin panel behind a login. Which one?", answer: "Vite + React, because nobody needs to find it on Google." },
     { ask: "A blog with one interactive chart?", answer: "Astro, with the chart as an island." },
     { ask: "What does Vite do?", answer: "It runs your project while you work and packs it up for the live site. It isn't a UI library." },
     { ask: "Which TanStack tool is worth learning first?", answer: "Query. It handles loading, saved copies and refreshing." },
@@ -132,7 +162,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Words you'll hear</summary>
+<summary>Words You'll Hear</summary>
 
 - **SPA** (single-page app): one nearly empty page that JavaScript fills in. What Vite + React gives you.
 - **SSR** (server-side rendering): the server makes the page for each visit.
@@ -145,7 +175,7 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>Who's behind each one</summary>
+<summary>Who's Behind Each One</summary>
 
 | Tool | Who |
 |---|---|
@@ -160,7 +190,7 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>Advice that's now out of date</summary>
+<summary>Advice That's Now Out of Date</summary>
 
 - **Create React App** is retired. Use Vite or a framework.
 - **Angular and zone.js:** new projects [no longer include it](https://angular.dev/guide/zoneless). They use signals.

@@ -7,12 +7,15 @@ tags: [nodejs, backend, typescript, framework]
 ---
 
 import { Choose, Flow, Nest } from "@site/src/components/Diagrams"
-import { RequestTrip } from "@site/src/components/Playground"
+import { RequestFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-NestJS is a way to build a server with TypeScript where **everything has a set place**. Express gives you an empty room. NestJS gives you a restaurant with the jobs already named.
+NestJS is a way to build a server with TypeScript where **everything has a set place**. Express gives you an empty room, while NestJS gives you a restaurant with the jobs already named.
+
+Stuck on an error? Go to [When It Breaks](#5-when-it-breaks).
 
 <Flow
+  play
   caption="Each part has one job, so you always know where to look."
   steps={[
     { title: "Request", note: "GET /users/42" },
@@ -24,13 +27,19 @@ NestJS is a way to build a server with TypeScript where **everything has a set p
 
 ## If You Only Remember Five Things
 
-1. **Controller:** which address does what. Keep it thin.
-2. **Service:** the real work. Marked with `@Injectable()`.
-3. **Module:** a box that lists which controllers and services belong together.
+1. **A controller** says which address does what, and stays thin.
+2. **A service** does the real work, and is marked with `@Injectable()`.
+3. **A module** is a box that lists which controllers and services belong together.
 4. **You never write `new UsersService()`.** Ask for it in the constructor, and Nest hands it to you.
 5. **"Nest can't resolve dependencies"** usually means a service is missing from `providers` or `exports`.
 
 ## 1. The Three Building Blocks
+
+<div className="lead">
+
+Every feature has a controller for the addresses, a service for the work, and a module that ties them together.
+
+</div>
 
 <Nest
   caption="A module is a department. Other departments can only use what it exports."
@@ -48,32 +57,38 @@ NestJS is a way to build a server with TypeScript where **everything has a set p
   ]}
 />
 
+**The controller** connects addresses to the service:
+
 ```ts
 // src/users/users.controller.ts
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import {
+  Body, Controller, Get, Param, Post,
+} from "@nestjs/common";
 import { CreateUserDto } from "./create-user.dto.js";
 import { UsersService } from "./users.service.js";
 
-@Controller("users")                 // everything here starts with /users
+@Controller("users")  // everything here starts with /users
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
-  @Get()                             // GET /users
+  @Get()              // GET /users
   findAll() {
     return this.users.findAll();
   }
 
-  @Get(":id")                        // GET /users/42
+  @Get(":id")         // GET /users/42
   findOne(@Param("id") id: string) {
     return this.users.findOne(id);
   }
 
-  @Post()                            // POST /users
+  @Post()             // POST /users
   create(@Body() data: CreateUserDto) {
     return this.users.create(data);
   }
 }
 ```
+
+**The service** does the work, and knows nothing about addresses:
 
 ```ts
 // src/users/users.service.ts
@@ -92,7 +107,8 @@ export class UsersService {
 
   findOne(id: string) {
     const user = this.users.find((u) => u.id === id);
-    if (!user) throw new NotFoundException(`User ${id} not found`);   // becomes a 404
+    // becomes a 404
+    if (!user) throw new NotFoundException(`No user ${id}`);
     return user;
   }
 
@@ -104,6 +120,8 @@ export class UsersService {
 }
 ```
 
+**The module** lists what belongs together:
+
 ```ts
 // src/users/users.module.ts
 import { Module } from "@nestjs/common";
@@ -113,12 +131,12 @@ import { UsersService } from "./users.service.js";
 @Module({
   controllers: [UsersController],
   providers: [UsersService],
-  exports: [UsersService],           // lets other modules use it
+  exports: [UsersService],  // lets other modules use it
 })
 export class UsersModule {}
 ```
 
-**Why `.js` at the end of imports?** New projects use modern JavaScript modules, which want the name of the finished file. Older projects leave it off.
+**Why `.js` at the end of imports?** New projects use modern JavaScript modules, which want the name of the finished file, while older projects leave it off.
 
 ### Dependency Injection, in One Picture
 
@@ -134,9 +152,15 @@ export class UsersModule {}
 
 ## 2. What Happens to a Request?
 
-Pick a request and see how far it gets. **Guards run before pipes,** so a guard can't trust the data yet.
+<div className="lead">
 
-<RequestTrip />
+Every request goes through the same checks in the same order. If one says no, your code never runs.
+
+</div>
+
+<RequestFilm />
+
+**Guards run before pipes,** so a guard can't trust the data yet. When a request is stopped, an **exception filter** turns the error into a tidy answer.
 
 | Part | Question it answers |
 |---|---|
@@ -148,7 +172,11 @@ Pick a request and see how far it gets. **Guards run before pipes,** so a guard 
 
 ## 3. Checking the Data
 
-A **DTO** (data transfer object) is a list of what you expect to receive.
+<div className="lead">
+
+List what you expect to receive in a **DTO** (data transfer object), and Nest turns away anything that doesn't fit.
+
+</div>
 
 ```bash
 npm install class-validator class-transformer
@@ -168,7 +196,7 @@ export class CreateUserDto {
 }
 ```
 
-Switch the checks on once, for the whole app:
+Then switch the checks on once, for the whole app. **Without this, the DTO's rules do nothing:**
 
 ```ts
 // src/main.ts
@@ -186,31 +214,44 @@ app.useGlobalPipes(
 await app.listen(process.env.PORT ?? 3000);
 ```
 
-For one value, use a ready-made pipe: `@Param("id", ParseIntPipe) id: number` turns `"42"` into `42`, or answers 400.
-
-**Prefer Zod?** Version 12 takes it directly: `@Body({ schema: createUserSchema })`, with `StandardSchemaValidationPipe` switched on instead.
+- **For one value,** use a ready-made pipe. `@Param("id", ParseIntPipe) id: number` turns `"42"` into `42`, or answers 400.
+- **Prefer Zod?** Version 12 takes it directly with `@Body({ schema: createUserSchema })`, and `StandardSchemaValidationPipe` switched on instead.
 
 ## 4. Guards: Who Gets In
 
+<div className="lead">
+
+A guard answers one question: is this person allowed in? It gives back `true` or `false`.
+
+</div>
+
 ```ts
 // src/auth.guard.ts
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
+import {
+  CanActivate, ExecutionContext, Injectable,
+} from "@nestjs/common";
 import type { Request } from "express";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
-    return Boolean(request.headers.authorization);   // false becomes a 403
+    return Boolean(request.headers.authorization);
   }
 }
 ```
 
-This only shows the shape. A real guard has to **check that the token is genuine**, usually with `@nestjs/jwt`. Throw `UnauthorizedException` to answer 401.
-
-Put it on one route or a whole controller with `@UseGuards(AuthGuard)`.
+- **Put it on** one route or a whole controller with `@UseGuards(AuthGuard)`.
+- **`false` becomes a 403.** To answer 401 instead, throw `UnauthorizedException`.
+- **This only shows the shape.** A real guard has to check that the token is genuine, usually with `@nestjs/jwt`.
 
 ## 5. When It Breaks
+
+<div className="lead">
+
+Most problems come from a missing line in a module, or from a check that was never switched on.
+
+</div>
 
 <Choose
   caption="Match the symptom."
@@ -226,14 +267,14 @@ Put it on one route or a whole controller with `@UseGuards(AuthGuard)`.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "Where does the real work go: controller or service?", answer: "The service. The controller only connects addresses to it." },
     { ask: "OrdersService wants UsersService. What two things are needed?", answer: "UsersModule must export UsersService, and OrdersModule must import UsersModule." },
-    { ask: "Which runs first, a guard or a pipe?", answer: "The guard. So it can't rely on checked data." },
-    { ask: "You throw NotFoundException in a service. What does the visitor get?", answer: "A 404." },
+    { ask: "Which runs first, a guard or a pipe?", answer: "The guard, so it can't rely on the data being checked yet." },
+    { ask: "You throw NotFoundException in a service. What does the visitor get?", answer: "A 404. Nest turns the exception into the right answer for you." },
     { ask: "Why not write new UsersService() yourself?", answer: "Nest shares one copy, fills in what it needs, and lets tests swap in a fake." },
   ]}
 />
@@ -241,33 +282,37 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Starting a project, and commands</summary>
+<summary>Starting a Project, and Commands</summary>
 
 ```bash
 npm install -g @nestjs/cli
 nest new my-api
-nest generate resource users      # module, controller, service and DTOs in one go
-nest generate guard auth          # or: module, controller, service, pipe, interceptor, filter
+nest generate resource users   # module, controller, service, DTOs
+nest generate guard auth       # one piece
 ```
+
+The pieces you can generate are `module`, `controller`, `service`, `guard`, `pipe`, `interceptor` and `filter`.
 
 NestJS runs on **Express** underneath. You can swap in **Fastify** (`@nestjs/platform-fastify`) for more speed.
 
 </details>
 
 <details>
-<summary>Interceptor: time every request</summary>
+<summary>Interceptor: Time Every Request</summary>
 
 ```ts
 // src/timing.interceptor.ts
-import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from "@nestjs/common";
+import {
+  CallHandler, ExecutionContext, Injectable, NestInterceptor,
+} from "@nestjs/common";
 import { tap } from "rxjs";
 
 @Injectable()
 export class TimingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler) {
-    const start = Date.now();                                        // before
-    return next.handle().pipe(
-      tap(() => console.log(`Took ${Date.now() - start}ms`))         // after
+    const start = Date.now();     // before
+    return next.handle().pipe(    // after
+      tap(() => console.log(`Took ${Date.now() - start}ms`))
     );
   }
 }
@@ -276,20 +321,23 @@ export class TimingInterceptor implements NestInterceptor {
 </details>
 
 <details>
-<summary>Exception filter: your own error format</summary>
+<summary>Exception Filter: Your Own Error Format</summary>
 
 ```ts
 // src/http-error.filter.ts
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
+import {
+  ArgumentsHost, Catch, ExceptionFilter, HttpException,
+} from "@nestjs/common";
 import type { Response } from "express";
 
 @Catch(HttpException)
 export class HttpErrorFilter implements ExceptionFilter {
   catch(error: HttpException, host: ArgumentsHost) {
     const status = error.getStatus();
-    host.switchToHttp().getResponse<Response>().status(status).json({
+    const response = host.switchToHttp().getResponse<Response>();
+    response.status(status).json({
       status,
-      error: error.getResponse(),        // includes which fields were wrong
+      error: error.getResponse(),  // includes which fields were wrong
       time: new Date().toISOString(),
     });
   }
@@ -299,17 +347,19 @@ export class HttpErrorFilter implements ExceptionFilter {
 </details>
 
 <details>
-<summary>Middleware, and getting the current user</summary>
+<summary>Middleware, and Getting the Current User</summary>
 
 ```ts
 // src/app.module.ts
-import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
+import {
+  MiddlewareConsumer, Module, NestModule,
+} from "@nestjs/common";
 import type { NextFunction, Request, Response } from "express";
 import { UsersModule } from "./users/users.module.js";
 
 function logger(req: Request, res: Response, next: NextFunction) {
   console.log(req.method, req.originalUrl);
-  next();                               // carry on
+  next();  // carry on
 }
 
 @Module({ imports: [UsersModule] })
@@ -322,18 +372,22 @@ export class AppModule implements NestModule {
 
 ```ts
 // src/current-user.decorator.ts
-import { createParamDecorator, ExecutionContext } from "@nestjs/common";
+import {
+  createParamDecorator, ExecutionContext,
+} from "@nestjs/common";
 
 // Use it as: getMe(@CurrentUser() user)
-export const CurrentUser = createParamDecorator((_data: unknown, context: ExecutionContext) => {
-  return context.switchToHttp().getRequest().user;    // your guard put it there
-});
+export const CurrentUser = createParamDecorator(
+  (_data: unknown, context: ExecutionContext) =>
+    // your guard put it there
+    context.switchToHttp().getRequest().user,
+);
 ```
 
 </details>
 
 <details>
-<summary>Settings and databases</summary>
+<summary>Settings and Databases</summary>
 
 ```bash
 npm install @nestjs/config zod
@@ -344,7 +398,8 @@ npm install @nestjs/config zod
 import { ConfigModule } from "@nestjs/config";
 import { z } from "zod";
 
-// Add this to AppModule's imports. The app won't start if one is missing.
+// Add this to AppModule's imports.
+// The app won't start if one is missing.
 export const Settings = ConfigModule.forRoot({
   isGlobal: true,
   validationSchema: z.object({
@@ -379,12 +434,17 @@ describe("UsersService", () => {
   let users: UsersService;
 
   beforeEach(async () => {
-    const module = await Test.createTestingModule({ providers: [UsersService] }).compile();
+    const module = await Test.createTestingModule({
+      providers: [UsersService],
+    }).compile();
     users = module.get(UsersService);
   });
 
   it("adds a user", () => {
-    const user = users.create({ name: "Sam", email: "sam@example.com" });
+    const user = users.create({
+      name: "Sam",
+      email: "sam@example.com",
+    });
     expect(users.findOne(user.id)).toEqual(user);
   });
 });
@@ -395,7 +455,7 @@ To use a fake: `providers: [UsersService, { provide: Database, useValue: fakeDat
 </details>
 
 <details>
-<summary>One copy, or one for each request?</summary>
+<summary>One Copy, or One for Each Request?</summary>
 
 | Scope | How many copies |
 |---|---|
@@ -408,7 +468,7 @@ Stay with the default. Anything that uses a request-scoped service becomes reque
 </details>
 
 <details>
-<summary>More than web requests</summary>
+<summary>More Than Web Requests</summary>
 
 - **Scheduled jobs:** `@nestjs/schedule`, with `@Cron()`.
 - **Live connections:** `@nestjs/websockets`.

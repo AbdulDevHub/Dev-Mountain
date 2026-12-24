@@ -2,15 +2,17 @@
 id: gsap
 title: GSAP (GreenSock Animation Platform)
 sidebar_label: GSAP
-description: "A GSAP refresher in plain words: moving things, easing, timelines and scroll animations, with live demos to compare them."
+description: "A GSAP refresher in plain words: moving things, easing, timelines and scroll animations, with moving pictures to compare them."
 tags: [animation, javascript, frontend]
 ---
 
 import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
-import { EaseDemo, TimelineDemo } from "@site/src/components/Playground"
+import { EaseFilm, TimelineFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 GSAP moves things on a web page. You say **what**, **where to** and **how long**, and it works out every step in between.
+
+Animation acting up? Go to [When It Breaks](#7-when-it-breaks).
 
 <Flow
   caption="One movement is called a tween."
@@ -28,13 +30,19 @@ gsap.to(".box", { x: 200, duration: 1, ease: "power2.out" });
 
 ## If You Only Remember Five Things
 
-1. **`to`** goes from now to there. **`from`** starts there and comes back to now.
+1. **`to`** goes from now to there, and **`from`** starts there and comes back to now.
 2. **Move with `x`, `y`, `scale`, `rotation` and `opacity`.** Moving `left`, `top` or `width` can stutter.
-3. **`.out` for arriving, `.in` for leaving.**
-4. **More than one step? Use a timeline.**
+3. **Use `.out` for arriving and `.in` for leaving.**
+4. **For more than one step, use a timeline.**
 5. **Register plugins first,** or they do nothing.
 
 ## 1. The Four Commands
+
+<div className="lead">
+
+Use `to` when something moves away from how it looks now, and `from` when it should appear.
+
+</div>
 
 <Compare
   caption="The finished look comes from your CSS. from() ends there."
@@ -46,52 +54,74 @@ gsap.to(".box", { x: 200, duration: 1, ease: "power2.out" });
   ]}
 />
 
+<div className="stack">
+
 | Setting | What it does |
 |---|---|
-| `duration`, `delay` | Seconds. Without a duration, it takes 0.5 |
+| `duration`, `delay` | How long, and how long to wait, in seconds. Without a duration, it takes 0.5 |
 | `ease` | How it speeds up and slows down |
-| `repeat: -1` | Forever |
+| `repeat: -1` | Repeats forever |
 | `yoyo: true` | Goes back again on each repeat |
 | `stagger: 0.1` | With several items, each starts 0.1 seconds after the last |
 | `onComplete` | A function to run at the end |
 
+</div>
+
 ## 2. Easing: What It Feels Like
 
-Real things don't start and stop at full speed. Both balls take the same time.
+<div className="lead">
 
-<EaseDemo />
+Real things don't start and stop at full speed. An ease changes the speed along the way, but not the time it takes.
 
-The number after `power` is the strength, from 1 (gentle) to 4 (sharp).
+</div>
+
+<EaseFilm />
+
+The number after `power` is the strength, from 1 (gentle) to 4 (sharp). There's also `elastic.out`, which wobbles like a spring, so use it rarely.
 
 ## 3. Timelines: One After Another
 
-A timeline plays tweens in order. The last value says **when** the next one starts.
+<div className="lead">
 
-<TimelineDemo />
+A timeline plays tweens in order. The last value you pass says **when** the next one starts.
+
+</div>
+
+<TimelineFilm />
+
+Three more you may need:
+
+<div className="stack">
 
 | Write this | It starts |
 |---|---|
-| Nothing | At the end of the timeline |
-| `"-=0.3"` | 0.3 seconds before the end |
-| `"+=0.2"` | 0.2 seconds after the end |
-| `"<"` | With the previous one |
 | `">"` | When the previous one ends |
 | `1.5` | 1.5 seconds in |
 | `"intro"` | At a label you added with `tl.addLabel("intro")` |
 
+</div>
+
+In code, it goes at the end, after the settings:
+
 ```js
-const tl = gsap.timeline({ defaults: { duration: 0.6, ease: "power2.out" } });
+const tl = gsap.timeline({
+  defaults: { duration: 0.6, ease: "power2.out" },
+});
 
 tl.from(".title", { opacity: 0, y: 30 })
   .from(".subtitle", { opacity: 0, y: 20 }, "-=0.3")
   .from(".button", { opacity: 0, scale: 0.8 }, "-=0.3");
 ```
 
-You can control all of it together: `tl.pause()`, `tl.play()`, `tl.reverse()`.
+You can control all of it together with `tl.pause()`, `tl.play()` and `tl.reverse()`.
 
 ## 4. Scrolling
 
-**ScrollTrigger** links an animation to the page's scroll.
+<div className="lead">
+
+**ScrollTrigger** starts an animation when something scrolls into view, or ties it to the scroll itself.
+
+</div>
 
 ```js
 import { gsap } from "gsap";
@@ -104,7 +134,7 @@ gsap.from(".card", {
   y: 60,
   scrollTrigger: {
     trigger: ".card",
-    start: "top 85%",       // when the card's top is 85% down the screen
+    start: "top 85%",  // its top is 85% down the screen
   },
 });
 ```
@@ -121,7 +151,11 @@ gsap.from(".card", {
 
 ## 5. With React
 
-Use `useGSAP` instead of `useEffect`. It cleans up for you.
+<div className="lead">
+
+Use `useGSAP` instead of `useEffect`, because it cleans up for you.
+
+</div>
 
 ```bash
 npm install gsap @gsap/react
@@ -139,30 +173,43 @@ export function Spinner() {
 
   useGSAP(
     () => {
-      gsap.to(".dot", { rotation: 360, duration: 2, repeat: -1, ease: "none" });
+      gsap.to(".dot", {
+        rotation: 360, duration: 2, repeat: -1, ease: "none",
+      });
     },
-    { scope: box }          // ".dot" only means the ones in here
+    { scope: box }  // ".dot" only means the ones in here
   );
 
   return <div ref={box}><div className="dot">★</div></div>;
 }
 ```
 
-To run it again when something changes, add `dependencies: [value]` next to `scope`.
-
-**Animating on a click?** Wrap that function in `contextSafe`, so it's cleaned up too: `const { contextSafe } = useGSAP({ scope: box })`.
+- **To run it again when something changes,** add `dependencies: [value]` next to `scope`.
+- **To animate on a click,** wrap that function in `contextSafe`, so it's cleaned up too. You get it from `const { contextSafe } = useGSAP({ scope: box })`.
 
 ## 6. Respect People Who Get Dizzy
 
-Some people ask their computer for less movement. Check before you animate:
+<div className="lead">
+
+Some people ask their computer for less movement, so check before you animate.
+
+</div>
 
 ```js
-gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+const okay = "(prefers-reduced-motion: no-preference)";
+
+gsap.matchMedia().add(okay, () => {
   gsap.from(".hero", { y: 60, opacity: 0 });
 });
 ```
 
 ## 7. When It Breaks
+
+<div className="lead">
+
+Usually a plugin wasn't registered, or the CSS and GSAP disagree about the same thing.
+
+</div>
 
 <Choose
   caption="Match the symptom."
@@ -179,7 +226,7 @@ gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -194,7 +241,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Do I even need it?</summary>
+<summary>Do I Even Need It?</summary>
 
 For one simple hover or fade, a CSS transition is enough. Reach for GSAP when you have several steps, scroll effects, or drawings that move.
 
@@ -203,7 +250,7 @@ It's free, including the plugins that used to cost money, since [Webflow bought 
 </details>
 
 <details>
-<summary>More plugins</summary>
+<summary>More Plugins</summary>
 
 | Plugin | What it does |
 |---|---|
@@ -217,7 +264,7 @@ It's free, including the plugins that used to cost money, since [Webflow bought 
 </details>
 
 <details>
-<summary>Stagger patterns</summary>
+<summary>Stagger Patterns</summary>
 
 ```js
 gsap.from(".tile", {
@@ -232,7 +279,7 @@ gsap.from(".tile", {
 </details>
 
 <details>
-<summary>Cleaning up without React</summary>
+<summary>Cleaning Up Without React</summary>
 
 When part of the page goes away, stop its animations, or they pile up.
 
@@ -241,7 +288,7 @@ const ctx = gsap.context(() => {
   gsap.to(".box", { x: 100 });
 });
 
-ctx.revert();        // later: stops everything made inside, and undoes it
+ctx.revert();  // later: stops everything made inside, and undoes it
 ```
 
 </details>

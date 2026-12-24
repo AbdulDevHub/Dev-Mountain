@@ -5,8 +5,6 @@ export const eases = {
   "power2.in": (t: number) => t ** 3,
   "power2.inOut": (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2),
   "back.out(1.7)": (t: number) => 1 + (t - 1) ** 2 * (2.7 * (t - 1) + 1.7),
-  "elastic.out": (t: number) =>
-    t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin(((t - 0.075) * 2 * Math.PI) / 0.3) + 1,
   "bounce.out": (t: number) => {
     if (t < 1 / 2.75) return 7.5625 * t * t
     if (t < 2 / 2.75) return 7.5625 * (t - 1.5 / 2.75) ** 2 + 0.75

@@ -9,7 +9,7 @@ tags: [backend, frameworks, go, nodejs, python, php, ruby, notes]
 import { Choose, Compare } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A backend framework is a kit for building the server side of an app. **Pick the language first.** That usually leaves only two or three choices.
+A backend framework is a kit for building the server side of an app. **Pick the language first,** because that usually leaves only two or three choices.
 
 <Compare
   caption="Almost every framework is one of these two."
@@ -22,15 +22,21 @@ A backend framework is a kit for building the server side of an app. **Pick the 
 ## If You Only Remember Five Things
 
 1. **Use the language your team already knows.**
-2. **A whole website with pages and logins?** Laravel, Rails or Django. Only Django has an admin page built in.
-3. **Anything with AI or data?** FastAPI.
-4. **JavaScript everywhere?** Hono or Express for small, NestJS for big.
-5. **Speed is rarely the problem.** The database is usually the slow part.
+2. **For a whole website with pages and logins,** use Laravel, Rails or Django. Only Django has an admin page built in.
+3. **For anything with AI or data,** use FastAPI.
+4. **For JavaScript everywhere,** use Hono or Express for something small, and NestJS for something big.
+5. **Speed is rarely the problem,** because the database is usually the slow part.
 
 ## 1. Which One for This Project?
 
+<div className="lead">
+
+Go down the list and stop at the first line that fits.
+
+</div>
+
 <Choose
-  caption="Stop at the first line that fits."
+  caption="From the most certain answer to the most open one."
   rows={[
     { when: "Your team knows one well", pick: "Use that one" },
     { when: "AI, data or machine learning", pick: "FastAPI", why: "Python has all the tools" },
@@ -47,6 +53,14 @@ A backend framework is a kit for building the server side of an app. **Pick the 
 
 ## 2. Each One in a Sentence
 
+<div className="lead">
+
+The small ones let you choose everything yourself, and the big ones have already chosen for you.
+
+</div>
+
+<div className="stack">
+
 | Name | Language | In plain words | The catch |
 |---|---|---|---|
 | **Express** | JavaScript | The classic. Very little to learn | No structure, so big projects get messy |
@@ -59,6 +73,8 @@ A backend framework is a kit for building the server side of an app. **Pick the 
 | **Laravel** | PHP | Everything for a business website, and pleasant to write | You follow its way of doing things |
 | **Rails** | Ruby | The one that started "follow our naming and it just works" | The magic is confusing at first, and fewer people know Ruby |
 | **Go** | Go | Fast, and you ship one file | More typing for everyday things |
+
+</div>
 
 ### The Same Address in Three of Them
 
@@ -75,8 +91,14 @@ All three answer `/hello` with a small piece of JSON.
 
 ## 3. The Close Calls
 
+<div className="lead">
+
+When two look alike, one question usually settles it.
+
+</div>
+
 <Choose
-  caption="The ones I mix up."
+  caption="The ones that are easy to mix up."
   rows={[
     { when: "Express or NestJS?", pick: "How many people?", why: "Alone or a small app: Express. A team for years: NestJS" },
     { when: "Express or Hono?", pick: "New project: Hono", why: "Better TypeScript. Express has more tutorials" },
@@ -88,14 +110,14 @@ All three answer `/hello` with a small piece of JSON.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "What do you choose before the framework?", answer: "The language." },
-    { ask: "You need an API around an AI model. Which one?", answer: "FastAPI." },
+    { ask: "What do you choose before the framework?", answer: "The language, because it leaves only two or three choices." },
+    { ask: "You need an API around an AI model. Which one?", answer: "FastAPI, because Python has all the AI tools." },
     { ask: "Which three are made for a whole website, not just an API?", answer: "Django, Laravel and Rails." },
-    { ask: "Ten people, one TypeScript server, many years. Which one?", answer: "NestJS. Everything has a set place." },
+    { ask: "Ten people, one TypeScript server, many years. Which one?", answer: "NestJS, because everything has a set place, so ten people can find their way around." },
     { ask: "Your site is slow. Should you switch framework?", answer: "Probably not. Look at the database first." },
   ]}
 />
@@ -103,7 +125,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Words you'll hear</summary>
+<summary>Words You'll Hear</summary>
 
 - **ORM:** lets you use the database through objects instead of writing SQL.
 - **Middleware:** code that runs on every request, such as a login check.
@@ -115,7 +137,7 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>More about Go</summary>
+<summary>More About Go</summary>
 
 Go is a language, not a framework. Its own `net/http` can already run a server, and Gin, Echo, Chi or Fiber add nicer routes.
 
@@ -125,7 +147,7 @@ Go is a language, not a framework. Its own `net/http` can already run a server, 
 </details>
 
 <details>
-<summary>The usual partners</summary>
+<summary>The Usual Partners</summary>
 
 | Framework | Database tool | Checking data |
 |---|---|---|

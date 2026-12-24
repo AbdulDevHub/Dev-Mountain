@@ -164,3 +164,150 @@
   border-color: var(--dm-ink);
   background: var(--dm-mark);
 }
+
+.store p,
+.race p,
+.lanes p {
+  margin: 0 0 4px;
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+.store strong {
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--dm-font-display);
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.store ol,
+.stages {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store li,
+.stages li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1.5px solid var(--dm-line);
+  border-radius: 8px;
+  background: var(--dm-paper);
+  font-size: 0.875rem;
+}
+
+.store .now {
+  border-color: var(--dm-ink);
+  background: var(--dm-mark);
+}
+
+.store .hidden {
+  visibility: hidden;
+}
+
+.stages li {
+  display: block;
+  border-color: var(--ifm-color-primary);
+}
+
+.stages li span {
+  display: block;
+  line-height: 1.35;
+}
+
+.stages li span:first-child {
+  font-weight: 600;
+}
+
+.stages li span + span {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+.stages .stop {
+  border-color: var(--ifm-color-danger);
+  background: color-mix(in oklab, var(--ifm-color-danger) 18%, var(--dm-surface));
+}
+
+.stages .stop span + span {
+  color: inherit;
+}
+
+.stages .skipped {
+  border: 1.5px dashed var(--dm-contour);
+  background: none;
+  color: var(--dm-muted);
+}
+
+.race div {
+  position: relative;
+  height: 40px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: var(--dm-paper);
+}
+
+.race span {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--dm-muted);
+}
+
+.race .eased {
+  background: var(--ifm-color-primary);
+}
+
+.lanes > div + div {
+  margin-top: 12px;
+}
+
+.lanes div div {
+  position: relative;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--dm-paper);
+}
+
+.lanes span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border: 1.5px solid var(--ifm-color-primary);
+  border-radius: 8px;
+  background: var(--dm-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 33px;
+  text-align: center;
+  transition: left 300ms var(--dm-ease);
+}
+
+.lanes .now {
+  border-color: var(--dm-ink);
+  background: var(--dm-mark);
+}
+
+/* A fixed sky, so the unlit black box shows in dark mode too */
+.shot {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: #b9cfdd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanes span {
+    transition: none;
+  }
+}

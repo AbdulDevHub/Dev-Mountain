@@ -9,10 +9,13 @@ tags: [angular, typescript, frontend, signals]
 import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Angular is Google's all-in-one kit for building web apps. React gives you the engine and lets you choose the rest. Angular gives you the whole car: pages, forms, data loading and testing all come in the box and fit together.
+Angular is Google's all-in-one kit for building web apps. React gives you the engine and lets you choose the rest, while Angular gives you the whole car: pages, forms, data loading and testing all come in the box and fit together.
+
+Know React already? Read [Coming From React?](#coming-from-react) first.
 
 <Flow
   caption="You change a signal, and Angular updates only the parts of the page that read it."
+  play
   loop="And again, each time something changes"
   steps={[
     { title: "Something happens", note: "A click, some typing" },
@@ -24,14 +27,20 @@ Angular is Google's all-in-one kit for building web apps. React gives you the en
 
 ## If You Only Remember Six Things
 
-1. **A component is a class plus a template.** The class holds the data, the template is the HTML.
+1. **A component is a class plus a template.** The class holds the data, and the template is the HTML.
 2. **A signal is a box with a value in it.** Read it with `count()`, change it with `count.set(5)`.
 3. **`computed` works things out from other signals** and stays up to date by itself.
 4. **`[square]` sends data in, `(round)` listens for events out.**
 5. **Shared code lives in a service.** You ask for it with `inject()` instead of building it yourself.
-6. **Old tutorials look different.** If you see `NgModule`, `*ngIf` or zone.js, it's the older style.
+6. **Old tutorials look different,** so if you see `NgModule`, `*ngIf` or zone.js, it's the older style.
 
 ## 1. Start a Project
+
+<div className="lead">
+
+The **CLI** (command-line tool) creates the files, runs the app, tests it and builds it.
+
+</div>
 
 ```bash
 npx @angular/cli new my-app
@@ -40,15 +49,19 @@ npx ng serve                        # open http://localhost:4200
 npx ng generate component product   # makes the files for you
 ```
 
-The **CLI** (command-line tool) creates files, runs the app, tests it and builds it.
-
 ## 2. A Component
+
+<div className="lead">
+
+A component is a class with a label on top. The label says which tag to use and what the HTML looks like.
+
+</div>
 
 ```ts
 import { Component, signal } from '@angular/core';
 
 @Component({
-  selector: 'app-counter',       // the tag you write: <app-counter />
+  selector: 'app-counter',  // the tag you write: <app-counter />
   template: `
     <button (click)="add()">Clicked {{ count() }}</button>
   `,
@@ -66,6 +79,8 @@ export class Counter {
 
 ### The Four Kinds of Brackets
 
+<div className="stack">
+
 | You write | It means | Example |
 |---|---|---|
 | `{{ }}` | Show this value as text | `{{ name() }}` |
@@ -73,9 +88,17 @@ export class Counter {
 | `( )` | Listen for something coming **out** | `(click)="save()"` |
 | `[( )]` | Both at once | `[(open)]="menuOpen"` |
 
+</div>
+
 ## 3. Signals
 
-Picture a spreadsheet. Change one cell, and every cell with a formula that uses it updates.
+<div className="lead">
+
+Picture a spreadsheet: change one cell, and every cell with a formula that uses it updates.
+
+</div>
+
+<div className="stack">
 
 | Tool | Spreadsheet version | Use it for |
 |---|---|---|
@@ -83,15 +106,20 @@ Picture a spreadsheet. Change one cell, and every cell with a formula that uses 
 | `computed` | A cell with a formula | Anything you can work out |
 | `effect` | A macro that runs on a change | Things outside Angular: storage, charts |
 
+</div>
+
 ```ts
 import { computed, effect, signal } from '@angular/core';
 
 export class Cart {
   prices = signal([4, 6]);
-  total = computed(() => this.prices().reduce((a, b) => a + b, 0));
+  total = computed(() =>
+    this.prices().reduce((a, b) => a + b, 0));
 
   constructor() {
-    effect(() => localStorage.setItem('total', String(this.total())));
+    effect(() => {
+      localStorage.setItem('total', String(this.total()));
+    });
   }
 
   add(price: number) {
@@ -111,6 +139,12 @@ export class Cart {
 **Reach for `computed` before `effect`.** Using an effect to copy one signal into another is the most common beginner mistake.
 
 ## 4. Showing Things, or Not
+
+<div className="lead">
+
+The template has its own `@if` and `@for`, so you decide right in the HTML what to show.
+
+</div>
 
 ```html
 @if (user(); as u) {
@@ -137,8 +171,14 @@ export class Cart {
 
 ## 5. Parent and Child
 
+<div className="lead">
+
+Data goes down to a child through `input()`. News comes back up through `output()`.
+
+</div>
+
 <Nest
-  caption="Data goes down through inputs. News comes back up through outputs."
+  caption="The child doesn't know about the cart. It only says that something was added."
   boxes={[
     { label: "App", note: "holds the cart", inside: [
       { label: "Product", note: "input: name. output: added", on: true },
@@ -163,7 +203,7 @@ export class Product {
 
 @Component({
   selector: 'app-shop',
-  imports: [Product],            // list every component your template uses
+  imports: [Product],  // list every component your template uses
   template: `
     <app-product name="Tea" (added)="cart.set($event)" />
     <p>Last added: {{ cart() }}</p>
@@ -178,9 +218,13 @@ export class Shop {
 
 ## 6. Services: Shared Code
 
-A **service** is a class that many components share, such as "the logged-in user" or "everything that talks to the server". You don't create it with `new`. You ask, and Angular hands everyone the same one. That's **dependency injection**.
+<div className="lead">
 
-It's like a kitchen: a cook asks for a knife and gets the shared one, instead of making a knife.
+A **service** is a class that many components share. You ask for it with `inject()`, and Angular hands everyone the same one.
+
+</div>
+
+It's a good place for things like the logged-in user, or everything that talks to the server. Asking instead of using `new` is called **dependency injection**, and it works like a kitchen, where a cook asks for a knife and gets the shared one instead of making one.
 
 ```ts
 import { Component, inject, Service, signal } from '@angular/core';
@@ -202,6 +246,12 @@ export class Header {
 `@Service()` is new in version 22. Older code writes `@Injectable({ providedIn: 'root' })`, which still works and does the same job.
 
 ## 7. Loading Data
+
+<div className="lead">
+
+`httpResource` loads data and keeps track of loading and errors. When an input changes, it loads again by itself.
+
+</div>
 
 ```ts
 import { Component, input } from '@angular/core';
@@ -227,7 +277,9 @@ export class Profile {
 }
 ```
 
-When `id` changes, it cancels the old request and loads again.
+If `id` changes while a request is still running, the old request is cancelled.
+
+### Reading or Saving?
 
 <Choose
   caption="Reading and saving use different tools."
@@ -247,7 +299,8 @@ export class UserApi {
   private http = inject(HttpClient);
 
   rename(id: number, name: string) {
-    return firstValueFrom(this.http.patch(`/api/users/${id}`, { name }));
+    return firstValueFrom(
+      this.http.patch(`/api/users/${id}`, { name }));
   }
 }
 ```
@@ -256,14 +309,27 @@ export class UserApi {
 
 ## 8. Pages (Routing)
 
+<div className="lead">
+
+List your addresses in one file, and say which component belongs to each.
+
+</div>
+
 ```ts
 // app.routes.ts
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./home').then((m) => m.Home) },
-  { path: 'users/:id', loadComponent: () => import('./profile').then((m) => m.Profile) },
-  { path: '**', redirectTo: '' },   // anything else
+  {
+    path: '',
+    loadComponent: () => import('./home').then((m) => m.Home),
+  },
+  {
+    path: 'users/:id',
+    loadComponent: () =>
+      import('./profile').then((m) => m.Profile),
+  },
+  { path: '**', redirectTo: '' },  // anything else
 ];
 ```
 
@@ -272,40 +338,49 @@ export const routes: Routes = [
 <router-outlet />   <!-- the current page appears here -->
 ```
 
-`loadComponent` downloads a page only when someone visits it.
+- **`loadComponent`** downloads a page only when someone visits it.
+- **To get `:id` as an input,** turn it on once in `app.config.ts`, with `provideRouter(routes, withComponentInputBinding())`.
 
-**To get `:id` as an input,** turn it on once in `app.config.ts`: `provideRouter(routes, withComponentInputBinding())`.
-
-**Guards** decide who gets in:
+### Guards Decide Who Gets In
 
 ```ts
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
 export const mustBeLoggedIn: CanActivateFn = () =>
-  localStorage.getItem('token') ? true : inject(Router).createUrlTree(['/login']);
+  localStorage.getItem('token')
+    ? true
+    : inject(Router).createUrlTree(['/login']);
 ```
 
-A guard only hides the page. The server must still check every request.
+Put it on a route with `canActivate: [mustBeLoggedIn]`. It only hides the page, so the server must still check every request.
 
 ## 9. Forms
 
-You keep a signal with the values. `form()` adds the rules.
+<div className="lead">
+
+You keep a signal with the values, and `form()` adds the rules.
+
+</div>
 
 ```ts
 import { Component, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import {
+  email, form, FormField, FormRoot, required,
+} from '@angular/forms/signals';
 
 @Component({
   selector: 'app-sign-up',
   imports: [FormField, FormRoot],
   template: `
     <form [formRoot]="signUp">
-      <label>Email <input type="email" [formField]="signUp.email" /></label>
+      <label>
+        Email <input type="email" [formField]="signUp.email" />
+      </label>
 
       @if (signUp.email().touched()) {
-        @for (error of signUp.email().errors(); track error.kind) {
-          <p>{{ error.message }}</p>
+        @for (e of signUp.email().errors(); track e.kind) {
+          <p>{{ e.message }}</p>
         }
       }
 
@@ -319,19 +394,32 @@ export class SignUp {
   signUp = form(
     this.values,
     (path) => {
-      required(path.email, { message: 'Please enter your email.' });
-      email(path.email, { message: 'That does not look like an email.' });
+      required(path.email, { message: 'An email is needed.' });
+      email(path.email, { message: 'Is that an email?' });
     },
-    { submission: { action: async () => console.log(this.values()) } },
+    {
+      submission: {
+        action: async () => console.log(this.values()),
+      },
+    },
   );
 }
 ```
 
-The action runs only when every rule passes. `touched` means the person has visited the box, so errors don't show too early.
+- **The action** runs only when every rule passes.
+- **`touched`** means the person has visited the box, so errors don't show too early.
 
 These are **signal forms**, ready for real use since version 22. In older code you'll see **reactive forms** (`FormGroup`, `FormControl`) and **template-driven forms** (`[(ngModel)]`). Both still work.
 
 ## 10. Reading Older Code
+
+<div className="lead">
+
+Most of the old ways still work, and each one has a shorter version now.
+
+</div>
+
+<div className="stack">
 
 | Old | Now |
 |---|---|
@@ -342,9 +430,22 @@ These are **signal forms**, ready for real use since version 22. In older code y
 | zone.js guessing when to update | Signals saying what changed |
 | `count$` with the `async` pipe | A signal, read with `count()` |
 
-`npx ng update` lists what can be updated. `npx ng update @angular/core@<version> @angular/cli@<version>` does it, and rewrites much of the old code for you. Go up one major version at a time.
+</div>
+
+To update an app, go up one major version at a time. Angular rewrites much of the old code for you:
+
+```bash
+npx ng update        # lists what can be updated
+npx ng update @angular/core@<version> @angular/cli@<version>
+```
 
 ## Coming From React?
+
+<div className="lead">
+
+The ideas are the same, with different names. The big difference is that a React component runs again on every change, while an Angular class runs once and only the template updates.
+
+</div>
 
 | React | Angular |
 |---|---|
@@ -356,11 +457,11 @@ These are **signal forms**, ready for real use since version 22. In older code y
 | Context | A service |
 | `key` | `track` |
 
-**One big difference:** a React component runs again on every change. An Angular class runs once, and only the template updates. More in [React](./react.md) and [Frontend Frameworks Compared](./frontend-frameworks-comparison.md).
+There's more in [React](./react.md) and [Frontend Frameworks Compared](./frontend-frameworks-comparison.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -375,7 +476,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run into</summary>
 
 | Term | Meaning |
 |---|---|

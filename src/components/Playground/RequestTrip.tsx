@@ -1,7 +1,7 @@
 import { useState, type JSX } from "react"
 import styles from "./styles.module.css"
 
-const stages = [
+export const stages = [
   { name: "Middleware", job: "Runs first: logging, cookies" },
   { name: "Guard", job: "Are you allowed in?" },
   { name: "Interceptor (before)", job: "Start a timer" },
@@ -12,7 +12,7 @@ const stages = [
 
 const filter = "Exception filter"
 
-const trips = [
+export const trips = [
   { label: "All Good", send: "POST /users", stop: -1, result: "201 Created. The new user goes back to the visitor." },
   { label: "Not Logged In", send: "GET /users", stop: 1, result: "403 Forbidden. Nothing after the guard ran, so the data was never checked." },
   { label: "Bad Email", send: "POST /users", stop: 3, result: "400 Bad Request. Your controller never saw the bad data." },
