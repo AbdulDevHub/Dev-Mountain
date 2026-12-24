@@ -16,7 +16,7 @@ export type Part = {
  * GitFilm and ReactFilms are built on it.
  */
 export default function Film({ parts, caption }: { parts: Part[]; caption: string }): JSX.Element {
-  const { box, at, started, button } = useFilm(Math.max(...parts.map((part) => part.steps.length)))
+  const { box, at, started, button, list, step: show } = useFilm(Math.max(...parts.map((part) => part.steps.length)))
 
   return (
     <figure className={styles.figure} ref={box}>
@@ -27,9 +27,9 @@ export default function Film({ parts, caption }: { parts: Part[]; caption: strin
             <div key={title} className={styles.film}>
               <p className={styles.title}>{title}</p>
               <div className={styles.picture}>{picture(now)}</div>
-              <ol className={styles.steps}>
+              <ol className={styles.steps} {...list}>
                 {steps.map((step, i) => (
-                  <li key={i} className={started && now === i + 1 ? styles.now : undefined}>
+                  <li key={i} className={started && now === i + 1 ? styles.now : undefined} {...show(i + 1)}>
                     <code>{step.run}</code>
                     <span>{step.say}</span>
                   </li>

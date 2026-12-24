@@ -26,12 +26,16 @@ export function Flow({
   loop?: string
   play?: boolean
 }): JSX.Element {
-  const { box, at, started, button } = useFilm(steps.length - 1, play)
+  const { box, at, started, button, list, step: show } = useFilm(steps.length - 1, play)
   return (
     <figure className={styles.figure} ref={box}>
-      <ol className={styles.flow}>
+      <ol className={play ? `${styles.flow} ${styles.flowPlay}` : styles.flow} {...(play && list)}>
         {steps.map((step, i) => (
-          <li key={step.title} className={`${styles.step} ${started && at === i ? styles.stepNow : ""}`}>
+          <li
+            key={step.title}
+            className={`${styles.step} ${started && at === i ? styles.stepNow : ""}`}
+            {...(play && show(i))}
+          >
             {step.value && <span className={styles.value}>{step.value}</span>}
             <span className={styles.stepTitle}>{step.title}</span>
             {step.note && <span className={styles.note}>{step.note}</span>}

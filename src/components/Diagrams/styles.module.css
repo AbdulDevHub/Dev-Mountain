@@ -48,6 +48,11 @@
   transform: translate(calc(50% - 2px), -50%) rotate(45deg);
 }
 
+/* Point at a step, or tap it, to go straight there */
+.flowPlay .step {
+  cursor: pointer;
+}
+
 /* The step that a playing Flow is at */
 .stepNow {
   border-color: var(--dm-sign-ink);
