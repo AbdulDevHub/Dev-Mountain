@@ -9,7 +9,7 @@ tags: [ai, minimax, alpha-beta, games, algorithms]
 import { Choose, Flow, Nodes } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-In a maze, nobody fights back. In a game, someone does. So you don't look for the best *path*. You look for the best move **assuming the other player also plays their best**.
+In a maze, nobody fights back, but in a game someone does. So you don't look for the best *path*. You look for the best move **assuming the other player also plays their best**.
 
 You already think like this: "If I go there, they'll go there, so then I..."
 
@@ -31,20 +31,32 @@ You already think like this: "If I go there, they'll go there, so then I..."
 
 ## If You Only Remember Four Things
 
-1. **Minimax:** on your turn take the biggest score, on theirs expect the smallest.
+1. **Minimax:** take the biggest score on your turn, and expect the smallest on theirs.
 2. **Alpha-beta** gives the same answer but skips moves that can't matter.
-3. **Real games are too big to finish.** Stop at some depth and estimate the score.
-4. **Look at good moves first.** It makes alpha-beta far quicker.
+3. **Real games are too big to finish,** so stop at some depth and estimate the score.
+4. **Look at good moves first,** which makes alpha-beta far quicker.
 
 ## 1. Minimax
 
-Work from the bottom up. Every finished game gets a score from your point of view: +1 for a win, 0 for a draw, -1 for a loss. Then pass scores upwards, taking the **max** on your turns and the **min** on theirs.
+<div className="lead">
+
+Work from the bottom up. Take the **max** on your turns and the **min** on theirs.
+
+</div>
+
+Every finished game gets a score from your point of view: +1 for a win, 0 for a draw and -1 for a loss. Then the scores are passed upwards, one turn at a time.
 
 This works when the game is for two players, one wins exactly what the other loses (**zero-sum**), and nothing is hidden or random.
 
 ## 2. Alpha-Beta: Stop When It Can't Matter
 
-Look at the picture again. The left move is worth 3. On the right, the first reply gives 2. **You can stop there.** Whatever the other reply is, they'd leave you with 2 or less, and you already have 3.
+<div className="lead">
+
+If you already have a move worth 3, stop checking another one as soon as you see it can't beat 3.
+
+</div>
+
+Look at the picture again. The left move is worth 3, and on the right the first reply gives 2. Whatever the other reply is, they'd leave you with 2 or less, so **you can stop there**.
 
 - **alpha:** the best you're sure of so far
 - **beta:** the best *they* are sure of so far
@@ -52,7 +64,7 @@ Look at the picture again. The left move is worth 3. On the right, the first rep
 
 ```python
 def alphabeta(node, my_turn=True, alpha=float("-inf"), beta=float("inf")):
-    if isinstance(node, int):              # the game is over: here's the score
+    if isinstance(node, int):  # the game is over: here's the score
         return node
     best = float("-inf") if my_turn else float("inf")
     for child in node:
@@ -64,7 +76,7 @@ def alphabeta(node, my_turn=True, alpha=float("-inf"), beta=float("inf")):
             best = min(best, score)
             beta = min(beta, best)
         if alpha >= beta:
-            break                          # they'd never let us get here
+            break              # they'd never let us get here
     return best
 
 alphabeta([[3, 8], [2, 9]])  # 3
@@ -74,9 +86,16 @@ alphabeta([[3, 8], [2, 9]])  # 3
 
 ## 3. Games Too Big to Finish
 
-Chess has more possible games than there are atoms in the universe. So:
+<div className="lead">
+
+Look a few moves ahead, and then estimate who's winning instead of playing to the end.
+
+</div>
+
+Chess has more possible games than there are atoms in the visible universe, so a program does this instead:
 
 <Flow
+  play
   caption="How a classic chess program thinks."
   steps={[
     { title: "Look a few moves ahead", note: "As deep as time allows" },
@@ -86,11 +105,17 @@ Chess has more possible games than there are atoms in the universe. So:
   ]}
 />
 
-The estimate is called an **evaluation function**. A simple one for chess: queen 9, rook 5, bishop and knight 3, pawn 1. It should be quick, and higher when you're more likely to win.
+The estimate is called an **evaluation function**. It should be quick, and higher when you're more likely to win. A simple one for chess counts pieces: queen 9, rook 5, bishop and knight 3, pawn 1.
 
-**The horizon problem:** stop in the middle of a trade and you'll think you won a queen, when yours is taken on the next move. Keep going until things are quiet.
+**The horizon problem** happens when you stop in the middle of a trade. You think you won a queen, when yours is taken on the next move. So keep going until things are quiet.
 
 ## 4. Dice and Hidden Cards
+
+<div className="lead">
+
+When there's luck, average over what could happen. When there are too many moves, play random games and see what wins.
+
+</div>
 
 <Choose
   caption="Match the method to the game."
@@ -105,7 +130,7 @@ The estimate is called an **evaluation function**. A simple one for chess: queen
 With dice, the *size* of the scores matters, not just their order, because you're averaging them.
 
 <details>
-<summary>What do modern programs do?</summary>
+<summary>What Do Modern Programs Do?</summary>
 
 AlphaZero joins Monte Carlo tree search with a [neural network](../machine-learning/neural-networks.md) that suggests good moves and estimates who's winning. It learned by playing against itself. Stockfish, one of the strongest chess programs, still uses alpha-beta, with a small neural network for the estimate.
 
@@ -113,7 +138,7 @@ AlphaZero joins Monte Carlo tree search with a [neural network](../machine-learn
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

@@ -8,9 +8,10 @@ tags: [mcp, ai-agents, tools, python]
 import { Flow, Compare, Choose } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-**MCP** (Model Context Protocol) is a standard way to plug an AI into other apps, such as your calendar, files or GitHub. Think of **USB**: before it, every gadget needed its own cable. With it, one plug fits everything.
+**MCP** (Model Context Protocol) is a standard way to plug an AI into other apps, such as your calendar, files or GitHub. Think of **USB**: before it, every gadget needed its own cable, and now one plug fits everything.
 
 <Flow
+  play
   caption="The AI app only needs to know MCP. The server deals with each service's quirks."
   steps={[
     { title: "AI app", note: "Such as Claude Code" },
@@ -22,13 +23,19 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 ## If You Only Remember Five Things
 
-1. **MCP is USB for AI.** One standard plug instead of custom wiring.
-2. **A server offers three things:** tools, resources and prompts.
-3. **Servers run on your computer or on the web.** The messages are the same.
-4. **The AI app is in charge.** A server has to ask it for anything extra.
-5. **Only connect servers you trust.** They can see and do real things.
+1. **MCP is USB for AI,** with one standard plug instead of custom wiring.
+2. **A server offers three things:** tools, resources and prompts. Tools are by far the most used.
+3. **Servers run on your computer or on the web,** and the messages are the same.
+4. **The AI app is in charge,** so a server has to ask it for anything extra.
+5. **Only connect servers you trust,** because they can see and do real things.
 
 ## 1. Why It Exists
+
+<div className="lead">
+
+Without a standard, every AI app needs its own code for every service. With one, each service is built once.
+
+</div>
 
 <Compare
   caption="Connecting an AI to three airlines."
@@ -40,15 +47,29 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 ## 2. What a Server Offers
 
+<div className="lead">
+
+**Tools** let the AI do things, **resources** let it read things, and **prompts** are requests you can reuse.
+
+</div>
+
+<div className="stack">
+
 | Type | What it is | Who decides to use it | Travel example |
 |---|---|---|---|
 | **Tools** | Things it can *do* | The AI | Search flights, book a seat |
 | **Resources** | Things it can *read* | The app | Your bookings, the baggage rules |
 | **Prompts** | Ready-made requests | You | "Plan me a cheap trip" |
 
-Tools are by far the most used.
+</div>
 
 ## 3. Where a Server Runs
+
+<div className="lead">
+
+Run it on your own computer if it's only for you, and on the web if other people need it.
+
+</div>
 
 <Choose
   caption="The server offers the same things either way. Only the connection changes."
@@ -60,7 +81,13 @@ Tools are by far the most used.
 
 ## 4. Build a Tiny One
 
-This gives an AI one tool: adding two numbers. The function's name, its description and its types tell the AI how to use it.
+<div className="lead">
+
+You write a normal function. Its name, description and types tell the AI how to use it.
+
+</div>
+
+This one gives an AI a single tool, which adds two numbers:
 
 ```python
 from mcp.server import MCPServer
@@ -82,7 +109,7 @@ Version 2 of the Python kit renamed `FastMCP` to `MCPServer`. If a tutorial star
 :::
 
 <details>
-<summary>Adding a resource and a prompt</summary>
+<summary>Adding a Resource and a Prompt</summary>
 
 ```python
 @mcp.resource("greeting://{name}")
@@ -100,7 +127,11 @@ def summarize(text: str) -> str:
 
 ## 5. When a Server Needs Something Back
 
-A server is kept in a box. It can't freely use your files, your AI or you. If it needs one of those, it asks the app, and the app decides.
+<div className="lead">
+
+A server can't freely use your files, your AI or you. If it needs one of those, it asks the app, and the app decides.
+
+</div>
 
 <Choose
   caption="Like a contractor in your house: they ask before opening a door."
@@ -113,11 +144,11 @@ A server is kept in a box. It can't freely use your files, your AI or you. If it
 
 Not every app supports these three, and how they are coded has changed between versions. Check the [Python kit's docs](https://github.com/modelcontextprotocol/python-sdk) before using them.
 
-For slow jobs, a server can also **report progress**, so you see a progress bar instead of silence.
+For slow jobs, a server can also **report progress**, so you see a progress bar while you wait.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -139,7 +170,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>MCP, RAG and tool calling: what's the difference?</summary>
+<summary>MCP, RAG and Tool Calling: What's the Difference?</summary>
 
 | | In plain words |
 |---|---|
@@ -152,7 +183,9 @@ They work together. An MCP server can offer a tool that does a RAG search.
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run into</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 |---|---|
@@ -161,6 +194,8 @@ They work together. An MCP server can offer a tool that does a RAG search.
 | **stdio** | Two programs on one computer passing text to each other |
 | **Stateless** | The server remembers nothing between requests. Easier to run for many people. |
 | **Stateful** | The server keeps track of each connection |
+
+</div>
 
 </details>
 

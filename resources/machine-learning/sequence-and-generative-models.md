@@ -9,11 +9,12 @@ tags: [machine-learning, deep-learning, transformers, attention, generative-ai]
 import { Bars, Choose, Compare, Flow } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Order matters in a sentence: "dog bites man" isn't "man bites dog". These models handle things that come in order, and some can make new ones.
+Order matters in a sentence, because "dog bites man" isn't "man bites dog". These models handle things that come in order, and some can make new ones.
 
 A chatbot does one simple thing again and again: **guess the next word.**
 
 <Flow
+  play
   caption="Each new word is added to the text, and the model reads it all again."
   loop="Until it's finished"
   steps={[
@@ -28,7 +29,7 @@ New to networks? Read [Neural Networks](./neural-networks.md) first.
 
 ## If You Only Remember Five Things
 
-1. **An RNN reads one word at a time** and carries a small memory. It forgets the start of long texts.
+1. **An RNN reads one word at a time** and carries a small memory, so it forgets the start of long texts.
 2. **Attention** lets each word look directly at every other word.
 3. **A transformer is attention plus ordinary layers, stacked.** It reads everything at once, so it trains fast.
 4. **ChatGPT, Claude and Gemini are transformers** trained to guess the next piece of text.
@@ -36,15 +37,25 @@ New to networks? Read [Neural Networks](./neural-networks.md) first.
 
 ## 1. Turning Words Into Numbers
 
-Text is cut into **tokens** (words or pieces of words). Each one becomes a list of numbers called an **embedding**. Words with similar meanings get similar numbers, so "cat" lands near "kitten". There's more in [RAG Fundamentals](../ai-systems/rag-fundamentals.md).
+<div className="lead">
+
+Each word, or piece of a word, becomes a list of numbers, and similar meanings get similar numbers.
+
+</div>
+
+Text is first cut into **tokens**, which are words or pieces of words. The list of numbers for each one is called an **embedding**, and "cat" lands near "kitten". There's more in [RAG Fundamentals](../ai-systems/rag-fundamentals.md).
 
 ## 2. RNNs: Reading With a Small Memory
 
-A **recurrent neural network** reads left to right. After each word it updates one summary, the **hidden state**, and uses the same weights each time.
+<div className="lead">
 
-It's like retelling a story while you hear it, and you're allowed only one sticky note.
+An RNN reads one word at a time. It's like retelling a story while you hear it, when you're allowed only one sticky note.
 
-**The trouble:** learning goes backwards through every word, multiplying at each step.
+</div>
+
+A **recurrent neural network** reads left to right. After each word it updates one summary, the **hidden state**, and it uses the same weights each time.
+
+**The trouble** is that learning goes backwards through every word, multiplying at each step:
 
 <Compare
   caption="Multiply by the same number 50 times and see where you end up."
@@ -54,12 +65,18 @@ It's like retelling a story while you hear it, and you're allowed only one stick
   ]}
 />
 
-- **Exploding?** Cap the size of each step (**gradient clipping**).
-- **Vanishing?** Use an **LSTM** or **GRU**. They add small gates that decide what to keep, what to forget and what to show, so a memory can survive for longer.
+- **If it explodes,** cap the size of each step (**gradient clipping**).
+- **If it vanishes,** use an **LSTM** or **GRU**. They add small gates that decide what to keep, what to forget and what to show, so a memory can survive for longer.
 
 ## 3. Attention
 
-In "The animal didn't cross the street because **it** was tired", what does "it" mean? You glance back and settle on "animal". Attention does that glance.
+<div className="lead">
+
+To understand a word, look at every other word and focus on the ones that matter.
+
+</div>
+
+In "The animal didn't cross the street because **it** was tired", what does "it" mean? You glance back and settle on "animal", and attention does that glance.
 
 <Bars
   caption="Where 'it' looks, as an example. The amounts add up to 100%."
@@ -71,7 +88,7 @@ In "The animal didn't cross the street because **it** was tired", what does "it"
   ]}
 />
 
-Think of a library. Every word makes three things:
+It works like a library, where every word makes three things:
 
 | Name | Like |
 |---|---|
@@ -79,26 +96,35 @@ Think of a library. Every word makes three things:
 | **Key** | The label on my spine |
 | **Value** | What I actually contain |
 
-Compare my query with everyone's key, turn the matches into percentages, and mix the values in those amounts.
+Each word compares its query with everyone's key, turns the matches into percentages, and mixes the values in those amounts:
 
 ```python
 import numpy as np
 
 def attention(Q, K, V):
-    match = Q @ K.T / np.sqrt(K.shape[-1])           # how well each pair fits
+    match = Q @ K.T / np.sqrt(K.shape[-1])  # how well each fits
     match -= match.max(axis=-1, keepdims=True)
     share = np.exp(match)
-    share /= share.sum(axis=-1, keepdims=True)       # percentages
-    return share @ V                                 # a mix of the values
+    share /= share.sum(axis=-1, keepdims=True)  # percentages
+    return share @ V                            # a mix of the values
 
-attention(np.array([[9, 0]]), np.array([[9, 0], [0, 9]]), np.array([[1.0], [5.0]])).round(2).tolist()  # [[1.0]]
+question = np.array([[9, 0]])
+labels = np.array([[9, 0], [0, 9]])
+contents = np.array([[1.0], [5.0]])
+attention(question, labels, contents).round(2).tolist()  # [[1.0]]
 ```
 
 The query matched the first key, so it got almost all of the first value.
 
 ## 4. Transformers
 
-A **transformer** block is attention (words share information), then an ordinary small network (each word thinks alone), with shortcuts around both. Stack many of them.
+<div className="lead">
+
+A transformer reads the whole text at the same time, which is just what GPUs are good at. That's why it replaced RNNs.
+
+</div>
+
+One block is attention, where words share information, and then an ordinary small network, where each word thinks alone. There are shortcuts around both, and many blocks are stacked.
 
 | Part | Why it's there |
 |---|---|
@@ -107,12 +133,10 @@ A **transformer** block is attention (words share information), then an ordinary
 | **A mask** | When writing, hide the words that come later. No peeking. |
 | **Shortcuts and normalization** | So that very deep stacks still train |
 
-**Why they won:** an RNN has to go word by word. A transformer handles the whole text at the same time, which is just what GPUs are good at.
-
-**The price:** every word looks at every word, so twice the text is about four times the attention work.
+**The price** is that every word looks at every word, so twice the text is about four times the attention work.
 
 <Choose
-  caption="The three shapes."
+  caption="They come in three shapes. What should it do?"
   rows={[
     { when: "Understand or sort text", pick: "Encoder only", why: "BERT. Reads both ways." },
     { when: "Write text", pick: "Decoder only", why: "GPT, Claude, Llama. Only looks back." },
@@ -121,7 +145,7 @@ A **transformer** block is attention (words share information), then an ordinary
 />
 
 <details>
-<summary>From "next word" to a helpful assistant</summary>
+<summary>From "Next Word" to a Helpful Assistant</summary>
 
 1. **Pretraining:** guess the next token on a huge amount of text. It learns grammar, facts and patterns.
 2. **Instruction tuning:** examples of good answers to real requests.
@@ -132,13 +156,21 @@ It's trained to write *likely* text, not *true* text. That's why it can make thi
 </details>
 
 <details>
-<summary>Temperature: how adventurous?</summary>
+<summary>Temperature: How Adventurous?</summary>
 
 The model gives every token a chance. **Temperature** near 0 nearly always takes the most likely one, which is steady and a bit dull. Higher values take more risks. More in [Prompt Engineering](../ai-systems/prompt-engineering-fundamentals.md).
 
 </details>
 
 ## 5. Making New Things
+
+<div className="lead">
+
+Most image tools start from pure noise and remove it a little at a time, until a picture is left.
+
+</div>
+
+<div className="stack">
 
 | Kind | The idea | Known for |
 |---|---|---|
@@ -147,11 +179,13 @@ The model gives every token a chance. **Temperature** near 0 nearly always takes
 | **GAN** | A forger and a detective train against each other | Sharp faces, but hard to train |
 | **Diffusion** | Learn to remove noise, then start from pure noise | Stable Diffusion and most image tools |
 
-**The usual GAN problem is mode collapse:** the forger finds one fake that works and makes it over and over.
+</div>
+
+**The usual GAN problem is mode collapse,** where the forger finds one fake that works and makes it over and over.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

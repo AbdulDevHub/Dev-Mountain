@@ -14,7 +14,7 @@ For photos and language, use [neural networks](./neural-networks.md). For a tabl
 New to this? Read [Machine Learning Basics](./machine-learning-basics.md) first.
 
 <Choose
-  caption="Where to start."
+  caption="What do you want to do?"
   rows={[
     { when: "Predict a number", pick: "Linear regression" },
     { when: "Predict yes or no", pick: "Logistic regression" },
@@ -28,33 +28,50 @@ New to this? Read [Machine Learning Basics](./machine-learning-basics.md) first.
 
 ## If You Only Remember Five Things
 
-1. **Nearest neighbours:** you're probably like the people near you.
-2. **Trees:** a game of twenty questions. **Forests:** many trees voting.
-3. **Linear models:** multiply each fact by how much it matters, and add up.
-4. **k-means:** find the centres of the crowds.
+1. **Nearest neighbours** says you're probably like the people near you.
+2. **A tree is a game of twenty questions,** and a forest is many trees voting.
+3. **Linear models** multiply each fact by how much it matters, and add up.
+4. **k-means** finds the centres of the crowds.
 5. **Put features on the same scale** for everything except trees and Naive Bayes.
 
 ## 1. Nearest Neighbours (k-NN)
 
-To guess about something new, find the `k` most similar examples and copy their most common answer. There's no training at all: it just keeps the data.
+<div className="lead">
+
+To guess about something new, find the `k` most similar examples and copy their most common answer.
+
+</div>
+
+There's no training at all, because it just keeps the data:
 
 ```python
 from collections import Counter
 from math import dist
 
-def knn(examples, new, k=3):                      # examples are (point, answer)
-    closest = sorted(examples, key=lambda e: dist(e[0], new))[:k]
-    return Counter(answer for _, answer in closest).most_common(1)[0][0]
+def knn(examples, new, k=3):  # examples are (point, answer)
+    near = lambda e: dist(e[0], new)
+    closest = sorted(examples, key=near)[:k]
+    votes = Counter(answer for _, answer in closest)
+    return votes.most_common(1)[0][0]
 
-fruit = [((6, 6), "lemon"), ((5, 6), "lemon"), ((9, 9), "orange"), ((8, 9), "orange"), ((9, 8), "orange")]
+fruit = [
+    ((6, 6), "lemon"), ((5, 6), "lemon"),
+    ((9, 9), "orange"), ((8, 9), "orange"), ((9, 8), "orange"),
+]
 knn(fruit, (8, 8))  # 'orange'
 ```
 
-- **Small `k`** is jumpy: one odd example can fool it. **Large `k`** is smooth, but misses detail. Pick it with the validation set.
-- **Slow to use,** because it looks at everything each time.
-- **Struggles with many features.** With hundreds, everything is about equally far away. This is the **curse of dimensionality**.
+- **A small `k`** is jumpy, because one odd example can fool it. **A large `k`** is smooth, but misses detail. Pick it with the validation set.
+- **It's slow to use,** because it looks at everything each time.
+- **It struggles with many features.** With hundreds, everything is about equally far away, which is called the **curse of dimensionality**.
 
 ## 2. Decision Trees
+
+<div className="lead">
+
+A tree asks one question after another until it reaches a decision, so you can always see why it decided.
+
+</div>
 
 <Nodes
   caption="Each question splits the data. Follow the answers down to a decision: left means no, right means yes."
@@ -70,7 +87,7 @@ knn(fruit, (8, 8))  # 'orange'
   edges={[["q1", "a"], ["q1", "q2"], ["q2", "b"], ["q2", "c"]]}
 />
 
-**Which question comes first?** The one that leaves the tidiest groups. **Entropy** measures the mess: 0 when a group is all one kind, 1 when it's half and half. The drop in entropy is the **information gain**, and the tree picks the question with the biggest one.
+**The first question** is the one that leaves the tidiest groups. **Entropy** measures the mess: with two kinds, it's 0 when a group is all one kind and 1 when it's half and half. The drop in entropy is the **information gain**, and the tree picks the question with the biggest one.
 
 ```python
 from math import log2
@@ -82,22 +99,26 @@ def entropy(counts):
 entropy([5, 5])  # 1.0
 ```
 
-**The catch:** left alone, a tree keeps asking until it has memorized everything. Limit its depth.
+**The catch** is that a tree left alone keeps asking until it has memorized everything, so limit its depth.
 
 ### Forests and Boosting
 
-- **Random forest:** many trees, each trained on a random sample of rows and columns, then a vote. Their mistakes differ, so they cancel out.
-- **Boosting** (XGBoost, LightGBM): small trees one after another, each fixing what the last ones got wrong. Very often the best choice for tables.
+- **A random forest** is many trees, each trained on a random sample of rows and columns, and then a vote. Their mistakes differ, so they cancel out.
+- **Boosting** (XGBoost, LightGBM) is small trees one after another, each fixing what the last ones got wrong. It's very often the best choice for tables.
 
 ## 3. Linear Regression
 
+<div className="lead">
+
 Draw the straight line that passes closest to the dots.
+
+</div>
 
 `price = 3000 x size + 10000 x bedrooms + 50000`
 
-Each number is a **weight**: how much that fact matters. The extra one at the end is the **bias**, or starting point. "Closest" means the smallest average *squared* miss, so big misses hurt most.
+Each number is a **weight**, which says how much that fact matters. The extra one at the end is the **bias**, or starting point. "Closest" means the smallest average *squared* miss, so big misses hurt most.
 
-**How are the weights found?** Either with one formula, or step by step with **gradient descent**. You're on a foggy hill and want the bottom: feel which way is down, take a small step, repeat.
+**The weights come from** either one formula, or many small steps called **gradient descent**. Picture yourself on a foggy hill, looking for the bottom: you feel which way is down, take a small step, and repeat.
 
 ```python
 def fit_line(xs, ys, rate=0.05, rounds=2000):
@@ -111,13 +132,19 @@ def fit_line(xs, ys, rate=0.05, rounds=2000):
 fit_line([1, 2, 3], [5, 7, 9])  # (2.0, 3.0)
 ```
 
-The step size is the **learning rate**. Too small takes forever. Too big leaps over the bottom and gets worse.
+The step size is the **learning rate**. If it's too small, it takes forever. If it's too big, it leaps over the bottom and gets worse.
 
-**Need a curve?** Add columns such as `size²` and keep the same method.
+**If you need a curve,** add columns such as `size²` and keep the same method.
 
 ## 4. Logistic Regression
 
-It predicts **yes or no**, despite the name. Add up the evidence as before, then squash the total into a chance between 0 and 1 with an S-shaped curve called the **sigmoid**.
+<div className="lead">
+
+It predicts **yes or no**, despite the name, and it tells you how sure it is.
+
+</div>
+
+It adds up the evidence as before, and then squashes the total into a chance between 0 and 1. The S-shaped curve that does this is called the **sigmoid**.
 
 | Total | Chance of yes |
 |---|---|
@@ -131,20 +158,24 @@ It learns with **cross-entropy** loss, which punishes being *confidently wrong* 
 
 ## 5. Naive Bayes
 
-How likely is each kind of email to contain these words? Multiply the chances, and pick the kind that fits best.
+<div className="lead">
 
-It's "naive" because it pretends the words have nothing to do with each other. That's false, but it works well for text and needs little data.
+Ask how likely each kind of email is to contain these words, and pick the kind that fits best.
 
-**One trap:** a word never seen in spam gets a chance of 0, which wipes out everything else. Add 1 to every count (**Laplace smoothing**).
+</div>
+
+To do that, it multiplies the chance of each word. It's "naive" because it pretends the words have nothing to do with each other. That's false, but it works well for text and needs little data.
+
+**There's one trap:** a word never seen in spam gets a chance of 0, which wipes out everything else. So you add 1 to every count (**Laplace smoothing**).
 
 <details>
-<summary>A tiny spam filter</summary>
+<summary>A Tiny Spam Filter</summary>
 
 ```python
 from collections import Counter
 from math import log
 
-def train(emails):                                  # (words, kind)
+def train(emails):  # (words, kind)
     kinds = Counter(kind for _, kind in emails)
     words = {kind: Counter() for kind in kinds}
     for text, kind in emails:
@@ -153,14 +184,17 @@ def train(emails):                                  # (words, kind)
 
 def classify(text, kinds, words):
     total = sum(kinds.values())
-    def score(kind):                                # adding logs = multiplying chances
+    def score(kind):  # adding logs = multiplying chances
         s = log(kinds[kind] / total)
         for w in text.split():
             s += log((words[kind][w] + 1) / (kinds[kind] + 2))
         return s
     return max(kinds, key=score)
 
-emails = [("win money now", "spam"), ("free money", "spam"), ("lunch at noon", "ok"), ("notes from class", "ok")]
+emails = [
+    ("win money now", "spam"), ("free money", "spam"),
+    ("lunch at noon", "ok"), ("notes from class", "ok"),
+]
 classify("free lunch money", *train(emails))  # 'spam'
 ```
 
@@ -170,9 +204,14 @@ Very small chances multiplied together round to 0 on a computer. Adding their lo
 
 ## 6. k-Means: Finding Groups
 
-No answers are given this time. You choose how many groups, `k`.
+<div className="lead">
+
+You choose how many groups (`k`), and it finds them without being given any answers.
+
+</div>
 
 <Flow
+  play
   caption="It stops when nobody changes group."
   loop="Repeat"
   steps={[
@@ -182,17 +221,31 @@ No answers are given this time. You choose how many groups, `k`.
   ]}
 />
 
-- **It can settle on a poor answer,** depending on where it starts. Run it several times and keep the best.
-- **How many groups?** Try a few and look for the point where adding one more stops helping much.
-- **Points between two groups?** A **Gaussian mixture** lets a point belong 70% to one and 30% to another. It's fitted the same way, with a method called **EM** (expectation-maximization).
+- **It can settle on a poor answer,** depending on where it starts, so run it several times and keep the best.
+- **To choose how many groups,** try a few and look for the point where adding one more stops helping much.
+- **For points between two groups,** a **Gaussian mixture** lets a point belong 70% to one and 30% to another. It's fitted in a similar way, with a method called **EM** (expectation-maximization).
 
 ## 7. PCA: Fewer Columns
 
-A shadow is a flat picture of a solid object. Turn the object well, and the shadow shows most of what matters. **Principal component analysis** finds the best angle: the directions in which the data is most spread out.
+<div className="lead">
+
+It squeezes many columns into a few, and keeps as much of the difference between rows as it can.
+
+</div>
+
+A shadow is a flat picture of a solid object, and if you turn the object well, the shadow shows most of what matters. **Principal component analysis** finds the best angle, which is the directions in which the data is most spread out.
 
 Use it to draw data with 50 columns on a flat chart, to speed up other models, or to remove noise. The new columns are mixtures of the old ones, so they're hard to name.
 
 ## Side by Side
+
+<div className="lead">
+
+For a table of data, try a linear model first and a forest or boosted trees next.
+
+</div>
+
+<div className="stack">
 
 | Model | Good | Bad |
 |---|---|---|
@@ -203,9 +256,11 @@ Use it to draw data with 50 columns on a flat chart, to speed up other models, o
 | Naive Bayes | Little data, very quick | Its chances are often too sure |
 | k-means | Simple, quick | You choose `k`; likes round groups |
 
+</div>
+
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -220,7 +275,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Learn the boundary, or learn what each kind looks like?</summary>
+<summary>Learn the Boundary, or Learn What Each Kind Looks Like?</summary>
 
 - **Discriminative** models learn the line between kinds: logistic regression, trees.
 - **Generative** models learn what each kind looks like, then ask which one fits: Naive Bayes, and **Gaussian discriminant analysis (GDA)**, which describes each kind as a bell-shaped cloud.
@@ -230,7 +285,7 @@ Generative models tend to do better with little data, as long as their picture o
 </details>
 
 <details>
-<summary>Where do the numbers come from? Maximum likelihood</summary>
+<summary>Where Do the Numbers Come From? Maximum Likelihood</summary>
 
 You flip a coin 10 times and see 7 heads. What's its chance of heads? The value that makes "7 out of 10" most likely is 0.7. Choosing settings that make the data most likely is **maximum likelihood estimation (MLE)**.
 

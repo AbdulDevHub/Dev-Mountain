@@ -12,6 +12,7 @@ import QuickCheck from "@site/src/components/QuickCheck"
 Two choices shape how well an AI agent works: **who does the job** and **how hard they think about it**. A **subagent** is a helper with a fresh memory. **Effort** is a dial for how much thinking the model does.
 
 <Flow
+  play
   caption="A subagent does the messy work somewhere else and only brings back the answer."
   steps={[
     { title: "You", note: "Ask for something" },
@@ -24,13 +25,19 @@ Two choices shape how well an AI agent works: **who does the job** and **how har
 ## If You Only Remember Four Things
 
 1. **A subagent is like a colleague you send to the library.** You get the summary, not the whole pile of books.
-2. **An agent is bad at marking its own homework.** Ask a fresh one to review.
-3. **Higher effort is slower and costs more.** It is not automatically better.
-4. **Match effort to what goes wrong if it's mistaken.** High stakes, high effort.
+2. **An agent is bad at marking its own homework,** so ask a fresh one to review.
+3. **Higher effort is slower and costs more,** and it isn't automatically better.
+4. **Match effort to what a mistake would cost.** High stakes need high effort.
 
 ## 1. When to Use a Subagent
 
-An agent's memory for one conversation is limited. Fill it with clutter and it starts missing things, so clutter belongs somewhere else.
+<div className="lead">
+
+Use one when a job would fill the main agent's memory with clutter, or when you want a fresh pair of eyes.
+
+</div>
+
+An agent's memory for one conversation is limited. If you fill it with clutter it starts missing things, so the clutter belongs somewhere else.
 
 <Choose
   caption="If none of these fit, just let the main agent do it. Starting a helper costs time and tokens."
@@ -44,10 +51,16 @@ An agent's memory for one conversation is limited. Fill it with clutter and it s
 
 ## 2. How Hard Should It Think?
 
-Think of effort as how long you give someone before they answer. A quick question needs a second. A big decision needs an afternoon.
+<div className="lead">
+
+Medium or high is right for most work. Go lower for quick jobs, and higher only when a mistake would be expensive.
+
+</div>
+
+Think of effort as how long you give someone before they answer. A quick question needs a second, and a big decision needs an afternoon.
 
 <Tiers
-  caption="Names vary by tool. These are Claude's. Medium or high is the usual default."
+  caption="These are Claude's names. Other tools use different ones."
   tiers={[
     { range: "Low", title: "Quick jobs", note: "Renaming, sample data, simple questions", level: "good" },
     { range: "Medium", title: "Everyday work", note: "Normal features and small fixes", level: "good" },
@@ -57,14 +70,21 @@ Think of effort as how long you give someone before they answer. A quick questio
   ]}
 />
 
-**Going wrong in both directions:** low effort on a database change can miss something serious. Max effort on a three-line summary wastes time and money.
+**You can go wrong in both directions.** Low effort on a database change can miss something serious, and max effort on a three-line summary wastes time and money.
 
 ## 3. Using Both Together
 
-Example: moving a database with 10 million rows, without downtime.
+<div className="lead">
+
+Think hard once at the start, and then spend less on the routine steps.
+
+</div>
+
+For example, say you're moving a database with 10 million rows, without downtime:
 
 <Flow
-  caption="Think hard once at the start, then spend less on the routine steps."
+  play
+  caption="The effort changes with what could go wrong at each step."
   steps={[
     { value: "Max", title: "Plan it", note: "Mistakes here are expensive" },
     { value: "Medium", title: "Build it", note: "The plan already exists" },
@@ -75,7 +95,7 @@ Example: moving a database with 10 million rows, without downtime.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -97,7 +117,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run into</summary>
 
 | Term | Meaning |
 |---|---|
@@ -110,7 +130,7 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>Setting effort</summary>
+<summary>Setting Effort</summary>
 
 - **In Claude Code:** type `/effort` followed by a level, such as `/effort high`.
 - **In the Claude API:** send `output_config={"effort": "medium"}` with the request.

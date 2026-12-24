@@ -9,9 +9,10 @@ tags: [ai, devtools, curl, har, debugging, network]
 import { Flow, Choose } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-When a website misbehaves, the answer is usually in the messages between your browser and the server. Your browser records them all, and you can copy one for an AI to read.
+When a website misbehaves, the answer is usually in the messages between your browser and the server. Your browser can record them all, and you can copy one for an AI to read.
 
 <Flow
+  play
   caption="Open the developer tools first, then reload, or there is nothing recorded."
   steps={[
     { title: "Press F12", note: "Opens developer tools" },
@@ -23,13 +24,19 @@ When a website misbehaves, the answer is usually in the messages between your br
 />
 
 :::warning Remove secrets first
-Copied requests often include your **login cookie**, which can let someone into your account without a password. Delete anything beside `Cookie`, `Authorization`, `token`, `password` or `key`.
+Copied requests often include your **login cookie**, which can let someone into your account without a password. Delete anything beside `Cookie`, `Authorization`, `token`, `password` or `key` before you paste.
 :::
 
 ## Which One Do I Copy?
 
+<div className="lead">
+
+Start with **Copy as cURL**, which is enough most of the time.
+
+</div>
+
 <Choose
-  caption="Start with cURL. It is enough most of the time."
+  caption="What do you want the AI to look at?"
   rows={[
     { when: "One request is failing", pick: "Copy as cURL", why: "The address, headers and data you sent, as one command" },
     { when: "I only need what was sent or returned", pick: "Payload or Response tab", why: "Payload is what you sent. Response is what came back." },
@@ -39,17 +46,17 @@ Copied requests often include your **login cookie**, which can let someone into 
 
 cURL leaves out the reply, so copy the **Response** tab as well when the reply is the problem.
 
-**On Windows**, choose **Copy as cURL (bash)** for Git Bash or **(cmd)** for Command Prompt. For an AI, either works.
+**On Windows**, choose **Copy as cURL (bash)** for Git Bash or **(cmd)** for Command Prompt. If you're pasting it to an AI, either one works.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     {
       ask: "Which copy option do you start with?",
-      answer: "Copy as cURL. It's enough most of the time.",
+      answer: "Copy as cURL. It has the address, headers and data you sent, which is enough most of the time.",
     },
     {
       ask: "What must you remove before pasting?",

@@ -6,10 +6,12 @@ tags: [ai, agents, agent-skills, tooling, automation]
 
 import { Flow, Choose } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
+import SiteLinks from "@site/src/components/SiteLinks"
 
-A **skill** is a folder of written instructions that teaches an AI agent to do one job well. Think of a recipe card: the agent already knows how to cook, and the card tells it how *you* want this dish made.
+A **skill** is a folder of written instructions that teaches an AI agent to do one job well. Think of a recipe card: the agent already knows how to cook, and the card tells it how *you* want this dish made. The same skill works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and others.
 
 <Flow
+  play
   caption="The agent only opens a card when it needs it, so you can have many without slowing it down."
   steps={[
     { title: "Skim the titles", note: "Name and short description of each skill" },
@@ -22,24 +24,29 @@ A **skill** is a folder of written instructions that teaches an AI agent to do o
 
 ## If You Only Remember Three Things
 
-1. **A skill is just a folder with a `SKILL.md` file in it.** Plain text, sometimes with scripts.
-2. **The description matters most.** It is all the agent sees when deciding whether to use the skill.
-3. **Read a skill before installing it.** Your agent will follow whatever it says.
-
-The same skill works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and others.
+1. **A skill is just a folder with a `SKILL.md` file in it.** It's plain text, sometimes with scripts.
+2. **The description matters most,** because it's all the agent sees when it decides whether to use the skill.
+3. **Read a skill before you install it,** because your agent will follow whatever it says.
 
 ## Installing One
+
+<div className="lead">
+
+One command shows you what a repo offers and lets you choose.
+
+</div>
 
 ```bash
 # See what a repo offers and choose
 npx skills@latest add AbdulDevHub/Agent-Skills-Factory
 
 # Just one skill
-npx skills add vercel-labs/agent-skills --skill react-best-practices
+npx skills add vercel-labs/agent-skills \
+  --skill react-best-practices
 ```
 
 <details>
-<summary>Install for every project, without questions</summary>
+<summary>Install for Every Project, Without Questions</summary>
 
 `-g` means global (every project), `-a` picks the agent, and `-y` answers yes to everything.
 
@@ -51,10 +58,14 @@ npx skills add <owner>/<repo> -g -a claude-code -y
 
 ## My Skills
 
-From **[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factory)**, my open-source collection:
+<div className="lead">
+
+These come from **[Agent Skills Factory](https://github.com/AbdulDevHub/Agent-Skills-Factory)**, my open-source collection.
+
+</div>
 
 <Choose
-  caption="The most used ones. The full list is in the repo."
+  caption="The ones I use most."
   rows={[
     { when: "I have a rough idea", pick: "probe-my-brain", why: "Asks questions, then writes a plan" },
     { when: "I'm starting a new project", pick: "setup-agent-context", why: "Writes the notes an agent needs" },
@@ -70,7 +81,7 @@ See the [full skill list](https://github.com/AbdulDevHub/Agent-Skills-Factory#sk
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -84,32 +95,53 @@ Answer from memory first, then look.
     },
     {
       ask: "What should you do before installing someone else's skill?",
-      answer: "Read it. Your agent will follow whatever it says.",
+      answer: "Read it, because your agent will follow whatever it says.",
     },
   ]}
 />
 
 ## Finding More
 
-- [skills.sh](https://skills.sh): search public skills and see what's popular.
-- [anthropics/skills](https://github.com/anthropics/skills): official examples from Anthropic.
-- [agentskills.io](https://agentskills.io): the rules for how a skill is written.
-- [vercel-labs/skills](https://github.com/vercel-labs/skills): the install tool used above.
+<div className="lead">
+
+Search skills.sh first, since it shows what's popular.
+
+</div>
+
+<SiteLinks
+  sites={[
+    { name: "skills.sh", note: "Search public skills", to: "https://skills.sh", icon: "skillssh" },
+    { name: "anthropics/skills", note: "Official examples from Anthropic", to: "https://github.com/anthropics/skills", icon: "claude" },
+    { name: "agentskills.io", note: "The rules for how a skill is written", to: "https://agentskills.io", icon: "skillspec" },
+    { name: "vercel-labs/skills", note: "The install tool used above", to: "https://github.com/vercel-labs/skills", icon: "vercel" },
+  ]}
+/>
 
 ## Skills Worth Knowing
 
+<div className="lead">
+
+Two for checking security, and one that controls Blender.
+
+</div>
+
 ### Security
+
+<div className="stack">
 
 | Skill | Use it for |
 |---|---|
 | **`/security-review`** (built into Claude Code) | A quick check of what you just changed |
 | **[Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill)** | A deep check of the whole project before going public. Uses a lot of tokens. |
 
+</div>
+
 <details>
-<summary>Install and extra notes</summary>
+<summary>Install and Extra Notes</summary>
 
 ```bash
-npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit
+npx skills add https://github.com/cloudflare/security-audit-skill \
+  --skill security-audit
 ```
 
 - Both work on any code, not only websites.

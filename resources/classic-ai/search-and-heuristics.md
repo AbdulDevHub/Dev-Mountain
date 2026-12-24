@@ -11,9 +11,10 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 Lots of puzzles and planning problems have the same shape: you're somewhere, you can make certain moves, and you want to end up somewhere else. **Search** tries moves in a sensible order until it gets there.
 
-Think of finding your way out of a maze. You could wander. Or you could keep a list of openings you've seen, and always try the most promising one next. That second way is **A\*** ("A star").
+Think of finding your way out of a maze. You could wander, or you could keep a list of openings you've seen and always try the most promising one next. That second way is **A\*** ("A star").
 
 <Flow
+  play
   caption="Every search is this loop. Only 'pick one' differs."
   loop="Until the goal is picked"
   steps={[
@@ -27,12 +28,20 @@ Think of finding your way out of a maze. You could wander. Or you could keep a l
 
 1. **Describe it with five parts:** the state, the start, the moves, their cost, and the goal test.
 2. **A\* picks the smallest `f = g + h`:** cost so far, plus a guess of what's left.
-3. **The guess must never be too high.** Then A\* always finds the cheapest answer.
+3. **The guess must never be too high,** and then A\* always finds the cheapest answer.
 4. **To invent a guess, pretend the rules are easier.**
 
 ## 1. Describe the Problem
 
-Take the sliding tile puzzle:
+<div className="lead">
+
+Write down where you start, what moves you have, what they cost, and how you know you're done.
+
+</div>
+
+For the sliding tile puzzle, that looks like this:
+
+<div className="stack">
 
 | Part | Question | Here |
 |---|---|---|
@@ -42,9 +51,19 @@ Take the sliding tile puzzle:
 | **Cost** | What does a move cost? | 1 |
 | **Goal** | Are we done? | All in order |
 
-**Keep the state small.** Include everything that affects future moves, and nothing else.
+</div>
+
+**Keep the state small,** with everything that affects future moves and nothing else.
 
 ## 2. Which One to Pick Next?
+
+<div className="lead">
+
+Pick the oldest, the newest, the cheapest or the most promising. That choice is the only difference between these searches.
+
+</div>
+
+<div className="stack">
 
 | Search | Picks | Finds the cheapest? | Memory |
 |---|---|---|---|
@@ -55,9 +74,17 @@ Take the sliding tile puzzle:
 | **Greedy best-first** | Smallest guess of what's left | No | Can be huge |
 | **A\*** | Smallest cost so far + guess | Yes, with a fair guess | Huge |
 
+</div>
+
 Uniform cost is [Dijkstra](../algorithms/shortest-paths.md) by another name. **Iterative deepening** sounds wasteful, but most places are at the deepest level anyway, so repeating the shallow ones costs little.
 
 ## 3. A* in Code
+
+<div className="lead">
+
+**Check for the goal when you pick a state, not when you add it.** A cheaper way there may still be on the list.
+
+</div>
 
 ```python
 import heapq
@@ -67,15 +94,16 @@ def a_star(start, goal, moves, guess):
     best = {start: 0}
     while waiting:
         _, so_far, here, path = heapq.heappop(waiting)
-        if here == goal:                       # check when picked, not when added
+        if here == goal:  # check when picked, not when added
             return so_far, path
         if so_far > best[here]:
-            continue                           # we found a cheaper way since
+            continue      # we found a cheaper way since
         for nxt, cost in moves(here):
             total = so_far + cost
             if total < best.get(nxt, float("inf")):
                 best[nxt] = total
-                heapq.heappush(waiting, (total + guess(nxt), total, nxt, path + [nxt]))
+                f = total + guess(nxt)
+                heapq.heappush(waiting, (f, total, nxt, path + [nxt]))
     return None
 
 walls = {(1, 0), (1, 1)}
@@ -87,14 +115,22 @@ def moves(square):
             yield nxt, 1
 
 goal = (2, 0)
-a_star((0, 0), goal, moves, lambda s: abs(s[0] - goal[0]) + abs(s[1] - goal[1]))[0]  # 6
-```
 
-**Check for the goal when you pick a state, not when you add it.** A cheaper way there may still be on the list.
+def guess(s):
+    return abs(s[0] - goal[0]) + abs(s[1] - goal[1])
+
+a_star((0, 0), goal, moves, guess)[0]  # 6
+```
 
 ## 4. The Guess (Heuristic)
 
-A **heuristic** `h` is a quick guess of the cost still to go. On a map, the straight-line distance works well.
+<div className="lead">
+
+A **heuristic** `h` is a quick guess of the cost still to go. The closer it gets without going over, the faster A\* is.
+
+</div>
+
+On a map, the straight-line distance works well.
 
 <Compare
   caption="How the guess changes A*."
@@ -105,10 +141,10 @@ A **heuristic** `h` is a quick guess of the cost still to go. On a map, the stra
   ]}
 />
 
-- **Admissible:** never more than the true cost. It's an optimist.
-- **Consistent:** one move never lowers the guess by more than the move's cost. This is stricter, and it means the first time you pick a state, you already have the cheapest way there.
+- **Admissible** means it's never more than the true cost, like an optimist.
+- **Consistent** means one move never lowers the guess by more than the move's cost. This is stricter, and it means that the first time you pick a state, you already have the cheapest way there.
 
-**Where do good guesses come from? Remove a rule.** For sliding tiles:
+**Good guesses come from removing a rule.** For sliding tiles:
 
 | Pretend... | The guess |
 |---|---|
@@ -119,8 +155,14 @@ The second is always at least as big and still never too high, so it's better. I
 
 ## 5. Which One Should I Use?
 
+<div className="lead">
+
+Use A\* if you can guess how far the goal is. If you can't, use uniform cost, or BFS when every move costs the same.
+
+</div>
+
 <Choose
-  caption="A quick guide."
+  caption="What do you have to work with?"
   rows={[
     { when: "I have a decent guess", pick: "A*" },
     { when: "No idea how far the goal is", pick: "Uniform cost, or BFS if all moves cost the same" },
@@ -134,7 +176,7 @@ The second is always at least as big and still never too high, so it's better. I
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

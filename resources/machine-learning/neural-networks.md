@@ -9,7 +9,7 @@ tags: [machine-learning, deep-learning, neural-networks, pytorch]
 import { Choose, Flow, Nodes, Tiers } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A **neural network** is a stack of simple calculators. Each one adds up its inputs, decides how strongly to "fire", and passes that on. One is not clever. Thousands in layers can recognize faces.
+A **neural network** is a stack of simple calculators. Each one adds up its inputs, decides how strongly to "fire", and passes that on. One isn't clever, but thousands in layers can recognize faces.
 
 <Nodes
   caption="Two inputs, three hidden calculators, one answer. Every line is a weight: a number that training adjusts."
@@ -26,21 +26,29 @@ A **neural network** is a stack of simple calculators. Each one adds up its inpu
   edges={[["x1", "h1"], ["x1", "h2"], ["x1", "h3"], ["x2", "h1"], ["x2", "h2"], ["x2", "h3"], ["h1", "y"], ["h2", "y"], ["h3", "y"]]}
 />
 
-New to this? Read [Machine Learning Basics](./machine-learning-basics.md) first.
+New to this? Read [Machine Learning Basics](./machine-learning-basics.md) first. Is yours not learning? Go to [It Isn't Working](#5-it-isnt-working-now-what).
 
 ## If You Only Remember Five Things
 
-1. **Each neuron:** multiply inputs by weights, add them up, then bend the result.
-2. **The bend matters.** Without it, a hundred layers are no better than one.
-3. **Training:** guess forwards, measure the error, pass the blame backwards, nudge every weight.
+1. **Each neuron** multiplies its inputs by weights, adds them up, and then bends the result.
+2. **The bend matters,** because without it a hundred layers are no better than one.
+3. **To train it,** guess forwards, measure the error, pass the blame backwards, and nudge every weight.
 4. **The learning rate is the first thing to tune.**
-5. **Draw the training and validation curves.** They tell you what's wrong.
+5. **Draw the training and validation curves,** because they tell you what's wrong.
 
 ## 1. One Neuron
+
+<div className="lead">
+
+One neuron adds up its inputs, each multiplied by a weight, and then bends the total.
+
+</div>
 
 `output = bend(w1 x input1 + w2 x input2 + bias)`
 
 The bend is called the **activation function**:
+
+<div className="stack">
 
 | Name | What it does | Use it |
 |---|---|---|
@@ -49,13 +57,22 @@ The bend is called the **activation function**:
 | **Softmax** | Turns a list into chances that add up to 1 | The last step, for picking one of many |
 | **Tanh** | Squashes to between -1 and 1 | Inside some older networks |
 
-**Why bend at all?** Straight lines added together make another straight line. The bends let the network make curves and corners.
+</div>
 
-**Why layers?** Each one builds on the last. In a photo: edges, then shapes, then eyes, then a face. Nobody tells it to look for eyes. It works that out, and this is called **feature learning**.
+**It has to bend** because straight lines added together only make another straight line. The bends let the network make curves and corners.
+
+**It has layers** because each one builds on the last. In a photo, that's edges, then shapes, then eyes, then a face. Nobody tells it to look for eyes. It works that out by itself, which is called **feature learning**.
 
 ## 2. How It Learns
 
+<div className="lead">
+
+It guesses, measures how wrong it was, and moves every weight a little in the direction that would have been less wrong.
+
+</div>
+
 <Flow
+  play
   caption="One round. An epoch is when it has seen every example once."
   loop="Next batch of examples"
   steps={[
@@ -66,12 +83,12 @@ The bend is called the **activation function**:
   ]}
 />
 
-**Backpropagation** is the backward part. Picture a restaurant getting a complaint. The manager asks the waiter, the waiter asks the cook, the cook asks the supplier. Each one works out their share of the blame from the person after them. No one investigates from scratch.
+**Backpropagation** is the backward part. Picture a restaurant getting a complaint: the manager asks the waiter, the waiter asks the cook, and the cook asks the supplier. Each one works out their share of the blame from the person after them, so no one investigates from scratch.
 
 In maths, that's the **chain rule**, starting from the end and reusing each result on the way back.
 
 <details>
-<summary>A network from scratch: learning XOR</summary>
+<summary>A Network from Scratch: Learning XOR</summary>
 
 XOR means "one or the other, but not both". No straight line can separate it, so a single neuron can't learn it. One hidden layer can.
 
@@ -104,28 +121,41 @@ guess.round().ravel().tolist()  # [0.0, 1.0, 1.0, 0.0]
 
 ### In Real Life: PyTorch
 
+<div className="lead">
+
 A library works out the backward part for you.
+
+</div>
 
 ```python
 import torch
 from torch import nn
 
-model = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 1))
+model = nn.Sequential(
+    nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 1))
 optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
-loss_fn = nn.BCEWithLogitsLoss()          # yes or no
+loss_fn = nn.BCEWithLogitsLoss()  # yes or no
 
 for inputs, answers in batches:
-    optimizer.zero_grad()                 # forget the last round
+    optimizer.zero_grad()         # forget the last round
     loss = loss_fn(model(inputs), answers)
-    loss.backward()                       # share out the blame
-    optimizer.step()                      # nudge the weights
+    loss.backward()               # share out the blame
+    optimizer.step()              # nudge the weights
 ```
 
-Forgetting `zero_grad()` is a classic bug: the blame from every round piles up.
+Forgetting `zero_grad()` is a classic bug, because the blame from every round piles up.
 
 ## 3. Getting Down the Hill
 
-Training is walking downhill in fog, and the height is the loss. The ground isn't smooth.
+<div className="lead">
+
+Training is walking downhill in fog, where the height is the loss. The learning rate is how big your steps are.
+
+</div>
+
+The ground isn't smooth, and each kind of trouble has its own fix:
+
+<div className="stack">
 
 | Trouble | Picture | What helps |
 |---|---|---|
@@ -134,11 +164,13 @@ Training is walking downhill in fog, and the height is the loss. The ground isn'
 | **Saddle** | Down one way, up the other | The small randomness of batches |
 | **Bad start** | All weights equal means all neurons learn the same thing | Start with small random numbers |
 
-**The walkers (optimizers):**
+</div>
 
-- **SGD:** looks at a small **batch** of examples, takes a step. Noisy but quick.
-- **Momentum:** a heavy ball that keeps rolling, so it doesn't zigzag.
-- **Adam:** momentum, plus its own step size for every weight. A good first choice.
+The method you use to walk is called an **optimizer**:
+
+- **SGD** looks at a small **batch** of examples and takes a step. It's noisy but quick.
+- **Momentum** is a heavy ball that keeps rolling, so it doesn't zigzag.
+- **Adam** is momentum, plus its own step size for every weight. It's a good first choice.
 
 <Tiers
   caption="Reading the loss curve."
@@ -152,7 +184,15 @@ Training is walking downhill in fog, and the height is the loss. The ground isn'
 
 ## 4. When It Memorizes
 
-Networks have so many weights that they can learn the training data by heart.
+<div className="lead">
+
+Networks have so many weights that they can learn the training data by heart. More data is the best cure.
+
+</div>
+
+These help too:
+
+<div className="stack">
 
 | Trick | In plain words |
 |---|---|
@@ -162,10 +202,18 @@ Networks have so many weights that they can learn the training data by heart.
 | **Early stopping** | Keep the version that did best on validation |
 | **Batch or layer normalization** | Keep the numbers inside at a sensible size. It's mostly for speed, and helps a little here too. |
 
+</div>
+
 ## 5. It Isn't Working. Now What?
 
+<div className="lead">
+
+Check your data first, then see whether it can memorize ten examples. Most problems show up there.
+
+</div>
+
 <Choose
-  caption="In order. Most problems are the first two."
+  caption="What do you see? Go through them in order."
   rows={[
     { when: "The loss doesn't move at all", pick: "Check the data and labels", why: "Look at a few by hand" },
     { when: "Not sure the code works", pick: "Train on 10 examples", why: "It should memorize them. If it can't, there's a bug." },
@@ -179,14 +227,14 @@ Networks have so many weights that they can learn the training data by heart.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "What does one neuron do?", answer: "Multiplies each input by a weight, adds them up with a bias, and bends the result." },
     { ask: "Why do we need activation functions?", answer: "Without a bend, any number of layers acts like a single straight-line model." },
     { ask: "What is backpropagation?", answer: "Working out each weight's share of the error, from the end back to the start, reusing results on the way." },
-    { ask: "The loss shoots up to NaN. What do you change first?", answer: "Lower the learning rate." },
+    { ask: "The loss shoots up to NaN. What do you change first?", answer: "Lower the learning rate. The steps are so big that it leaps out of the valley." },
     { ask: "What does dropout do?", answer: "Switches off random neurons during training so the network can't lean on any single one." },
   ]}
 />

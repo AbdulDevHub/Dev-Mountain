@@ -9,7 +9,9 @@ tags: [prompt-engineering, claude, api, tool-use]
 import { Flow, Compare, Choose } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A **prompt** is what you tell the AI. Prompt engineering just means being clear. Imagine a smart new coworker who knows nothing about your project: whatever you don't say, they have to guess.
+A **prompt** is what you tell the AI, and prompt engineering just means being clear. Imagine a smart new coworker who knows nothing about your project: whatever you don't say, they have to guess.
+
+Getting bad answers right now? Go to [Which One Do I Need?](#2-which-one-do-i-need)
 
 <Compare
   caption="Same task. The second one leaves nothing to guess."
@@ -24,14 +26,20 @@ A **prompt** is what you tell the AI. Prompt engineering just means being clear.
 1. **Say who it's for, how long, and what format.**
 2. **Show an example** instead of describing one.
 3. **Separate your instructions from your material**, so it knows which is which.
-4. **Say what to do when something is missing.** Otherwise it may make it up.
+4. **Say what to do when something is missing,** or it may make it up.
 5. **For hard problems, let it think before it answers.**
 
 ## 1. Four Techniques That Work
 
+<div className="lead">
+
+Give it a role, label the parts, show examples and let it think. Most good prompts use one or two of these.
+
+</div>
+
 ### Give It a Role
 
-The **system prompt** is a standing instruction that applies to the whole chat, like a job description. Rules that never change go there. The actual question goes in your message.
+The **system prompt** is a standing instruction that applies to the whole chat, like a job description. Put the rules that never change there, and the actual question in your message.
 
 ```text
 System:  You review code. Only mention bugs and security problems. Be brief.
@@ -40,7 +48,7 @@ You:     Review this function: ...
 
 ### Label the Parts
 
-Put tags around each piece, like labels on boxes. Without them, the AI can mistake your document for an instruction. You can make up the tag names.
+Put tags around each piece, like labels on boxes, because otherwise the AI can mistake your document for an instruction. You can make up the tag names.
 
 ```text
 Summarize the document in 3 bullets.
@@ -52,7 +60,7 @@ Summarize the document in 3 bullets.
 
 ### Show Examples
 
-Two or three examples beat a paragraph of explanation. Include an awkward case, not only the easy one. This is called **few-shot** prompting.
+Two or three examples beat a paragraph of explanation. Include an awkward case as well as an easy one. This is called **few-shot** prompting.
 
 ```text
 Is this review positive, negative or neutral?
@@ -64,18 +72,25 @@ Is this review positive, negative or neutral?
 
 ### Let It Think
 
-People do better on hard problems with scrap paper, and so does AI. Ask for the reasoning first and the answer second. This is called **chain of thought**.
+People do better on hard problems with scrap paper, and so does AI. Ask for the reasoning first and the answer second, which is called **chain of thought**.
 
 ```text
-Work through this step by step, then give the final answer on its own line.
+Work through this step by step, then give the final answer
+on its own line.
 ```
 
 Many newer models already think before answering. With those, turn up the **effort** setting instead (see [Subagents & Effort](./ai-architecture-workflow.md)).
 
 ## 2. Which One Do I Need?
 
+<div className="lead">
+
+Look at what's going wrong, and pick the technique that fixes it.
+
+</div>
+
 <Choose
-  caption="Start from what is going wrong."
+  caption="What is going wrong?"
   rows={[
     { when: "The tone or rules keep slipping", pick: "Give it a role", why: "Put them in the system prompt" },
     { when: "It mixes up my text and my request", pick: "Label the parts", why: "Wrap the text in tags" },
@@ -87,9 +102,16 @@ Many newer models already think before answering. With those, turn up the **effo
 
 ## 3. Letting It Use Tools
 
-When you build an app, you can offer the AI tools, such as "look up the weather". It never runs them itself. It asks, your code does the work, and you send back the result.
+<div className="lead">
+
+The AI never runs a tool itself. It asks, your code does the work, and you send back the result.
+
+</div>
+
+When you build an app, you can offer the AI tools, such as "look up the weather":
 
 <Flow
+  play
   caption="Keep going until it stops asking for tools."
   loop="Needs another tool? Go again"
   steps={[
@@ -101,7 +123,7 @@ When you build an app, you can offer the AI tools, such as "look up the weather"
 />
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 import anthropic
@@ -124,11 +146,15 @@ def run_tool(name, args):
         return f"Rain, 8 C in {args['city']}"  # your real code goes here
     raise ValueError(f"Unknown tool: {name}")
 
-messages = [{"role": "user", "content": "Do I need an umbrella in Toronto?"}]
+question = "Do I need an umbrella in Toronto?"
+messages = [{"role": "user", "content": question}]
 
 while True:
     response = client.messages.create(
-        model="claude-sonnet-5-6", max_tokens=4096, tools=tools, messages=messages
+        model="claude-sonnet-5-6",
+        max_tokens=4096,
+        tools=tools,
+        messages=messages,
     )
     # Save the AI's whole reply, unchanged
     messages.append({"role": "assistant", "content": response.content})
@@ -138,22 +164,32 @@ while True:
 
     # It can ask for several tools at once, so answer all of them
     results = [
-        {"type": "tool_result", "tool_use_id": block.id, "content": run_tool(block.name, block.input)}
+        {
+            "type": "tool_result",
+            "tool_use_id": block.id,
+            "content": run_tool(block.name, block.input),
+        }
         for block in response.content
         if block.type == "tool_use"
     ]
     messages.append({"role": "user", "content": results})
 
-print("".join(block.text for block in response.content if block.type == "text"))
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
 ```
 
-**Common mistake:** saving only the text of the AI's reply. Save all of it, or the next request fails because the tool request is missing.
+**A common mistake** is saving only the text of the AI's reply. Save all of it, or the next request fails because the tool request is missing.
 
 </details>
 
 ## 4. Getting Clean Data Back
 
-If a program will read the answer, you want tidy data and not a friendly paragraph. **Structured output** lets you hand over a form, and the AI fills it in.
+<div className="lead">
+
+If a program will read the answer, hand over a form and let the AI fill it in. This is called **structured output**.
+
+</div>
 
 <Compare
   caption="The task: get the product details from a web page."
@@ -164,7 +200,7 @@ If a program will read the answer, you want tidy data and not a friendly paragra
 />
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 import anthropic
@@ -179,12 +215,17 @@ class Product(BaseModel):
     rating: float | None
 
 html = "<h1>Wireless Mouse</h1><span>$19.99</span>"
+rules = (
+    "Only use what is on the page. "
+    "Leave a field empty if it is missing. Never guess."
+)
+request = f"Get the product details.\n\n<page>{html}</page>"
 
 response = client.messages.parse(
     model="claude-sonnet-5-6",
     max_tokens=4096,
-    system="Only use what is on the page. Leave a field empty if it is missing. Never guess.",
-    messages=[{"role": "user", "content": f"Get the product details.\n\n<page>{html}</page>"}],
+    system=rules,
+    messages=[{"role": "user", "content": request}],
     output_format=Product,
 )
 print(response.parsed_output)
@@ -196,11 +237,17 @@ Older guides start the AI's reply with `{` to force this (called **prefilling**)
 
 ## Try It
 
-Take a prompt you use often. Add who it's for, one example, and what to do when something is missing. Run the old and new versions side by side.
+<div className="lead">
+
+Take a prompt you use often, improve it, and run the old and new versions side by side.
+
+</div>
+
+Add who it's for, one example, and what to do when something is missing.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -214,7 +261,7 @@ Answer from memory first, then look.
     },
     {
       ask: "The format keeps coming out wrong. What should you add?",
-      answer: "Two or three examples, including an awkward one.",
+      answer: "Two or three examples, including an awkward one. They beat a long description.",
     },
     {
       ask: "A program has to read the answer. What do you ask for?",
@@ -226,7 +273,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>A prompt for big jobs, and what to learn from it</summary>
+<summary>A Prompt for Big Jobs, and What to Learn from It</summary>
 
 This asks a coding agent to build a whole game with a team of helpers:
 
@@ -238,16 +285,22 @@ Fan out sub-agents and have sub-agents tackle each one individually so that the 
 Don't stop until each sub-agent is utterly wowed with the quality when compared with the actual Call of Duty game. It should literally compare them side by side blind and say which one looks better. Do this in ThreeJS. /loop until it's utterly perfect. Fan out sub-agents and ultracode.
 ```
 
+<div className="stack">
+
 | Worth copying | Watch out |
 |---|---|
 | Splits the work between helpers | No limit on time or cost, so set a maximum number of rounds |
 | A separate, harsh reviewer | "Utterly perfect" never happens |
 | Compares with something real | Ask for an original game, not a copy |
 
+</div>
+
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run into</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 |---|---|
@@ -257,5 +310,7 @@ Don't stop until each sub-agent is utterly wowed with the quality when compared 
 | **Tool use** | The AI asking your code to do something |
 | **Schema** | The description of a form: its fields and their types |
 | **Prompt injection** | Text in a document or web page that tries to trick the AI into following it |
+
+</div>
 
 </details>

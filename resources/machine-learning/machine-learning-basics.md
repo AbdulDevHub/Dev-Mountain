@@ -9,11 +9,12 @@ tags: [machine-learning, ai, overfitting, statistics]
 import { Choose, Compare, Flow, Nest, Tiers } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Normal programming: you write the rules. **Machine learning:** you show the computer examples, and it finds the rules.
+In normal programming, you write the rules. In **machine learning**, you show the computer examples and it finds the rules.
 
-You couldn't write down exactly what makes a photo a cat. But you can show a program ten thousand photos marked "cat" or "not cat".
+You couldn't write down exactly what makes a photo a cat, but you can show a program ten thousand photos marked "cat" or "not cat".
 
 <Flow
+  play
   caption="Training is a loop: guess, measure how wrong, adjust."
   loop="Thousands of times"
   steps={[
@@ -26,13 +27,21 @@ You couldn't write down exactly what makes a photo a cat. But you can show a pro
 
 ## If You Only Remember Five Things
 
-1. **What counts is new data.** Being right on examples it has already seen proves nothing.
+1. **What counts is new data,** because being right on examples it has already seen proves nothing.
 2. **Keep some data locked away** until the very end, and test on it once.
-3. **Overfitting** = it memorized the examples. **Underfitting** = it learned too little.
+3. **Overfitting means it memorized the examples,** and underfitting means it learned too little.
 4. **Start simple.** A simple model that works beats a clever one you can't explain.
 5. **It copies whatever is in the data,** unfairness included.
 
 ## 1. Three Kinds
+
+<div className="lead">
+
+Give it examples with answers, examples without answers, or a score for what it does.
+
+</div>
+
+<div className="stack">
 
 | Kind | You give it | It learns to | Example |
 |---|---|---|---|
@@ -40,7 +49,9 @@ You couldn't write down exactly what makes a photo a cat. But you can show a pro
 | **Unsupervised** | Examples *without* answers | Find groups and patterns | Types of customer |
 | **Reinforcement** | A score for its actions | Act to get a better score | Playing chess |
 
-In supervised learning, picking from a list is **classification** and predicting a number is **regression**.
+</div>
+
+Most of what you'll meet is supervised. There, picking from a list is **classification** and predicting a number is **regression**.
 
 <Nest
   caption="How the buzzwords fit together."
@@ -55,6 +66,12 @@ In supervised learning, picking from a list is **classification** and predicting
 
 ## 2. The Words You Need
 
+<div className="lead">
+
+You give a model **features**, it guesses a **label**, and training adjusts its **weights** until the guesses get better.
+
+</div>
+
 | Word | Plain meaning |
 |---|---|
 | **Feature** | One fact about an example: height, colour, a word count |
@@ -66,7 +83,15 @@ In supervised learning, picking from a list is **classification** and predicting
 
 ## 3. Split Your Data
 
-It's like studying. You do homework, take a practice exam, then sit the real one. If you saw the real exam early, your mark means nothing.
+<div className="lead">
+
+Learn on one part, choose on a second, and test once on a third that it has never seen.
+
+</div>
+
+It's like studying: you do homework, take a practice exam, and then sit the real one. If you saw the real exam early, your mark means nothing.
+
+<div className="stack">
 
 | Part | Like | Use it to | Often |
 |---|---|---|---|
@@ -74,9 +99,17 @@ It's like studying. You do homework, take a practice exam, then sit the real one
 | **Validation** | Practice exam | Choose settings and compare models | 10 to 20% |
 | **Test** | The real exam | Get an honest score, once | 10 to 20% |
 
-**Data leakage** is when a hint of the answer sneaks into the features. Scores look amazing, then collapse in real life. Examples: the same patient in both training and test, or predicting an illness from a "medicine prescribed" column.
+</div>
+
+**Data leakage** is when a hint of the answer sneaks into the features. Scores look amazing, and then collapse in real life. It happens when the same patient is in both training and test, or when you predict an illness from a "medicine prescribed" column.
 
 ## 4. Overfitting and Underfitting
+
+<div className="lead">
+
+An underfit model is too simple to see the pattern. An overfit one remembers the examples instead of the pattern.
+
+</div>
 
 <Compare
   caption="A curve through some dots."
@@ -96,15 +129,15 @@ It's like studying. You do homework, take a practice exam, then sit the real one
   ]}
 />
 
-**Ways to fight overfitting:**
+There are four common ways to fight overfitting:
 
-- **More data.** The best cure. You can also make some, by flipping or cropping photos (**augmentation**).
-- **Regularization:** charge the model for large weights, so it prefers simple explanations.
-- **Early stopping:** stop when the validation score stops improving.
-- **Ensembles:** train several models and let them vote.
+- **More data** is the best cure. You can also make some, by flipping or cropping photos (**augmentation**).
+- **Regularization** charges the model for large weights, so it prefers simple explanations.
+- **Early stopping** means you stop when the validation score stops improving.
+- **Ensembles** are several models that vote.
 
 <details>
-<summary>Bias and variance</summary>
+<summary>Bias and Variance</summary>
 
 Imagine training the same model many times on different samples of data. Think of darts:
 
@@ -118,7 +151,15 @@ Expected error = bias² + variance + noise. Averaging many models lowers the var
 
 ## 5. Is It Any Good?
 
-**Accuracy** can lie. If 1% of people have an illness, a model that always says "healthy" is 99% accurate and completely useless.
+<div className="lead">
+
+**Accuracy** can lie, so also ask how many of its yeses are right, and how many real ones it misses.
+
+</div>
+
+If 1% of people have an illness, a model that always says "healthy" is 99% accurate and completely useless. These three tell you more:
+
+<div className="stack">
 
 | Measure | The question it answers | Care about it when |
 |---|---|---|
@@ -126,9 +167,17 @@ Expected error = bias² + variance + noise. Averaging many models lowers the var
 | **Recall** | Of all the real yeses, how many did it find? | Missing one is costly, like an illness |
 | **F1** | Both, as one number | You need a balance |
 
+</div>
+
 Always compare with a silly **baseline**, such as "always guess the most common answer".
 
 ## 6. Fairness
+
+<div className="lead">
+
+It learns whatever is in the data, prejudice included, so check the score **for each group separately**.
+
+</div>
 
 A model trained on past hiring learns past prejudice. Removing the "race" column doesn't fix it, because other columns, like the postcode, can stand in for it.
 
@@ -140,9 +189,15 @@ A model trained on past hiring learns past prejudice. Removing the "race" column
 | Equal accuracy | It's right equally often for each group |
 | Similar people, similar answers | Two people who are alike get the same result |
 
-So choose on purpose. Ask who is affected, check the score **for each group separately**, and keep a person in charge of decisions that matter. More in [Tech Ethics](../digital-media/tech-ethics.md).
+So choose on purpose. Ask who is affected, and keep a person in charge of decisions that matter. There's more in [Tech Ethics](../digital-media/tech-ethics.md).
 
 ## 7. A Whole Project in Ten Lines
+
+<div className="lead">
+
+Load the data, split it, train, and score it on the part the model hasn't seen.
+
+</div>
 
 ```python
 from sklearn.datasets import load_breast_cancer
@@ -152,9 +207,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 X, y = load_breast_cancer(return_X_y=True)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0)
 
-model = make_pipeline(StandardScaler(), LogisticRegression())   # same scale, then learn
+# same scale, then learn
+model = make_pipeline(StandardScaler(), LogisticRegression())
 model.fit(X_train, y_train)
 score = model.score(X_test, y_test)      # about 0.96
 ```
@@ -165,13 +222,13 @@ score = model.score(X_test, y_test)      # about 0.96
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "How is machine learning different from normal programming?", answer: "You give it examples and it finds the rules, instead of you writing the rules." },
     { ask: "What's the validation set for, and what's the test set for?", answer: "Validation is for choosing settings. The test set is for one honest score at the very end." },
-    { ask: "Training score 99%, validation score 70%. What's wrong?", answer: "Overfitting. It memorized the training examples." },
+    { ask: "Training score 99%, validation score 70%. What's wrong?", answer: "Overfitting. It memorized the training examples, so it does badly on new ones." },
     { ask: "Why can 99% accuracy be useless?", answer: "If only 1% of cases are 'yes', always saying 'no' scores 99% and finds none of them." },
     { ask: "What is data leakage?", answer: "Information about the answer slipping into training, so the score looks better than it will be in real life." },
   ]}

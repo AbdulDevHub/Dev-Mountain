@@ -9,9 +9,10 @@ tags: [ai-agents, llm, openclaw, notes]
 import { Flow, Choose } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A chatbot can only talk. An **agent** can *do* things: search the web, send an email, run code. It is a language model that has been given tools and is allowed to keep going until the job is done.
+A chatbot can only talk. An **agent** can *do* things, such as search the web, send an email or run code. It's a language model that has been given tools and is allowed to keep going until the job is done.
 
 <Flow
+  play
   caption="This loop is what makes something an agent."
   loop="Not finished? Go again"
   steps={[
@@ -23,15 +24,21 @@ A chatbot can only talk. An **agent** can *do* things: search the web, send an e
 
 ## If You Only Remember Five Things
 
-1. **A language model guesses the next word.** It does not look things up, so it can be confidently wrong.
+1. **A language model guesses the next word.** It doesn't look things up, so it can be confidently wrong.
 2. **Agent = model + tools + memory + instructions + a loop.**
 3. **The model never runs anything itself.** It asks, and your code does it.
 4. **The model forgets everything between messages.** Your app sends the whole chat again each time.
-5. **Use the simplest thing that works.** If you can write the steps down in advance, you don't need an agent.
+5. **Use the simplest thing that works.** Many jobs don't need an agent at all.
 
 ## 1. What a Language Model Is
 
-A **large language model** (LLM) read a huge amount of text and learned which words tend to follow which. It writes one small piece at a time. Those pieces are called **tokens**, and each is roughly a short word.
+<div className="lead">
+
+A language model read a huge amount of text and learned which words tend to follow which. Then it writes one small piece at a time.
+
+</div>
+
+The big ones are called **large language models** (LLMs), and those small pieces are called **tokens**. Each one is roughly a short word.
 
 | Good at | Bad at |
 |---|---|
@@ -39,13 +46,23 @@ A **large language model** (LLM) read a huge amount of text and learned which wo
 | Explaining and brainstorming | Knowing anything after its training date |
 | Writing code | Admitting it doesn't know |
 
-When it makes something up, that is called a **hallucination**. Tools help with this, because the model can check instead of guess.
+When it makes something up, that's called a **hallucination**. Tools help with this, because the model can check instead of guess.
 
-**The context window** is how much it can hold in mind at once, like the size of a desk. When the desk is full, something has to come off.
+Two more words you'll see often:
 
-**Temperature** is how adventurous it is. Low gives nearly the same answer every time, which suits data and code. High gives variety, which suits creative writing. Some newer models no longer let you change it.
+- **The context window** is how much it can hold in mind at once, like the size of a desk. When the desk is full, something has to come off.
+
+- **Temperature** is how adventurous it is. Low gives nearly the same answer every time, which suits data and code, and high gives variety, which suits creative writing. Some newer models no longer let you change it.
 
 ## 2. What Makes an Agent
+
+<div className="lead">
+
+Give a model tools, memory and a job description, and let it repeat until the job is done.
+
+</div>
+
+<div className="stack">
 
 | Part | Compare it to a new employee | Example |
 |---|---|---|
@@ -55,9 +72,12 @@ When it makes something up, that is called a **hallucination**. Tools help with 
 | **System prompt** | Their job description | "Be brief. Ask before sending email." |
 | **Loop** | Working until it's done | Think, act, look, repeat |
 
+</div>
+
 ### How It Uses a Tool
 
 <Flow
+  play
   caption="The model only fills in a request form. Your program does the real work."
   steps={[
     { title: "You ask", note: "\"Is it raining in Toronto?\"" },
@@ -72,7 +92,13 @@ This is called **tool calling** or **function calling**. There is code for it on
 
 ## 3. Do I Need an Agent?
 
-A **workflow** follows steps you wrote. An **agent** decides its own steps. Workflows are cheaper and more predictable.
+<div className="lead">
+
+If you can write the steps down in advance, use a **workflow**. If the steps depend on what it finds, use an **agent**.
+
+</div>
+
+A workflow follows steps you wrote, and an agent decides its own. Workflows are cheaper and more predictable, so try one first.
 
 <Choose
   caption="Most real products mix the two."
@@ -85,6 +111,12 @@ A **workflow** follows steps you wrote. An **agent** decides its own steps. Work
 
 ## 4. How It Remembers
 
+<div className="lead">
+
+It only remembers what's in the current chat. Anything it should know next time must be saved somewhere else.
+
+</div>
+
 | | Short-term memory | Long-term memory |
 |---|---|---|
 | **Like** | What's on your desk | A filing cabinet |
@@ -92,11 +124,15 @@ A **workflow** follows steps you wrote. An **agent** decides its own steps. Work
 | **Lives in** | The context window | A file or database |
 | **Problem** | It fills up | Finding the right thing |
 
-When short-term memory fills up, the agent can **drop** the oldest messages or **summarize** them. Long-term memory often uses a database that searches by meaning, explained on the [RAG](./rag-fundamentals.md) page.
+When short-term memory fills up, the agent can **drop** the oldest messages or **summarize** them. Long-term memory often uses a database that searches by meaning, which the [RAG](./rag-fundamentals.md) page explains.
 
 ## 5. Teams of Agents
 
-One agent with too many jobs gets muddled, so you can split the work.
+<div className="lead">
+
+One agent with too many jobs gets muddled, so you can split the work between several.
+
+</div>
 
 <Choose
   caption="Three common ways to organize a team."
@@ -111,6 +147,12 @@ The course builds a manager team: **Zippy** takes requests and passes them to **
 
 ## 6. Keeping It Safe
 
+<div className="lead">
+
+Set limits before you start it, and make it ask you before anything risky.
+
+</div>
+
 | What goes wrong | What helps |
 |---|---|
 | It loops forever | A maximum number of steps |
@@ -121,9 +163,16 @@ The course builds a manager team: **Zippy** takes requests and passes them to **
 
 ## 7. A Real One: OpenClaw
 
-OpenClaw is an open-source agent studied at the end of the course. The main lesson is that its instructions are **not one long text**. They are put together fresh each time from the pieces that are needed.
+<div className="lead">
+
+Its instructions are **not one long text**. They're put together fresh each time from the pieces that are needed.
+
+</div>
+
+OpenClaw is an open-source agent studied at the end of the course, and this is its main lesson:
 
 <Flow
+  play
   caption="Real agents build their instructions like software, not like a letter."
   steps={[
     { title: "Always", note: "Who it is, its tools, safety rules" },
@@ -134,7 +183,7 @@ OpenClaw is an open-source agent studied at the end of the course. The main less
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -148,7 +197,7 @@ Answer from memory first, then look.
     },
     {
       ask: "You can write down every step in advance. Agent or workflow?",
-      answer: "Workflow. It's cheaper and more predictable.",
+      answer: "A workflow, because it's cheaper and more predictable.",
     },
     {
       ask: "Why does the app send the whole chat again with every message?",
@@ -160,7 +209,9 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run into</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 |---|---|
@@ -171,10 +222,12 @@ Answer from memory first, then look.
 | **Handoff** | One agent passing a job, and only the notes it needs, to another |
 | **Human in the loop** | A person approves the important steps |
 
+</div>
+
 </details>
 
 <details>
-<summary>Prompt tricks used in real agents</summary>
+<summary>Prompt Tricks Used in Real Agents</summary>
 
 - **Look first:** tell it to check its memory and tools before answering.
 - **Show right and wrong:** put a good and a bad example side by side.

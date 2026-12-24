@@ -9,7 +9,7 @@ tags: [ai, probability, bayes, hidden-markov-model]
 import { Bars, Flow, Nodes } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-You wake up and the grass is wet. Did it rain, or was it the sprinkler? You can't be sure, but you can say which is more likely. Then you see that the street is dry, and change your mind.
+You wake up and the grass is wet. Did it rain, or was it the sprinkler? You can't be sure, but you can say which is more likely. Then you see that the street is dry, and you change your mind.
 
 That's all this page is about: **start with a belief, see some evidence, update.**
 
@@ -17,14 +17,20 @@ New to probability? Read [Probability](../maths/probability.md) first.
 
 ## If You Only Remember Four Things
 
-1. **Bayes' rule:** new belief = old belief x how well it explains the evidence, then rescale to 100%.
+1. **Bayes' rule** says that the new belief is the old belief x how well it explains the evidence, rescaled to 100%.
 2. **Don't forget how common something was to begin with.**
 3. **A Bayesian network** draws what causes what, so you store small tables instead of a giant one.
 4. **A hidden Markov model** tracks something you can't see: predict, then correct.
 
 ## 1. Bayes' Rule
 
-An illness affects 1 in 100 people. A test catches 90% of real cases, but also says "yes" to 9% of healthy people. Yours says yes. How worried should you be?
+<div className="lead">
+
+Start with how common something is, multiply by how well it explains what you saw, then rescale so the chances add up to 100%.
+
+</div>
+
+Say an illness affects 1 in 100 people. A test catches 90% of real cases, but also says "yes" to 9% of healthy people. Yours says yes, so how worried should you be?
 
 Picture 1,000 people:
 
@@ -38,12 +44,15 @@ Picture 1,000 people:
 
 ```python
 def update(belief, likelihood):
-    """belief: chance of each cause. likelihood: chance of the evidence under each cause."""
-    new = {cause: belief[cause] * likelihood[cause] for cause in belief}
+    # belief: chance of each cause
+    # likelihood: chance of the evidence under each cause
+    new = {c: belief[c] * likelihood[c] for c in belief}
     total = sum(new.values())
-    return {cause: round(p / total, 3) for cause, p in new.items()}
+    return {c: round(p / total, 3) for c, p in new.items()}
 
-update({"ill": 0.01, "healthy": 0.99}, {"ill": 0.90, "healthy": 0.09})  # {'ill': 0.092, 'healthy': 0.908}
+before = {"ill": 0.01, "healthy": 0.99}
+says_yes = {"ill": 0.90, "healthy": 0.09}
+update(before, says_yes)  # {'ill': 0.092, 'healthy': 0.908}
 ```
 
 Healthy people are so common that even a few mistakes among them outnumber the real cases. Ignoring that is the **base rate fallacy**.
@@ -56,7 +65,13 @@ Healthy people are so common that even a few mistakes among them outnumber the r
 
 ## 2. Bayesian Networks
 
-With 30 yes/no facts, one big table of every combination needs about a billion rows. But most facts only depend on a few others. So draw arrows from causes to effects:
+<div className="lead">
+
+Draw arrows from causes to effects. Then each fact only needs a small table about the things that point to it.
+
+</div>
+
+With 30 yes/no facts, one big table of every combination needs about a billion rows. But most facts only depend on a few others:
 
 <Nodes
   caption="Each fact needs only a small table: its chance, given the things that point to it."
@@ -76,16 +91,20 @@ The chance of a whole situation is every small number multiplied together: `P(ra
 
 ### When Does One Fact Tell You About Another?
 
+<div className="stack">
+
 | Shape | Example | Connected? |
 |---|---|---|
 | **Chain** A → B → C | Rain → wet road → crash | Yes, until you know B |
 | **Shared cause** A ← B → C | Wet street ← rain → wet grass | Yes, until you know B |
 | **Shared effect** A → B ← C | Rain → wet grass ← sprinkler | No, until you know B |
 
-The last one is the surprise. Rain and the sprinkler have nothing to do with each other. But once you **know the grass is wet**, learning that it rained makes the sprinkler less likely. That's called **explaining away**.
+</div>
+
+The last one is the surprise. Rain and the sprinkler have nothing to do with each other, but once you **know the grass is wet**, learning that it rained makes the sprinkler less likely. That's called **explaining away**.
 
 <details>
-<summary>Getting an answer out: variable elimination</summary>
+<summary>Getting an Answer Out: Variable Elimination</summary>
 
 You want the chance of rain, given wet grass. The sprinkler wasn't mentioned, so add up over both of its options.
 
@@ -95,11 +114,18 @@ Doing that for everything at once is slow. **Variable elimination** removes one 
 
 ## 3. Tracking What You Can't See
 
-You're in a room with no windows. Each day someone comes in, with or without an umbrella. Is it raining out there?
+<div className="lead">
 
-The weather is **hidden**. The umbrella is what you **observe**. This is a **hidden Markov model (HMM)**. "Markov" means that tomorrow depends only on today, not on the whole past.
+First **predict** how things changed since yesterday. Then **correct** that with what you see today.
+
+</div>
+
+Say you're in a room with no windows. Each day someone comes in, with or without an umbrella. Is it raining out there?
+
+The weather is **hidden**, and the umbrella is what you **observe**. This is called a **hidden Markov model (HMM)**, where "Markov" means that tomorrow depends only on today, not on the whole past.
 
 <Flow
+  play
   caption="This is called filtering. Phones use the same idea to track where you are."
   loop="Every day"
   steps={[
@@ -132,11 +158,11 @@ round(day1, 3), round(day2, 3)  # (0.818, 0.883)
 | What happened back then, now that I know more? | Smoothing |
 | What was the most likely whole story? | Viterbi |
 
-Older speech recognition used this: the words are hidden and the sound is observed.
+Older speech recognition used this, where the words are hidden and the sound is observed.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

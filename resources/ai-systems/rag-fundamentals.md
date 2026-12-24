@@ -8,9 +8,10 @@ tags: [rag, langchain, embeddings, vector-db, ai-agents]
 import { Flow, Compare, Choose, WordMap } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-An AI only knows what it was trained on. It has never seen your company's holiday policy or your notes. **RAG** fixes that by finding the right page and handing it over with your question. It turns a closed-book exam into an **open-book exam**.
+An AI only knows what it was trained on, so it has never seen your company's holiday policy or your notes. **RAG** fixes that by finding the right page and handing it over with your question. It turns a closed-book exam into an **open-book exam**.
 
 <Flow
+  play
   caption="RAG stands for the last three steps: Retrieval, Augmented, Generation."
   steps={[
     { title: "You ask", note: "\"How much can I claim for a desk?\"" },
@@ -22,16 +23,22 @@ An AI only knows what it was trained on. It has never seen your company's holida
 
 ## If You Only Remember Five Things
 
-1. **RAG is an open-book exam.** The AI reads the page, then answers.
-2. **It searches by meaning, not exact words.** "Allowance" finds "reimbursement".
+1. **RAG is an open-book exam,** where the AI reads the page and then answers.
+2. **It searches by meaning, not exact words,** so "allowance" finds "reimbursement".
 3. **Documents are cut into small pieces first**, so it can find just the part it needs.
-4. **To update what it knows, update the documents.** No retraining.
-5. **If the answer is wrong, check the search first.** It often found the wrong page.
+4. **To update what it knows, update the documents.** You don't have to retrain anything.
+5. **If the answer is wrong, check the search first,** because it often found the wrong page.
 
 ## 1. Is RAG What I Need?
 
+<div className="lead">
+
+Try the simple way first. If the text is short enough, paste it in and skip RAG.
+
+</div>
+
 <Choose
-  caption="Try the simple one first."
+  caption="What are you trying to add?"
   rows={[
     { when: "The text is short enough to paste in", pick: "Just put it in the prompt", why: "Quickest and cheapest" },
     { when: "There are lots of facts, or they change often", pick: "RAG", why: "Looks up the current version each time" },
@@ -41,6 +48,12 @@ An AI only knows what it was trained on. It has never seen your company's holida
 
 ## 2. How It Finds the Right Page
 
+<div className="lead">
+
+The computer puts every piece of text on a giant map, where similar meanings land close together. Then it takes whatever is nearest to your question.
+
+</div>
+
 <Compare
   caption="You search for: reimbursement. The document says: allowance."
   items={[
@@ -49,7 +62,7 @@ An AI only knows what it was trained on. It has never seen your company's holida
   ]}
 />
 
-To search by meaning, the computer places every piece of text on a giant map. Things that mean similar things land close together, even with no words in common.
+That works even when two pieces have no words in common:
 
 <WordMap
   caption="A simplified map. The real one has hundreds of directions instead of two."
@@ -60,16 +73,18 @@ To search by meaning, the computer places every piece of text on a giant map. Th
   ]}
 />
 
-The position of a piece of text is called its **embedding**, and it is just a long list of numbers. Your question gets a position too, and the search returns whatever is nearest.
-
-**A vector database** stores all those positions, so each document only has to be processed once. Chroma and Pinecone are two examples.
+The position of a piece of text is called its **embedding**, and it's just a long list of numbers. A **vector database** stores all those positions, so each document only has to be processed once. Chroma and Pinecone are two examples.
 
 ## 3. Cutting Documents Into Pieces
 
-This is called **chunking**. Get it wrong and the search struggles.
+<div className="lead">
+
+Cut your documents so that each piece holds one complete idea. This is called **chunking**.
+
+</div>
 
 <Compare
-  caption="Aim for one idea per piece."
+  caption="Three ways to cut the same handbook."
   items={[
     { title: "Too big", text: "The whole 40-page handbook", note: "The answer is buried", level: "bad" },
     { title: "About right", text: "The paragraph on home office costs", note: "One complete idea", level: "good" },
@@ -82,9 +97,16 @@ This is called **chunking**. Get it wrong and the search struggles.
 
 ## 4. The Whole Thing
 
-There are two parts. The first runs once, and again when a document changes:
+<div className="lead">
+
+There are two parts: getting the documents ready once, and answering a question every time someone asks.
+
+</div>
+
+The first part runs once, and again when a document changes:
 
 <Flow
+  play
   caption="Getting ready: like making the index at the back of a book."
   steps={[
     { title: "Documents" },
@@ -97,6 +119,7 @@ There are two parts. The first runs once, and again when a document changes:
 The second runs every time someone asks:
 
 <Flow
+  play
   caption="Answering a question."
   steps={[
     { title: "Question", note: "Placed on the same map" },
@@ -110,6 +133,12 @@ The second runs every time someone asks:
 
 ## 5. Making It Reliable
 
+<div className="lead">
+
+Most problems have a known fix. Start with the one that's bothering you.
+
+</div>
+
 | Problem | What helps |
 |---|---|
 | It's slow or costly | **Caching**: save answers to repeated questions |
@@ -119,7 +148,7 @@ The second runs every time someone asks:
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -137,7 +166,7 @@ Answer from memory first, then look.
     },
     {
       ask: "RAG gives a wrong answer. What do you check first?",
-      answer: "The search. It often found the wrong page.",
+      answer: "The search. It often found the wrong page, and then the AI can't answer well.",
     },
   ]}
 />
@@ -145,7 +174,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>What the code looks like (outline)</summary>
+<summary>What the Code Looks Like (outline)</summary>
 
 This shows the shape only. The functions stand in for whichever tools you pick.
 
@@ -155,15 +184,17 @@ def answer(question: str) -> str:
         pieces = vector_db.search(embed(question), limit=5)
         return llm.generate(question, context=pieces)
     except VectorDBError:
-        return "I can't search the documents right now. Please try again soon."
+        return "I can't search the documents right now."
     except LLMError:
-        return "I found the information but couldn't write an answer. Please try again."
+        return "I found the page but couldn't write an answer."
 ```
 
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run into</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 |---|---|
@@ -173,6 +204,8 @@ def answer(question: str) -> str:
 | **HNSW, IVF, LSH** | Shortcuts that find near matches quickly without checking every item |
 | **RecursiveCharacterTextSplitter** | LangChain's chunker. Tries paragraphs, then sentences, then words. |
 | **Kubernetes** | A system for running the parts of a large app across many computers |
+
+</div>
 
 </details>
 

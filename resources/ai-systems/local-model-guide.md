@@ -7,12 +7,12 @@ tags: [ollama, llm, local-ai, powershell, automation]
 
 import { Flow, Tiers, Choose } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
-import { ModelFit } from "@site/src/components/Playground"
 
-**Ollama** is a free app that runs AI models on your own computer. It works offline, nothing leaves your machine, and there is no bill. The catch is that a laptop can only fit small models, which are less clever than ChatGPT or Claude.
+**Ollama** is a free app that runs AI models on your own computer. It works offline, nothing leaves your machine, and there's no bill. The catch is that a laptop can only fit small models, which are less clever than ChatGPT or Claude.
 
 <Flow
-  caption="The model has to fit in memory (RAM) while it runs. That is the whole challenge."
+  play
+  caption="The model has to fit in memory (RAM) while it runs, and that's the whole challenge."
   steps={[
     { title: "Pick a model", note: "Small enough for your RAM" },
     { title: "Download it", note: "A few gigabytes, once" },
@@ -24,11 +24,17 @@ import { ModelFit } from "@site/src/components/Playground"
 ## If You Only Remember Four Things
 
 1. **Pick a model no bigger than half your RAM.** With 16 GB, that means 8 GB or less.
-2. **Smaller is faster, bigger is smarter.** Around 5 GB is a good middle on a laptop.
-3. **Models never update themselves.** You have to download them again.
-4. **"Thinking" models feel slow on a laptop.** They write notes to themselves before answering.
+2. **Smaller is faster, and bigger is smarter.** Around 5 GB is a good middle on a laptop.
+3. **Models never update themselves,** so you have to download them again.
+4. **"Thinking" models feel slow on a laptop,** because they write notes to themselves before answering.
 
 ## 1. The Commands You Need
+
+<div className="lead">
+
+One command downloads a model and starts a chat. The other three look after what you have.
+
+</div>
 
 ```powershell
 ollama run qwen2.5-coder:7b   # download if needed, then chat
@@ -41,6 +47,12 @@ Type `/bye` to leave a chat.
 
 ## 2. Will It Fit?
 
+<div className="lead">
+
+Look at the file size. With 16 GB, up to about 7 GB is comfortable, and over 9 GB freezes the computer.
+
+</div>
+
 <Tiers
   caption="File sizes for a laptop with 16 GB of RAM and no separate graphics card."
   tiers={[
@@ -51,23 +63,34 @@ Type `/bye` to leave a chat.
   ]}
 />
 
-### Try It: Will This Model Fit?
+**Do you have a different amount of RAM?** Find a model's size in the [Ollama library](https://ollama.com/library), and compare it with this rough guide:
 
-Find a model's size in the [Ollama library](https://ollama.com/library), then set it here.
+<div className="stack">
 
-<ModelFit />
+| Your RAM | Comfortable | The most that fits |
+|---|---|---|
+| **8 GB** | Under 3 GB | About 4 GB |
+| **16 GB** | Under 7 GB | About 8.5 GB |
+| **32 GB** | Under 16 GB, but slow above 7 GB | About 24 GB |
+| **64 GB** | Under 32 GB, but slow above 7 GB | About 56 GB |
 
-**Why it freezes:** when RAM is full, the computer uses the disk instead, which is far slower. It's like working from a filing cabinet across the room instead of your desk.
+</div>
+
+Without a separate graphics card, a big model is slow even when it fits.
+
+**It freezes** because the computer uses the disk when RAM is full, and the disk is far slower. It's like working from a filing cabinet across the room instead of your desk.
 
 <details>
-<summary>Check your own RAM and graphics</summary>
+<summary>Check Your Own RAM and Graphics</summary>
 
 ```powershell
 # RAM in GB
-(Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum / 1GB
+$ram = Get-CimInstance Win32_PhysicalMemory
+($ram | Measure-Object Capacity -Sum).Sum / 1GB
 
 # Graphics card
-Get-CimInstance Win32_VideoController | Select-Object Name, AdapterRAM
+Get-CimInstance Win32_VideoController |
+  Select-Object Name, AdapterRAM
 ```
 
 A separate graphics card with its own memory (**VRAM**) runs models much faster. Built-in graphics, such as Intel Iris Xe, share normal RAM, so the main processor does most of the work.
@@ -76,7 +99,13 @@ A separate graphics card with its own memory (**VRAM**) runs models much faster.
 
 ## 3. Reading a Model's Name
 
-Take `qwen2.5-coder:7b`:
+<div className="lead">
+
+The name tells you the family, what the model is good at, and how big it is.
+
+</div>
+
+For example, `qwen2.5-coder:7b` breaks down like this:
 
 | Part | Meaning |
 |---|---|
@@ -84,7 +113,7 @@ Take `qwen2.5-coder:7b`:
 | **coder** | What it is good at |
 | **7b** | 7 billion parameters, roughly its brain size. Stay at 8b or below with 16 GB. |
 
-You may also see **q4** or **q8**. That is how much the model has been squeezed, like a JPEG photo. **q4** is the usual choice. **q8** takes about twice the space for a small gain.
+You may also see **q4** or **q8**, which is how much the model has been squeezed, like a JPEG photo. **q4** is the usual choice, and **q8** takes about twice the space for a small gain.
 
 <Choose
   caption="Two styles of model that behave very differently on a laptop."
@@ -96,10 +125,14 @@ You may also see **q4** or **q8**. That is how much the model has been squeezed,
 
 ## 4. Keeping Models Updated
 
+<div className="lead">
+
 This script checks every model you have. It only looks, unless you change the first line to `$true`.
 
+</div>
+
 ```powershell
-$download = $false   # change to $true to install the updates too
+$download = $false  # change to $true to install the updates too
 
 $models = (Invoke-RestMethod -Uri "http://localhost:11434/api/tags").models
 foreach ($model in $models) {
@@ -127,15 +160,20 @@ foreach ($model in $models) {
 }
 ```
 
-**How it knows:** every model has a fingerprint, a long code that changes whenever the model does. The script compares yours with the one online.
+**It knows** because every model has a fingerprint, a long code that changes whenever the model does. The script compares yours with the one online.
 
 An update only downloads the parts that changed. A brand new version, such as `qwen3`, has a new name, so you won't get it this way.
 
 ## 5. Trying a Better Model
 
-Worth doing every month or so:
+<div className="lead">
+
+Every month or so, download a new one and give it the same question as your old one.
+
+</div>
 
 <Flow
+  play
   caption="If the new one isn't clearly better, keep what you have."
   steps={[
     { title: "See what's new", note: "Check a leaderboard for small open models" },
@@ -149,7 +187,7 @@ Worth doing every month or so:
 - [Ollama library](https://ollama.com/library): every model and its size.
 
 <details>
-<summary>A fair test to give both models</summary>
+<summary>A Fair Test to Give Both Models</summary>
 
 The rules make it easy to see which model really follows instructions.
 
@@ -168,13 +206,13 @@ $question | ollama run gemma4:e2b-it-qat
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     {
       ask: "You have 16 GB of RAM. How big a model should you pick?",
-      answer: "8 GB or less. Around 5 GB is a good middle.",
+      answer: "8 GB or less, which is half your RAM. Around 5 GB is a good middle.",
     },
     {
       ask: "Why does the computer freeze when a model is too big?",
