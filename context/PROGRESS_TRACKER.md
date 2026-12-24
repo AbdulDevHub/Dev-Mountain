@@ -17,13 +17,21 @@
 - [x] **e. Agent skill directory links**: README "Agent Skills" section; `resources/ai-systems/agent-skills.md` rewritten.
 - [x] **i. Upkeep**: deps updated, edit links fixed (pointed at an old Docusaurus repo), Docusaurus community footer links replaced, Babel config removed (SWC), loose root pages moved into category folders.
 
+## Start here (2026-12-24)
+
+- [ ] **Issue #33, "Extract Data From Youtube Vids"**: Abdul wants to work on this next, in a new chat. Nothing is started. The issue lists 39 different videos (counted 2026-12-24); read it again, he may have added more. It also asks whether very long videos should be summarised by Gemini, because downloading and transcribing them takes long: answer that first.
+  - Tools already on his machine: `video-learner-agent` (captions first, so often no transcribing) and the `free-helpers` skill (Gemini).
+- [ ] **About Me, more changes**: Abdul has seen the new page (doorway, before-and-after bars, project buttons, certificates) and still wants changes. He has not said which: ask him.
+  - Optional details to ask for: roughly how many seconds a claim took at InsideDesk (that bar is only a sliver now) and the dates of the two Scrimba certificates.
+- [ ] **Push**: the animation change, the new About Me and these notes are saved locally only. Abdul said "Not yet" to pushing on 2026-12-24; push when he asks.
+
 ## In progress
 
 - **Course pages (live since 2026-12-23).** 37 new pages: Angular, Algorithms (8), Machine Learning (5), Classic AI (5), Theory (3), Maths (3), Systems Programming (3), two database pages, software design, UX research, Digital Media (4), research and essays. Written from Abdul's local course files in our own words; parallel programming from scratch. Abdul said surface-level coverage is enough and the original course files are now handled in the Archive Mountain project, not here. About 130 handwritten or scanned PDFs (many duplicates) have no readable text; only the CSC258 notes were looked at as pictures (RISC-V, pipelines, caches).
-- **Resume here (2026-12-23).** The resource pages are finished and pushed: all of them are in the "Reading first" style except the hacking guide, and Abdul looked at them and said they look good. The mountain homepage without the navbar went out in the same push. What is left, in Abdul's words, is "about page/tab, about me, etc.":
+- **Resource pages (2026-12-23).** The resource pages are finished and pushed: all of them are in the "Reading first" style except the hacking guide, and Abdul looked at them and said they look good. The mountain homepage without the navbar went out in the same push. State of the other pages, and notes:
   - **About page**: redone as a cave on 2026-12-23 (see the log). Abdul likes it; pushed 2026-12-24.
   - **Docusaurus Guide** (`docs/`): rewritten on 2026-12-24 with its own front page. Abdul likes it; pushed 2026-12-24.
-  - **About Me** (`src/pages/about-me.tsx`, issue #26): a short public page in the cave look since 2026-12-24. The full version moved out of the repo to `~/.claude/reference/about-me.md`. Next update: when CSC309 is done, or a job, certification or main project changes.
+  - **About Me** (`src/pages/about-me.tsx`, issue #26): a short public page in the cave look since 2026-12-24. The full version moved out of the repo to `~/.claude/reference/about-me.md`. More changes wanted, see "Start here". Update the facts when CSC309 is done, or a job, certification or main project changes.
   - **Not tested:** homepage smoothness on a real phone, and Safari.
   - **Known limit:** longer code blocks scroll sideways, mostly on phones.
   - The approved samples to copy for a new page: React, Python, Dynamic Programming, Parallel Programming, Git & GitHub, Game Design, Dev Resources & Tools.
@@ -33,7 +41,6 @@
   - Never name two files so they differ only by capital letters (it crashed a page).
   - Facts checked 2026-12-23 and updated with sources: Halal Investing, AI Factory, Big-O, SWE Roles (pay chart now uses only official US medians, Abdul's choice), Web Monetization. Not confirmed: Manzil's investing fee (none published), the Blind 75 link by script (LeetCode blocks it).
   - Examples read but never run: Java, Swift, React Native on a phone, Electron, Firebase code and rules, Jenkins, chaiNNer, a real npm publish, WSL steps, macOS and Windows power commands, the uBOL and private DNS steps.
-  - Issue #33 ("Extract Data From Youtube Vids"): on hold, Abdul is adding more videos first.
 
 ## Next steps (need Abdul first)
 
@@ -60,7 +67,7 @@
 - **2026-12-22**: Redesigned the site as "Relief Map": generated 3D mountain, five trails, one marker per page, scroll-driven walk, search that points to pages, new page headers, valley pages, About page, footer, code colours, social card and README header. `TrailIndex` replaced by `Mountain` + the `page-index` plugin.
 - **2026-12-23**: Second design round from Abdul's notes: sliding tabs that open their pages (they do not scroll the mountain), one smaller navbar search, picture tiles on valley pages, GitHub logo, guide merged into About, blog removed (Zsh tips moved to `terminal-shell/linux-terminal-tools`), two-state theme button. Reviewed by `reviewer-agent` and `ui-checker-agent`. Not tested: frame rate on a real phone, Safari.
 - **2026-12-23**: Navbar removed at Abdul's request. GitHub is a flag on the summit, About also has a real 3D tunnel in the front ridge and is the sixth and last stop of the scroll walk (`ABOUT` in `stage.ts`), the dot of the "i" is the theme button (sun and moon), tabs and search live on the homepage, the logo is gone. Valley panels show icon tiles per category that link to `/resources/valleys/<valley>#<category>`. Our choice, not his: reading pages keep search, theme and a home link on top of the sidebar, and phones get a Menu button.
-- **2026-12-23**: First round on the seven sample pages (see "Resume here"). New: `SiteLinks`, `MergeOrRebase`, linked picks in `Choose`, `sites` in `scripts/make_icons.mjs`. start.dev moved from Diagrams to General Programming, because it is a place to learn coding.
+- **2026-12-23**: First round on the seven sample pages (listed under "In progress"). New: `SiteLinks`, `MergeOrRebase`, linked picks in `Choose`, `sites` in `scripts/make_icons.mjs`. start.dev moved from Diagrams to General Programming, because it is a place to learn coding.
 - **2026-12-23**: Git & GitHub page rebuilt for easy reading: `.lead` openings, `.stack` tables, `GitFilm` and `Flow play`. An earlier version with a playground is in commit 4c0a0e0; it was removed.
 - **2026-12-23**: React page rewritten in the Git page's style. `StateDemo` and `KeysDemo` became `StateFilm` and `KeysFilm`; the shared frame is `src/components/Film`.
 - **2026-12-23**: Python, Dynamic Programming, Parallel Programming, Game Design and Dev Resources & Tools redone in the Git page's style. New `src/components/CodeFilms` (`CoinsFilm`, `RaceFilm`). Dynamic Programming uses one example, the coins, instead of the staircase.
@@ -68,3 +75,4 @@
 - **2026-12-23**: About page rebuilt as a cave at Abdul's request: two lit doorways (About Me, Docusaurus Guide), guide buttons with icons and notes, "Reading first" text. New: `src/components/Cave`, `scripts/make_cave.py`, `scripts/pack_cave.py`, `static/cave/`. The homepage's About stop also links to the Docusaurus Guide.
 - **2026-12-24**: Docusaurus Guide rewritten at Abdul's request: front page `docs/docusaurus-guide.mdx`, 12 guides in the "Reading first" style and the cave look, menu written by hand in `sidebars.ts`. The recap page became `what-is-where`; old addresses redirect in `vercel.json`. About got shorter (the guide list moved to the guide). Also redone: `resources/index.md` (new `ValleyList`), the example page, `CONTRIBUTING.md`; fixed the double header on `/resources`. Only the hacking guide is still in the old style, as decided.
 - **2026-12-24**: animations no longer make the reader wait: pointing at a step in a `Film` or a playing `Flow` jumps to it, a tap or click stays there, and the arrow keys work on the Pause button (`Diagrams/useFilm.tsx`).
+- **2026-12-24**: About Me split in two at Abdul's request: a short public page here, the full version private. Then redesigned after his notes: `src/components/AboutMe` (doorway, before-and-after bars, project buttons with drawings, certificates). Reviewed, build passes, not pushed.
