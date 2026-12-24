@@ -238,6 +238,20 @@ while cur:               # traverse in O(n)
     cur = cur.next
 ```
 
+**Two walkers** find the middle in one go. One takes two steps while the other takes one:
+
+```python
+def middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    return slow
+
+print(middle(head).val)   # 2
+```
+
+If the list goes round in a circle, the fast one catches up with the slow one. That's how you find a loop without extra memory.
+
 </details>
 
 ## 6. Tree
@@ -248,7 +262,7 @@ A tree is like folders: there's one item at the top (the *root*), and each item 
 
 </div>
 
-The most famous kind is the **binary search tree**, where smaller things go left and bigger things go right. Every step down skips about half of what's left:
+The most famous kind is the **binary search tree**, where smaller things go left and bigger things go right. In a tidy tree, every step down skips about half of what's left:
 
 <Nodes
   caption="Looking for 6: smaller than 8, go left. Bigger than 3, go right. Found it."
@@ -325,6 +339,41 @@ These use [recursion](./recursion-fundamentals.md).
 
 </details>
 
+<details>
+<summary>Four Tree Questions, One Shape</summary>
+
+Most tree problems ask the left side, ask the right side, and join the two answers. The only hard part is what an empty spot should say:
+
+```python
+def total(node):
+    if not node:
+        return 0                 # nothing adds nothing
+    return node.val + total(node.left) + total(node.right)
+
+def height(node):
+    if not node:
+        return 0
+    return 1 + max(height(node.left), height(node.right))
+
+def contains(node, target):      # any tree, not just a sorted one
+    if not node:
+        return False
+    return (node.val == target
+            or contains(node.left, target)
+            or contains(node.right, target))
+
+def is_bst(node, low=float("-inf"), high=float("inf")):
+    if not node:
+        return True
+    return (low < node.val < high
+            and is_bst(node.left, low, node.val)
+            and is_bst(node.right, node.val, high))
+```
+
+**The trap in the last one:** comparing each item with its parent isn't enough. A 9 deep on the left of an 8 can be fine next to its parent, and still be on the wrong side. So pass the limits down.
+
+</details>
+
 ## 7. Heap
 
 <div className="lead">
@@ -378,7 +427,7 @@ Python only has the smallest-first kind. For largest first, store the numbers as
 
 <div className="lead">
 
-A graph is like a map of cities and roads, where anything can connect to anything, even in circles. A tree is just a graph with no loops.
+A graph is like a map of cities and roads, where anything can connect to anything, even in circles. A tree is a graph with no loops, where everything is connected.
 
 </div>
 
@@ -459,10 +508,10 @@ You can store a graph as a list of neighbours for each point (an **adjacency lis
 
 | | Adjacency list | Adjacency matrix |
 | --- | --- | --- |
-| Space | `O(V + E)` | `O(V²)` |
-| Check edge `u-v` | `O(deg(u))` | `O(1)` |
-| List neighbors | `O(deg(u))` | `O(V)` |
-| Best for | Sparse graphs (most cases) | Dense graphs, fast edge checks |
+| Space | List: `O(V + E)` | Matrix: `O(V²)` |
+| Check edge `u-v` | List: `O(deg(u))` | Matrix: `O(1)` |
+| List neighbors | List: `O(deg(u))` | Matrix: `O(V)` |
+| Best for | List: Sparse graphs (most cases) | Matrix: Dense graphs, fast edge checks |
 
 </div>
 
@@ -602,16 +651,16 @@ You don't need to memorize this table, only to know where it is.
 
 | Structure | Access | Search | Insert | Delete | Typical use |
 | --- | --- | --- | --- | --- | --- |
-| Array / `list` | `O(1)` | `O(n)` | `O(n)` (end: `O(1)` amortized) | `O(n)` (end: `O(1)`) | Ordered data, index lookup |
-| Linked list | `O(n)` | `O(n)` | `O(1)` at a known node | `O(1)` at a known node | Cheap splicing, LRU caches |
-| Stack | `O(n)` | `O(n)` | `O(1)` push | `O(1)` pop | Undo, parsing, DFS |
-| Queue / deque | `O(n)` | `O(n)` | `O(1)` | `O(1)` | BFS, scheduling, sliding window |
-| Hash map / set | n/a | `O(1)` avg | `O(1)` avg | `O(1)` avg | Counting, lookups, dedupe |
-| BST (balanced) | `O(log n)` | `O(log n)` | `O(log n)` | `O(log n)` | Sorted data with updates |
-| Heap | `O(1)` min/max | `O(n)` | `O(log n)` | `O(log n)` (top) | Top-K, priority scheduling |
-| Trie | n/a | `O(L)` | `O(L)` | `O(L)` | Prefix search, autocomplete |
-| Graph (adj. list) | n/a | `O(V + E)` | `O(1)` add edge | `O(deg)` | Networks, dependencies, maps |
-| Union-find | n/a | ~`O(1)` | ~`O(1)` union | n/a | Connected components |
+| Array / `list` | Access: `O(1)` | Search: `O(n)` | Insert: `O(n)` (end: `O(1)` amortized) | Delete: `O(n)` (end: `O(1)`) | Ordered data, index lookup |
+| Linked list | Access: `O(n)` | Search: `O(n)` | Insert: `O(1)` at a known node | Delete: `O(1)` at a known node | Cheap splicing, LRU caches |
+| Stack | Access: `O(n)` | Search: `O(n)` | Insert: `O(1)` push | Delete: `O(1)` pop | Undo, parsing, DFS |
+| Queue / deque | Access: `O(n)` | Search: `O(n)` | Insert: `O(1)` | Delete: `O(1)` | BFS, scheduling, sliding window |
+| Hash map / set | Access: n/a | Search: `O(1)` avg | Insert: `O(1)` avg | Delete: `O(1)` avg | Counting, lookups, dedupe |
+| BST (balanced) | Access: `O(log n)` | Search: `O(log n)` | Insert: `O(log n)` | Delete: `O(log n)` | Sorted data with updates |
+| Heap | Access: `O(1)` min/max | Search: `O(n)` | Insert: `O(log n)` | Delete: `O(log n)` (top) | Top-K, priority scheduling |
+| Trie | Access: n/a | Search: `O(L)` | Insert: `O(L)` | Delete: `O(L)` | Prefix search, autocomplete |
+| Graph (adj. list) | Access: n/a | Search: `O(V + E)` | Insert: `O(1)` add edge | Delete: `O(deg)` | Networks, dependencies, maps |
+| Union-find | Access: n/a | Search: ~`O(1)` | Insert: ~`O(1)` union | Delete: n/a | Connected components |
 
 </div>
 
@@ -622,3 +671,10 @@ You don't need to memorize this table, only to know where it is.
 </details>
 
 **Next:** [Sorting Algorithms](./sorting-algorithms.md) and [Two Pointers vs. Sliding Window](./two-pointers-sliding-window.md).
+
+**Watch it explained** (freeCodeCamp.org):
+
+- [Data Structures and Algorithms with Visualizations](https://www.youtube.com/watch?v=ybe6EGe_wjo): 2 hours 26 minutes, 2026. **Start here.**
+- [Data Structures Easy to Advanced](https://www.youtube.com/watch?v=RBSGKlAvoiM): 8 hours, and explains how each one is built inside.
+- [Binary Tree Algorithms](https://www.youtube.com/watch?v=fAAZixBzIAI): under 2 hours, one tree question after another, with drawings.
+- [Algorithms and Data Structures](https://www.youtube.com/watch?v=8hly31xKli0) (5 hours) and [the same in Python](https://www.youtube.com/watch?v=pkYVOmU3MgA) (12 hours): slow and thorough, from the very beginning.

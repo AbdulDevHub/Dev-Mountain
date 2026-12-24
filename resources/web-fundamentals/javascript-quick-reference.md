@@ -227,6 +227,16 @@ try {
 
 **Always check `res.ok`.** `fetch` only fails when it gets no answer it can read, such as when you're offline or the other site blocks you. A "404 not found" still counts as a success.
 
+**To send something,** turn it into text with `JSON.stringify`, and say that it's JSON:
+
+```js
+await fetch("/api/users", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "Ada" }),
+});
+```
+
 ### Several at the Same Time
 
 Start them together instead of one after the other. With `Promise.all`, one failure fails them all, while `Promise.allSettled` tells you how each one went:
@@ -292,6 +302,24 @@ For text, with `s = "Hello World"`:
 </div>
 
 <details>
+<summary>Taking a Web Address Apart</summary>
+
+```js
+const url = new URL("https://shop.example.com/tea?sort=price&page=2");
+
+url.hostname;                   // "shop.example.com"
+url.pathname;                   // "/tea"
+url.searchParams.get("sort");   // "price"
+
+url.searchParams.set("q", "green & black");
+url.href;   // the "&" and spaces are made safe for you
+```
+
+Don't glue addresses together by hand, because one `&` in someone's text breaks them. `URL.canParse(text)` tells you whether something is an address at all.
+
+</details>
+
+<details>
 <summary>Freezing, Merging and Rebuilding Objects</summary>
 
 ```js
@@ -332,11 +360,15 @@ None of these give you an error. They just quietly do something you didn't expec
 <details>
 <summary>var, let and const</summary>
 
+<div className="stack">
+
 | | Lives inside | Can be set again? | Used before its line |
 |---|---|---|---|
-| `const` | The nearest `{ }` | No | Error |
-| `let` | The nearest `{ }` | Yes | Error |
-| `var` | The whole function | Yes | `undefined`, silently |
+| `const` | Lives in: The nearest `{ }` | Set again: No | Used too early: Error |
+| `let` | Lives in: The nearest `{ }` | Set again: Yes | Used too early: Error |
+| `var` | Lives in: The whole function | Set again: Yes | Used too early: `undefined`, silently |
+
+</div>
 
 The classic `var` surprise:
 
@@ -418,3 +450,5 @@ new Dog("Rex").speak();  // "Rex makes a sound: woof"
 </details>
 
 **Next:** [TypeScript](./typescript-quick-reference.md) catches many of these mistakes before you run anything.
+
+**Watch it explained:** [Full HTTP Networking Course](https://www.youtube.com/watch?v=2JYT5f2isg4) (freeCodeCamp.org, 5 hours) teaches `fetch`, web addresses and JSON, and builds a small web crawler at the end.

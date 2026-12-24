@@ -267,7 +267,7 @@ Learn patterns instead of single problems. Try for 20 to 30 minutes, read the an
   ]}
 />
 
-**Watch it explained** (freeCodeCamp.org): [all the patterns in 75 minutes](https://www.youtube.com/watch?v=Z_c4byLrNBU), then [10 common problems solved](https://www.youtube.com/watch?v=Peq4GCPNC5c), which is 2 hours.
+**Watch it explained** (freeCodeCamp.org): [all the patterns in 75 minutes](https://www.youtube.com/watch?v=Z_c4byLrNBU), then [10 common problems solved](https://www.youtube.com/watch?v=Peq4GCPNC5c), which is 2 hours. [Master Technical Interviews](https://www.youtube.com/watch?v=-LVmKNvflnY) is a longer one, at 5 hours 23 minutes. Its tips for the interview itself start at 5:02:50.
 
 ## Quick Check
 

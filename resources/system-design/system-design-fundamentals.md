@@ -63,12 +63,12 @@ A load balancer is like the host at a restaurant door. It sends each person to a
     { when: "All servers are the same", pick: "Round robin", why: "Take turns" },
     { when: "Some servers are stronger", pick: "Weighted round robin", why: "They get more turns" },
     { when: "Some requests take much longer", pick: "Least connections", why: "Pick the least busy" },
-    { when: "The same person must return to the same server", pick: "IP hash" },
+    { when: "The same person must return to the same server", pick: "IP hash", why: "Until servers are added or removed" },
     { when: "People are all over the world", pick: "By location", why: "The nearest one" },
   ]}
 />
 
-It checks for broken servers with a regular *health check*. The load balancer could break too, so there's normally a second one on standby.
+It checks for broken servers with a regular *health check*. The load balancer could break too, so there's normally a second one on standby. That only helps if something notices the failure and sends people to the spare.
 
 ## 3. Cache
 
@@ -327,3 +327,5 @@ It's used in caches and in databases that are split over many machines.
 | **SSL/TLS termination** | One machine unlocks the HTTPS traffic, so the rest don't have to |
 
 </details>
+
+**Watch it explained:** [System Design Course](https://www.youtube.com/watch?v=C842vFY5kRo) (freeCodeCamp.org). Load balancing starts at 17:48, designing APIs at 31:47, and logins at 1:24:14.

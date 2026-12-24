@@ -192,7 +192,7 @@ It lasts **3 years** from the day I passed, and a free game renews it.
 
 <div className="lead">
 
-**My plan: Solutions Architect – Associate.** It builds on what I know, and moves on to real design choices.
+**My plan: Solutions Architect – Associate.** It builds on what I know, and moves on to real design choices. My notes for it are in [AWS Architect](./aws-solutions-architect.md).
 
 </div>
 

@@ -6,7 +6,7 @@
 
 ## Current state
 
-- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 147 resource pages in five valleys, all with `tags:` frontmatter.
+- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 151 resource pages in five valleys, all with `tags:` frontmatter.
 - "Relief Map" look (2026-12-22, second round and push 2026-12-23): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
@@ -19,19 +19,16 @@
 
 ## Start here (2026-12-24)
 
-- [ ] **Issue #33, "Extract Data From Youtube Vids"** (in progress, first batch 2026-12-24). All 39 videos are full freeCodeCamp courses, up to 27 hours long. Abdul chose: **fill the gaps** (new pages only for topics without one, small additions to existing pages, each video linked on the page it belongs to) and **wait, then go slowly** when YouTube blocks (never use his YouTube login).
-  - The Gemini question: long videos don't need downloading or transcribing, because the captions alone are enough. The limit is YouTube, which answers "confirm you're not a bot" after about 8 quick requests. Fetch captions one at a time with minutes between them.
-  - Abdul approved the first batch (2026-12-24): write the next pages in the same style.
-  - Done, from 7 videos: `uHNOqKdqQas` (Jenkins), `qiQR5rTSshw` (networking; its captions stop at 3 h 54 min of 9 h 24 min), `soTfFFIQQ8U` (system design), `tPYj3fFJGjk` (TensorFlow; only its reinforcement learning part is used so far), `Peq4GCPNC5c` and `Z_c4byLrNBU` (interviews), `oBt53YbR9Kk` (dynamic programming).
-  - Working way in (2026-12-24, Abdul agreed): the Chrome extension in his own Chrome, one video at a time, slowly. Steps and script: `context/YOUTUBE_TRANSCRIPTS.md`.
-  - **Second batch written, NOT reviewed yet** (2026-12-24, stopped for the night): `programming-languages/{go,pandas}`, `frameworks-libraries/django`, `infrastructure-devops/data-engineering`, `machine-learning/pytorch`, `ai-systems/{mcp-security,fast-llm-decisions}`, `security-privacy/check-your-own-network`. Types pass and every page loads. **First job next time:** run `reviewer-agent` (facts) and `ui-checker-agent` (390 and 1280 px) on these eight; both were started and stopped before they reported. Then show them to Abdul.
-  - Run for real: the Pandas, dbt and PyTorch examples, a Django sample app, the Go examples; the Airflow file was only loaded. Not run: the Go web server, the ResNet example, the Nmap, Wireshark and MCP security snippets, and `fast-llm-decisions` with a real model (only a tiny stand-in).
-  - Read so far in this batch: `YS4e4q9oBaU` and `un6ZyFkqFKo` (Go), `jBzwzrDvZ18`, `r-uOLxNrNk8`, `PHsC_t0j1dU`, `V_xro1bcAuA`, `gYXLRMycVMk`, `aZglGvBPQGs`, `ug8W0sFiVJo`. `GPVsHOlRBBI` has captions for its first minute only, so it is just linked on the Pandas page.
-  - Next video: `cqfl38Ip1ho` (how ethical hackers break in; transcript works, file not saved yet). No transcript shown for `ed8SzALpx1Q` (GraphQL) and `3Kq1MIfTWCE` (hacking, 2019): try each once more, otherwise use the official docs for GraphQL and only link the hacking one.
-  - Then the 19 for topics that already have pages (add what is missing, link the video): `wY5pQOTsGaA`, `Zy7EXDONlTY`, `C842vFY5kRo`, `2JYT5f2isg4`, `sFnAHC9lLaw`, `BMYvfVk8Ar0` (no captions when tried), `NWONeJKn6kc`, `i_LwzRVP7bg`, `Ia-UEYYR44s`, `hyEw7dQ9-JE`, `fAAZixBzIAI`, `tWVWeAqZ0WU`, `bC7o8P_Ste4`, `8hly31xKli0`, `pkYVOmU3MgA`, `RBSGKlAvoiM`, `ybe6EGe_wjo`, `-LVmKNvflnY`, `gmuTjeQUbTM`. TensorFlow (`tPYj3fFJGjk`) has no page of its own yet.
+- [ ] **Issue #33, "Extract Data From Youtube Vids"**: all 39 videos are handled (2026-12-24). **Left to do:** Abdul looks at batches two and three, then close the issue and delete `context/YOUTUBE_TRANSCRIPTS.md`.
+  - Abdul's choices: new pages only for topics without one, small additions elsewhere, each video linked on its page.
+  - **Batch two** (8 pages, now fact-checked and fixed): `programming-languages/{go,pandas}`, `frameworks-libraries/django`, `infrastructure-devops/data-engineering`, `machine-learning/pytorch`, `ai-systems/{mcp-security,fast-llm-decisions}`, `security-privacy/check-your-own-network`.
+  - **Batch three** (4 new pages): `ai-systems/langgraph`, `system-design/graphql`, `infrastructure-devops/{your-own-server,aws-solutions-architect}`. Additions and video links on about 15 existing pages.
+  - Linked from their title and chapter list only, because YouTube has no transcript or it would not load: `ed8SzALpx1Q` (GraphQL; the page is written from the official docs), `3Kq1MIfTWCE` (hacking, 2019), `BMYvfVk8Ar0` (Hinton), `gmuTjeQUbTM` (CS50), `GPVsHOlRBBI` (Pandas). Captions stop early: `Ia-UEYYR44s` at 7 h 10 of 10 h 26, `hyEw7dQ9-JE` at 24 h of 70 h.
+  - TensorFlow (`tPYj3fFJGjk`) has no page of its own: it is linked on Neural Networks and Reinforcement Learning.
+  - Never run: every command on `your-own-server` (no Linux server here), the Go web server, `fast-llm-decisions` and LangGraph's `agent.py` with a real model, the Nmap, Wireshark and MCP security snippets.
 - [ ] **About Me, more changes**: Abdul has seen the new page (doorway, before-and-after bars, project buttons, certificates) and still wants changes. He has not said which: ask him.
   - Optional details to ask for: roughly how many seconds a claim took at InsideDesk (that bar is only a sliver now) and the dates of the two Scrimba certificates.
-- [ ] **Push**: the animation change, the new About Me and these notes are saved locally only. Abdul said "Not yet" to pushing on 2026-12-24; push when he asks.
+- [ ] **Push**: the animation change, the new About Me, the video pages and these notes are saved locally only. Abdul said "Not yet" to pushing on 2026-12-24; push when he asks.
 
 ## In progress
 
@@ -86,3 +83,4 @@
 - **2026-12-24**: About Me split in two at Abdul's request: a short public page here, the full version private. Then redesigned after his notes: `src/components/AboutMe` (doorway, before-and-after bars, project buttons with drawings, certificates). Reviewed, build passes, not pushed.
 - **2026-12-24**: Issue #33, first batch: new pages `algorithms/backtracking`, `machine-learning/reinforcement-learning`, `system-design/{how-networks-work,booking-system-case-study,chat-app-case-study}`; Jenkins got shared libraries and security stages, Dynamic Programming got "The Same Problem, Four Questions". The Python and SQL on the new pages were run (one connection only, so the waiting itself was not tested); the Jenkins shared library was not. `reviewer-agent` found 11 things, all fixed.
 - **2026-12-24**: Issue #33, second batch: eight new pages (list under "Start here"), written from nine videos and checked against current docs. Review still to do.
+- **2026-12-24**: Issue #33 finished: batch two reviewed (13 findings, plus a clash between the Django API's and pages' URL names found by running it), batch three written from the remaining videos. Transcripts were outlined by the free helper, then compared with the existing pages so only missing lessons were added.

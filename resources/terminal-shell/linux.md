@@ -108,6 +108,23 @@ You can also send the result to a file:
 
 </div>
 
+**Typing the same commands every week?** Save them in a file, and you have a **script**:
+
+```bash title="tidy.sh"
+#!/bin/bash
+set -euo pipefail     # stop at the first mistake
+folder="${1:-.}"      # the first word after the name, or here
+du -sh "$folder"
+find "$folder" -name "*.tmp" -print
+```
+
+```bash
+chmod +x tidy.sh      # allow it to run, once
+./tidy.sh ~/Downloads
+```
+
+Keep the quotes around `"$folder"`. Without them, a name with a space becomes two names.
+
 ## 4. Finding Things
 
 <div className="lead">
@@ -210,6 +227,7 @@ The message usually names the problem, so read the last line first.
     { when: "No such file or directory", pick: "pwd, then ls", why: "You may not be where you think" },
     { when: "No space left on device", pick: "df -h", why: "Shows which disk is full" },
     { when: "Address already in use", pick: "sudo ss -tulpn", why: "Shows what has the port" },
+    { when: "No internet", pick: "ip route, then ping 1.1.1.1", why: "No 'default' line means it doesn't know the way out" },
     { when: "bad interpreter: ^M", pick: "sed -i 's/\\r$//' script.sh", why: "The file was saved on Windows" },
   ]}
 />
@@ -390,6 +408,8 @@ Put them in `~/.bashrc` (or `~/.zshrc`) to keep them. Then run `source ~/.bashrc
 <details>
 <summary>Words You'll Hear</summary>
 
+<div className="stack">
+
 | Word | Meaning |
 |---|---|
 | Kernel | The core, which talks to the hardware |
@@ -399,6 +419,8 @@ Put them in `~/.bashrc` (or `~/.zshrc`) to keep them. Then run `source ~/.bashrc
 | systemd | What starts and watches services on most distros |
 | Symlink | A shortcut: `ln -s target shortcut` |
 | Exit code | How a command ended. `echo $?` shows it, and 0 means fine |
+
+</div>
 
 "Everything is a file" means even a disk or a keyboard shows up as a file, under `/dev`.
 

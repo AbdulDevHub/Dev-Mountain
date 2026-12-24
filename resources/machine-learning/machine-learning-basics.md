@@ -132,7 +132,7 @@ An underfit model is too simple to see the pattern. An overfit one remembers the
 There are four common ways to fight overfitting:
 
 - **More data** is the best cure. You can also make some, by flipping or cropping photos (**augmentation**).
-- **Regularization** charges the model for large weights, so it prefers simple explanations.
+- **Regularization** charges the model for large weights, so it prefers simple explanations. **Ridge** (L2) makes them all smaller, and **Lasso** (L1) can turn some into exactly 0, which drops that column.
 - **Early stopping** means you stop when the validation score stops improving.
 - **Ensembles** are several models that vote.
 

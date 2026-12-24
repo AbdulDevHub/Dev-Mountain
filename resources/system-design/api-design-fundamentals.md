@@ -53,6 +53,8 @@ The address says **what**, and the verb says **what to do with it**.
 
 Create, read, update and delete are often called **CRUD**.
 
+**After the `?` you say how you want it:** `/orders?status=paid&sort=date&limit=20`. The path picks the thing, and the part after the `?` filters, sorts and limits it.
+
 ## 2. The Reply Codes
 
 <div className="lead">
@@ -96,7 +98,7 @@ Pick REST unless you have a good reason not to. It's simple, and everyone knows 
   ]}
 />
 
-The catch is that GraphQL is more work to set up, and harder to cache.
+The catch is that GraphQL is more work to set up, and harder to cache. How it works is in [GraphQL](./graphql.md).
 
 ## 4. Rules of a Good API
 
@@ -123,11 +125,29 @@ When a change would break existing apps, add `/v2/products` and leave `/v1/produ
 
 This stops one user from slowing everyone else down. The ways to do it are in [System Design Fundamentals](./system-design-fundamentals.md#5-rate-limiting-not-too-fast).
 
+### Never Send Everything (Pagination)
+
+A list with a million orders would choke the app and the server. Send one page at a time, with a limit that people can't raise forever:
+
+<div className="stack">
+
+| Way | Looks like | Good to know |
+| --- | --- | --- |
+| Page number | `?page=3&limit=20` | Simple, but slow far down, and items shift when new ones arrive |
+| Cursor | `?after=order_812&limit=20` | "Carry on after this one". Best for long lists that change |
+
+</div>
+
+### Who Are You, and May You?
+
+- **Authentication** is who you are, and a failure is `401`. **Authorization** is what you may do, and a failure is `403`.
+- **Check both on every request,** also when the button is hidden in the app. More in [Learn Cybersecurity](../security-privacy/learn-cybersecurity.md).
+
 ### CORS: "It Only Fails in the Browser"
 
 Browsers stop a page on `site-a.com` from reading replies from `site-b.com`, unless site B says it's allowed. Site B says so with its **CORS** settings.
 
-So if a call works in the terminal but fails in the browser, this is probably why. **Fix it on the server you're calling**, not in your page.
+So if a call works in the terminal but fails in the browser, this is probably why. **Fix it on the server you're calling**, not in your page. CORS isn't a login, though. Other programs can still call your API, so it needs its own checks.
 
 ## Quick Check
 

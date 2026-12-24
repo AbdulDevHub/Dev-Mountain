@@ -86,6 +86,35 @@ While exploring with DFS, give every node one of three states: **new**, **in pro
 
 This is for one-way edges. If edges go both ways, there's a loop when you reach any visited node other than the one you just came from.
 
+### Counting Groups and Islands
+
+One search only reaches what's connected to the start. To count separate groups, start a new search from every node you haven't seen yet. Each new start is one more group.
+
+A map of land and water works the same way. Each piece of land is a node, joined to the land above, below, left and right:
+
+```python
+def count_islands(grid):
+    seen = set()
+
+    def explore(row, col):
+        inside = 0 <= row < len(grid) and 0 <= col < len(grid[0])
+        if not inside or grid[row][col] == "~" or (row, col) in seen:
+            return 0
+        seen.add((row, col))
+        return 1 + sum(explore(row + r, col + c)
+                       for r, c in [(1, 0), (-1, 0), (0, 1), (0, -1)])
+
+    sizes = [explore(r, c) for r in range(len(grid))
+             for c in range(len(grid[0]))]
+    return [size for size in sizes if size]
+
+count_islands(["LL~~",
+               "~L~L",
+               "~~~L"])   # [3, 2]: two islands
+```
+
+You get the size of each island, so the biggest and the smallest are easy too. On a very large map, use a stack instead, because Python stops at about 1,000 calls deep.
+
 ## 3. Topological Sort: What Goes First?
 
 <div className="lead">
@@ -147,10 +176,10 @@ The result is called a **minimum spanning tree (MST)**. It reaches everyone, has
 
 | | Kruskal | Prim |
 |---|---|---|
-| **Idea** | Take the cheapest cable anywhere, unless it makes a loop | Grow one network, always adding the cheapest cable that reaches someone new |
-| **Needs** | Sorted edges and a disjoint set | A [heap](../cs-concepts/data-structures.md) |
-| **Speed** | `O(E log E)` | `O(E log V)` |
-| **Good when** | There aren't many edges | There are lots of edges |
+| **Idea** | Kruskal: Take the cheapest cable anywhere, unless it makes a loop | Prim: Grow one network, always adding the cheapest cable that reaches someone new |
+| **Needs** | Kruskal: Sorted edges and a disjoint set | Prim: A [heap](../cs-concepts/data-structures.md) |
+| **Speed** | Kruskal: `O(E log E)` | Prim: `O(E log V)` |
+| **Good when** | Kruskal: There aren't many edges | Prim: There are lots of edges |
 
 </div>
 
@@ -218,3 +247,5 @@ Try to answer each one from memory before you look.
 | **Cut** | Any split of the nodes into two groups |
 
 </details>
+
+**Watch it explained:** [Graph Algorithms for Technical Interviews](https://www.youtube.com/watch?v=tWVWeAqZ0WU) (freeCodeCamp.org, 2 hours 12 minutes). The islands are at 1:39:36.

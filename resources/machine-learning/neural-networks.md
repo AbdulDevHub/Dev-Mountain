@@ -240,3 +240,5 @@ Try to answer each one from memory before you look.
     { ask: "What does dropout do?", answer: "Switches off random neurons during training so the network can't lean on any single one." },
   ]}
 />
+
+**Want the whole history?** [Hands-On Evolution of Deep Learning](https://www.youtube.com/watch?v=BMYvfVk8Ar0) (freeCodeCamp.org, 2026) rebuilds Geoffrey Hinton's famous ideas one by one. It's over 27 hours, so pick a chapter.

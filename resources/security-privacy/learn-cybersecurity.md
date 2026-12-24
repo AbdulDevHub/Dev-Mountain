@@ -271,4 +271,9 @@ If you can't answer one of these, check it before anyone else does.
   ]}
 />
 
-**Go deeper:** the [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) have short advice for each topic, and PortSwigger's [Web Security Academy](https://portswigger.net/web-security) has free practice labs.
+**Go deeper:** the [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) have short advice for each topic, and PortSwigger's [Web Security Academy](https://portswigger.net/web-security) has free practice labs. Most of them use **Burp Suite**, a tool that sits between your browser and a site, so you can read a request, change it and send it again.
+
+**Watch it explained** (freeCodeCamp.org):
+
+- [How Ethical Hackers Actually Break Into Systems](https://www.youtube.com/watch?v=cqfl38Ip1ho): a practice machine from the first scan to getting in. The lab starts at 1:05:32.
+- [Full Ethical Hacking Course](https://www.youtube.com/watch?v=3Kq1MIfTWCE): from 2019 and much longer. It builds a Windows company network, attacks it, and then fixes it.

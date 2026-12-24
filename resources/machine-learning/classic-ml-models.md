@@ -32,7 +32,7 @@ New to this? Read [Machine Learning Basics](./machine-learning-basics.md) first.
 2. **A tree is a game of twenty questions,** and a forest is many trees voting.
 3. **Linear models** multiply each fact by how much it matters, and add up.
 4. **k-means** finds the centres of the crowds.
-5. **Put features on the same scale** for everything except trees and Naive Bayes.
+5. **Put features on the same scale** for everything except trees and Naive Bayes. PCA needs it too.
 
 ## 1. Nearest Neighbours (k-NN)
 
@@ -105,6 +105,7 @@ entropy([5, 5])  # 1.0
 
 - **A random forest** is many trees, each trained on a random sample of rows and columns, and then a vote. Their mistakes differ, so they cancel out.
 - **Boosting** (XGBoost, LightGBM) is small trees one after another, each fixing what the last ones got wrong. It's very often the best choice for tables.
+- **Stacking** is several different models, plus one more that learns whom to trust when.
 
 ## 3. Linear Regression
 
@@ -225,6 +226,15 @@ You choose how many groups (`k`), and it finds them without being given any answ
 - **To choose how many groups,** try a few and look for the point where adding one more stops helping much.
 - **For points between two groups,** a **Gaussian mixture** lets a point belong 70% to one and 30% to another. It's fitted in a similar way, with a method called **EM** (expectation-maximization).
 
+<details>
+<summary>Groups Inside Groups (Hierarchical Clustering)</summary>
+
+Start with every point on its own, and keep joining the two closest groups until only one is left. The drawing of those joins looks like a family tree and is called a **dendrogram**. Cut it high for a few big groups, or low for many small ones.
+
+You don't have to choose `k` first, but it's slow with a lot of data.
+
+</details>
+
 ## 7. PCA: Fewer Columns
 
 <div className="lead">
@@ -236,6 +246,8 @@ It squeezes many columns into a few, and keeps as much of the difference between
 A shadow is a flat picture of a solid object, and if you turn the object well, the shadow shows most of what matters. **Principal component analysis** finds the best angle, which is the directions in which the data is most spread out.
 
 Use it to draw data with 50 columns on a flat chart, to speed up other models, or to remove noise. The new columns are mixtures of the old ones, so they're hard to name.
+
+**Put the columns on the same scale first.** Otherwise a salary in dollars drowns out an age in years, only because its numbers are bigger.
 
 ## Side by Side
 
@@ -249,12 +261,12 @@ For a table of data, try a linear model first and a forest or boosted trees next
 
 | Model | Good | Bad |
 |---|---|---|
-| k-NN | No training, simple | Slow to use, needs scaling |
-| One tree | Easy to explain | Overfits |
-| Forest, boosting | Great scores on tables | Hard to explain |
-| Linear, logistic | Quick, clear weights | Straight lines only |
-| Naive Bayes | Little data, very quick | Its chances are often too sure |
-| k-means | Simple, quick | You choose `k`; likes round groups |
+| k-NN | Good: No training, simple | Bad: Slow to use, needs scaling |
+| One tree | Good: Easy to explain | Bad: Overfits |
+| Forest, boosting | Good: Great scores on tables | Bad: Hard to explain |
+| Linear, logistic | Good: Quick, clear weights | Bad: Straight lines only |
+| Naive Bayes | Good: Little data, very quick | Bad: Its chances are often too sure |
+| k-means | Good: Simple, quick | Bad: You choose `k`; likes round groups |
 
 </div>
 
@@ -275,6 +287,15 @@ Try to answer each one from memory before you look.
 ## Extra Details
 
 <details>
+<summary>SVM: The Widest Road</summary>
+
+A **support vector machine** draws the line between two kinds with the widest empty road on both sides. Only the points at the edge of the road matter, and they're called the **support vectors**.
+
+When no straight line works, a **kernel** lets it act as if the data had extra dimensions, so the line can bend. SVMs do well with small, tidy data. For big tables, boosted trees are usually faster and better. Scale the features first.
+
+</details>
+
+<details>
 <summary>Learn the Boundary, or Learn What Each Kind Looks Like?</summary>
 
 - **Discriminative** models learn the line between kinds: logistic regression, trees.
@@ -292,3 +313,8 @@ You flip a coin 10 times and see 7 heads. What's its chance of heads? The value 
 With 2 heads out of 2, MLE says 100%, which is silly. **MAP** starts from a belief, such as "most coins are fair", and lets the data move it. Laplace smoothing is a version of this.
 
 </details>
+
+**Watch it explained** (freeCodeCamp.org):
+
+- [Machine Learning for Everybody](https://www.youtube.com/watch?v=i_LwzRVP7bg): under 4 hours, from the first idea to working code. **Start here.**
+- [Machine Learning Course for Beginners](https://www.youtube.com/watch?v=NWONeJKn6kc): 10 hours, with the maths behind each model.

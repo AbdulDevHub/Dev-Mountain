@@ -361,4 +361,6 @@ It's one waiter serving many tables, instead of one waiter for each.
   ]}
 />
 
+**Starting from an empty server?** [Your Own Server](./your-own-server.md) goes from renting it to deploying with a push.
+
 **Go deeper:** the [beginner's guide](https://nginx.org/en/docs/beginners_guide.html), the [docs](https://nginx.org/en/docs/) and Mozilla's [HTTPS settings maker](https://ssl-config.mozilla.org/).

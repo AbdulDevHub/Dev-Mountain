@@ -36,6 +36,7 @@ These are good places to learn, practise and find tools. Not sure where to begin
     { name: "Udemy", icon: "udemy", to: "https://www.udemy.com/", note: "Paid courses on almost anything, often on sale" },
     { name: "LinkedIn Learning", icon: "linkedin", to: "https://www.linkedin.com/learning/", note: "Formerly Lynda, and free with a library card at many public libraries" },
     { name: "start.dev", icon: "start-dev", to: "https://start.dev/", note: "Learn by building real software in your browser" },
+    { name: "Harvard CS50 (2026)", icon: "cs50", to: "https://www.youtube.com/watch?v=gmuTjeQUbTM", note: "The famous first computer science course: C, Python, SQL and the web, in 24 hours of video" },
   ]}
 />
 

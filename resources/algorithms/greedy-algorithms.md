@@ -64,6 +64,8 @@ most_meetings([(9, 12), (11, 13), (12, 15), (15, 16)])
 # [(9, 12), (12, 15), (15, 16)]
 ```
 
+Here a meeting may start the moment another one ends. If the room needs a break in between, use `>` instead of `>=`. In an interview, ask which one they mean.
+
 ## 2. A Rule That Breaks: Coins
 
 <div className="lead">
@@ -149,6 +151,27 @@ That's the **0/1 knapsack**, and it needs dynamic programming.
 </details>
 
 <details>
+<summary>Fewest Rooms for All the Meetings</summary>
+
+Imagine standing at the door with a counter: add 1 when a meeting starts, and take 1 away when one ends. The highest number you reach is how many rooms you need.
+
+```python
+def rooms_needed(meetings):
+    moments = []
+    for start, end in meetings:
+        moments += [(start, 1), (end, -1)]
+    now = most = 0
+    for _, change in sorted(moments):   # at a tie, the -1 comes first
+        now += change
+        most = max(most, now)
+    return most
+
+rooms_needed([(9, 12), (11, 13), (12, 15)])   # 2
+```
+
+</details>
+
+<details>
 <summary>Huffman Coding</summary>
 
 Common letters get short codes, and rare ones get long codes. You keep joining the two rarest until one tree is left, where left is 0 and right is 1.
@@ -215,3 +238,5 @@ Try to answer each one from memory before you look.
     { ask: "Why does 'most value per kilogram' fail for whole items?", answer: "It can leave empty space in the bag that a different mix would have used." },
   ]}
 />
+
+**Watch it explained:** [Greedy Algorithms Tutorial](https://www.youtube.com/watch?v=bC7o8P_Ste4) (freeCodeCamp.org, 1 hour 53 minutes). The meeting rooms are at 38:30.

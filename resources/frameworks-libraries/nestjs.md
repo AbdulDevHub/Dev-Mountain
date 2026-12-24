@@ -417,6 +417,12 @@ export const Settings = ConfigModule.forRoot({
 
 With TypeORM, put `TypeOrmModule.forFeature([User])` in the module's imports, then ask for it with `@InjectRepository(User) private users: Repository<User>`.
 
+**Three things to get right:**
+
+- **Turn `synchronize` off for the real site.** It changes your tables by itself, and can delete data. Use **migrations** instead: small files that say what changed, in order. Never edit or delete one that already ran.
+- **Two changes that belong together go in a transaction,** such as taking money from one account and adding it to another. Either both happen or neither does.
+- **Never save a password as text.** Save a hash made with **argon2** or **bcrypt**, and leave it out of every answer you send.
+
 </details>
 
 <details>
@@ -478,3 +484,5 @@ Stay with the default. Anything that uses a request-scoped service becomes reque
 </details>
 
 **Go deeper:** [NestJS docs](https://docs.nestjs.com), the [version 12 migration guide](https://docs.nestjs.com/migration-guide) and [Awesome Nest](https://github.com/nestjs/awesome-nestjs). To compare it with others, see [Backend Frameworks](./backend-frameworks-comparison.md).
+
+**Watch it explained:** [Learn NestJS](https://www.youtube.com/watch?v=sFnAHC9lLaw) (freeCodeCamp.org, 14 hours, 2024). Logins start at 2:43:00, and migrations at 4:44:00.
