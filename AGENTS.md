@@ -36,7 +36,7 @@ Verify-full: yarn build
 - The About page's cave pictures (`static/cave/`) are generated: `scripts/make_cave.py` (Blender), then `scripts/pack_cave.py`. Never edit them by hand.
 - Maths has no formula plugin: write formulas in backticks or code blocks. Pages are MDX, so keep `<` and `{` out of plain text.
 - Course pages (Abdul, 2026-12-23): own words only, never copied slides, exams or solutions; never student numbers, UTORids or classmates' names; from CSC367 only general ideas in own words, never its code, slides, exercises or solutions.
-- Reading first (Abdul, 2026-12-23): effort goes into how the text is laid out, not into components. Each section opens with its answer in a `<div className="lead">`, then one picture, then short facts to scan. Commands are always code, never squeezed into a sentence. Moving pictures play by themselves with every step written beside them (`Film`, `Flow play`); he doesn't want to sit and play around, so add no new playgrounds. Samples: `resources/tools-workflow/git-cheatsheet.md` (he likes it) and the other six sample pages, such as `resources/frameworks-libraries/react.md`. He approved rolling this out to every page; progress is in `context/PROGRESS_TRACKER.md`.
+- Reading first (Abdul, 2026-12-23): effort goes into how the text is laid out, not into components. Each section opens with its answer in a `<div className="lead">`, then one picture, then short facts to scan. Commands are always code, never squeezed into a sentence. Moving pictures play by themselves with every step written beside them (`Film`, `Flow play`), and pointing at a step jumps to it; he doesn't want to sit and play around, so add no new playgrounds. Samples: `resources/tools-workflow/git-cheatsheet.md` (he likes it) and the other six sample pages, such as `resources/frameworks-libraries/react.md`. He approved rolling this out to every page; progress is in `context/PROGRESS_TRACKER.md`.
 - Group resource links under `###` headings.
 - Every resource page has a picture tile on its valley page: add a line to `scripts/make_icons.mjs` (a logo or a line icon) and run `node scripts/make_icons.mjs`. Never edit `src/components/PageTiles/icons.json` by hand.
 - Every category has an icon for its homepage tile: when adding or renaming one, update `categories` in `scripts/make_icons.mjs` and run it.
@@ -47,9 +47,9 @@ Verify-full: yarn build
 
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
 - Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are the Docusaurus Guide: listed in `sidebars.ts` and on its front page, `docs/docusaurus-guide.mdx`.
-- `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
+- `src/pages/about-me.tsx` is the short public About Me (Abdul, 2026-12-24). The full version is private, outside this repo, at `~/.claude/reference/about-me.md`: never copy it back here, and keep interview notes, weak spots and job-search plans off the site. When a job, course, certification or main project changes, update both.
 - Pictures (Abdul, 2026-12-22): the terminal theme screenshots had his username, computer name and an open tab covered; do the same for any new screenshot.
-- Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).
+- Personal info (Abdul, 2026-12-22): outside `about-me.tsx`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).
 - Git history (Abdul, 2026-12-22): the old school login, server, Gmail and Windows username in past commits stay as they are; no history rewrite. Do not raise it again.
 
 ## More

@@ -16,8 +16,8 @@ Any file in `src/pages/` becomes a page, and its name becomes the address. `src/
   caption="Pick the kind of file"
   rows={[
     { when: "A cheatsheet, guide or list of links", pick: [{ name: "A resource page", to: "/docs/tutorial-basics/create-a-document" }], why: "It gets the menu, the map and search" },
-    { when: "Plain text on its own page", pick: "Markdown", why: "About Me is one" },
-    { when: "Your own layout, or something that moves", pick: "React", why: "The homepage and About are" },
+    { when: "Plain text on its own page", pick: "Markdown", why: "The example page below is one" },
+    { when: "Your own layout, or something that moves", pick: "React", why: "The homepage, About and About Me are" },
   ]}
 />
 

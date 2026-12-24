@@ -21,7 +21,7 @@ Find what you want to change, and open the file next to it.
 | Its picture | `scripts/make_icons.mjs`, then run it |
 | One of these guides | `docs/`, and `sidebars.ts` for the menu |
 | The homepage or About | `src/pages/` |
-| About Me | `src/pages/about-me.md` |
+| About Me | `src/pages/about-me.tsx` |
 
 </div>
 

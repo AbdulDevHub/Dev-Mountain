@@ -16,7 +16,7 @@ resources/            Main content (second docs plugin instance, id "resources",
                       quality-testing-performance, references-knowledge, scripting-automation,
                       security-privacy, system-design, systems-programming, terminal-shell, tools-workflow, web-fundamentals
 docs/                 How-to guides about the site (default docs instance, sidebars.ts): the Docusaurus Guide. Front page: docusaurus-guide.mdx, behind the right-hand door on the About page. Keep tutorial-basics/ and tutorial-extras/.
-src/pages/            index.tsx (homepage), about.tsx (project page, with how the site is built), about-me.md (bio source of truth)
+src/pages/            index.tsx (homepage), about.tsx (project page, with how the site is built), about-me.tsx (short public bio; the full one is private, see AGENTS.md)
 plugins/page-index.ts Shares the valley > category > page list with the site (read it with useValleys())
 scripts/make_terrain.py  Builds the mountain: static/terrain/ and src/components/Mountain/trails.json
 scripts/make_cave.py    Builds the About page's cave in Blender; scripts/pack_cave.py turns the renders into static/cave/
@@ -53,7 +53,7 @@ sidebars-resources.ts Sidebar for resources/ (every page must be listed here)
 | The cave on the About page | `src/components/Cave` (links, layout); `scripts/make_cave.py` then `scripts/pack_cave.py` (the pictures) |
 | Mountain shape or trails | `scripts/make_terrain.py`, then run it with `uv run` (about a minute) |
 | Theme colours and fonts | `src/css/custom.css` (tokens in `context/UI_TOKENS.md`) |
-| About pages | `src/pages/about.tsx` (project) or `src/pages/about-me.md` (bio) |
+| About pages | `src/pages/about.tsx` (project) or `src/pages/about-me.tsx` (bio) |
 
 ## How the mountain works
 

@@ -161,6 +161,12 @@
   height: auto;
 }
 
+/* The same size, starting 270 from the left and 250 from the top */
+.cropLeft img {
+  top: -53.8%;
+  left: -43.5%;
+}
+
 /* The guides ---------------------------------------------------------------- */
 
 .guides.guides {
