@@ -58,10 +58,10 @@ export function ArrayFilm(): JSX.Element {
         {
           title: "Four Ways Through a List",
           steps: [
-            { run: "nums.map((n) => n * 2)", say: "Changes every item, so you get a list of the same length." },
-            { run: "nums.filter((n) => n > 2)", say: "Keeps the items that pass the test." },
-            { run: "nums.find((n) => n > 2)", say: "Gives you the first match, and stops looking." },
-            { run: "nums.reduce((sum, n) => sum + n, 0)", say: "Rolls the whole list into one value, starting from 0." },
+            { run: "nums.map((n) => n * 2)", say: "Changes every item, which gives [2, 4, 6, 8, 10]." },
+            { run: "nums.filter((n) => n > 2)", say: "Keeps the items that pass the test: [3, 4, 5]." },
+            { run: "nums.find((n) => n > 2)", say: "Gives you the first match, 3, and stops looking." },
+            { run: "nums.reduce((sum, n) => sum + n, 0)", say: "Adds each item to a total that starts at 0, which gives 15." },
           ],
           picture: (at) => {
             const { used, result } = arrayMoments[at]

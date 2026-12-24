@@ -7,12 +7,15 @@ tags: [seo, performance, nextjs, vite, css]
 ---
 
 import { Choose, Compare, Flow, Tiers } from "@site/src/components/Diagrams"
-import { SharePreview } from "@site/src/components/Playground"
+import { LinkFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-**SEO** helps people find your page. **Performance** keeps them from leaving before it opens. Think of a shop: a clear sign outside, and a door that opens quickly.
+**SEO** helps people find your page. **Performance** keeps them from leaving before it opens. Think of a shop with a clear sign outside and a door that opens quickly.
+
+About to publish? Go to [Before You Launch](#6-before-you-launch).
 
 <Flow
+  play
   caption="How a page gets onto Google. A problem at any step stops the rest."
   steps={[
     { title: "Found", note: "Through a link or your sitemap" },
@@ -26,28 +29,58 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 1. **Every page needs its own title and description.**
 2. **Add a sharing picture,** 1200 x 630, so links look good in chats.
-3. **Pictures are usually the heaviest part of a page.** Shrink them first.
+3. **Pictures are usually the heaviest part of a page,** so shrink them first.
 4. **Always give pictures a width and height,** so the page doesn't jump.
-5. **Test the real, published site.** Your own computer makes everything look fast.
+5. **Test the real, published site,** because your own computer makes everything look fast.
 
 ## 1. What People See Before They Click
 
-<SharePreview />
+<div className="lead">
 
-The lengths are a rough guide. Google cuts by width, not letters, and sometimes writes its own title or description.
+Give every page a title, a description and a picture. That's what people see on Google and in a chat.
 
-The `og:` tags (short for **Open Graph**) are for link previews in apps like Discord, Slack and LinkedIn. X reads the `twitter:` ones, and uses `og:` for anything missing.
+</div>
+
+<LinkFilm />
+
+```html
+<title>Easy Sourdough Bread for Beginners</title>
+<meta name="description" content="Bake your first loaf..." />
+
+<meta property="og:title" content="Easy Sourdough Bread..." />
+<meta property="og:description" content="Bake your first..." />
+<meta property="og:image" content="https://example.com/a.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+```
+
+<div className="stack">
+
+| Part | Who reads it | Keep it under |
+|---|---|---|
+| `title` | Google and the browser tab | About 60 characters |
+| `description` | Google | About 155 characters |
+| `og:` (**Open Graph**) | Discord, Slack, LinkedIn | The two lengths above |
+| `twitter:` | X, which uses `og:` for anything missing | The two lengths above |
+
+</div>
+
+The lengths are a rough guide, because Google cuts by width and not by letters. It also sometimes writes its own title or description.
 
 ## 2. Adding It in Next.js
 
-Export `metadata` from a page or layout, and Next.js writes the tags for you:
+<div className="lead">
+
+Export `metadata` from a page or layout, and Next.js writes the tags for you.
+
+</div>
 
 ```tsx
 // app/layout.tsx
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://example.com"),   // so "/share.png" becomes a full address
+  // so "/share.png" becomes a full address
+  metadataBase: new URL("https://example.com"),
   title: { default: "My Bakery", template: "%s | My Bakery" },
   description: "Fresh bread, baked every morning.",
   openGraph: { type: "website", images: "/share.png" },
@@ -55,31 +88,38 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d1117",       // colours the browser bar on phones
-  colorScheme: "dark",         // dark scrollbars and form boxes
+  themeColor: "#0d1117",  // colours the browser bar on phones
+  colorScheme: "dark",    // dark scrollbars and form boxes
 };
 ```
 
-Then a page only sets what's different: `export const metadata = { title: "Menu" }` gives "Menu | My Bakery".
-
-**Careful:** if a page sets its own `openGraph`, it replaces the whole one from the layout, picture included.
+- **A page only sets what's different.** With `export const metadata = { title: "Menu" }`, you get "Menu | My Bakery".
+- **If a page sets its own `openGraph`,** it replaces the whole one from the layout, picture included.
 
 ## 3. Adding It in Vite
 
-Put the tags straight into `index.html`.
+<div className="lead">
 
-**The catch:** a plain Vite app has one HTML file, so every page gets the same preview. Most chat apps don't run your JavaScript, so changing the tags later doesn't help. If each page needs its own preview, build real HTML for each one, with something like Next.js or Astro.
+Put the tags straight into `index.html`. Every page will share the same preview.
+
+</div>
+
+That's because a plain Vite app has only one HTML file. Most chat apps don't run your JavaScript, so changing the tags later doesn't help. If each page needs its own preview, build real HTML for each one, with something like Next.js or Astro.
 
 ## 4. Is It Fast Enough?
 
-Google measures three things, called **Core Web Vitals**:
+<div className="lead">
+
+Google measures three things, called **Core Web Vitals**: how soon you see the page, how fast it reacts, and how much it jumps.
+
+</div>
 
 <Compare
   caption="Good scores, for at least three out of four visits."
   items={[
-    { level: "good", title: "LCP: how soon you see it", text: "2.5 seconds or less", note: "When the biggest thing appears" },
-    { level: "good", title: "INP: how fast it reacts", text: "200 milliseconds or less", note: "From a click to something changing" },
-    { level: "good", title: "CLS: how much it jumps", text: "0.1 or less", note: "Things moving while you read" },
+    { level: "good", title: "LCP: How Soon You See It", text: "2.5 seconds or less", note: "When the biggest thing appears" },
+    { level: "good", title: "INP: How Fast It Reacts", text: "200 milliseconds or less", note: "From a click to something changing" },
+    { level: "good", title: "CLS: How Much It Jumps", text: "0.1 or less", note: "Things moving while you read" },
   ]}
 />
 
@@ -94,6 +134,12 @@ Google measures three things, called **Core Web Vitals**:
 
 ## 5. Pictures
 
+<div className="lead">
+
+Use SVG for logos, and AVIF or WebP for photos. Always set a width and height.
+
+</div>
+
 <Tiers
   caption="Which kind of file?"
   tiers={[
@@ -104,25 +150,38 @@ Google measures three things, called **Core Web Vitals**:
   ]}
 />
 
-**Next.js** does the work for you:
+### In Next.js
+
+`Image` resizes, converts and lazy-loads for you. Use `preload` only on the big picture at the top (before Next.js 16 it was called `priority`).
 
 ```tsx
 import Image from "next/image";
 
-<Image src="/hero.jpg" alt="Bread on a table" width={1200} height={600} preload />
+<Image
+  src="/hero.jpg"
+  alt="Bread on a table"
+  width={1200}
+  height={600}
+  preload
+/>
 ```
 
-It resizes, converts and lazy-loads. Use `preload` only on the big picture at the top. Before Next.js 16 it was called `priority`.
+### In Plain HTML or Vite
 
-**Plain HTML or Vite:**
+`loading="lazy"` waits until you scroll near the picture, so leave it off for the one at the top.
 
 ```html
-<img src="/loaf.webp" alt="A round loaf" width="800" height="600" loading="lazy" />
+<img src="/loaf.webp" alt="A round loaf"
+  width="800" height="600" loading="lazy" />
 ```
 
-`loading="lazy"` waits until you scroll near it. Leave it off for the picture at the top.
-
 ## 6. Before You Launch
+
+<div className="lead">
+
+Go through this list once, on the live site.
+
+</div>
 
 1. **A title and description** on every page
 2. **A sharing picture,** checked with [opengraph.xyz](https://www.opengraph.xyz/)
@@ -135,13 +194,19 @@ It resizes, converts and lazy-loads. Use `preload` only on the big picture at th
 <Choose
   caption="Which speed test?"
   rows={[
-    { when: "While I'm building", pick: "Lighthouse", why: "In Chrome, press F12" },
-    { when: "What real visitors get", pick: "PageSpeed Insights", why: "Uses real Chrome data, if the site has enough visitors" },
-    { when: "What exactly is slow", pick: "GTmetrix", why: "Shows every file, one after another" },
+    { when: "While I'm building", pick: [{ name: "Lighthouse", to: "https://developer.chrome.com/docs/lighthouse/overview" }], why: "In Chrome, press F12" },
+    { when: "What real visitors get", pick: [{ name: "PageSpeed Insights", to: "https://pagespeed.web.dev/" }], why: "Uses real Chrome data, if the site has enough visitors" },
+    { when: "What exactly is slow", pick: [{ name: "GTmetrix", to: "https://gtmetrix.com/" }], why: "Shows every file, one after another" },
   ]}
 />
 
 ## 7. When It Breaks
+
+<div className="lead">
+
+Find what you're seeing, then try the fix next to it.
+
+</div>
 
 <Choose
   caption="Match the symptom."
@@ -156,7 +221,7 @@ It resizes, converts and lazy-loads. Use `preload` only on the big picture at th
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -171,7 +236,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Shrink every picture when Vite builds</summary>
+<summary>Shrink Every Picture When Vite Builds</summary>
 
 [vite-plugin-image-optimizer](https://github.com/FatehAK/vite-plugin-image-optimizer) does it on each build. It needs two helpers, `sharp` for photos and `svgo` for SVGs.
 
@@ -208,9 +273,11 @@ Minifying removes spaces and shortens names, so files download faster. Vite and 
 </details>
 
 <details>
-<summary>Files Next.js picks up by name</summary>
+<summary>Files Next.js Picks Up by Name</summary>
 
 Put these in the `app` folder and Next.js adds the right tags by itself.
+
+<div className="stack">
 
 | File | What it's for |
 |---|---|
@@ -220,17 +287,19 @@ Put these in the `app` folder and Next.js adds the right tags by itself.
 | `sitemap.ts` | The list of your pages |
 | `robots.ts` | What search engines may visit |
 
+</div>
+
 </details>
 
 <details>
-<summary>An icon made with AI</summary>
+<summary>An Icon Made with AI</summary>
 
 An image tool such as Google's Nano Banana can draw a simple square icon. It gives you a picture made of dots, not an SVG, so trace it into one afterwards, or export it as PNGs. Check it at 16px: if you can't tell what it is, make it simpler.
 
 </details>
 
 <details>
-<summary>Stars, prices and questions in search results</summary>
+<summary>Stars, Prices and Questions in Search Results</summary>
 
 Google can show extras like a recipe's rating. You describe the page in a small block of data called **JSON-LD**. Check it with the [Rich Results Test](https://search.google.com/test/rich-results). Google decides whether to show it.
 

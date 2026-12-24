@@ -120,3 +120,4 @@ export function RaceFilm(): JSX.Element {
 export * from "./WebFilms"
 export * from "./JoinFilm"
 export * from "./FrameworkFilms"
+export * from "./QualityFilms"

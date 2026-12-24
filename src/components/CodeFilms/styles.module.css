@@ -311,3 +311,106 @@
     transition: none;
   }
 }
+
+.bugs,
+.contrast {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bugs li {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--ifm-color-danger);
+  border-radius: 10px;
+  background: var(--dm-paper);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.bugs li span {
+  display: block;
+}
+
+.bugs li span + span {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.bugs .caught {
+  border: 1.5px solid var(--ifm-color-primary);
+}
+
+.bugs .now {
+  background: var(--dm-mark);
+}
+
+.bugs .now span + span {
+  color: inherit;
+}
+
+.link {
+  overflow: hidden;
+  border: 1.5px solid var(--dm-line);
+  border-radius: 12px;
+  background: var(--dm-paper);
+}
+
+.link > * {
+  display: block;
+  margin: 0 12px;
+}
+
+.link .photo {
+  display: grid;
+  place-items: center;
+  margin: 0 0 10px;
+  aspect-ratio: 1200 / 630;
+  background: color-mix(in oklab, var(--ifm-color-primary) 22%, var(--dm-paper));
+  font-size: 0.875rem;
+}
+
+.link .missing {
+  background: none;
+  border-bottom: 1.5px dashed var(--dm-line);
+  color: var(--dm-muted);
+}
+
+.link p {
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+/* Room for two lines each, so the card keeps its height */
+.link strong,
+.link > span {
+  min-height: 2.8em;
+  line-height: 1.4;
+}
+
+.link > span {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+}
+
+.contrast {
+  margin: 20px 0 24px;
+}
+
+.contrast li {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.swatch {
+  padding: 10px 14px;
+  border: 1px solid var(--dm-line);
+  border-radius: 10px;
+}

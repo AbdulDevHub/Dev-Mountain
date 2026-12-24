@@ -7,12 +7,15 @@ tags: [testing, playwright, qa, ai, automation]
 ---
 
 import { Bars, Choose, Compare, Flow, Tiers } from "@site/src/components/Diagrams"
-import { BugHunt } from "@site/src/components/Playground"
+import { BugFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 A test is code that runs your code and checks the answer. It's like insurance: a small cost now, to avoid a big one later.
 
+Tests failing for no clear reason? Go to [When It Breaks](#7-when-it-breaks).
+
 <Flow
+  play
   caption="Every test has the same three steps."
   steps={[
     { title: "Set up", note: "A cart with one item" },
@@ -23,31 +26,43 @@ A test is code that runs your code and checks the answer. It's like insurance: a
 
 ## If You Only Remember Five Things
 
-1. **Test the edges, not just the normal case.** That's where bugs hide.
-2. **Many small tests, a few big ones.** Small ones are fast and point at the problem.
+1. **Test the edges, not just the normal case,** because that's where bugs hide.
+2. **Write many small tests and a few big ones.** Small ones are fast, and they point at the problem.
 3. **Start with what would hurt most:** logging in, paying, saving.
 4. **Test what people see,** not how the code is built inside.
-5. **See a test fail once.** A test that can't fail is worth nothing.
+5. **See a test fail once,** because a test that can't fail is worth nothing.
 
-## 1. Catch the Bugs
+## 1. Test the Edges
 
-Here are four bugs in the same bit of code. Pick which tests to write, and see which bugs they catch.
+<div className="lead">
 
-<BugHunt />
+Ordinary cases usually work already. Bugs hide at the edges, such as zero, or exactly on the line.
 
-The two ordinary orders miss half the bugs. For anything you test, try these edges:
+</div>
 
-- **Nothing:** empty box, zero, an empty list
-- **Exactly on the line:** 100 when the rule says "from 100"
-- **Too much:** a huge number, a very long name
-- **Odd:** a negative number, emoji, a double click
+Say delivery costs $10, is free from $100, and a negative total is refused. Here are four ways to get that wrong, and the test that catches each one:
+
+<BugFilm />
+
+For anything you test, try these edges:
+
+| Edge | For example |
+|---|---|
+| **Nothing** | An empty box, zero, an empty list |
+| **Exactly on the line** | 100, when the rule says "from 100" |
+| **Too much** | A huge number, a very long name |
+| **Odd** | A negative number, emoji, a double click |
 
 ## 2. Three Sizes of Test
 
-Think of building a car.
+<div className="lead">
+
+Write many small tests, some medium ones and a few big ones.
+
+</div>
 
 <Compare
-  caption="Bigger tests prove more, but they're slower and break more easily."
+  caption="Think of building a car. Bigger tests prove more, but they're slower and break more easily."
   items={[
     { level: "good", title: "Unit", text: "One small piece alone", note: "Does the brake pad work? Write many" },
     { level: "ok", title: "Integration", text: "A few pieces together", note: "Does the pedal move the brake? Write some" },
@@ -55,7 +70,7 @@ Think of building a car.
   ]}
 />
 
-This is the **testing pyramid**: wide at the bottom, narrow at the top. The mix below is an example, not a rule.
+This is called the **testing pyramid**, because it's wide at the bottom and narrow at the top. The mix below is an example, not a rule.
 
 <Bars
   caption="Example: 100 tests in a healthy project"
@@ -66,9 +81,15 @@ This is the **testing pyramid**: wide at the bottom, narrow at the top. The mix 
   ]}
 />
 
-**The upside-down version** is mostly end-to-end tests. Everything takes ages, tests fail at random, and people stop trusting them.
+**The upside-down version** is mostly end-to-end tests. Then everything takes ages, tests fail at random, and people stop trusting them.
 
 ## 3. Your First Unit Test
+
+<div className="lead">
+
+Say what should happen in plain words, run your code, and `expect` the answer.
+
+</div>
 
 [Vitest](https://vitest.dev/) is a common choice for JavaScript. Install it with `npm install -D vitest` and run it with `npx vitest`.
 
@@ -92,13 +113,17 @@ test("refuses a negative total", () => {
 
 ## 4. Test Like a Person With Playwright
 
+<div className="lead">
+
 Playwright opens a real browser, clicks around and checks what's on the page.
+
+</div>
 
 ```bash
 npm init playwright@latest     # sets everything up
 npx playwright test            # run the tests
 npx playwright test --ui       # watch them, step by step
-npx playwright codegen         # click around, and it writes the test
+npx playwright codegen         # you click, it writes the test
 ```
 
 ```ts
@@ -106,18 +131,19 @@ import { expect, test } from "@playwright/test";
 
 test("adding an item updates the cart", async ({ page }) => {
   await page.goto("/products/headphones");
-  await page.getByRole("button", { name: "Add to cart" }).click();
+  const add = page.getByRole("button", { name: "Add to cart" });
+  await add.click();
 
   await expect(page.getByTestId("cart-count")).toHaveText("1");
 });
 ```
 
-**It waits for you.** Playwright waits for the button to be ready, and keeps checking until the text appears or time runs out. So never write "sleep 3 seconds".
+**It waits for you,** so never write "sleep 3 seconds". Playwright waits until the button is ready, and keeps checking until the text appears or time runs out.
 
 ### How Should I Find Things on the Page?
 
 <Tiers
-  caption="Pick the highest one that works."
+  caption="Go through them in order, and pick the first one that works."
   tiers={[
     { level: "good", range: "getByRole", title: "\"button\", \"Add to cart\"", note: "How people and screen readers find it" },
     { level: "good", range: "getByLabel, getByText", title: "\"Email\"", note: "Words on the page" },
@@ -128,20 +154,30 @@ test("adding an item updates the cart", async ({ page }) => {
 
 ## 5. Pretend Things Went Wrong
 
-You can't wait for your server to break. So fake it:
+<div className="lead">
+
+You can't wait for your server to break, so fake it. This is called **mocking**, where a stand-in plays the part of the real thing.
+
+</div>
 
 ```ts
-test("shows a message when the server fails", async ({ page }) => {
-  await page.route("**/api/products", (route) => route.fulfill({ status: 500 }));
+test("shows a message if the server fails", async ({ page }) => {
+  await page.route("**/api/products", (route) =>
+    route.fulfill({ status: 500 }));
 
   await page.goto("/products");
-  await expect(page.getByText("Something went wrong")).toBeVisible();
+  const message = page.getByText("Something went wrong");
+  await expect(message).toBeVisible();
 });
 ```
 
-This is called **mocking**: a stand-in plays the part of the real thing.
-
 ## 6. Where AI Helps
+
+<div className="lead">
+
+Let AI write the tests, then check for yourself that they test the right thing.
+
+</div>
 
 <Compare
   caption="AI is a fast helper. You still decide what matters."
@@ -151,14 +187,20 @@ This is called **mocking**: a stand-in plays the part of the real thing.
   ]}
 />
 
-Two ways to do it:
+There are two ways to do it:
 
-- **Playwright's own agents:** one plans the tests, one writes them, one repairs them. Set them up for Claude Code with `npx playwright init-agents --loop=claude`.
+- **Playwright's own agents:** one plans the tests, one writes them and one repairs them. Set them up for Claude Code with `npx playwright init-agents --loop=claude`.
 - **KaneAI:** you describe a test in plain English and it builds it. You can export it as Playwright code. Its maker, LambdaTest, is now called TestMu AI.
 
 **Watch out for "self-healing".** If a button vanished by mistake, a tool that quietly changes the test to pass has hidden a real bug.
 
 ## 7. When It Breaks
+
+<div className="lead">
+
+Find how it fails, then try the fix next to it.
+
+</div>
 
 <Choose
   caption="Match the symptom."
@@ -173,7 +215,7 @@ Two ways to do it:
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -188,7 +230,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Two famous failures</summary>
+<summary>Two Famous Failures</summary>
 
 **Knight Capital, 2012.** New trading code went to seven of eight servers. The eighth still had old, forgotten code, which woke up and made millions of trades nobody wanted. It lost about $440 million in 45 minutes.
 
@@ -205,7 +247,7 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>A Playwright settings file</summary>
+<summary>A Playwright Settings File</summary>
 
 ```ts
 // playwright.config.ts
@@ -214,10 +256,10 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
-  retries: process.env.CI ? 2 : 0,       // try again, but only on the build server
+  retries: process.env.CI ? 2 : 0,  // only on the build server
   use: {
-    baseURL: "http://localhost:3000",    // so tests can say goto("/")
-    trace: "on-first-retry",             // record what happened
+    baseURL: "http://localhost:3000",  // so tests can say goto("/")
+    trace: "on-first-retry",  // record what happened
     screenshot: "only-on-failure",
   },
   projects: [
@@ -231,7 +273,7 @@ export default defineConfig({
 </details>
 
 <details>
-<summary>Test the server without opening a page</summary>
+<summary>Test the Server Without Opening a Page</summary>
 
 ```ts
 test("the product list loads", async ({ request }) => {
@@ -246,13 +288,13 @@ test("the product list loads", async ({ request }) => {
 </details>
 
 <details>
-<summary>Test a slow connection</summary>
+<summary>Test a Slow Connection</summary>
 
 ```ts
 test("shows a spinner while loading", async ({ page }) => {
   await page.route("**/api/products", async (route) => {
     await new Promise((done) => setTimeout(done, 2000));
-    await route.continue();              // now let it through
+    await route.continue();  // now let it through
   });
 
   await page.goto("/products");
@@ -263,7 +305,7 @@ test("shows a spinner while loading", async ({ page }) => {
 </details>
 
 <details>
-<summary>Test that typed code doesn't run (XSS)</summary>
+<summary>Test That Typed Code Doesn't Run (XSS)</summary>
 
 XSS is when someone types code into a box and your page runs it. Showing it as plain text is fine. Running it isn't.
 
@@ -280,7 +322,7 @@ test("search doesn't run code someone typed", async ({ page }) => {
   await page.getByPlaceholder("Search products").fill(nasty);
   await page.keyboard.press("Enter");
 
-  await expect(page.getByText(nasty)).toBeVisible();   // shown as plain text
+  await expect(page.getByText(nasty)).toBeVisible();  // as text
   expect(ran).toBe(false);
 });
 ```
@@ -290,7 +332,7 @@ This assumes your page shows what was searched for, like "No results for ...".
 </details>
 
 <details>
-<summary>Check accessibility in a test</summary>
+<summary>Check Accessibility in a Test</summary>
 
 Install it with `npm install -D @axe-core/playwright`.
 
@@ -298,7 +340,7 @@ Install it with `npm install -D @axe-core/playwright`.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("the homepage has no obvious accessibility problems", async ({ page }) => {
+test("the homepage is accessible", async ({ page }) => {
   await page.goto("/");
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);

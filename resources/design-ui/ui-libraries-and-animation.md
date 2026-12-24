@@ -5,13 +5,20 @@ tags: [ui, design, component-libraries, animation, frontend, icons]
 ---
 
 import { Choose, Compare } from "@site/src/components/Diagrams"
+import SiteLinks from "@site/src/components/SiteLinks"
 
-A UI library gives you ready-made buttons, menus and pop-ups, so you don't build them from nothing. It's like buying furniture instead of cutting the wood.
+<div className="lead">
+
+A UI library gives you ready-made buttons, menus and pop-ups, so you don't build them from nothing. If you use React with Tailwind and aren't sure, start with [shadcn/ui](https://ui.shadcn.com/).
+
+</div>
+
+It's like buying furniture instead of cutting the wood, and there are two ways to buy it:
 
 <Compare
-  caption="There are two kinds."
+  caption="Copying gives you control, and installing gives you updates."
   items={[
-    { level: "good", title: "Copy the code", text: "It becomes yours. Change anything", note: "shadcn/ui, HyperUI, Aceternity UI" },
+    { level: "good", title: "Copy the code", text: "It becomes yours, so you can change anything", note: "shadcn/ui, HyperUI, Aceternity UI" },
     { level: "good", title: "Install a package", text: "Updates come to you, but it's harder to make it look different", note: "MUI, Chakra UI, Vuetify" },
   ]}
 />
@@ -19,13 +26,13 @@ A UI library gives you ready-made buttons, menus and pop-ups, so you don't build
 ## Which One Do I Pick?
 
 <Choose
-  caption="Not sure, and using React with Tailwind? Start with shadcn/ui."
+  caption="Start from what your project already uses."
   rows={[
-    { when: "React and Tailwind", pick: "shadcn/ui", why: "You own the code" },
-    { when: "React, and I need everything ready", pick: "MUI", why: "Lots of parts, with Google's look" },
-    { when: "Vue", pick: "Vuetify" },
-    { when: "Only HTML and Tailwind", pick: "HyperUI", why: "Copy and paste" },
-    { when: "A flashy landing page", pick: "Aceternity UI", why: "Big animated effects" },
+    { when: "React and Tailwind", pick: [{ name: "shadcn/ui", to: "https://ui.shadcn.com/" }], why: "You own the code" },
+    { when: "React, and I need everything ready", pick: [{ name: "MUI", to: "https://mui.com/" }], why: "Lots of parts, with Google's look" },
+    { when: "Vue", pick: [{ name: "Vuetify", to: "https://vuetifyjs.com/en/" }] },
+    { when: "Only HTML and Tailwind", pick: [{ name: "HyperUI", to: "https://www.hyperui.dev/" }], why: "Copy and paste" },
+    { when: "A flashy landing page", pick: [{ name: "Aceternity UI", to: "https://ui.aceternity.com/" }], why: "Big animated effects" },
   ]}
 />
 
@@ -33,28 +40,40 @@ A UI library gives you ready-made buttons, menus and pop-ups, so you don't build
 
 ### For React
 
-- [shadcn/ui](https://ui.shadcn.com/): copies clean, plain parts into your project
-- [Aceternity UI](https://ui.aceternity.com/): animated cards, backgrounds and hero sections
-- [MUI](https://mui.com/): a big set in Google's Material Design style
-- [Chakra UI](https://chakra-ui.com/): easy to style, with a handy [loading skeleton](https://chakra-ui.com/docs/components/skeleton)
-- [Park UI](https://github.com/chakra-ui/park-ui): styled parts from the Chakra UI team
+<SiteLinks
+  sites={[
+    { name: "shadcn/ui", icon: "shadcn", to: "https://ui.shadcn.com/", note: "Copies clean, plain parts into your project" },
+    { name: "Aceternity UI", icon: "aceternity", to: "https://ui.aceternity.com/", note: "Animated cards, backgrounds and hero sections" },
+    { name: "MUI", icon: "mui", to: "https://mui.com/", note: "A big set in Google's Material Design style" },
+    { name: "Chakra UI", icon: "chakra", to: "https://chakra-ui.com/", note: "Easy to style, with a big set of parts" },
+    { name: "Park UI", icon: "chakra", to: "https://github.com/chakra-ui/park-ui", note: "Styled parts from the Chakra UI team" },
+    { name: "React Icons", icon: "react", to: "https://react-icons.github.io/react-icons/", note: "Many icon sets in one package" },
+  ]}
+/>
 
-### For Vue
+One part worth a look is Chakra's [loading skeleton](https://chakra-ui.com/docs/components/skeleton), a grey outline that shows while the page loads.
 
-- [Vuetify](https://vuetifyjs.com/en/): Material Design for Vue
+### For Vue and Plain HTML
 
-### For Plain HTML
+<SiteLinks
+  sites={[
+    { name: "Vuetify", icon: "vuetify", to: "https://vuetifyjs.com/en/", note: "Material Design for Vue" },
+    { name: "HyperUI", icon: "hyperui", to: "https://www.hyperui.dev/", note: "Tailwind pieces to copy" },
+    { name: "Sailboat UI", icon: "sailboat", to: "https://sailboatui.com/", note: "More Tailwind pieces to copy" },
+    { name: "Materialize", icon: "materialize", to: "https://materializeweb.com/", note: "Material Design without React or Vue" },
+  ]}
+/>
 
-- [HyperUI](https://www.hyperui.dev/): Tailwind pieces to copy
-- [Sailboat UI](https://sailboatui.com/): more Tailwind pieces, such as [page numbers](https://sailboatui.com/docs/components/pagination/)
-- [Materialize](https://materializeweb.com/): Material Design without React or Vue. The [original version](https://materializecss.com/) stopped in 2018, and volunteers carry it on here
+**About Materialize:** the [original version](https://materializecss.com/) stopped in 2018, and volunteers carry it on at the link above.
 
-### Icons
-
-- [React Icons](https://react-icons.github.io/react-icons/): many icon sets in one package
+**Need page numbers?** Sailboat UI has a ready-made [pagination](https://sailboatui.com/docs/components/pagination/) part.
 
 ### Animation
 
-- [Anime.js](https://animejs.com/): moves things on a page, without a framework
+<SiteLinks
+  sites={[
+    { name: "Anime.js", icon: "animejs", to: "https://animejs.com/", note: "Moves things on a page, without a framework" },
+  ]}
+/>
 
 For more on movement, see [UI Motion & Inspiration](./ui-motion-and-inspiration.md).
