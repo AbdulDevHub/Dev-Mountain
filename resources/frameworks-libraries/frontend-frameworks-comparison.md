@@ -44,11 +44,11 @@ Use Next.js for public pages, and Vite + React for tools behind a login. If you'
 <Choose
   caption="Put the pieces together yourself, or take the kit?"
   rows={[
-    { when: "Public pages: shop, blog, landing page", pick: "Next.js", why: "Pages arrive ready to read, which helps search and first load" },
-    { when: "Dashboard, admin panel, tool behind a login", pick: "Vite + React", why: "Search doesn't matter, so keep it simple" },
-    { when: "You want the server code in the same project", pick: "Next.js" },
-    { when: "You already have a separate backend", pick: "Vite + React" },
-    { when: "You want the fewest rules to learn", pick: "Vite + React" },
+    { when: "Public pages: shop, blog, landing page", pick: [{ name: "Next.js", to: "/resources/frameworks-libraries/nextjs" }], why: "Pages arrive ready to read, which helps search and first load" },
+    { when: "Dashboard, admin panel, tool behind a login", pick: [{ name: "Vite", to: "https://vite.dev/" }, { name: "React", to: "/resources/frameworks-libraries/react" }], together: true, why: "Search doesn't matter, so keep it simple" },
+    { when: "You want the server code in the same project", pick: [{ name: "Next.js", to: "/resources/frameworks-libraries/nextjs" }] },
+    { when: "You already have a separate backend", pick: [{ name: "Vite", to: "https://vite.dev/" }, { name: "React", to: "/resources/frameworks-libraries/react" }], together: true },
+    { when: "You want the fewest rules to learn", pick: [{ name: "Vite", to: "https://vite.dev/" }, { name: "React", to: "/resources/frameworks-libraries/react" }], together: true },
   ]}
 />
 
@@ -77,12 +77,12 @@ Go down the list and stop at the first line that fits.
   caption="From the simplest answer to the most specific."
   rows={[
     { when: "A few simple pages", pick: "Plain HTML, CSS and JavaScript" },
-    { when: "Mostly reading: blog, docs, marketing", pick: "Astro" },
+    { when: "Mostly reading: blog, docs, marketing", pick: [{ name: "Astro", to: "https://astro.build/" }] },
     { when: "Your team already knows one", pick: "Use that one" },
-    { when: "You want the most jobs, help and packages", pick: "React + Next.js" },
-    { when: "A big company with many teams", pick: "Angular", why: "Everyone has to do things the same way" },
-    { when: "You want a gentle start", pick: "Vue + Nuxt" },
-    { when: "You want small and fast, with less code", pick: "Svelte + SvelteKit" },
+    { when: "You want the most jobs, help and packages", pick: [{ name: "React", to: "/resources/frameworks-libraries/react" }, { name: "Next.js", to: "/resources/frameworks-libraries/nextjs" }], together: true },
+    { when: "A big company with many teams", pick: [{ name: "Angular", to: "/resources/frameworks-libraries/angular" }], why: "Everyone has to do things the same way" },
+    { when: "You want a gentle start", pick: [{ name: "Vue", to: "https://vuejs.org/" }, { name: "Nuxt", to: "https://nuxt.com/" }], together: true },
+    { when: "You want small and fast, with less code", pick: [{ name: "Svelte", to: "https://svelte.dev/" }, { name: "SvelteKit", to: "https://svelte.dev/docs/kit/introduction" }], together: true },
   ]}
 />
 

@@ -54,7 +54,7 @@ Read it from left to right. The parts with a colon say when it applies, and the 
 
 <div className="lead">
 
-Every step is 4 pixels, so `p-4` is 16px and `p-6` is 24px.
+The number is a step on one scale, so padding, margin, gap and size all read the same way.
 
 </div>
 

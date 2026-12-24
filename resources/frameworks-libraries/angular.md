@@ -476,7 +476,7 @@ Try to answer each one from memory before you look.
 ## Extra Details
 
 <details>
-<summary>Terms You May Run into</summary>
+<summary>Terms You May Run Into</summary>
 
 | Term | Meaning |
 |---|---|

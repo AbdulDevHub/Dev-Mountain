@@ -48,14 +48,16 @@ export default function StepPlayer<F extends Frame>({
     let first = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const seen = entry.intersectionRatio >= 0.5
+        // Half of it is showing, or it fills half of a small screen
+        const screen = entry.rootBounds?.height ?? Infinity
+        const seen = entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= screen / 2
         setInView(seen)
         if (seen && first) {
           first = false
           setPlaying(true)
         }
       },
-      { threshold: [0, 0.5] },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] },
     )
     observer.observe(box.current)
     return () => observer.disconnect()

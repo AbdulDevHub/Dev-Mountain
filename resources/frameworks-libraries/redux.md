@@ -63,9 +63,9 @@ Often, no. Start at the top of this list and only go down when it hurts.
   rows={[
     { when: "One component, or a few close together", pick: "useState" },
     { when: "Rarely changes: theme, language, who's logged in", pick: "Context" },
-    { when: "A bit of shared state", pick: "Zustand", why: "Much less to set up" },
-    { when: "Data from a server", pick: "RTK Query or TanStack Query" },
-    { when: "Lots of shared state, a big team, and you want a full history", pick: "Redux Toolkit" },
+    { when: "A bit of shared state", pick: [{ name: "Zustand", to: "https://zustand.docs.pmnd.rs/" }], why: "Much less to set up" },
+    { when: "Data from a server", pick: [{ name: "RTK Query", to: "https://redux-toolkit.js.org/rtk-query/overview" }, { name: "TanStack Query", to: "https://tanstack.com/query/latest" }] },
+    { when: "Lots of shared state, a big team, and you want a full history", pick: [{ name: "Redux Toolkit", to: "https://redux-toolkit.js.org/" }] },
   ]}
 />
 
@@ -280,7 +280,7 @@ export function Posts() {
 
 <div className="lead">
 
-Look for what you see on the left, and try the fix on the right.
+Find what you're seeing, then try the fix next to it.
 
 </div>
 

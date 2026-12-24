@@ -99,7 +99,7 @@ switch (day) {
 
 <div className="lead">
 
-Text never changes in place, so each of these gives you a **new** String.
+Text never changes in place, so tools like `replace` and `toUpperCase` give you a **new** String.
 
 </div>
 
@@ -316,7 +316,10 @@ record Circle(double radius) implements Shape {
 Circle c = new Circle(2);
 c.radius();                // a record writes this for you
 
-enum Light { RED, YELLOW, GREEN }
+enum Light {
+    RED, YELLOW, GREEN;    // the ; is needed before a method
+    boolean mustStop() { return this == RED; }
+}
 
 abstract class Vehicle {
     abstract void move();  // each child must write this
@@ -600,7 +603,7 @@ Java swaps between the two for you (**boxing**). To read a number from text: `In
 </details>
 
 <details>
-<summary>Generics: A Type to Fill in Later</summary>
+<summary>Generics: A Type to Fill In Later</summary>
 
 ```java
 class Box<T> {                        // T is a placeholder
@@ -643,7 +646,7 @@ String kind = switch (thing) {    // Java 21
 ```java
 Thread t = new Thread(() -> System.out.println("working"));
 t.start();
-t.join();              // wait for it to finish
+t.join();  // wait for it (may throw InterruptedException)
 
 // Four workers sharing the jobs
 ExecutorService pool = Executors.newFixedThreadPool(4);
@@ -681,7 +684,7 @@ for (int i = 0; i < 5; i++) {
 // Common shapes for lambdas
 Function<Integer, Integer> square = x -> x * x; // one in, one out
 Predicate<Integer> isEven = x -> x % 2 == 0;  // yes or no
-Consumer<String> print = System.out::println;  // gives none back
+Consumer<String> print = System.out::println;  // returns nothing
 Supplier<String> hello = () -> "hi";          // takes nothing in
 ```
 

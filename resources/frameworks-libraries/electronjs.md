@@ -187,7 +187,7 @@ Electron is easy if you know the web. The price is size and memory, because ever
   caption="Match your situation."
   rows={[
     { when: "You know web, and want Windows, Mac and Linux", pick: "Electron" },
-    { when: "The app must be tiny", pick: "Tauri", why: "Uses the browser already on the computer. Its backend is in Rust" },
+    { when: "The app must be tiny", pick: [{ name: "Tauri", to: "https://tauri.app/" }], why: "Uses the browser already on the computer. Its backend is in Rust" },
     { when: "It doesn't need files, menus or the taskbar", pick: "A normal website", why: "People can still install it as a PWA" },
   ]}
 />

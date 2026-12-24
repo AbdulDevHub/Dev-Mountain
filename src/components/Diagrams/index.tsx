@@ -82,13 +82,14 @@ type Pick = { name: string; to: string }
 
 /**
  * "Which one do I pick?" rows: a situation on the left, the answer on the right.
- * When the answer is a website or a page, give `pick` as a list of links instead of text.
+ * When the answer is a website or a page, give `pick` as a list of links instead of text. They are joined by "or";
+ * set `together` when they are used as a pair.
  */
 export function Choose({
   rows,
   caption,
 }: {
-  rows: { when: string; pick: string | Pick[]; why?: string }[]
+  rows: { when: string; pick: string | Pick[]; together?: boolean; why?: string }[]
   caption: string
 }): JSX.Element {
   return (
@@ -103,7 +104,7 @@ export function Choose({
                   ? row.pick
                   : row.pick.map((pick, i) => (
                       <Fragment key={pick.to}>
-                        {i > 0 && <span className={styles.or}> or </span>}
+                        {i > 0 && <span className={styles.or}>{row.together ? " + " : " or "}</span>}
                         <Link to={pick.to}>{pick.name}</Link>
                       </Fragment>
                     ))}

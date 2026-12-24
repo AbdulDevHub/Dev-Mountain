@@ -286,7 +286,7 @@ On an iPhone, Expo Go can take extra steps. Check the [setup guide](https://docs
 
 <div className="lead">
 
-Look for what you see on the left, and try the fix on the right.
+Find what you're seeing, then try the fix next to it.
 
 </div>
 

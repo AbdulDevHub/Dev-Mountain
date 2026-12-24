@@ -27,7 +27,7 @@ Got a result that makes no sense? Look in [Traps That Catch Everyone](#7-traps-t
 
 <div className="lead">
 
-`map` changes every item, `filter` keeps some, and `find` gets one. They all leave your list as it was.
+These methods read your list and leave it as it was.
 
 </div>
 
@@ -48,7 +48,7 @@ Got a result that makes no sense? Look in [Traps That Catch Everyone](#7-traps-t
 
 </div>
 
-Every method can also give you the position, and a plain loop lets you stop early with `break`:
+Most of these can also hand your function the position, and a plain loop lets you stop early with `break`:
 
 ```js
 const nums = [1, 2, 3, 4, 5];
@@ -254,7 +254,7 @@ fetch(url)
 
 <div className="lead">
 
-An object keeps values under names. Text can't be changed, so each of its tools gives you a new piece of text.
+An object keeps values under names. Text can't be changed in place, so tools like `replace` and `toUpperCase` give you a new piece of text.
 
 </div>
 

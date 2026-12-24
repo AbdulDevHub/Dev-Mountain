@@ -39,13 +39,13 @@ Go down the list and stop at the first line that fits.
   caption="From the most certain answer to the most open one."
   rows={[
     { when: "Your team knows one well", pick: "Use that one" },
-    { when: "AI, data or machine learning", pick: "FastAPI", why: "Python has all the tools" },
-    { when: "A full site: pages, logins, database", pick: "Django, Laravel or Rails", why: "Pick by language: Python, PHP or Ruby" },
-    { when: "Huge traffic, or cheap servers", pick: "Go" },
-    { when: "A big TypeScript app with many people", pick: "NestJS" },
-    { when: "Runs on Cloudflare or another edge network", pick: "Hono", why: "Tiny, and starts fast" },
-    { when: "A small TypeScript API", pick: "Hono or Fastify" },
-    { when: "Learning how servers work", pick: "Express or Flask", why: "Little is hidden, and there are many tutorials" },
+    { when: "AI, data or machine learning", pick: [{ name: "FastAPI", to: "https://fastapi.tiangolo.com/" }], why: "Python has all the tools" },
+    { when: "A full site: pages, logins, database", pick: [{ name: "Django", to: "https://www.djangoproject.com/" }, { name: "Laravel", to: "https://laravel.com/" }, { name: "Rails", to: "https://rubyonrails.org/" }], why: "Pick by language: Python, PHP or Ruby" },
+    { when: "Huge traffic, or cheap servers", pick: [{ name: "Go", to: "https://go.dev/" }] },
+    { when: "A big TypeScript app with many people", pick: [{ name: "NestJS", to: "/resources/frameworks-libraries/nestjs" }] },
+    { when: "Runs on Cloudflare or another edge network", pick: [{ name: "Hono", to: "https://hono.dev/" }], why: "Tiny, and starts fast" },
+    { when: "A small TypeScript API", pick: [{ name: "Hono", to: "https://hono.dev/" }, { name: "Fastify", to: "https://fastify.dev/" }] },
+    { when: "Learning how servers work", pick: [{ name: "Express", to: "https://expressjs.com/" }, { name: "Flask", to: "https://flask.palletsprojects.com/" }], why: "Little is hidden, and there are many tutorials" },
   ]}
 />
 
