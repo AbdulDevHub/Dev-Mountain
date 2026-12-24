@@ -26,8 +26,9 @@
   - Linked from their title and chapter list only, because YouTube has no transcript or it would not load: `ed8SzALpx1Q` (GraphQL; the page is written from the official docs), `3Kq1MIfTWCE` (hacking, 2019), `BMYvfVk8Ar0` (Hinton), `gmuTjeQUbTM` (CS50), `GPVsHOlRBBI` (Pandas). Captions stop early: `Ia-UEYYR44s` at 7 h 10 of 10 h 26, `hyEw7dQ9-JE` at 24 h of 70 h.
   - TensorFlow (`tPYj3fFJGjk`) has no page of its own: it is linked on Neural Networks and Reinforcement Learning.
   - Never run: every command on `your-own-server` (no Linux server here), the Go web server, `fast-llm-decisions` and LangGraph's `agent.py` with a real model, the Nmap, Wireshark and MCP security snippets.
-- [ ] **About Me, second round**: Abdul's four changes are in (2026-12-24): the room behind the doorway, the InsideDesk logo, GitHub logo buttons, certificates in the cave colours. **Left to do:** he looks at it, then push.
+- [x] **About Me, second round**: approved and pushed 2026-12-24: the room behind the doorway, the InsideDesk logo, GitHub logo buttons, certificates in the cave colours.
   - Optional details to ask for: roughly how many seconds a claim took at InsideDesk (that bar is only a sliver now) and the dates of the two Scrimba certificates.
+- [ ] **Issue #34, submodules and subtrees**: written as section 8 of `tools-workflow/git-cheatsheet` (2026-12-24) from the old Framework Mountain README, commands tested. **Left to do:** push, then close the issue.
 
 ## In progress
 
@@ -35,7 +36,7 @@
 - **Resource pages (2026-12-23).** The resource pages are finished and pushed: all of them are in the "Reading first" style except the hacking guide, and Abdul looked at them and said they look good. The mountain homepage without the navbar went out in the same push. State of the other pages, and notes:
   - **About page**: redone as a cave on 2026-12-23 (see the log). Abdul likes it; pushed 2026-12-24.
   - **Docusaurus Guide** (`docs/`): rewritten on 2026-12-24 with its own front page. Abdul likes it; pushed 2026-12-24.
-  - **About Me** (`src/pages/about-me.tsx`, issue #26): a short public page in the cave look since 2026-12-24. The full version moved out of the repo to `~/.claude/reference/about-me.md`. Second round waiting for his look, see "Start here". Update the facts when CSC309 is done, or a job, certification or main project changes.
+  - **About Me** (`src/pages/about-me.tsx`, issue #26): a short public page in the cave look since 2026-12-24. The full version moved out of the repo to `~/.claude/reference/about-me.md`. Abdul likes it; pushed 2026-12-24. Update the facts when CSC309 is done, or a job, certification or main project changes.
   - **Not tested:** homepage smoothness on a real phone, and Safari.
   - **Known limit:** longer code blocks scroll sideways, mostly on phones.
   - The approved samples to copy for a new page: React, Python, Dynamic Programming, Parallel Programming, Git & GitHub, Game Design, Dev Resources & Tools.
@@ -83,4 +84,4 @@
 - **2026-12-24**: Issue #33, first batch: new pages `algorithms/backtracking`, `machine-learning/reinforcement-learning`, `system-design/{how-networks-work,booking-system-case-study,chat-app-case-study}`; Jenkins got shared libraries and security stages, Dynamic Programming got "The Same Problem, Four Questions". The Python and SQL on the new pages were run (one connection only, so the waiting itself was not tested); the Jenkins shared library was not. `reviewer-agent` found 11 things, all fixed.
 - **2026-12-24**: Issue #33, second batch: eight new pages (list under "Start here"), written from nine videos and checked against current docs. Reviewed the same day.
 - **2026-12-24**: Issue #33 finished: batch two reviewed (13 findings, plus a clash between the Django API's and pages' URL names found by running it), batch three written from the remaining videos. Transcripts were outlined by the free helper, then compared with the existing pages so only missing lessons were added.
-- **2026-12-24**: About Me, second round: the doorway picture is now the room behind it (`make_cave.py -- <folder> room`, about 4 minutes), plus the InsideDesk logo, GitHub logo buttons and dark certificates. Checked on screen from 390 to 1920 px. Not pushed.
+- **2026-12-24**: About Me, second round: the doorway picture is now the room behind it (`make_cave.py -- <folder> room`, about 4 minutes), plus the InsideDesk logo, GitHub logo buttons and dark certificates. Checked on screen from 390 to 1920 px. Pushed the same day.

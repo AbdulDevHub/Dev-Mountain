@@ -3,7 +3,7 @@ id: git-cheatsheet
 title: Git & GitHub
 sidebar_label: Git & GitHub
 sidebar_position: 1
-description: Git in plain words. How saving works, what a branch is, merge or rebase, how to fix a mistake, and how pull requests work on GitHub.
+description: Git in plain words. How saving works, what a branch is, merge or rebase, how to fix a mistake, how pull requests work on GitHub, and submodules or subtrees.
 tags: [git, github, version-control, ci-cd]
 ---
 
@@ -381,7 +381,123 @@ steps:
 
 </details>
 
-## 8. Good Habits
+## 8. A Repo Inside Another Repo
+
+<div className="lead">
+
+Two ways to use one repo inside another. A **submodule** is a link: the folder points at one commit of the other repo. A **subtree** is a copy: the files become part of your repo.
+
+</div>
+
+<Compare
+  items={[
+    { title: "Submodule", text: "A link", note: "Your repo stays small, but everyone has to fetch the linked files too", level: "ok" },
+    { title: "Subtree", text: "A copy", note: "A plain git clone gets everything, but your repo grows", level: "ok" },
+  ]}
+  caption="A bookmark to the other repo, or a photocopy of it."
+/>
+
+<Choose
+  rows={[
+    { when: "The other repo has its own life, and several projects use it", pick: "Submodule" },
+    { when: "It must stay private while your project is public", pick: "Submodule", why: "People see the link, but can't open what's behind it" },
+    { when: "You're gathering old projects into one repo", pick: "Subtree" },
+    { when: "It's a code library", pick: "Neither", why: "Install it as a package, such as with npm" },
+  ]}
+  caption="Which one should you use?"
+/>
+
+### Submodules
+
+**Add one,** here into a folder called `icons`:
+
+```bash
+git submodule add https://github.com/your-username/icons.git icons
+git commit -m "Add icons"
+```
+
+Git writes the address in a file called `.gitmodules`, and remembers which commit you're on.
+
+**Get a project that has submodules.** With a plain `git clone`, those folders are empty:
+
+```bash
+git clone --recurse-submodules https://github.com/your-username/shop.git
+```
+
+Already cloned it, or did `git pull` bring in a moved link? This fills the folders and brings them up to date:
+
+```bash
+git submodule update --init --recursive
+```
+
+**Move to the newest version.** The link never moves by itself, so you commit the new one:
+
+```bash
+git submodule update --remote icons
+git add icons
+git commit -m "Update icons"
+```
+
+**Remove it:**
+
+```bash
+git rm icons
+git commit -m "Remove icons"
+```
+
+:::tip[Changing Files Inside a Submodule]
+
+It's a repo of its own. Run `git switch main` inside the folder first, then commit and **push there**. Only then commit the new link in the outer repo, or other people get a link to a commit that isn't online.
+
+:::
+
+### Subtrees
+
+Commit your own work first, because Git refuses to add a subtree while you have unsaved changes.
+
+**Copy a repo into a folder:**
+
+```bash
+git subtree add --prefix=apps/game https://github.com/your-username/game.git main --squash
+```
+
+`--prefix` is the folder, and `main` is the branch to copy. `--squash` packs the other repo's whole history into one commit, so yours stays easy to read. A folder on your computer works in place of the address.
+
+**Bring in newer changes later:**
+
+```bash
+git subtree pull --prefix=apps/game https://github.com/your-username/game.git main --squash
+```
+
+<details>
+<summary>Copy Only One Folder of the Other Repo</summary>
+
+`subtree add` copies the whole repo. If you want just its `game` folder, first give that folder a branch of its own. Run this inside the other repo:
+
+```bash
+git subtree split --prefix=game -b only-game
+```
+
+Then add that branch from your repo:
+
+```bash
+git subtree add --prefix=apps/game ../other-repo only-game --squash
+```
+
+</details>
+
+<details>
+<summary>Send Your Changes Back</summary>
+
+If you edited the copy, this sends those commits to a new branch in the original repo, where you can open a pull request:
+
+```bash
+git subtree push --prefix=apps/game https://github.com/your-username/game.git my-change
+```
+
+</details>
+
+## 9. Good Habits
 
 - **Start commit messages with a type**, such as `feat: Add login` or `fix: Stop the menu flickering`, so the history is easy to scan. The [Commit Lint Guide](./commit-lint-guide.md) lists the types.
 - **Pull before you start**, so you're not working on an old copy.
@@ -419,6 +535,7 @@ git config --global alias.lg "log --oneline --graph --all"   # now git lg works
     { ask: "Your push was rejected. Should you force it?", answer: "No, because that would wipe out what somebody else pushed. Run git pull --rebase to bring their work in, then push again." },
     { ask: "Why not rebase a branch other people are using?", answer: "It gives the commits new IDs, so their copy no longer matches yours." },
     { ask: "You added .env to .gitignore, but Git still tracks it. Why?", answer: "It was already committed. Run git rm --cached .env, and change any password that was in it." },
+    { ask: "You cloned a project and one of its folders is empty. Why?", answer: "It's probably a submodule, which is only a link. Run git submodule update --init --recursive to get the files." },
   ]}
 />
 
