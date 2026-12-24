@@ -9,14 +9,14 @@ import { Cells, Choose, Bars, Compare } from "@site/src/components/Diagrams"
 import SortPlayer from "@site/src/components/SortPlayer"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Sorting puts things in order, which makes them quicker to search. In real work you call the built-in sort. In interviews, you need to know **how the main ones work and why some are faster**.
+Sorting puts things in order, which makes them quicker to search. In real work you call the built-in sort, but in interviews you need to know **how the main ones work and why some are faster**.
 
 ## If You Only Remember Five Things
 
 1. **In real code, use the built-in sort.** `sorted()` in Python.
-2. **Simple sorts are `O(n²)`:** bubble, selection, insertion. Fine for tiny lists.
-3. **Good sorts are `O(n log n)`:** merge, quick, heap. They split the problem up.
-4. **Merge is steady but needs extra memory. Quick is usually faster but has a rare bad case.**
+2. **Simple sorts are `O(n²)`:** bubble, selection and insertion, which are fine for tiny lists.
+3. **Good sorts are `O(n log n)`:** merge, quick and heap.
+4. **Merge sort is steady but needs extra memory.** Quick sort is usually faster, but it has a rare bad case.
 5. **Stable** means items that tie keep their original order.
 
 <Bars
@@ -31,9 +31,15 @@ New to `O(n²)`? See [Big-O](./big-o-coding-interviews.md).
 
 ## 1. The Two to Know Well
 
+<div className="lead">
+
+Learn merge sort and quick sort first, because they're the two you're most likely to be asked to write in an interview.
+
+</div>
+
 ### Merge Sort
 
-**Split, split, split, then zip back together.** Joining two sorted piles is easy: keep taking the smaller front card.
+**Split the list down to single items, then zip them back together in order.** Joining two sorted piles is easy, because you only have to keep taking the smaller front card.
 
 <Cells
   caption="Highlighted blocks are already in order inside. They get bigger until it's all one block."
@@ -45,20 +51,20 @@ New to `O(n²)`? See [Big-O](./big-o-coding-interviews.md).
   ]}
 />
 
-Now watch it happen. Press **Next**, or use the left and right arrow keys once you've clicked a button.
+Now watch it happen. To go at your own pace, click a button and use the left and right arrow keys.
 
 <SortPlayer sort="merge" />
 
 ### Quick Sort
 
-**Pick one item, the pivot. Smaller things go left, bigger things go right. Repeat on each side.** After one round, the pivot is in its final place.
+**Pick one item, called the pivot, and move smaller things to its left and bigger things to its right.** The pivot is now in its final place, so you repeat on each side.
 
 <SortPlayer sort="quick" />
 
-**The bad case:** if the pivot is always the smallest or largest, nothing gets split and it slows to `O(n²)`. The player always takes the last item to keep things simple. Real code picks at random, which makes the bad case very unlikely.
+**The bad case:** if the pivot is always the smallest or largest item, nothing gets split and it slows to `O(n²)`. The player always takes the last item to keep things simple, but real code picks at random, which makes the bad case very unlikely.
 
 <details>
-<summary>The version with a random pivot (Python)</summary>
+<summary>The Version with a Random Pivot (Python)</summary>
 
 ```python
 import random
@@ -69,14 +75,14 @@ def quick_sort(a, lo=0, hi=None):
     if lo >= hi:
         return a
     p = random.randint(lo, hi)
-    a[p], a[hi] = a[hi], a[p]     # move random pivot to the end
+    a[p], a[hi] = a[hi], a[p]  # move random pivot to the end
     pivot = a[hi]
-    i = lo                        # next slot for an item smaller than pivot
+    i = lo                     # next slot for an item smaller than pivot
     for j in range(lo, hi):
         if a[j] < pivot:
             a[i], a[j] = a[j], a[i]
             i += 1
-    a[i], a[hi] = a[hi], a[i]     # pivot lands in its final spot
+    a[i], a[hi] = a[hi], a[i]  # pivot lands in its final spot
     quick_sort(a, lo, i - 1)
     quick_sort(a, i + 1, hi)
     return a
@@ -88,18 +94,24 @@ It also slows down when many values are equal. Real libraries handle that specia
 
 ## 2. The Simple Ones
 
+<div className="lead">
+
+These are easy to write but slow on long lists. Insertion sort is the only one worth using, on short or nearly sorted lists.
+
+</div>
+
 ### Insertion Sort
 
-**How you sort a hand of cards.** Take the next card and slide it left to where it fits. Great when the list is short or nearly sorted.
+**This is how you sort a hand of cards.** You take the next card and slide it left to where it fits.
 
 <SortPlayer sort="insertion" />
 
 ### Bubble Sort
 
-**Swap neighbours that are in the wrong order. Keep going until nothing needs swapping.** The biggest item "bubbles" to the end each round. Good for learning, not for using.
+**Swap neighbours that are in the wrong order, and keep going until nothing needs swapping.** The biggest item "bubbles" to the end each round. It's good for learning, but not for using.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 def bubble_sort(a):
@@ -119,10 +131,10 @@ def bubble_sort(a):
 
 ### Selection Sort
 
-**Find the smallest, put it first. Find the next smallest, put it second.** It always checks everything, even when the list is already sorted.
+**Find the smallest and put it first, then find the next smallest and put it second.** It always checks everything, even when the list is already sorted.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 def selection_sort(a):
@@ -140,12 +152,18 @@ def selection_sort(a):
 
 ## 3. The Special Ones
 
+<div className="lead">
+
+Heap sort is never slow and needs no extra memory. Counting and radix sort don't compare items at all, but they only work on whole numbers.
+
+</div>
+
 ### Heap Sort
 
-**Keep the items in a [heap](./data-structures.md), which always knows its largest. Take the largest, put it at the end, repeat.** Always `O(n log n)`, with no extra memory.
+**Keep the items in a [heap](./data-structures.md), which always knows its largest one.** Take the largest, put it at the end, and repeat. It's always `O(n log n)`.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 def heap_sort(a):
@@ -164,9 +182,9 @@ def heap_sort(a):
             a[i], a[largest] = a[largest], a[i]
             i = largest
 
-    for i in range(n // 2 - 1, -1, -1):   # build max-heap in O(n)
+    for i in range(n // 2 - 1, -1, -1):  # build max-heap in O(n)
         sift_down(i, n)
-    for end in range(n - 1, 0, -1):       # move max to the end
+    for end in range(n - 1, 0, -1):      # move max to the end
         a[0], a[end] = a[end], a[0]
         sift_down(0, end)
     return a
@@ -176,10 +194,10 @@ def heap_sort(a):
 
 ### Counting Sort
 
-**Tally how many of each value there are, then write them out.** Like sorting exam papers into piles by score. Only for whole numbers in a small range.
+**Count how many there are of each value, then write them out in order.** It's like sorting exam papers into piles by score, so the numbers must be in a small range.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 def counting_sort(a):
@@ -189,10 +207,10 @@ def counting_sort(a):
     count = [0] * (hi - lo + 1)
     for x in a:
         count[x - lo] += 1
-    for i in range(1, len(count)):        # prefix sums: end position of each value
+    for i in range(1, len(count)):  # prefix sums: end position of each value
         count[i] += count[i - 1]
     out = [0] * len(a)
-    for x in reversed(a):                 # reversed keeps equal items in order
+    for x in reversed(a):           # reversed keeps equal items in order
         count[x - lo] -= 1
         out[count[x - lo]] = x
     return out
@@ -202,10 +220,10 @@ def counting_sort(a):
 
 ### Radix Sort
 
-**Sort by the last digit, then the one before it, and so on.** Works because each pass keeps ties in order. For whole numbers that aren't negative.
+**Sort by the last digit, then the one before it, and so on.** It works because each pass keeps ties in order. The numbers can't be negative.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 def radix_sort(a):
@@ -216,7 +234,7 @@ def radix_sort(a):
     while biggest // exp > 0:
         buckets = [[] for _ in range(10)]
         for x in a:
-            buckets[(x // exp) % 10].append(x)   # append keeps order: stable
+            buckets[(x // exp) % 10].append(x)  # append keeps order: stable
         a = [x for bucket in buckets for x in bucket]
         exp *= 10
     return a
@@ -226,8 +244,14 @@ def radix_sort(a):
 
 ## 4. Which One Do I Use?
 
+<div className="lead">
+
+In real code, use the built-in sort. The others are for interviews or unusual data.
+
+</div>
+
 <Choose
-  caption="In an interview, merge and quick sort are the two you're most likely to be asked to write."
+  caption="What do you have?"
   rows={[
     { when: "Real code", pick: "The built-in sort" },
     { when: "A tiny or nearly sorted list", pick: "Insertion sort" },
@@ -240,7 +264,13 @@ def radix_sort(a):
 
 ## 5. What "Stable" Means
 
-You have a list of people in alphabetical order, and you sort it by age. Ana and Bo are both 25.
+<div className="lead">
+
+A **stable** sort keeps items that tie in the order they started in.
+
+</div>
+
+Say you have a list of people in alphabetical order, and you sort it by age. Ana and Bo are both 25:
 
 <Compare
   caption="It matters when you sort twice, such as clicking two column headings in a spreadsheet."
@@ -252,7 +282,7 @@ You have a list of people in alphabetical order, and you sort it by age. Ana and
 
 ## Quick Check
 
-Answer from memory first, then look. Getting it out of your head is what makes it stick.
+Try to answer each one from memory before you look, because that's what makes it stick.
 
 <QuickCheck
   questions={[
@@ -282,9 +312,11 @@ Answer from memory first, then look. Getting it out of your head is what makes i
 ## Extra Details
 
 <details>
-<summary>Full comparison table</summary>
+<summary>Full Comparison Table</summary>
 
 `n` is the number of items, `k` is the range of values and `d` is the number of digits. *In-place* means it needs no second list.
+
+<div className="stack">
 
 | Algorithm | Best | Average | Worst | Space | Stable? | In-place? |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -297,12 +329,14 @@ Answer from memory first, then look. Getting it out of your head is what makes i
 | Counting | `O(n + k)` | `O(n + k)` | `O(n + k)` | `O(n + k)` | Yes | No |
 | Radix (LSD) | `O(d(n + k))` | `O(d(n + k))` | `O(d(n + k))` | `O(n + k)` | Yes | No |
 
+</div>
+
 Any sort that works by comparing items needs at least `O(n log n)` in the worst case. Counting and radix sort get around this by not comparing.
 
 </details>
 
 <details>
-<summary>What built-in sorts use</summary>
+<summary>What Built-in Sorts Use</summary>
 
 **Timsort** is a mix of merge and insertion sort. It's stable, and very fast on data that's already partly sorted.
 

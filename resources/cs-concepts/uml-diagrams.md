@@ -11,17 +11,24 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 **UML** is a shared set of symbols for drawing software. Like road signs, each shape has one agreed meaning, so anyone can read your drawing.
 
-## If You Only Remember Four Things
+Forgot an arrow? Go to [What the Arrows Mean](#what-the-arrows-mean).
 
-1. **Pick the diagram by your question.** "What are the parts?" or "What happens, in what order?"
-2. **Two diagrams cover most needs:** class (the parts) and sequence (the order).
-3. **The arrows mean different things.** Come back here to check them.
-4. **Leave things out.** A diagram that shows everything explains nothing.
+## If You Only Remember Three Things
+
+1. **Pick the diagram by your question,** such as "What are the parts?" or "What happens, in what order?"
+2. **Two diagrams cover most needs:** class, for the parts, and sequence, for the order.
+3. **Leave things out,** because a diagram that shows everything explains nothing.
 
 ## 1. Which Diagram Do I Need?
 
+<div className="lead">
+
+Start from your question. Most of the time you'll want one of the first two.
+
+</div>
+
 <Choose
-  caption="The first two are the ones you'll use most."
+  caption="What do you want to show?"
   rows={[
     { when: "What are the parts, and how are they related?", pick: "Class diagram" },
     { when: "Who talks to whom, in what order?", pick: "Sequence diagram", why: "Great for API calls" },
@@ -34,7 +41,11 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 ## 2. Sequence Diagrams
 
-**Read it like a comic, top to bottom.** Each column is someone, and each arrow is a message.
+<div className="lead">
+
+Read it like a comic, from top to bottom. Each column is someone, and each arrow is a message.
+
+</div>
 
 ```mermaid
 sequenceDiagram
@@ -49,7 +60,11 @@ Solid arrows ask, and dashed arrows answer.
 
 ## 3. Class Diagrams
 
-**One box for each class**, with three parts: its name, what it knows and what it can do.
+<div className="lead">
+
+Each class is one box with three parts: its name, what it knows, and what it can do.
+
+</div>
 
 ```mermaid
 classDiagram
@@ -59,7 +74,13 @@ classDiagram
     }
 ```
 
-The sign in front says who may use it. `+` is anyone (public), `-` is only this class (private) and `#` is this class and its children (protected).
+The sign in front says who may use it:
+
+| Sign | Who may use it |
+|---|---|
+| `+` | Anyone (public) |
+| `-` | Only this class (private) |
+| `#` | This class and its children (protected) |
 
 ### What the Arrows Mean
 
@@ -74,6 +95,8 @@ classDiagram
     Chef ..> Knife : uses briefly
 ```
 
+<div className="stack">
+
 | Relationship | In plain words | Looks like |
 |---|---|---|
 | **Inheritance** | A dog *is an* animal | Solid line, hollow triangle at the parent |
@@ -83,7 +106,9 @@ classDiagram
 | **Association** | A student *knows* their school | Solid line, often with a plain arrow |
 | **Dependency** | A chef *uses* a knife for a moment | **Dashed** line, plain arrow |
 
-Diamonds confuse everyone. Ask: **if the whole disappears, do the parts disappear too?**
+</div>
+
+The two diamonds confuse everyone, so ask: **if the whole disappears, do the parts disappear too?**
 
 <Compare
   caption="Not sure? Use a plain line. A wrong diamond is worse than none."
@@ -93,14 +118,27 @@ Diamonds confuse everyone. Ask: **if the whole disappears, do the parts disappea
   ]}
 />
 
-**Numbers on the ends** say how many: `1` is exactly one, `0..1` is none or one, `*` is any number and `1..*` is at least one. Don't leave them off, since they're often the most useful part.
+### Numbers on the Ends
+
+They say how many there are. Don't leave them off, since they're often the most useful part.
+
+| Written | Means |
+|---|---|
+| `1` | Exactly one |
+| `0..1` | None or one |
+| `*` | Any number |
+| `1..*` | At least one |
 
 ## 4. Drawing Your Own
 
-Write it as text, so it lives next to your code and is easy to change. **Mermaid** works on GitHub and on this site.
+<div className="lead">
+
+Write your diagram as text, so it lives next to your code and is easy to change. **Mermaid** works on GitHub and on this site.
+
+</div>
 
 <details>
-<summary>A full class diagram in Mermaid, with the result</summary>
+<summary>A Full Class Diagram in Mermaid, with the Result</summary>
 
 ````markdown
 ```mermaid
@@ -191,7 +229,7 @@ classDiagram
 </details>
 
 <details>
-<summary>Mermaid arrows to copy</summary>
+<summary>Mermaid Arrows to Copy</summary>
 
 The symbol goes next to the parent or owner.
 
@@ -207,7 +245,7 @@ The symbol goes next to the parent or owner.
 </details>
 
 <details>
-<summary>The same diagram in PlantUML</summary>
+<summary>The Same Diagram in PlantUML</summary>
 
 PlantUML is common in Confluence and Jira. The arrows are the same as Mermaid's.
 
@@ -256,7 +294,7 @@ Owner ..> Vet
 </details>
 
 <details>
-<summary>More symbols</summary>
+<summary>More Symbols</summary>
 
 | Symbol | Meaning |
 |---|---|
@@ -272,17 +310,17 @@ UML has 14 diagram types. Others you may see: **object** (real examples at one m
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     {
       ask: "Which diagram shows who talks to whom, and in what order?",
-      answer: "A sequence diagram.",
+      answer: "A sequence diagram. You read it from top to bottom.",
     },
     {
       ask: "Filled or hollow diamond: a house and its rooms?",
-      answer: "Filled (composition). Without the house, there are no rooms.",
+      answer: "Filled (composition), because without the house there are no rooms.",
     },
     {
       ask: "What does a hollow triangle on a solid line mean?",

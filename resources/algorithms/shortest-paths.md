@@ -9,11 +9,12 @@ tags: [algorithms, graphs, dijkstra, shortest-path]
 import { Cells, Choose, Flow, Nodes } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-You have places joined by roads, and each road has a cost: minutes, kilometres or money. What's the cheapest way from here to everywhere else?
+You have places joined by roads, and each road has a cost, such as minutes, kilometres or money. What's the cheapest way from here to everywhere else?
 
-**Dijkstra's algorithm** answers that. (Say "DIKE-stra".) Picture pouring water at the start. It spreads along every road at the same speed, and the moment it first reaches a place is that place's shortest distance.
+**Dijkstra's algorithm** (say "DIKE-stra") answers that. Picture pouring water at the start: it spreads along every road at the same speed, and the moment it first reaches a place is that place's shortest distance.
 
 <Flow
+  play
   caption="The closest unfinished place can't get any closer, so its answer is final."
   loop="Until every place is finished"
   steps={[
@@ -25,12 +26,18 @@ You have places joined by roads, and each road has a cost: minutes, kilometres o
 
 ## If You Only Remember Four Things
 
-1. **All roads cost the same? Use [BFS](./graph-algorithms.md).** You don't need anything fancier.
-2. **Different costs? Dijkstra.** Always finish the closest place next.
-3. **Dijkstra breaks if a cost is negative.** Use Bellman-Ford.
-4. **New twist on the problem?** First try changing the *map*, not the algorithm.
+1. **If all roads cost the same, use [BFS](./graph-algorithms.md).** You don't need anything fancier.
+2. **If they have different costs, use Dijkstra,** and always finish the closest place next.
+3. **If a cost is negative, Dijkstra breaks,** so use Bellman-Ford.
+4. **If there's a new twist,** try changing the *map* before you change the algorithm.
 
 ## 1. Dijkstra, Step by Step
+
+<div className="lead">
+
+Always finish the closest place next, and check whether going through it makes its neighbours cheaper to reach.
+
+</div>
 
 <Nodes
   caption="Costs: A-B 4, A-C 1, C-B 2, B-D 5, C-D 8. The direct road from A to B costs 4, but going through C costs only 3."
@@ -63,9 +70,9 @@ def dijkstra(roads, start):
     dist, came_from = {start: 0}, {}
     heap = [(0, start)]
     while heap:
-        d, here = heapq.heappop(heap)        # the closest one waiting
+        d, here = heapq.heappop(heap)  # the closest one waiting
         if d > dist[here]:
-            continue                         # an old entry: we found better since
+            continue  # an old entry, since beaten
         for nxt, cost in roads[here]:
             if d + cost < dist.get(nxt, float("inf")):
                 dist[nxt] = d + cost
@@ -73,7 +80,12 @@ def dijkstra(roads, start):
                 heapq.heappush(heap, (dist[nxt], nxt))
     return dist, came_from
 
-roads = {"A": [("B", 4), ("C", 1)], "C": [("B", 2), ("D", 8)], "B": [("D", 5)], "D": []}
+roads = {
+    "A": [("B", 4), ("C", 1)],
+    "C": [("B", 2), ("D", 8)],
+    "B": [("D", 5)],
+    "D": [],
+}
 dijkstra(roads, "A")[0]  # {'A': 0, 'B': 3, 'C': 1, 'D': 8}
 ```
 
@@ -83,11 +95,21 @@ dijkstra(roads, "A")[0]  # {'A': 0, 'B': 3, 'C': 1, 'D': 8}
 
 ## 2. Why Negative Costs Break It
 
-Dijkstra marks the closest place as final, because any other way there starts out longer and can only grow. A negative road could make it shrink again, after Dijkstra has moved on.
+<div className="lead">
 
-**Adding the same amount to every road doesn't fix it.** A route with more roads gets charged more often, so the winner can change.
+Dijkstra marks the closest place as final, because any other way there starts out longer and can only grow. A negative road could make it shrink again.
+
+</div>
+
+**Adding the same amount to every road doesn't fix it,** because a route with more roads gets charged more often, so the winner can change.
 
 ## 3. Which One Do I Use?
+
+<div className="lead">
+
+Use BFS when every road costs the same, and Dijkstra when they don't. The others are for special cases.
+
+</div>
 
 <Choose
   caption="Start at the top and take the first line that fits."
@@ -103,10 +125,10 @@ Dijkstra marks the closest place as final, because any other way there starts ou
 <details>
 <summary>Bellman-Ford</summary>
 
-Check every road, over and over. A shortest route uses at most `V - 1` roads, so `V - 1` rounds are enough. If something still improves after that, there's a loop that gets cheaper every time you go round it, and no shortest route exists.
+Check every road, over and over. A shortest route uses at most `V - 1` roads, so `V - 1` rounds are enough. If something still improves after that, there's a loop that gets cheaper every time you go round it, so no shortest route exists.
 
 ```python
-def bellman_ford(nodes, edges, start):       # edges are (from, to, cost)
+def bellman_ford(nodes, edges, start):  # edges are (from, to, cost)
     dist = {n: float("inf") for n in nodes}
     dist[start] = 0
     for _ in range(len(nodes) - 1):
@@ -116,7 +138,8 @@ def bellman_ford(nodes, edges, start):       # edges are (from, to, cost)
         raise ValueError("a loop gets cheaper forever")
     return dist
 
-bellman_ford("ABC", [("A", "B", 4), ("A", "C", 5), ("C", "B", -3)], "A")
+roads = [("A", "B", 4), ("A", "C", 5), ("C", "B", -3)]
+bellman_ford("ABC", roads, "A")
 # {'A': 0, 'B': 2, 'C': 5}
 ```
 
@@ -128,7 +151,7 @@ bellman_ford("ABC", [("A", "B", 4), ("A", "C", 5), ("C", "B", -3)], "A")
 Ask of every pair: would stopping at `k` on the way be cheaper? This is [dynamic programming](./dynamic-programming.md), allowing one more stopping place each time.
 
 ```python
-def all_pairs(dist):                  # dist[i][j]: direct cost, or infinity
+def all_pairs(dist):  # dist[i][j]: direct cost, or infinity
     n = len(dist)
     for k in range(n):
         for i in range(n):
@@ -144,7 +167,13 @@ all_pairs([[0, 4, 1], [INF, 0, INF], [INF, 2, 0]])[0]  # [0, 3, 1]
 
 ## 4. Bending It to New Problems
 
-Exam and interview questions rarely say "shortest path". They hide it.
+<div className="lead">
+
+Exam and interview questions rarely say "shortest path". Look for a way to change the map so that Dijkstra or BFS still works.
+
+</div>
+
+<div className="stack">
 
 | The twist | What to change |
 |---|---|
@@ -155,11 +184,13 @@ Exam and interview questions rarely say "shortest path". They hide it.
 | Many possible starting points | Add one fake start, joined to all of them at cost 0 |
 | You may use one free ticket | Make two copies of the map: "still have it" and "used it" |
 
+</div>
+
 The last one is the most useful trick: **if the answer depends on something besides where you are, make that part of the place.**
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

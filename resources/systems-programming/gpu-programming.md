@@ -9,16 +9,16 @@ tags: [gpu, cuda, parallel, performance, nvidia]
 import { Bars, Cells, Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A CPU is a few brilliant cooks. A GPU is a stadium of beginners who all follow the same recipe card at the same time. Give them ten thousand onions to chop, and nobody can beat them.
+A CPU is a few brilliant cooks. A GPU is a stadium of beginners who all follow the same recipe card at the same time, and if you give them ten thousand onions to chop, nobody can beat them.
 
-New to splitting up work? Start with [Parallel Programming](./parallel-programming.md).
+New to splitting up work? Start with [Parallel Programming](./parallel-programming.md). Is your GPU code slow? Go to the [Checklist](#checklist).
 
 ## If You Only Remember Five Things
 
 1. **A GPU is for the same small job, thousands of times.**
-2. **Getting data to it is the slow part.** Copy rarely, and in big batches.
-3. **You write the code for one thread.** Each one works out which item is its own.
-4. **Threads run in groups of 32, in step.** An `if` that splits a group makes it do both sides, one after the other.
+2. **Getting data to it is the slow part,** so copy rarely and in big batches.
+3. **You write the code for one thread,** and each one works out which item is its own.
+4. **Threads run in groups of 32, in step.** If an `if` splits a group, it does both sides, one after the other.
 5. **Neighbouring threads should read neighbouring data.**
 
 :::tip You may not need to write any of this
@@ -27,6 +27,14 @@ PyTorch, CuPy and other libraries already run on the GPU. Knowing how it works s
 
 ## 1. Why Is It Fast?
 
+<div className="lead">
+
+A GPU has thousands of simple cores, and it switches between threads instead of waiting for memory.
+
+</div>
+
+<div className="stack">
+
 | | CPU | GPU |
 |---|---|---|
 | **Built to** | Finish one job quickly | Finish many jobs in total |
@@ -34,7 +42,9 @@ PyTorch, CuPy and other libraries already run on the GPU. Knowing how it works s
 | **When memory is slow** | Keeps a big cache, to avoid waiting | Switches to other threads while it waits |
 | **Good at** | Decisions, one step after another | The same sum on lots of data |
 
-The GPU's trick is the switch. Like a cook with many pots, it never watches one boil. Swapping threads costs almost nothing, but it only works if there are **thousands** of them to swap between.
+</div>
+
+It's like a cook with many pots who never watches one boil. Swapping threads costs almost nothing, but it only helps if there are **thousands** of them to swap between.
 
 <Bars
   caption="Time to move 1 GB. Rough figures: they vary a lot by model."
@@ -44,13 +54,20 @@ The GPU's trick is the switch. Like a cook with many pots, it never watches one 
   ]}
 />
 
-So adding two arrays on a GPU often isn't worth it: the trip takes longer than the sum. It pays off when you do **a lot of work on each byte**, or leave the data there for many steps.
+Because of that trip, adding two arrays on a GPU often isn't worth it: the copy takes longer than the sum. It pays off when you do **a lot of work on each byte**, or leave the data there for many steps.
 
 ## 2. The Shape of a CUDA Program
 
-**CUDA** is NVIDIA's version of C++ for GPUs. A function that runs on the GPU is called a **kernel**. The CPU's side is the **host**, the GPU's side is the **device**.
+<div className="lead">
+
+Copy the data in, launch thousands of threads, and copy the result out. The two copies are the slow part.
+
+</div>
+
+**CUDA** is NVIDIA's version of C++ for GPUs. A function that runs on the GPU is called a **kernel**. The CPU's side is the **host**, and the GPU's side is the **device**.
 
 <Flow
+  play
   caption="Nearly every program does this."
   steps={[
     { title: "Make room", note: "In the GPU's memory" },
@@ -63,31 +80,39 @@ So adding two arrays on a GPU often isn't worth it: the trip takes longer than t
 
 ```cpp
 __global__ void scale(float *a, int n, float k) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;  // my item
-    if (i < n) a[i] *= k;                           // spare threads stop
+    // my item
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) a[i] *= k;  // spare threads stop
 }
 
 void scale_on_gpu(float *a, int n) {
     float *d_a;
     cudaMalloc(&d_a, n * sizeof(float));
-    cudaMemcpy(d_a, a, n * sizeof(float), cudaMemcpyHostToDevice);
+    size_t bytes = n * sizeof(float);
+    cudaMemcpy(d_a, a, bytes, cudaMemcpyHostToDevice);
 
     int threads = 256;
-    int blocks = (n + threads - 1) / threads;    // round up
+    int blocks = (n + threads - 1) / threads;  // round up
     scale<<<blocks, threads>>>(d_a, n, 2.0f);
 
     // This copy waits for the kernel to finish
-    cudaMemcpy(a, d_a, n * sizeof(float), cudaMemcpyDeviceToHost);
+    cudaMemcpy(a, d_a, bytes, cudaMemcpyDeviceToHost);
     cudaFree(d_a);
 }
 ```
 
-**There's no loop.** Each thread does one item.
+**There's no loop,** because each thread does one item.
 
 ## 3. Threads, Blocks and Grids
 
+<div className="lead">
+
+Threads are grouped like a school: pupils sit in rows, rows make a classroom, and classrooms make the school.
+
+</div>
+
 <Nest
-  caption="Think of a school."
+  caption="Only a block can wait for its own threads. The whole grid can't."
   boxes={[
     { label: "Grid", note: "The school: one launch", inside: [
       { label: "Block", note: "A classroom: shares a whiteboard, can wait for each other", inside: [
@@ -115,10 +140,10 @@ int col = blockIdx.x * blockDim.x + threadIdx.x;
 int row = blockIdx.y * blockDim.y + threadIdx.y;
 ```
 
-**Waiting:** `__syncthreads()` is a barrier for **one block**. Nothing inside a normal kernel waits for the whole grid, because some blocks may not have started yet. If you need everyone to finish, end the kernel and launch another.
+**To wait for each other,** use `__syncthreads()`, which is a barrier for **one block**. Nothing inside a normal kernel waits for the whole grid, because some blocks may not have started yet. If you need everyone to finish, end the kernel and launch another.
 
 <details>
-<summary>More items than threads</summary>
+<summary>More Items Than Threads</summary>
 
 A block can have at most 1,024 threads. When each thread should do several items, let it jump ahead by the total number of threads:
 
@@ -127,11 +152,19 @@ for (int i = first; i < n; i += blockDim.x * gridDim.x)
     work(i);
 ```
 
-Why jump, instead of taking one long piece each? So that neighbouring threads always read neighbouring items. Section 5 shows why that matters.
+They jump, instead of taking one long piece each, so that neighbouring threads always read neighbouring items. Section 5 shows why that matters.
 
 </details>
 
 ## 4. Kinds of Memory
+
+<div className="lead">
+
+The faster a memory is, the smaller it is and the fewer threads can see it.
+
+</div>
+
+<div className="stack">
 
 | Memory | Who can see it | Speed | Use it for |
 |---|---|---|---|
@@ -141,13 +174,21 @@ Why jump, instead of taking one long piece each? So that neighbouring threads al
 | **Constant** | Everyone, read only | Fast if all read the same thing | Settings, filter weights |
 | **Local** | One thread | **Slow** | Overflow, when registers run out |
 
-**Two misleading names.** *Local* memory isn't close by: it lives in global memory. *Shared* memory is shared only within a block, not by everyone.
+</div>
+
+**Two of the names are misleading.** *Local* memory isn't close by, because it lives in global memory. *Shared* memory is shared only within a block, not by everyone.
 
 ## 5. Four Things That Make It Slow
 
+<div className="lead">
+
+Keep each group of 32 threads together: the same path through the code, and data that sits side by side.
+
+</div>
+
 ### An If That Splits a Warp
 
-The 32 threads of a warp run one instruction at a time. If half take the `if` and half the `else`, the warp does **both**, and each half sits out in turn. This is **divergence**.
+The 32 threads of a warp run one instruction at a time. If half take the `if` and half the `else`, the warp does **both**, and each half sits out in turn. This is called **divergence**.
 
 <Compare
   caption="Splitting by whole warps costs nothing."
@@ -169,7 +210,7 @@ Global memory arrives in chunks of 32 bytes. If 32 threads read 32 numbers in a 
   ]}
 />
 
-**This is the opposite of a CPU.** There, one thread should walk along a row. Here, what counts is what the *neighbours* read at the same moment.
+**This is the opposite of a CPU,** where one thread should walk along a row. Here, what counts is what the *neighbours* read at the same moment.
 
 ### Everyone Changing the Same Number
 
@@ -177,10 +218,10 @@ Global memory arrives in chunks of 32 bytes. If 32 threads read 32 numbers in a 
 
 ### Too Few Threads
 
-With too little to swap between, the GPU waits. One cause is a kernel with many variables: a fixed number of registers is divided among all threads, so hungry threads mean fewer fit. How full it is, is called **occupancy**. Low is bad, but past a point, more doesn't help.
+With too little to swap between, the GPU waits. One cause is a kernel with many variables. A fixed number of registers is divided among all threads, so when each needs more, fewer threads fit. How full the GPU is, is called **occupancy**. Low is bad, but past a point, more doesn't help.
 
 <details>
-<summary>A fifth one: bank conflicts in shared memory</summary>
+<summary>A Fifth One: Bank Conflicts in Shared Memory</summary>
 
 Shared memory works like 32 checkouts. Word 0 is at checkout 0, word 1 at checkout 1, and word 32 is back at checkout 0. If each thread of a warp goes to a different one, all are served at once.
 
@@ -190,7 +231,11 @@ If every thread reads every *second* word, two threads meet at each used checkou
 
 ## 6. Example: Adding Up a Big List
 
-Work in rounds, like a knockout tournament. Eight numbers need 3 rounds.
+<div className="lead">
+
+Work in rounds, like a knockout tournament, so that eight numbers need only 3 rounds.
+
+</div>
 
 <Cells
   caption="Fold the back half onto the front half until one number is left."
@@ -202,9 +247,9 @@ Work in rounds, like a knockout tournament. Eight numbers need 3 rounds.
   ]}
 />
 
-**Why fold it, instead of adding neighbours in pairs?** The totals stay side by side at the front. So the busy threads sit together (no split warps), and they read words next to each other (no checkout queues).
+**Why fold it, instead of adding neighbours in pairs?** The totals stay side by side at the front. So the busy threads sit together, which avoids split warps, and they read words next to each other, which avoids queues.
 
-**Doing it well:**
+To do it well:
 
 1. Each block copies its part to shared memory, and folds it with a `__syncthreads()` between rounds.
 2. That leaves one total per block. A second launch adds those up.
@@ -212,7 +257,7 @@ Work in rounds, like a knockout tournament. Eight numbers need 3 rounds.
 4. Stop when you reach the memory's top speed. Adding is so easy that reading the numbers is the real work, so measure **GB per second**, not sums per second.
 
 <details>
-<summary>Shortcuts for experts</summary>
+<summary>Shortcuts for Experts</summary>
 
 - **Unrolling:** write out the last rounds by hand, so there's no loop to manage.
 - **Shuffle instructions** (`__shfl_down_sync`): threads in a warp read each other's variables directly, without the whiteboard.
@@ -222,11 +267,19 @@ Work in rounds, like a knockout tournament. Eight numbers need 3 rounds.
 
 ## 7. Copy Faster
 
-**One big copy beats many small ones.** Each has a fixed start-up cost, like driving to the post office for every letter.
+<div className="lead">
 
-**Pinned memory.** The operating system may move normal memory around, so the GPU can't safely fetch from it. The data is first copied to a fixed spot, then sent. Ask for fixed (*pinned*) memory with `cudaMallocHost`, and the first step disappears. Don't overdo it: other programs can't use that memory.
+One big copy beats many small ones. Each copy has a fixed start-up cost, like driving to the post office for every letter.
 
-**Streams** let copying and calculating overlap. A stream is a to-do list: jobs in one list run in order, but different lists can run at once. It's like laundry: while one load dries, wash the next.
+</div>
+
+### Pinned Memory
+
+The operating system may move normal memory around, so the GPU can't safely fetch from it. The data is first copied to a fixed spot, and then sent. If you ask for fixed (*pinned*) memory with `cudaMallocHost`, the first step disappears. Don't overdo it, because other programs can't use that memory.
+
+### Streams
+
+Streams let copying and calculating overlap. A stream is a to-do list: jobs in one list run in order, but different lists can run at once. It's like laundry, where you wash the next load while one dries.
 
 <Cells
   caption="Four pieces of data, each needing three steps. Each column is one moment: 6 instead of 12."
@@ -237,22 +290,23 @@ Work in rounds, like a knockout tournament. Eight numbers need 3 rounds.
   ]}
 />
 
-To overlap a copy with a kernel you need **all three**: different streams, pinned memory, and `cudaMemcpyAsync` instead of `cudaMemcpy`. Real gains are smaller than the picture. They're best when the three steps take about equally long.
+To overlap a copy with a kernel you need **all three**: different streams, pinned memory, and `cudaMemcpyAsync` instead of `cudaMemcpy`. Real gains are smaller than the picture, and they're best when the three steps take about equally long.
 
 <details>
-<summary>The stream calls</summary>
+<summary>The Stream Calls</summary>
 
 ```cpp
 float *a, *d_a;
-cudaMallocHost(&a, bytes);                    // pinned
+cudaMallocHost(&a, bytes);  // pinned
 cudaMalloc(&d_a, bytes);
 
 cudaStream_t s;
 cudaStreamCreate(&s);
 cudaMemcpyAsync(d_a, a, bytes, cudaMemcpyHostToDevice, s);
-scale<<<blocks, threads, 0, s>>>(d_a, n, 2.0f);    // 4th value: the stream
+// the 4th value is the stream
+scale<<<blocks, threads, 0, s>>>(d_a, n, 2.0f);
 cudaMemcpyAsync(a, d_a, bytes, cudaMemcpyDeviceToHost, s);
-cudaStreamSynchronize(s);                     // now a is safe to read
+cudaStreamSynchronize(s);   // now a is safe to read
 ```
 
 - The CPU doesn't wait for any of these until the last line.
@@ -262,13 +316,19 @@ cudaStreamSynchronize(s);                     // now a is safe to read
 </details>
 
 <details>
-<summary>Letting the driver move the data (unified memory)</summary>
+<summary>Letting the Driver Move the Data (unified memory)</summary>
 
 `cudaMallocManaged` gives you one pointer that works on both sides, and data moves when somebody touches it. It's much easier to write. But if a kernel keeps running into data that isn't there yet, it's slow. Send it ahead with `cudaMemPrefetchAsync`.
 
 </details>
 
 ## Checklist
+
+<div className="lead">
+
+Measure first. Most slow GPU code spends its time copying or reading scattered data.
+
+</div>
 
 <Choose
   caption="My GPU code is slow. What should I look at?"
@@ -281,13 +341,13 @@ cudaStreamSynchronize(s);                     // now a is safe to read
   ]}
 />
 
-Don't guess: NVIDIA's **Nsight Systems** shows when copies and kernels run, and **Nsight Compute** looks inside one kernel.
+To measure it, NVIDIA's **Nsight Systems** shows when copies and kernels run, and **Nsight Compute** looks inside one kernel.
 
 **More:** the official [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/), and [AI Factory Infrastructure](../ai-systems/ai-factory-infrastructure.md) for the hardware.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

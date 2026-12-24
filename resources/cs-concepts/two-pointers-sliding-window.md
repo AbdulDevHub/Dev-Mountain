@@ -22,21 +22,35 @@ Both patterns replace "check every pair" with **one walk through the list**. A *
 
 ## 1. Two Pointers
 
-*Find two numbers that add up to a target.* The list must be sorted.
+<div className="lead">
 
-**Too big?** Move the right finger in. **Too small?** Move the left finger in. Press **Next** to watch:
+If the sum is too big, move the right finger in. If it's too small, move the left finger in.
+
+</div>
+
+Here it finds two numbers that add up to a target. This only works because the list is sorted:
 
 <AlgoPlayer algo="twoPointers" />
 
 ## 2. Sliding Window
 
-*Find the longest stretch of a word with no repeated letter.*
+<div className="lead">
 
-**Grow on the right.** When something breaks the rule, **shrink from the left** until it's fixed. Press **Next** to watch:
+Grow the window on the right. When something breaks the rule, shrink it from the left until it's fixed.
+
+</div>
+
+Here it finds the longest stretch of a word with no repeated letter:
 
 <AlgoPlayer algo="slidingWindow" />
 
 ## 3. Which One Is It?
+
+<div className="lead">
+
+Ask what you care about: just two items, or everything between them?
+
+</div>
 
 <Choose
   caption="The words 'in a row', 'subarray' or 'substring' almost always mean sliding window."
@@ -51,7 +65,13 @@ Both patterns replace "check every pair" with **one walk through the list**. A *
 
 ## 4. Example: Best Time to Buy and Sell Stock
 
-*Pick one day to buy and a later day to sell for the most profit.* Walk through once, remembering the **cheapest price so far**. Each day, ask "what if I sold today?"
+<div className="lead">
+
+Walk through once and remember the **cheapest price so far**. Each day, ask what you'd make if you sold today.
+
+</div>
+
+The task is to pick one day to buy and a later day to sell, for the most profit:
 
 <Cells
   caption="Highlighted: the best buy and sell days so far."
@@ -64,7 +84,7 @@ Both patterns replace "check every pair" with **one walk through the list**. A *
 />
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 class Solution:
@@ -73,7 +93,7 @@ class Solution:
         max_profit = 0
         for price in prices:
             if price < min_price:
-                min_price = price          # new cheapest day to buy
+                min_price = price  # new cheapest day to buy
             elif price - min_price > max_profit:
                 max_profit = price - min_price  # best sale so far
         return max_profit
@@ -85,7 +105,7 @@ It takes `O(n)` time and `O(1)` extra memory. New to those? See [Big-O](./big-o-
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -99,11 +119,11 @@ Answer from memory first, then look.
     },
     {
       ask: "\"Longest substring\" is in the question. Which pattern?",
-      answer: "Sliding window.",
+      answer: "Sliding window, because a substring is a run of letters in a row.",
     },
     {
       ask: "What must be true of the list to find a pair with two pointers?",
-      answer: "It must be sorted.",
+      answer: "It must be sorted, or you wouldn't know which finger to move.",
     },
   ]}
 />

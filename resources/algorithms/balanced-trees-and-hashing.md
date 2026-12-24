@@ -9,15 +9,15 @@ tags: [algorithms, data-structures, hashing, avl-tree, amortized-analysis]
 import { Bars, Choose, Compare, Nodes } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A **dictionary** stores things under a key and finds them again fast: a phone number under a name, a user under an id. There are two main ways to build one: a **hash table** and a **balanced tree**.
+A **dictionary** stores things under a key and finds them again fast, such as a phone number under a name. There are two main ways to build one: a **hash table** and a **balanced tree**.
 
 This page looks inside. For how to use them, see [Data Structures](../cs-concepts/data-structures.md).
 
 ## If You Only Remember Five Things
 
-1. **Hash table:** turn the key into a slot number. About one step, but in no order.
-2. **Balanced tree:** `O(log n)` for everything, and always sorted.
-3. **Collisions are normal.** Two keys landing in the same slot is expected, not a bug.
+1. **A hash table turns the key into a slot number.** It takes about one step, but keeps things in no order.
+2. **A balanced tree takes `O(log n)` for everything,** and it's always sorted.
+3. **Collisions are normal.** Two keys landing in the same slot is expected, and isn't a bug.
 4. **Rotations** keep a tree short.
 5. **Amortized** means the average over many operations: one slow step, paid for by many quick ones.
 
@@ -32,9 +32,13 @@ This page looks inside. For how to use them, see [Data Structures](../cs-concept
 
 ## 1. Hash Tables
 
-A cloakroom with 8 hooks. A **hash function** turns your name into a hook number. To get your coat, work out the number again and go straight there.
+<div className="lead">
 
-**Two coats, one hook?** That's a **collision**.
+A **hash function** turns the key into a slot number. To find something, work out the number again and go straight there.
+
+</div>
+
+Picture a cloakroom with 8 hooks, where your name decides which hook your coat goes on. Sooner or later two coats get the same hook, which is called a **collision**:
 
 <Compare
   caption="Two ways to deal with it."
@@ -44,7 +48,7 @@ A cloakroom with 8 hooks. A **hash function** turns your name into a hook number
   ]}
 />
 
-The **load factor** is items divided by slots. As it grows, so do the lists or the searching. So when it passes a limit (Java uses 0.75), the table roughly doubles and everything moves.
+The **load factor** is the number of items divided by the number of slots. As it grows, searching takes longer, so when it passes a limit (Java uses 0.75), the table roughly doubles and everything moves.
 
 ```python
 class HashTable:
@@ -65,12 +69,16 @@ class HashTable:
         self.count += 1
         if self.count > 0.75 * len(self.slots):
             old = [pair for s in self.slots for pair in s]
-            self.slots = [[] for _ in range(2 * len(self.slots))]
+            size = 2 * len(self.slots)
+            self.slots = [[] for _ in range(size)]
             for k, v in old:
                 self._slot(k).append((k, v))
 
     def get(self, key):
-        return next((v for k, v in self._slot(key) if k == key), None)
+        for k, v in self._slot(key):
+            if k == key:
+                return v
+        return None
 
 table = HashTable()
 for n in range(10):
@@ -84,9 +92,15 @@ table.get(7), len(table.slots)  # (49, 16)
 
 ## 2. Balanced Trees
 
-A **binary search tree** keeps smaller keys on the left and bigger ones on the right. Add 1, 2, 3, 4, 5 in order, and it turns into a long stick, no better than a list.
+<div className="lead">
 
-An **AVL tree** fixes that with one rule: **at every node, the two sides differ in height by at most 1.** When adding something breaks the rule, it **rotates**.
+Smaller keys go left and bigger ones go right. When one side gets too tall, the tree **rotates** to stay short.
+
+</div>
+
+Without rotating, a **binary search tree** can go wrong. If you add 1, 2, 3, 4, 5 in order, it turns into a long stick that's no better than a list.
+
+An **AVL tree** fixes that with one rule: **at every node, the two sides differ in height by at most 1.** When adding something breaks the rule, it rotates:
 
 <Nodes
   caption="Left: 1, 2, 3 added in order make a stick. Right: one rotation lifts the middle one. Smaller is still on the left."
@@ -112,7 +126,7 @@ An **AVL tree** fixes that with one rule: **at every node, the two sides differ 
 A million keys fit in a tree about 20 to 28 levels deep.
 
 <details>
-<summary>AVL insertion in code</summary>
+<summary>AVL Insertion in Code</summary>
 
 ```python
 class Node:
@@ -143,9 +157,9 @@ def insert(n, key):
         n.right = insert(n.right, key)
     refresh(n)
     lean = height(n.left) - height(n.right)
-    if lean > 1:                                       # too tall on the left
+    if lean > 1:                          # too tall on the left
         if height(n.left.left) < height(n.left.right):
-            n.left = rotate_left(n.left)               # a zigzag: straighten first
+            n.left = rotate_left(n.left)  # a zigzag: straighten first
         return rotate_right(n)
     if lean < -1:
         if height(n.right.right) < height(n.right.left):
@@ -163,11 +177,17 @@ root.key, root.height  # (4, 3)
 
 **Others you'll meet:** a **red-black tree** is a bit less strict and does fewer rotations, so libraries like it. **B+ trees** are very wide, for disks: see [Transactions and Indexes](../system-design/transactions-and-indexes.md).
 
-**Augmenting:** store something extra in each node, such as the size of its subtree. Now you can ask "what's the 100th smallest?" in `O(log n)`.
+**Augmenting** means storing something extra in each node, such as the size of its subtree. Then you can ask "what's the 100th smallest?" in `O(log n)`.
 
 ## 3. Why Growing a List Is Cheap
 
-A list with room for 4 is full. To add a 5th, it moves to a bigger space and copies everything. That's slow, so why is `append` called `O(1)`?
+<div className="lead">
+
+When a list is full, it **doubles** its space. That makes the slow copies so rare that adding costs about 3 steps on average.
+
+</div>
+
+A list with room for 4 is full. To add a 5th item, it moves to a bigger space and copies everything, which is slow. Even so, `append` is called `O(1)`:
 
 <Bars
   caption="Work for each append, starting with room for 1 and doubling when full. The tall ones get rarer."
@@ -183,19 +203,25 @@ A list with room for 4 is full. To add a 5th, it moves to a bigger space and cop
   ]}
 />
 
-Adding `n` things costs less than `3n` in total, so about 3 each. Think of each item paying 3 coins when it arrives: one for itself now, and two saved up for moving day.
+Adding `n` things costs less than `3n` in total. Think of each item paying 3 coins when it arrives: one for itself now, and two saved up for moving day.
 
-**Doubling is the key.** If the list grew by 10 slots each time, copying would take over: `O(n²)` in total.
+**Doubling is the key.** If the list grew by 10 slots each time, copying would take over and cost `O(n²)` in total.
 
 ## 4. Sorting Can't Beat n log n
 
-If all you can do is **compare** two items, each answer is yes or no. There are `n!` possible orders, and `k` yes/no answers can tell apart at most `2^k` things. So you need at least `log2(n!)` questions, which is about `n log n`.
+<div className="lead">
 
-Merge sort already reaches that, so nobody will ever find a much better comparison sort. **Counting sort** gets round it by not comparing: it uses the numbers as positions. See [Sorting](../cs-concepts/sorting-algorithms.md).
+If all you can do is compare two items, you need about `n log n` comparisons, however clever you are.
+
+</div>
+
+Each comparison gives a yes or a no, and `k` yes/no answers can tell apart at most `2^k` things. There are `n!` possible orders, so you need at least `log2(n!)` questions, which is about `n log n`.
+
+Merge sort already reaches that, so nobody will ever find a much better comparison sort. **Counting sort** gets round it by not comparing, because it uses the numbers as positions. See [Sorting](../cs-concepts/sorting-algorithms.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

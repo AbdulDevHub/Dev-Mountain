@@ -9,7 +9,7 @@ tags: [maths, calculus, derivatives, integrals, series]
 import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A car has two dials. The **speedometer** says how fast you're going right now. The **odometer** says how far you've come. Calculus is how you get from one to the other.
+A car has two dials. The **speedometer** says how fast you're going right now, and the **odometer** says how far you've come. Calculus is how you get from one to the other.
 
 <Compare
   caption="They undo each other. That's the fundamental theorem of calculus."
@@ -21,15 +21,21 @@ A car has two dials. The **speedometer** says how fast you're going right now. T
 
 ## If You Only Remember Five Things
 
-1. **A derivative is a slope.** Positive means going up, zero means flat.
-2. **An integral is a running total:** lots of thin slices added up.
-3. **At a highest or lowest point inside the range, a smooth curve is flat.** So set the derivative to 0.
-4. **Chain rule:** outside first, then multiply by the inside's derivative.
+1. **A derivative is a slope.** Positive means going up, and zero means flat.
+2. **An integral is a running total** of lots of thin slices.
+3. **At a highest or lowest point inside the range, a smooth curve is flat,** so set the derivative to 0.
+4. **The chain rule** says: do the outside first, then multiply by the inside's derivative.
 5. **A series** adds up endlessly many numbers, and can still reach a normal total.
 
 ## 1. Limits: Getting Closer
 
-A **limit** is the value you're heading towards, even if you never land on it. `sin(x) / x` has no value at `x = 0`, but it gets as close to 1 as you like.
+<div className="lead">
+
+A **limit** is the value you're heading towards, even if you never land on it.
+
+</div>
+
+For example, `sin(x) / x` has no value at `x = 0`, but it gets as close to 1 as you like.
 
 **Stuck with 0/0 or ∞/∞?** Use **L'Hôpital's rule**: take the derivative of the top and of the bottom separately, then try again.
 
@@ -37,7 +43,11 @@ A function is **continuous** if you can draw it without lifting the pen.
 
 ## 2. Derivatives
 
+<div className="lead">
+
 Zoom in on a smooth curve far enough and it looks like a straight line. The slope of that line is the derivative.
+
+</div>
 
 | Function | Derivative |
 |---|---|
@@ -47,11 +57,19 @@ Zoom in on a smooth curve far enough and it looks like a straight line. The slop
 | `sin x` | `cos x` |
 | `cos x` | `-sin x` |
 
+<div className="stack">
+
+<div className="stack">
+
 | Rule | How | Example |
 |---|---|---|
 | **Product** | `(fg)' = f'g + fg'` | `(x sin x)' = sin x + x cos x` |
 | **Quotient** | `(f/g)' = (f'g - fg') / g²` | `(x / eˣ)' = (1 - x) / eˣ` |
 | **Chain** | `f(g(x))' = f'(g(x)) · g'(x)` | `(sin(x²))' = cos(x²) · 2x` |
+
+</div>
+
+</div>
 
 You can check any answer with a tiny step:
 
@@ -61,12 +79,14 @@ from math import sin, cos
 def slope(f, x, h=1e-6):
     return (f(x + h) - f(x - h)) / (2 * h)
 
-round(slope(lambda x: sin(x**2), 1.0), 4), round(cos(1) * 2, 4)  # (1.0806, 1.0806)
+round(slope(lambda x: sin(x**2), 1.0), 4)  # 1.0806
+round(cos(1) * 2, 4)                       # 1.0806
 ```
 
 ### Finding the Best Value
 
 <Flow
+  play
   caption="The biggest box, the lowest cost, the shortest path: always these steps."
   steps={[
     { title: "Write it as one formula", note: "With one variable" },
@@ -76,13 +96,19 @@ round(slope(lambda x: sin(x**2), 1.0), 4), round(cos(1) * 2, 4)  # (1.0806, 1.08
   ]}
 />
 
-The **second derivative** tells you the bend: positive is a smile (a lowest point), negative is a frown (a highest point).
+The **second derivative** tells you the bend. Positive is a smile, so it's a lowest point, and negative is a frown, so it's a highest point.
 
-This is also how [neural networks](../machine-learning/neural-networks.md) learn: they walk downhill along the slope.
+This is also how [neural networks](../machine-learning/neural-networks.md) learn, by walking downhill along the slope.
 
 ## 3. Integrals
 
-Cut the area into thin strips, add them up, and make them thinner and thinner. In practice you go backwards from a derivative: `∫ 2x dx = x² + C`. The `C` is there because a constant disappears when you take a derivative.
+<div className="lead">
+
+Cut the area into thin strips and add them up. In practice, you work backwards from a derivative instead.
+
+</div>
+
+For example, `∫ 2x dx = x² + C`. The `C` is there because a constant disappears when you take a derivative.
 
 To get the area from `a` to `b`, work it out at `b` and take away the value at `a`.
 
@@ -99,13 +125,21 @@ To get the area from `a` to `b`, work it out at `b` and take away the value at `
 
 **By parts:** `∫ u dv = uv - ∫ v du`. Choose `u` as the part that gets simpler.
 
-**Improper integrals** go on forever, or hit a spike. Use a limit. `∫ 1/x² dx` from 1 to ∞ is 1. `∫ 1/x dx` from 1 to ∞ never settles.
+**Improper integrals** go on forever, or hit a spike, so you use a limit. `∫ 1/x² dx` from 1 to ∞ is 1, but `∫ 1/x dx` from 1 to ∞ never settles.
 
-**What are they good for?** Area between curves (top minus bottom), volume of a spun shape (add up thin discs, `π r²`), averages, and [probability](./probability.md).
+**Integrals are good for** the area between curves (top minus bottom), the volume of a spun shape (add up thin discs, `π r²`), averages, and [probability](./probability.md).
 
 ## 4. Series
 
-Walk half the way to a wall, then half of what's left, and so on: `1/2 + 1/4 + 1/8 + ... = 1`. Endless steps, normal total. It **converges**. If the total never settles, it **diverges**.
+<div className="lead">
+
+Endlessly many steps can add up to a normal total. If they do, the series **converges**, and if they don't, it **diverges**.
+
+</div>
+
+If you walk half the way to a wall, then half of what's left, and so on, you get `1/2 + 1/4 + 1/8 + ... = 1`. These tests tell you whether a series settles like that:
+
+<div className="stack">
 
 | Test | Says |
 |---|---|
@@ -116,9 +150,11 @@ Walk half the way to a wall, then half of what's left, and so on: `1/2 + 1/4 + 1
 | **Ratio:** next term ÷ this term | Limit below 1 converges, above 1 diverges, exactly 1 says nothing |
 | **Alternating:** + - + - | Converges if the sizes shrink steadily to 0 |
 
-**The famous trap:** `1 + 1/2 + 1/3 + 1/4 + ...` grows forever, although its terms go to 0.
+</div>
 
-**Taylor series:** turn a hard function into a long polynomial. `eˣ = 1 + x + x²/2! + x³/3! + ...`
+**The famous trap** is `1 + 1/2 + 1/3 + 1/4 + ...`, which grows forever although its terms go to 0.
+
+**A Taylor series** turns a hard function into a long polynomial, such as `eˣ = 1 + x + x²/2! + x³/3! + ...`
 
 ```python
 from math import factorial
@@ -127,7 +163,13 @@ round(sum(1 / factorial(n) for n in range(10)), 5)  # 2.71828
 
 ## 5. More Than One Variable
 
-Now you're standing on a hillside: height depends on both east and north.
+<div className="lead">
+
+Now you're standing on a hillside, where the height depends on both east and north.
+
+</div>
+
+<div className="stack">
 
 | Idea | On the hill |
 |---|---|
@@ -137,8 +179,10 @@ Now you're standing on a hillside: height depends on both east and north.
 | **Lagrange multipliers** | The highest point along a fixed path |
 | **Double integral** | The volume under the hillside |
 
+</div>
+
 <details>
-<summary>The formulas</summary>
+<summary>The Formulas</summary>
 
 - **Slope in direction `u`** (length 1): `∇f · u`.
 - **Peak, valley or saddle:** `D = fxx · fyy - fxy²`. If `D` is negative, it's a saddle. If positive, `fxx > 0` means a valley and `fxx < 0` a peak. If `D = 0`, you can't tell.
@@ -152,7 +196,7 @@ Now you're standing on a hillside: height depends on both east and north.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

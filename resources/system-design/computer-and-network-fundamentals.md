@@ -12,6 +12,7 @@ import QuickCheck from "@site/src/components/QuickCheck"
 Two ideas sit underneath every app: **where data lives inside a computer**, and **how one computer finds and talks to another**.
 
 <Flow
+  play
   caption="What happens when you open a website."
   steps={[
     { title: "You type a name", note: "example.com" },
@@ -24,15 +25,19 @@ Two ideas sit underneath every app: **where data lives inside a computer**, and 
 
 ## If You Only Remember Five Things
 
-1. **Closer to the processor is faster and smaller.** Memory is fast and forgets. Storage is slow and remembers.
-2. **An IP address is a building. A port is a door in it.**
+1. **Closer to the processor is faster and smaller.** Memory is fast and forgets, and storage is slow and remembers.
+2. **An IP address is a building, and a port is a door in it.**
 3. **DNS turns names into numbers.**
-4. **TCP is careful. UDP is quick.**
+4. **TCP is careful, and UDP is quick.**
 5. **HTTP is the language of the web.**
 
 ## 1. Inside the Computer
 
-Imagine you're cooking. What's in your hand is instant, the counter is close, and the shop is a long way off.
+<div className="lead">
+
+The closer something is to the processor, the faster it is. It's like cooking: what's in your hand is instant, the counter is close, and the shop is a long way off.
+
+</div>
 
 <Tiers
   caption="Rough waiting times if the fastest took one second. Real ones are about a billion times shorter."
@@ -44,16 +49,33 @@ Imagine you're cooking. What's in your hand is instant, the counter is close, an
   ]}
 />
 
-- **The processor (CPU)** does the work, one tiny instruction at a time. Your code is translated into those instructions.
-- **The motherboard** connects all the parts.
-- **Sizes:** 8 bits make a byte. Then KB, MB, GB and TB, each about 1,000 times bigger.
+<div className="stack">
+
+| Part | What it does |
+|---|---|
+| **Processor (CPU)** | Does the work, one tiny instruction at a time. Your code is translated into those instructions |
+| **Motherboard** | Connects all the parts |
+
+</div>
+
+**Sizes:** 8 bits make a byte. Then come KB, MB, GB and TB, each about 1,000 times bigger than the last.
 
 ## 2. Finding a Computer
 
-- **IP address:** the building's address, such as `203.0.113.7`.
-- **Port:** which door to knock on. Websites use 443.
-- **Firewall:** the guard who decides which doors are open.
-- **DNS:** the contact list that turns `example.com` into an address.
+<div className="lead">
+
+**DNS** turns a name into an address, the address finds the computer, and the **port** picks the door.
+
+</div>
+
+| Word | Think of it as |
+|---|---|
+| **IP address** | The building's address, such as `203.0.113.7` |
+| **Port** | Which door to knock on |
+| **Firewall** | The guard who decides which doors are open |
+| **DNS** | The contact list that turns `example.com` into an address |
+
+These are the ports worth knowing:
 
 | Port | For |
 | --- | --- |
@@ -63,7 +85,7 @@ Imagine you're cooking. What's in your hand is instant, the counter is close, an
 | **53** | DNS |
 
 <details>
-<summary>More about IP addresses</summary>
+<summary>More About IP Addresses</summary>
 
 - **IPv4** (`203.0.113.7`) has about 4 billion addresses, which isn't enough. **IPv6** is longer and practically never runs out.
 - **Public** works across the internet. **Private** (such as `192.168.1.5`) only works in your home or office.
@@ -74,24 +96,34 @@ Imagine you're cooking. What's in your hand is instant, the counter is close, an
 
 ## 3. TCP or UDP?
 
-Data travels in small pieces called **packets**. These are the two ways to send them.
+<div className="lead">
+
+Use TCP when everything must arrive, and UDP when being late is worse than losing a piece.
+
+</div>
+
+Data travels in small pieces called **packets**, and these are the two ways to send them:
 
 <Compare
-  caption="Neither is better. It depends on whether being late is worse than being incomplete."
+  caption="Neither is better. They suit different jobs."
   items={[
     { title: "TCP: a tracked parcel", text: "Says hello first\nChecks everything arrived\nSends lost pieces again\nKeeps the order", note: "Websites, files, payments", level: "ok" },
     { title: "UDP: shouting across a room", text: "Just sends it\nDoesn't check\nLost pieces stay lost\nVery quick", note: "Video calls, live games", level: "ok" },
   ]}
 />
 
-On a video call, half a second of blur is better than freezing to resend it.
+On a video call, half a second of blur is better than freezing while it's sent again.
 
 ## 4. The Languages Computers Speak
 
-A **protocol** is an agreed way of talking.
+<div className="lead">
+
+A **protocol** is an agreed way of talking. For most things you'll use HTTP.
+
+</div>
 
 <Choose
-  caption="The ones you'll meet most."
+  caption="What do you want to do?"
   rows={[
     { when: "Get a page or call an API", pick: "HTTP", why: "Ask, get an answer, done" },
     { when: "Live chat, live scores", pick: "WebSockets", why: "The line stays open both ways" },
@@ -103,7 +135,9 @@ A **protocol** is an agreed way of talking.
 />
 
 <details>
-<summary>Others you may see</summary>
+<summary>Others You May See</summary>
+
+<div className="stack">
 
 | Protocol | For | Port |
 | --- | --- | --- |
@@ -115,11 +149,13 @@ A **protocol** is an agreed way of talking.
 | **AMQP** | Message queues, such as RabbitMQ | |
 | **RPC** | Calling a function on another computer as if it were yours | |
 
+</div>
+
 </details>
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -144,10 +180,16 @@ Answer from memory first, then look.
 
 ## Go Deeper
 
+<div className="lead">
+
 [Computer Networking Fundamentals](https://www.youtube.com/watch?v=fQbBPa0ADvs) (freeCodeCamp, taught by Shantam Sharma) is a 12-hour course.
 
+</div>
+
 <details>
-<summary>What the course covers</summary>
+<summary>What the Course Covers</summary>
+
+<div className="stack">
 
 | Module | Topics |
 | --- | --- |
@@ -160,6 +202,8 @@ Answer from memory first, then look.
 | **7. Application & Support Protocols** | DNS hierarchy (root, TLD, recursive vs. iterative lookup), DHCP, ARP, FTP, SMTP, HTTP/HTTPS, ICMP |
 | **8. OSI & TCP/IP Models** | What each of the 7 layers does, from bits and topologies up to the application layer |
 | **Bonus: Security Basics** | Encryption, authentication, protecting data in transit |
+
+</div>
 
 **Textbooks it uses**
 

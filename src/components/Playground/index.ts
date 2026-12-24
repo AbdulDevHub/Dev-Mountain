@@ -1,5 +1,4 @@
 /** Small tools to play with inside resource pages. */
-export { default as BigOSlider } from "./BigOSlider"
 export { default as ChmodBuilder } from "./ChmodBuilder"
 export { default as CommitBuilder } from "./CommitBuilder"
 export { default as ContrastChecker } from "./ContrastChecker"

@@ -414,3 +414,67 @@
   border: 1px solid var(--dm-line);
   border-radius: 10px;
 }
+
+.found {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.875rem;
+}
+
+.found li {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--dm-line);
+  border-radius: 10px;
+  background: var(--dm-paper);
+}
+
+.found mark {
+  border-radius: 4px;
+  background: var(--dm-mark);
+  color: inherit;
+}
+
+.graph {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.graph line {
+  stroke: var(--dm-line);
+  stroke-width: 1.5;
+}
+
+.graph circle {
+  fill: var(--dm-paper);
+  stroke: var(--dm-line);
+  stroke-width: 1.5;
+}
+
+.graph text {
+  fill: currentcolor;
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.graph .been circle {
+  fill: color-mix(in oklab, var(--ifm-color-primary) 25%, var(--dm-paper));
+  stroke: var(--ifm-color-primary);
+}
+
+.graph .now {
+  background: none;
+}
+
+.graph .now circle {
+  fill: var(--dm-mark);
+  stroke: currentcolor;
+}

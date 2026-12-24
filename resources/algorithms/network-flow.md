@@ -9,20 +9,27 @@ tags: [algorithms, graphs, network-flow, matching]
 import { Choose, Flow, Nodes } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Water runs through pipes from a tap to a drain. Each pipe has a limit. How much can you push through in total? That's the **maximum flow**.
+Water runs through pipes from a tap to a drain, and each pipe has a limit. The most you can push through in total is called the **maximum flow**.
 
 The surprise is how many other problems are this one in disguise: matching people to jobs, filling shifts, cutting a picture in two.
 
 ## If You Only Remember Four Things
 
-1. **Two rules.** No pipe goes over its limit, and whatever enters a junction must leave it.
+1. **There are two rules:** no pipe goes over its limit, and whatever enters a junction must leave it.
 2. **Find a path with room, push as much as fits, repeat.**
 3. **You may undo.** Pushing back along a pipe cancels what you sent before.
-4. **The most you can push = the smallest total you'd have to cut** to stop everything.
+4. **The most you can push is the smallest total you'd have to cut** to stop everything.
 
 ## 1. The Method: Ford-Fulkerson
 
+<div className="lead">
+
+Find a path with room left, push as much as fits, and repeat until no path has room.
+
+</div>
+
 <Flow
+  play
   caption="Each round adds some flow. When no path has room, you're done, and the answer is the best possible."
   loop="Look for another path"
   steps={[
@@ -49,23 +56,24 @@ The surprise is how many other problems are this one in disguise: matching peopl
 
 ### Why the Way Back Matters
 
-An early path might use a pipe badly. When you push 1 from A to B, you also get 1 unit of room from B to A. A later path can use it, which really means "send that unit somewhere else instead". Without this, you can get stuck too early.
+An early path might use a pipe badly, so you need a way to undo it. When you push 1 from A to B, you also get 1 unit of room from B to A. A later path can use it, which really means "send that unit somewhere else instead".
 
 The map of room left, forwards and back, is called the **residual graph**.
 
 ```python
 from collections import defaultdict, deque
 
-def max_flow(pipes, tap, drain):              # pipes are (from, to, limit)
+def max_flow(pipes, tap, drain):  # pipes are (from, to, limit)
     room = defaultdict(lambda: defaultdict(int))
     for a, b, limit in pipes:
         room[a][b] += limit
-        room[b][a] += 0                       # the way back starts empty
+        room[b][a] += 0  # the way back starts empty
 
     total = 0
     while True:
         came_from, queue = {tap: None}, deque([tap])
-        while queue and drain not in came_from:      # BFS: a path with fewest pipes
+        # BFS finds the path with the fewest pipes
+        while queue and drain not in came_from:
             here = queue.popleft()
             for nxt, left in room[here].items():
                 if left > 0 and nxt not in came_from:
@@ -78,32 +86,45 @@ def max_flow(pipes, tap, drain):              # pipes are (from, to, limit)
         while came_from[node] is not None:
             path.append((came_from[node], node))
             node = came_from[node]
-        push = min(room[a][b] for a, b in path)      # the narrowest pipe
+        # the narrowest pipe
+        push = min(room[a][b] for a, b in path)
         for a, b in path:
             room[a][b] -= push
             room[b][a] += push
         total += push
 
-max_flow([("S", "A", 3), ("S", "B", 2), ("A", "B", 1), ("A", "T", 2), ("B", "T", 3)], "S", "T")  # 5
+pipes = [("S", "A", 3), ("S", "B", 2), ("A", "B", 1),
+         ("A", "T", 2), ("B", "T", 3)]
+max_flow(pipes, "S", "T")  # 5
 ```
 
-**Always pick the path with the fewest pipes,** as the BFS above does. That version is called **Edmonds-Karp** and takes `O(V x E²)` at worst. Picking badly can be painfully slow, and with some irrational limits (such as ones built from √5) it may never end.
+**Always pick the path with the fewest pipes,** as the BFS above does. That version is called **Edmonds-Karp**, and it takes `O(V x E²)` at worst. Picking badly can be painfully slow, and with some irrational limits (such as ones built from √5) it may never end.
 
 ## 2. Max Flow = Min Cut
 
+<div className="lead">
+
+Everything has to cross every cut, so no flow can be bigger than any cut. When you find a flow and a cut of the same size, both are the best possible.
+
+</div>
+
 A **cut** splits the network in two, with the tap on one side and the drain on the other. Its size is the total limit of the pipes going from the tap's side to the drain's side.
 
-Everything has to cross every cut. So **no flow can be bigger than any cut**. If you find a flow and a cut of the same size, both are the best possible.
+In the picture above, cutting S-A and S-B costs 3 + 2 = 5. The flow is also 5, so you know it can't get any better.
 
-In the picture above, cutting S-A and S-B costs 3 + 2 = 5. The flow is 5. Done.
-
-**To find the smallest cut:** run the method to the end, then see which places you can still reach from the tap. The full pipes leaving that group are the cut. They are the bottleneck.
+**To find the smallest cut,** run the method to the end, then see which places you can still reach from the tap. The full pipes leaving that group are the cut, and they're the bottleneck.
 
 ## 3. Turning Other Problems Into Flow
 
+<div className="lead">
+
+Many questions are flow in disguise. Draw a tap, a drain and pipes with limits, so that the maximum flow is your answer.
+
+</div>
+
 ### Matching
 
-Three people, three jobs, and each person can do only some of them. How many can you pair up?
+Say you have three people and three jobs, and each person can do only some of them. How many can you pair up?
 
 <Nodes
   caption="Every pipe has a limit of 1, so each person gets one job and each job one person. The maximum flow is the number of pairs."
@@ -148,7 +169,7 @@ Three people, three jobs, and each person can do only some of them. How many can
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

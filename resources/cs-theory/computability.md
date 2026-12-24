@@ -9,7 +9,7 @@ tags: [theory, turing-machine, halting-problem, computability]
 import { Choose, Flow, Tiers } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Some problems are slow. Others are **impossible**: no program will ever solve them, on any computer, however long you wait. That was proved in 1936, before modern computers existed.
+Some problems are slow. Others are **impossible**, which means that no program will ever solve them, on any computer, however long you wait. That was proved in 1936, before modern computers existed.
 
 The famous one: **write a program that looks at any other program and says whether it will ever finish.** You can't, and neither can anyone else.
 
@@ -23,11 +23,17 @@ The famous one: **write a program that looks at any other program and says wheth
 
 ## 1. The Turing Machine
 
+<div className="lead">
+
+It's a strip of paper, a position on it and a list of rules. If this machine can't do something, your laptop can't either.
+
+</div>
+
 Picture a very long strip of paper with squares, and a person who can see one square at a time. They follow a small rule card:
 
 > "If you're in state 3 and see a 1, write a 0, move right, go to state 5."
 
-That's the whole machine: a strip, a position and a list of rules.
+In code, that's only a few lines. This one flips every 0 and 1:
 
 ```python
 def run(rules, tape, state="start"):
@@ -44,11 +50,15 @@ flip = {("start", "0"): ("1", "R", "start"),
 run(flip, "1011")  # '0100'
 ```
 
-**The Church-Turing thesis:** anything that can be worked out by following steps can be worked out by a Turing machine. It can't be proved, because "following steps" is an everyday idea. But every other model that people have invented turned out to have the same power.
-
-So if a Turing machine can't do it, your laptop can't either.
+**The Church-Turing thesis** says that anything you can work out by following steps, a Turing machine can work out too. It can't be proved, because "following steps" is an everyday idea. But every other model that people have invented turned out to have the same power.
 
 ## 2. The Halting Problem
+
+<div className="lead">
+
+Any program that claims to know whether others will stop can be tricked into being wrong about one of them.
+
+</div>
 
 Suppose someone hands you `will_stop(program, input)`, which is always right. Write this:
 
@@ -63,6 +73,7 @@ def trouble(program):
 Now run `trouble(trouble)`. Does it stop?
 
 <Flow
+  play
   caption="Either answer proves itself wrong, so will_stop can't exist."
   steps={[
     { title: "Say it stops", note: "Then will_stop says yes, so it loops forever" },
@@ -73,9 +84,15 @@ Now run `trouble(trouble)`. Does it stop?
 
 It's a cousin of "this sentence is false". The trick of feeding something to itself is called **diagonalization**.
 
-**This doesn't mean that you can never tell.** Plenty of programs obviously stop. It means that no single method works for *all* of them.
+**This doesn't mean that you can never tell,** because plenty of programs obviously stop. It means that no single method works for *all* of them.
 
 ## 3. Yes, No, or Wait Forever
+
+<div className="lead">
+
+Some questions always get an answer. Others only ever get a yes, and a few don't even get that.
+
+</div>
 
 <Tiers
   caption="Three kinds of question."
@@ -86,15 +103,21 @@ It's a cousin of "this sentence is false". The trick of feeding something to its
   ]}
 />
 
-**A handy fact:** if you can confirm *yes* and you can also confirm *no*, you can decide it. Run both at the same time, taking turns, and one of them must finish.
+**A handy fact:** if you can confirm *yes* and you can also confirm *no*, you can decide it. You run both at the same time, taking turns, and one of them must finish.
 
 Semi-decidable sets are also called **recursively enumerable**: a program can print every member, one after another, though perhaps in no helpful order.
 
 ## 4. Showing That Something Else Is Impossible
 
-The same trick as for [hard problems](../algorithms/hard-problems-np.md): **if you could solve New, you could solve the halting problem. You can't. So you can't solve New.**
+<div className="lead">
 
-**Example:** "does this program ever print *hello*?" Take any program P. Remove everything it prints, and add "print *hello*" at every place where it would stop. The new program prints *hello* exactly when P stops. So a *hello* checker would solve the halting problem.
+If solving New would also solve the halting problem, then nobody can solve New.
+
+</div>
+
+This is the same trick as for [hard problems](../algorithms/hard-problems-np.md), except that the famous problem is now an impossible one.
+
+**For example,** take "does this program ever print *hello*?". Start with any program P, remove everything it prints, and add "print *hello*" at every place where it would stop. The new program prints *hello* exactly when P stops, so a *hello* checker would solve the halting problem.
 
 **Rice's theorem** covers everything of this kind: any question about what a program *does* (not how it's written) is undecidable, unless the answer is the same for all programs.
 
@@ -105,6 +128,12 @@ The same trick as for [hard problems](../algorithms/hard-problems-np.md): **if y
 | Is there an input that crashes it? | Has it got more than 100 lines? |
 
 ## 5. So What?
+
+<div className="lead">
+
+Every tool that judges your code has to guess, give up or be strict, because a perfect one can't exist.
+
+</div>
 
 <Choose
   caption="Why tools behave the way they do."
@@ -118,7 +147,7 @@ The same trick as for [hard problems](../algorithms/hard-problems-np.md): **if y
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -133,7 +162,9 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Going deeper: reductions, oracles and randomness</summary>
+<summary>Going Deeper: Reductions, Oracles and Randomness</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 |---|---|
@@ -144,5 +175,7 @@ Answer from memory first, then look.
 | **Arithmetical hierarchy** | Sorts problems by how many "for all" and "there is" they need |
 | **Kolmogorov complexity** | The length of the shortest program that prints a text. Random text has no program much shorter than itself. You can't compute this number in general. |
 | **Hilbert's tenth problem** | Does this equation have a whole-number solution? Proved undecidable in 1970. |
+
+</div>
 
 </details>

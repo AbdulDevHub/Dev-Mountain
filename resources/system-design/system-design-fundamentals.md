@@ -11,7 +11,10 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 **System design** is about what happens when an app grows from ten users to ten million. Think of a small café that gets famous: you add staff, someone to seat people, food prepared in advance, and a ticket rail for orders. Big apps use the same tricks.
 
+Have an interview soon? Go to [Answering an Interview Question](#7-answering-an-interview-question).
+
 <Flow
+  play
   caption="Most big apps look like this. Every piece is there to solve one problem."
   steps={[
     { title: "Person", note: "Opens the app" },
@@ -26,14 +29,20 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 1. **Start simple.** Add a piece only when you can name the problem it fixes.
 2. **More machines beat a bigger machine**, in the long run.
-3. **Cache what people ask for often.** It's usually the biggest win.
+3. **Cache what people ask for often,** because it's usually the biggest win.
 4. **Put slow work in a queue** and answer straight away.
 5. **Everything is a trade-off.** Interviews test whether you can explain yours.
 
 ## 1. Handling More People
 
+<div className="lead">
+
+You can buy a bigger machine or add more machines. Most apps start with a bigger one and add more later.
+
+</div>
+
 <Compare
-  caption="Most apps start with a bigger machine and add more later."
+  caption="More machines are more work, but one of them can fail without anyone noticing."
   items={[
     { title: "A bigger machine", text: "Simple\nHas a limit\nIf it dies, everything stops", note: "Vertical scaling", level: "ok" },
     { title: "More machines", text: "More complicated\nAlmost no limit\nIf one dies, the rest carry on", note: "Horizontal scaling", level: "good" },
@@ -42,10 +51,14 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 ## 2. Load Balancer
 
-**The host at a restaurant door.** It sends each person to a table with space, and stops using a table that breaks (a *health check*).
+<div className="lead">
+
+A load balancer is like the host at a restaurant door. It sends each person to a server with space, and stops using one that breaks.
+
+</div>
 
 <Choose
-  caption="Ways to pick a server. Round robin is the usual starting point."
+  caption="How should it pick a server? Round robin is the usual starting point."
   rows={[
     { when: "All servers are the same", pick: "Round robin", why: "Take turns" },
     { when: "Some servers are stronger", pick: "Weighted round robin", why: "They get more turns" },
@@ -55,13 +68,18 @@ import QuickCheck from "@site/src/components/QuickCheck"
   ]}
 />
 
-It could break too, so there's normally a second one on standby.
+It checks for broken servers with a regular *health check*. The load balancer could break too, so there's normally a second one on standby.
 
 ## 3. Cache
 
-**Keep popular answers close by.** Like keeping milk in your fridge instead of going to the shop each time.
+<div className="lead">
+
+A cache keeps popular answers close by, like keeping milk in your fridge instead of going to the shop each time.
+
+</div>
 
 <Flow
+  play
   caption="The usual way, called cache-aside. The next person gets it from the cache."
   steps={[
     { title: "Check the cache", note: "There? Done, very fast" },
@@ -71,12 +89,14 @@ It could break too, so there's normally a second one on standby.
   ]}
 />
 
-**The catch:** the copy can be out of date. So give it an expiry time, like the date on milk. This is its **TTL** (time to live).
+**The catch** is that the copy can be out of date. So you give it an expiry time, like the date on milk, which is called its **TTL** (time to live).
 
 A **CDN** is a cache for images, video and files, with copies in cities around the world so they load from nearby.
 
 <details>
-<summary>What happens when something is saved?</summary>
+<summary>What Happens When Something Is Saved?</summary>
+
+<div className="stack">
 
 | Way | In plain words | Good and bad |
 | --- | --- | --- |
@@ -84,10 +104,12 @@ A **CDN** is a cache for images, video and files, with copies in cities around t
 | **Write-behind** | Save to the cache now, the database soon | Fast, but a crash can lose data |
 | **Write-around** | Save to the database only | Good for things rarely read again |
 
+</div>
+
 </details>
 
 <details>
-<summary>What gets thrown out when it's full?</summary>
+<summary>What Gets Thrown Out When It's Full?</summary>
 
 - **LRU:** whatever was used longest ago. The usual choice.
 - **LFU:** whatever is used least often.
@@ -96,7 +118,7 @@ A **CDN** is a cache for images, video and files, with copies in cities around t
 </details>
 
 <details>
-<summary>How files get onto a CDN</summary>
+<summary>How Files Get Onto a CDN</summary>
 
 - **Pull:** it fetches a file the first time someone asks. Simple, but that first person waits.
 - **Push:** you send files ahead of time. Nobody waits, but you manage it yourself.
@@ -105,9 +127,16 @@ A **CDN** is a cache for images, video and files, with copies in cities around t
 
 ## 4. Queues: Do It Later
 
-**Like dropping off dry cleaning.** You get a ticket and leave. They do the work when they can.
+<div className="lead">
+
+If the person doesn't have to wait for the result, put the job in a queue and answer straight away.
+
+</div>
+
+It's like dropping off dry cleaning. You get a ticket and leave, and they do the work when they can.
 
 <Flow
+  play
   caption="You see 'Thanks!' at once. The email goes out a few seconds later."
   steps={[
     { title: "You order", note: "Tap the button" },
@@ -127,7 +156,7 @@ A **CDN** is a cache for images, video and files, with copies in cities around t
 />
 
 <details>
-<summary>BullMQ notes</summary>
+<summary>BullMQ Notes</summary>
 
 **BullMQ** is a queue for Node.js.
 
@@ -139,7 +168,11 @@ A **CDN** is a cache for images, video and files, with copies in cities around t
 
 ## 5. Rate Limiting: Not Too Fast
 
-**A bouncer who counts.** It stops one person, or one broken program, from using up everything.
+<div className="lead">
+
+A rate limit is a bouncer who counts. It stops one person, or one broken program, from using up everything.
+
+</div>
 
 <Choose
   caption="Token bucket is the most common. You earn tokens over time, and each request spends one."
@@ -152,9 +185,9 @@ A **CDN** is a cache for images, video and files, with copies in cities around t
 />
 
 <details>
-<summary>The hole in fixed windows</summary>
+<summary>The Hole in Fixed Windows</summary>
 
-With "100 per minute", someone can send 100 at 12:00:59 and 100 more at 12:01:00. That's 200 in about a second, without breaking the rule. A sliding window closes that gap.
+With "100 per minute", someone can send 100 at 12:00:59 and 100 more at 12:01:00. That's 200 in about a second without breaking the rule, and a sliding window closes that gap.
 
 It can store the time of every request (exact, uses more memory) or estimate from this window and the last (cheaper, close enough).
 
@@ -162,16 +195,31 @@ It can store the time of every request (exact, uses more memory) or estimate fro
 
 ## 6. Proxies: The Middle Person
 
-- **Forward proxy:** stands in front of the **people**. A company might use one to block websites.
-- **Reverse proxy:** stands in front of the **servers**. It hides them, handles HTTPS and spreads the load. Nginx is a common one.
+<div className="lead">
 
-**To remember:** forward protects who's *asking*, reverse protects who's *answering*.
+A **forward proxy** protects who's *asking*, and a **reverse proxy** protects who's *answering*.
+
+</div>
+
+<div className="stack">
+
+| | Stands in front of | Used to |
+|---|---|---|
+| **Forward proxy** | The people | Block websites at a company, for example |
+| **Reverse proxy** | The servers | Hide them, handle HTTPS and spread the load. Nginx is a common one |
+
+</div>
 
 ## 7. Answering an Interview Question
 
-There's no single right answer. They want to hear you weigh up the choices.
+<div className="lead">
+
+There's no single right answer. They want to hear you weigh up the choices, so go through the same steps every time.
+
+</div>
 
 <Flow
+  play
   caption="The same order every time."
   steps={[
     { title: "Ask", note: "What must it do? How many people?" },
@@ -226,13 +274,13 @@ There's no single right answer. They want to hear you weigh up the choices.
   ]}
 />
 
-**What breaks first?** Reading: add copies of the database. Making codes: give each server its own range of numbers.
+**What breaks first?** Reading does, so add copies of the database. After that it's making codes, so give each server its own range of numbers.
 
 **Next:** when the database itself is the problem, see [Scaling Databases](./scaling-databases.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -258,18 +306,18 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Consistent hashing</summary>
+<summary>Consistent Hashing</summary>
 
-**The problem:** you spread data over 4 servers using a formula with "4" in it. Add a fifth, the formula changes, and almost everything is suddenly on the wrong server.
+**The problem:** you spread data over 4 servers using a formula with "4" in it. When you add a fifth, the formula changes, and almost everything is suddenly on the wrong server.
 
-**The fix:** picture the servers as points on a clock face. Each piece of data gets a spot on the clock too, and belongs to the next server going clockwise. Adding a server only moves the data just before it. Everything else stays put.
+**The fix:** picture the servers as points on a clock face. Each piece of data gets a spot on the clock too, and belongs to the next server going clockwise. Adding a server only moves the data just before it, and everything else stays put.
 
 It's used in caches and in databases that are split over many machines.
 
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run Into</summary>
 
 | Term | Meaning |
 | --- | --- |

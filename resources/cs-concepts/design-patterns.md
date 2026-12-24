@@ -10,19 +10,25 @@ tags: [software-design, oop, architecture, reference]
 import { Flow, Choose, Compare } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A **design pattern** is a well-known answer to a problem that keeps coming up in code. It isn't something to copy and paste. It's more like a chess move with a name: once you know it, you spot when it fits.
+A **design pattern** is a well-known answer to a problem that keeps coming up in code. It isn't something to copy and paste. It's more like a chess move with a name, because once you know it, you spot when it fits.
 
 ## If You Only Remember Four Things
 
 1. **Spotting the problem matters more** than memorizing the code.
 2. **Don't start with a pattern.** Write the simple version, and use one when the same mess appears twice.
-3. **You already use them.** `.addEventListener()` is one.
+3. **You already use them.** For example, `.addEventListener()` is the Observer pattern.
 4. **Five are worth knowing well:** Strategy, Observer, Decorator, Factory and Adapter.
 
 ## 1. Which One Fits?
 
+<div className="lead">
+
+Start from the problem. Find the sentence that sounds like yours, and the pattern is next to it.
+
+</div>
+
 <Choose
-  caption="Find the sentence that sounds like your problem."
+  caption="What are you dealing with?"
   rows={[
     { when: "A big if/else picks between ways of doing one thing", pick: "Strategy" },
     { when: "When this changes, several other things need to know", pick: "Observer" },
@@ -41,9 +47,15 @@ They come in three families: **creational** (making objects), **structural** (fi
 
 ## 2. The Five to Know Well
 
+<div className="lead">
+
+These five solve the problems you'll meet most often. Learn the idea behind each one, and look up the code when you need it.
+
+</div>
+
 ### Strategy
 
-**Like choosing drive, bus or bike in a maps app.** Same trip, and you can swap the method.
+**Put each way of doing something in its own piece, then plug in the one you want.** It's like choosing drive, bus or bike in a maps app, where the trip stays the same.
 
 <Compare
   caption="Adding a new discount no longer means editing the checkout."
@@ -54,7 +66,7 @@ They come in three families: **creational** (making objects), **structural** (fi
 />
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 interface DiscountStrategy {
@@ -82,9 +94,10 @@ new Cart(new PercentageDiscount(10)).checkout(100); // 90
 
 ### Observer
 
-**Like subscribing to a channel.** The channel posts once, and every subscriber hears about it. It doesn't need to know who they are.
+**When something happens, announce it once and let everyone who signed up react.** It's like subscribing to a channel, which doesn't need to know who its subscribers are.
 
 <Flow
+  play
   caption="To add another reaction, add another subscriber. The sign-up code doesn't change."
   steps={[
     { title: "User signs up", note: "Announced once" },
@@ -96,7 +109,7 @@ new Cart(new PercentageDiscount(10)).checkout(100); // 90
 **You've used it:** `.addEventListener()`, `.on()`, `.subscribe()`.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 type Listener<T> = (data: T) => void;
@@ -106,7 +119,9 @@ class EventEmitter<T> {
 
   subscribe(listener: Listener<T>) {
     this.listeners.push(listener);
-    return () => { this.listeners = this.listeners.filter(l => l !== listener); };
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== listener);
+    };
   }
 
   emit(data: T) {
@@ -115,8 +130,8 @@ class EventEmitter<T> {
 }
 
 const onUserCreated = new EventEmitter<{ id: string }>();
-onUserCreated.subscribe(user => console.log(`Send welcome email to ${user.id}`));
-onUserCreated.subscribe(user => console.log(`Log signup for ${user.id}`));
+onUserCreated.subscribe(user => console.log(`Welcome, ${user.id}`));
+onUserCreated.subscribe(user => console.log(`New user ${user.id}`));
 
 onUserCreated.emit({ id: "u_123" });
 ```
@@ -125,9 +140,10 @@ onUserCreated.emit({ id: "u_123" });
 
 ### Decorator
 
-**Like coffee with extras.** Start with plain coffee, wrap it in milk, wrap that in sugar. Each layer adds a little, and you don't need a separate "coffee with milk and sugar" class.
+**Wrap an object to add something to it, and wrap it again to add more.** It's like coffee with extras: you wrap it in milk, then in sugar, so you don't need a separate "coffee with milk and sugar" class.
 
 <Flow
+  play
   caption="Each wrapper adds its own part and passes the rest along."
   steps={[
     { value: "$2.00", title: "Coffee" },
@@ -139,7 +155,7 @@ onUserCreated.emit({ id: "u_123" });
 **You've used it:** middleware in Express is a close relative.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 interface Coffee {
@@ -169,19 +185,20 @@ class SugarDecorator extends CoffeeDecorator {
 }
 
 const order = new SugarDecorator(new MilkDecorator(new SimpleCoffee()));
-console.log(order.description(), order.cost()); // "Coffee + Milk + Sugar", 2.7
+order.description(); // "Coffee + Milk + Sugar"
+order.cost();        // 2.7
 ```
 
 </details>
 
 ### Factory Method
 
-**Like asking a delivery company to send a parcel.** You say "deliver this", and they decide between a truck and a ship. The choice is made in **one place**.
+**Ask for an object, and let one place in the code decide which kind to make.** It's like a delivery company: you say "deliver this", and they choose between a truck and a ship.
 
 **Skip it** if you only ever make one kind of object.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 interface Notification {
@@ -214,9 +231,10 @@ class EmailNotifier extends NotifierCreator {
 
 ### Adapter
 
-**A travel plug.** It doesn't change the wall or your laptop. It sits between them and translates.
+**Put a translator between two pieces that don't fit together.** It's like a travel plug, which doesn't change the wall or your laptop.
 
 <Flow
+  play
   caption="Your app speaks dollars. The old payment system speaks cents."
   steps={[
     { title: "Your app", note: "pay(12.50)" },
@@ -226,7 +244,7 @@ class EmailNotifier extends NotifierCreator {
 />
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 // Third-party class you can't change
@@ -252,12 +270,18 @@ class PaymentGatewayAdapter implements PaymentProcessor {
 
 ## 3. Five More You'll Meet
 
+<div className="lead">
+
+You'll see these in other people's code, so it's enough to recognize them.
+
+</div>
+
 ### Builder
 
-**Like ordering a sandwich step by step.** Each call adds one thing, and `.build()` hands it over. Good when there are many optional parts.
+**Build something complicated one step at a time.** It's like ordering a sandwich: each call adds one thing, and `.build()` hands it over. It's good when there are many optional parts.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 class HttpRequestBuilder {
@@ -268,11 +292,15 @@ class HttpRequestBuilder {
 
   setUrl(url: string) { this.url = url; return this; }
   setMethod(method: string) { this.method = method; return this; }
-  addHeader(key: string, value: string) { this.headers[key] = value; return this; }
+  addHeader(key: string, value: string) {
+    this.headers[key] = value;
+    return this;
+  }
   setBody(body: string) { this.body = body; return this; }
 
   build() {
-    return { url: this.url, method: this.method, headers: this.headers, body: this.body };
+    const { url, method, headers, body } = this;
+    return { url, method, headers, body };
   }
 }
 
@@ -288,10 +316,10 @@ const request = new HttpRequestBuilder()
 
 ### Facade
 
-**One button that hides the complicated machine.** `convert("input.mov")` runs four steps you never see.
+**Give people one simple button for a complicated machine.** Here, `convert("input.mov")` runs four steps you never see.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 class AudioEncoder { encode() { /* ... */ } }
@@ -324,12 +352,12 @@ new VideoConverter().convert("input.mov");
 
 ### Proxy
 
-**A receptionist.** You talk to them, and they decide whether to let you through, answer from memory, or go and get the real person. Used for permission checks, caching, and loading things only when needed.
+**Put a stand-in in front of the real object.** It's like a receptionist, who can let you through, answer from memory, or go and get the real person. That makes it useful for permission checks, caching, and loading things only when they're needed.
 
-**Proxy or Decorator?** They look alike in code. A decorator *adds* something. A proxy *controls access*.
+**Proxy or Decorator?** They look alike in code, but a decorator *adds* something and a proxy *controls access*.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 interface ImageLoader {
@@ -348,8 +376,8 @@ class LazyImageProxy implements ImageLoader {
   constructor(private path: string) {}
 
   display() {
-    if (!this.realImage) {
-      this.realImage = new HighResImage(this.path); // only loads when actually needed
+    if (!this.realImage) { // only load it when it's needed
+      this.realImage = new HighResImage(this.path);
     }
     this.realImage.display();
   }
@@ -360,10 +388,10 @@ class LazyImageProxy implements ImageLoader {
 
 ### Command
 
-**A written order in a restaurant.** Once a request is written down, it can wait in line, be repeated or be cancelled. That's how undo works.
+**Turn a request into an object, like a written order in a restaurant.** Once it's written down, it can wait in line, be repeated or be cancelled, which is how undo works.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 interface Command {
@@ -395,12 +423,12 @@ class CommandHistory {
 
 ### Singleton
 
-**Only one exists, and everyone shares it**, such as the app's settings.
+**Only one of these exists, and everyone shares it.** An app's settings are a common example.
 
-It's also the most criticized pattern. It's really a global variable, which makes testing harder and hides what depends on what. Often it's better to create one object and **pass it in** to whatever needs it, called *dependency injection*.
+It's also the most criticized pattern, because it's really a global variable. That makes testing harder and hides what depends on what. Often it's better to create one object and **pass it in** to whatever needs it, which is called *dependency injection*.
 
 <details>
-<summary>The code (TypeScript)</summary>
+<summary>The Code (TypeScript)</summary>
 
 ```ts
 class AppConfig {
@@ -422,13 +450,13 @@ const config = AppConfig.getInstance();
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     {
       ask: "Which pattern replaces a big if/else that picks between ways of doing one thing?",
-      answer: "Strategy.",
+      answer: "Strategy. Each way of doing it becomes its own piece, and you plug one in.",
     },
     {
       ask: "What is .addEventListener() an example of?",
@@ -448,7 +476,9 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>The rest, in one line each</summary>
+<summary>The Rest, in One Line Each</summary>
+
+<div className="stack">
 
 | Pattern | In plain words |
 |---|---|
@@ -464,6 +494,8 @@ Answer from memory first, then look.
 | **State** | Behaves differently depending on its state, like a traffic light |
 | **Template Method** | Fixed steps, where you fill in some of them |
 | **Visitor** | Adds a new operation to a set of objects without changing them |
+
+</div>
 
 </details>
 

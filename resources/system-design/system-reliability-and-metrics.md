@@ -13,15 +13,22 @@ It isn't enough for an app to work on your laptop. This page is about keeping it
 
 ## If You Only Remember Five Things
 
-1. **Things will break.** Good systems expect it.
+1. **Things will break,** and good systems expect it.
 2. **Never have only one** of anything that matters.
-3. **Latency is how long one takes. Throughput is how many get done.**
-4. **An SLO is your goal. An SLA is a promise with a penalty.**
-5. **Each extra "9" of uptime costs a lot more.**
+3. **Latency is how long one takes, and throughput is how many get done.**
+4. **An SLO is your goal, and an SLA is a promise with a penalty.**
+5. **99% uptime still means more than three days down each year.**
 
 ## 1. From Your Laptop to Real People
 
+<div className="lead">
+
+Every change goes through automatic tests and a practice copy before real people see it.
+
+</div>
+
 <Flow
+  play
   caption="And around again. Tests and releases run automatically, called CI/CD."
   loop="Fix it and release again"
   steps={[
@@ -35,14 +42,18 @@ It isn't enough for an app to work on your laptop. This page is about keeping it
 
 **When something breaks:**
 
-- **On fire?** Release a small, quick fix (a **hotfix**), then do it properly later.
-- **Otherwise,** read the logs and recreate the problem on the practice copy. Don't experiment on the live one.
+- **If it's on fire,** release a small, quick fix (a **hotfix**), then do it properly later.
+- **If it can wait,** read the logs and recreate the problem on the practice copy. Don't experiment on the live one.
 
-Tools: Sentry collects errors. PM2 keeps Node apps running.
+**Useful tools:** Sentry collects errors, and PM2 keeps Node apps running.
 
 ## 2. How Often Is It Up?
 
-**Availability** is the share of time it's working. 99% sounds great until you count the hours:
+<div className="lead">
+
+**Availability** is the share of time it's working. 99% sounds great until you count the hours.
+
+</div>
 
 <Bars
   caption="Time down in a year. The last bar is too thin to draw to scale."
@@ -54,11 +65,15 @@ Tools: Sentry collects errors. PM2 keeps Node apps running.
   ]}
 />
 
-People call these "two nines", "three nines" and so on.
+People call these "two nines", "three nines" and so on. Each extra nine costs a lot more.
 
 ## 3. Fast, or a Lot?
 
-Picture a motorway. **Latency** is how long your trip takes. **Throughput** is how many cars pass each hour.
+<div className="lead">
+
+**Latency** is how long your trip takes. **Throughput** is how many cars pass each hour.
+
+</div>
 
 <Compare
   caption="You can have one without the other, so know which one you need."
@@ -69,7 +84,7 @@ Picture a motorway. **Latency** is how long your trip takes. **Throughput** is h
 />
 
 <details>
-<summary>How they're measured</summary>
+<summary>How They're Measured</summary>
 
 - **Latency** is in milliseconds. **p99 under 300 ms** means 99 of every 100 requests finish within 300 ms. That's more honest than an average, which hides the slow ones.
 - **Throughput** is per second: requests (**RPS**), database queries (**QPS**) or bytes (**BPS**).
@@ -77,6 +92,12 @@ Picture a motorway. **Latency** is how long your trip takes. **Throughput** is h
 </details>
 
 ## 4. Goals and Promises
+
+<div className="lead">
+
+An **SLO** is the goal your team sets for itself. An **SLA** is what you promise customers, and breaking it costs you.
+
+</div>
 
 <Compare
   caption="Make your own goal stricter than your promise, so you notice trouble first."
@@ -88,7 +109,13 @@ Picture a motorway. **Latency** is how long your trip takes. **Throughput** is h
 
 ## 5. Surviving a Failure
 
-Three words that sound the same. Think of a plane:
+<div className="lead">
+
+Have a spare of anything that matters, so one failure doesn't stop everything.
+
+</div>
+
+Three words here sound the same, so think of a plane:
 
 <Choose
   caption="Redundancy is what you add. Fault tolerance is what you get. Reliability is the goal."
@@ -101,7 +128,11 @@ Three words that sound the same. Think of a plane:
 
 ## 6. Is This a Good Design?
 
-Four questions to ask about any system:
+<div className="lead">
+
+Ask four questions about any system, and look hardest at the last one.
+
+</div>
 
 1. **Can it grow?** (scalability)
 2. **Can someone else understand and fix it?** (maintainability)
@@ -112,7 +143,7 @@ Underneath, almost every system does three things: it **moves** data, **stores**
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -122,7 +153,7 @@ Answer from memory first, then look.
     },
     {
       ask: "SLO or SLA: which one is a promise with a penalty?",
-      answer: "The SLA. The SLO is your own goal.",
+      answer: "The SLA, because it's in a contract. The SLO is only your own goal.",
     },
     {
       ask: "Roughly how long can a 99.9% system be down in a year?",

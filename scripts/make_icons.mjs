@@ -206,6 +206,8 @@ const sites = {
   freecodecamp: "si:freecodecamp",
   gif: "image-play",
   git: "si:git",
+  grind: "calendar-check",
+  neetcode: "circle-play",
   "github-actions": "si:githubactions",
   glow: "sun",
   hackerrank: "si:hackerrank",

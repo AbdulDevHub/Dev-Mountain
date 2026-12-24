@@ -12,9 +12,10 @@ import AlgoPlayer from "@site/src/components/AlgoPlayer"
 
 **Recursion** is when a function calls itself with a smaller version of the same problem, until the problem is so small the answer is obvious.
 
-Picture standing in a long line and wanting to know your position. You ask the person ahead, they ask the person ahead of them, and so on. The first person says "I'm number 1". Then the answer comes back, each person adding one.
+Picture standing in a long line and wanting to know your position. You ask the person ahead, they ask the person ahead of them, and so on, until the first person says "I'm number 1". Then the answer comes back, with each person adding one.
 
 <Flow
+  play
   caption="Questions go forward until someone knows the answer. Then the answers come back."
   steps={[
     { title: "You ask", note: "\"What number are you?\"" },
@@ -28,15 +29,21 @@ Picture standing in a long line and wanting to know your position. You ask the p
 
 1. **Every recursion needs a base case**, the point where it stops.
 2. **Every call must get closer to it.** Otherwise it never ends and crashes with a *stack overflow*.
-3. **Trust the smaller call.** Assume it works, and only write what *this* step adds.
+3. **Trust the smaller call.** Assume that it works, and only write what *this* step adds.
 4. **Good for things inside things**, such as folders and trees. For simple counting, use a loop.
 
 ## 1. The Two Parts
 
+<div className="lead">
+
+Every recursion has a **base case**, where it stops, and a **recursive step**, which calls itself with a smaller problem.
+
+</div>
+
 ```java
 int factorial(int n) {
-    if (n <= 1) return 1;          // base case: stop here
-    return n * factorial(n - 1);   // recursive step: a smaller problem
+    if (n <= 1) return 1;         // base case: stop here
+    return n * factorial(n - 1);  // recursive step: smaller
 }
 ```
 
@@ -44,18 +51,28 @@ int factorial(int n) {
 
 ## 2. What the Computer Does
 
-Each call waits for the one it started. The computer keeps the waiting calls in a pile, like plates: the last one added comes off first. This pile is the **call stack**.
+<div className="lead">
 
-The pile grows until the base case, then shrinks as the answers come back. Press **Next** to watch it:
+Each call waits for the one it started. The waiting calls pile up until the base case, and then the answers come back one by one.
+
+</div>
+
+The computer keeps the waiting calls in a pile, called the **call stack**. It works like a pile of plates, so the last one added comes off first:
 
 <AlgoPlayer algo="callStack" />
 
-A pile that gets too tall runs out of memory. That is a **stack overflow**.
+If the pile gets too tall, it runs out of memory, and that's a **stack overflow**.
 
 ## 3. Recursion or a Loop?
 
+<div className="lead">
+
+Use recursion when the data has smaller copies of itself inside. If a loop is just as clear, use the loop, because it's faster and can't overflow.
+
+</div>
+
 <Choose
-  caption="If a loop is just as clear, use the loop. It's faster and can't overflow."
+  caption="What are you working with?"
   rows={[
     { when: "Folders, trees, nested data", pick: "Recursion", why: "The data already has smaller copies of itself inside" },
     { when: "Split in half, solve both, combine", pick: "Recursion", why: "Merge sort. Called divide and conquer." },
@@ -66,7 +83,13 @@ A pile that gets too tall runs out of memory. That is a **stack overflow**.
 
 ## 4. Stop Doing the Same Work Twice
 
-Each Fibonacci number is the sum of the two before it. The obvious recursion works out the same numbers again and again:
+<div className="lead">
+
+If the same call comes up again and again, write its answer down the first time and look it up after that. This is called **memoization**.
+
+</div>
+
+In the Fibonacci numbers, each one is the sum of the two before it. The obvious recursion works out the same numbers over and over:
 
 <Nodes
   caption="Working out fib(4). The highlighted fib(2) is solved twice. For fib(40), this wastes hundreds of millions of calls."
@@ -86,17 +109,17 @@ Each Fibonacci number is the sum of the two before it. The obvious recursion wor
   edges={[["a", "b"], ["a", "c"], ["b", "d"], ["b", "e"], ["c", "f"], ["c", "g"], ["d", "h"], ["d", "i"]]}
 />
 
-The fix is **memoization**: write each answer down the first time, then look it up. That turns `O(2ⁿ)` into `O(n)`. ([What does that mean?](./big-o-coding-interviews.md))
+Memoization turns that from `O(2ⁿ)` into `O(n)`. ([What does that mean?](./big-o-coding-interviews.md))
 
 <details>
-<summary>Before and after (Java)</summary>
+<summary>Before and After (Java)</summary>
 
 **Slow**
 
 ```java
 int fib(int n) {
     if (n <= 1) return n;
-    return fib(n - 1) + fib(n - 2);   // O(2^n) — lots of repeated work
+    return fib(n - 1) + fib(n - 2);  // O(2^n), lots of repeated work
 }
 ```
 
@@ -116,17 +139,21 @@ int fib(int n, Map<Integer, Integer> memo) {
 
 ## 5. Classic Examples
 
+<div className="lead">
+
 In each one, find the base case first, then see how the problem shrinks.
 
+</div>
+
 <details>
-<summary>Text and numbers</summary>
+<summary>Text and Numbers</summary>
 
 **Reverse a word:** move the first letter to the end, and reverse the rest.
 
 ```java
 String reverse(String s) {
-    if (s.isEmpty()) return s;                       // base case
-    return reverse(s.substring(1)) + s.charAt(0);     // recursive step
+    if (s.isEmpty()) return s;                    // base case
+    return reverse(s.substring(1)) + s.charAt(0);  // recursive step
 }
 ```
 
@@ -134,9 +161,9 @@ String reverse(String s) {
 
 ```java
 boolean isPalindrome(String s, int left, int right) {
-    if (left >= right) return true;                  // base case
+    if (left >= right) return true;              // base case
     if (s.charAt(left) != s.charAt(right)) return false;
-    return isPalindrome(s, left + 1, right - 1);      // recursive step
+    return isPalindrome(s, left + 1, right - 1);  // recursive step
 }
 ```
 
@@ -144,8 +171,8 @@ boolean isPalindrome(String s, int left, int right) {
 
 ```java
 int sum(int n) {
-    if (n == 0) return 0;                              // base case
-    return n + sum(n - 1);                              // recursive step
+    if (n == 0) return 0;  // base case
+    return n + sum(n - 1);  // recursive step
 }
 ```
 
@@ -153,23 +180,23 @@ int sum(int n) {
 
 ```java
 String toBinary(int n) {
-    if (n == 0) return "";                            // base case
-    return toBinary(n / 2) + (n % 2);                  // recursive step
+    if (n == 0) return "";            // base case
+    return toBinary(n / 2) + (n % 2);  // recursive step
 }
 ```
 
 </details>
 
 <details>
-<summary>Divide and conquer</summary>
+<summary>Divide and Conquer</summary>
 
 **Binary search:** look in the middle, then search one half.
 
 ```java
 int binarySearch(int[] arr, int target, int lo, int hi) {
-    if (lo > hi) return -1;                             // base case: not found
+    if (lo > hi) return -1;              // base case: not found
     int mid = lo + (hi - lo) / 2;
-    if (arr[mid] == target) return mid;                 // base case: found
+    if (arr[mid] == target) return mid;  // base case: found
     if (arr[mid] < target) return binarySearch(arr, target, mid + 1, hi);
     return binarySearch(arr, target, lo, mid - 1);
 }
@@ -179,18 +206,18 @@ int binarySearch(int[] arr, int target, int lo, int hi) {
 
 ```java
 void mergeSort(int[] arr, int left, int right) {
-    if (left >= right) return;                          // base case
+    if (left >= right) return;    // base case
     int mid = left + (right - left) / 2;
     mergeSort(arr, left, mid);
     mergeSort(arr, mid + 1, right);
-    merge(arr, left, mid, right);                        // combine step
+    merge(arr, left, mid, right);  // combine step
 }
 ```
 
 </details>
 
 <details>
-<summary>Linked lists</summary>
+<summary>Linked Lists</summary>
 
 **Reverse a list:** reverse everything after me, then point my neighbour back at me.
 
@@ -208,8 +235,8 @@ Node reverse(Node head) {
 
 ```java
 Node merge(Node a, Node b) {
-    if (a == null) return b;                             // base case
-    if (b == null) return a;                              // base case
+    if (a == null) return b;  // base case
+    if (b == null) return a;   // base case
     if (a.val <= b.val) {
         a.next = merge(a.next, b);
         return a;
@@ -223,13 +250,13 @@ Node merge(Node a, Node b) {
 </details>
 
 <details>
-<summary>Trees and graphs</summary>
+<summary>Trees and Graphs</summary>
 
 **Insert into a binary search tree:** go left if smaller, right if not.
 
 ```java
 Node insert(Node root, int value) {
-    if (root == null) return new Node(value);            // base case
+    if (root == null) return new Node(value);  // base case
     if (value < root.val) root.left = insert(root.left, value);
     else root.right = insert(root.right, value);
     return root;
@@ -241,7 +268,7 @@ Node insert(Node root, int value) {
 ```java
 void printLeaves(Node node) {
     if (node == null) return;
-    if (node.left == null && node.right == null) {       // base case: it's a leaf
+    if (node.left == null && node.right == null) {  // a leaf
         System.out.println(node.val);
         return;
     }
@@ -254,7 +281,7 @@ void printLeaves(Node node) {
 
 ```java
 void dfs(Node node, Set<Node> visited) {
-    if (node == null || visited.contains(node)) return;   // base case
+    if (node == null || visited.contains(node)) return;  // base case
     visited.add(node);
     System.out.println(node.val);
     for (Node neighbor : node.neighbors) {
@@ -267,7 +294,7 @@ void dfs(Node node, Set<Node> visited) {
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -293,12 +320,12 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Tail calls</summary>
+<summary>Tail Calls</summary>
 
 A **tail call** is when the recursive call is the very last thing a function does. Some languages can then reuse the same spot on the pile instead of adding to it, so it never overflows.
 
 ```java
-// NOT tail-recursive: multiplication happens *after* the recursive call returns
+// NOT tail-recursive: it multiplies *after* the call returns
 int factorial(int n) {
     if (n <= 1) return 1;
     return n * factorial(n - 1);
@@ -316,12 +343,16 @@ int factorialTail(int n, int accumulator) {
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run Into</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 |---|---|
 | **Stack frame** | One waiting call on the pile, with its own variables |
 | **LIFO** | Last in, first out, like a pile of plates |
 | **Dynamic programming** | Solving a big problem by saving answers to smaller ones. Memoization is one way to do it. See [Dynamic Programming](../algorithms/dynamic-programming.md). |
+
+</div>
 
 </details>

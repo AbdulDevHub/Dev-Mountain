@@ -9,15 +9,15 @@ tags: [openmp, mpi, parallel, threads, c, message-passing]
 import { Cells, Choose, Compare, Flow } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-**OpenMP** is one kitchen: all the cooks share the same counter. **MPI** is kitchens in different cities: nobody can see your counter, so you post parcels to each other.
+**OpenMP** is one kitchen where all the cooks share the same counter. **MPI** is kitchens in different cities, where nobody can see your counter, so you post parcels to each other.
 
 New to this? Start with [Parallel Programming](./parallel-programming.md).
 
 ## If You Only Remember Five Things
 
 1. **OpenMP:** put `#pragma omp parallel for` above a loop, and the threads share it out.
-2. **Adding up? Use `reduction`.** Otherwise the threads overwrite each other.
-3. **MPI:** the same program runs many times. Each copy has a number, its **rank**, and decides its job from that.
+2. **Use `reduction` when you add things up,** or the threads overwrite each other.
+3. **MPI runs the same program many times.** Each copy has a number, its **rank**, and decides its job from that.
 4. **Every send needs a matching receive,** and if everybody sends first, everybody may wait forever.
 5. **Use the ready-made group calls** (broadcast, scatter, reduce) instead of writing your own loops of sends.
 
@@ -33,8 +33,15 @@ New to this? Start with [Parallel Programming](./parallel-programming.md).
 
 ## 1. OpenMP: Split a Loop
 
+<div className="lead">
+
+Put one line above a loop, and the threads share the steps between them.
+
+</div>
+
 <Flow
-  caption="Fork and join. The program is normal except in the middle."
+  play
+  caption="This is called fork and join. The program is normal except in the middle."
   steps={[
     { title: "One thread", note: "Normal code" },
     { title: "Fork", note: "Helpers appear" },
@@ -54,10 +61,10 @@ int main(void) {
 
     #pragma omp parallel for reduction(+:total)
     for (int i = 1; i <= n; i++) {
-        total += 1.0 / i;        // each thread has its own total
-    }                            // added together here
+        total += 1.0 / i;     // each thread has its own total
+    }                         // added together here
 
-    printf("%.4f\n", total);     // 14.3927
+    printf("%.4f\n", total);  // 14.3927
 }
 ```
 
@@ -74,10 +81,14 @@ Without `-fopenmp` the `#pragma` lines are ignored, and the program still runs, 
 
 ## 2. Shared or Private?
 
+<div className="lead">
+
 Shared is the whiteboard on the wall. Private is your own notebook.
 
-- Made **before** the parallel part: **shared**. Everyone sees the same one.
-- Made **inside** it: **private**. So is the loop counter.
+</div>
+
+- **Made before the parallel part?** It's shared, so everyone sees the same one.
+- **Made inside it?** It's private, and so is the loop counter.
 
 | Say | And each thread gets |
 |---|---|
@@ -87,20 +98,28 @@ Shared is the whiteboard on the wall. Private is your own notebook.
 | `lastprivate(x)` | Its own `x`. Afterwards, `x` holds the value from the loop's last step. |
 | `reduction(+:x)` | Its own `x` starting at 0. All are added together at the end. |
 
-Write `default(none)` and the compiler makes you list each one. It catches accidents.
+If you write `default(none)`, the compiler makes you list each one, which catches accidents.
 
-**Four ways to add up safely,** slowest first:
+### Adding Up Safely
 
-1. `critical`: a lock at every step. Often slower than one thread.
-2. `atomic`: a quick hardware step, but still a million of them.
-3. Your own local total, with one `atomic` at the end. Good.
-4. `reduction`: does number 3 for you. **Use this.**
+There are four ways, slowest first:
+
+1. **`critical`** is a lock at every step, and it's often slower than one thread.
+2. **`atomic`** is a quick hardware step, but there are still a million of them.
+3. **Your own local total**, with one `atomic` at the end, is good.
+4. **`reduction`** does number 3 for you, so **use this**.
 
 :::note
 Inside the parallel part, a reduction variable holds only *this thread's* share. Read the total after it ends.
 :::
 
 ## 3. Who Gets Which Steps?
+
+<div className="lead">
+
+Use `static` when every step takes the same time, and `dynamic` when some are much slower.
+
+</div>
 
 <Cells
   caption="12 steps shared by 3 threads. Each box shows which thread does that step."
@@ -121,11 +140,17 @@ Inside the parallel part, a reduction variable holds only *this thread's* share.
   ]}
 />
 
-**Loops inside loops:** share out the **outer** one. Then the threads are set up once, and each works through whole rows, which sit together in memory. If the outer loop has only a few steps, `collapse(2)` joins both loops into one long one.
+**For loops inside loops,** share out the **outer** one. Then the threads are set up once, and each works through whole rows, which sit together in memory. If the outer loop has only a few steps, `collapse(2)` joins both loops into one long one.
 
-**What can't be shared out:** a loop with `break`, one where nobody knows the number of steps in advance, or one where a step needs the result of the step before.
+**Some loops can't be shared out:** one with a `break`, one where nobody knows the number of steps in advance, or one where a step needs the result of the step before.
 
 ## 4. Waiting for Each Other
+
+<div className="lead">
+
+Threads already wait for each other at the end of every shared-out loop. These lines add more waiting where you need it.
+
+</div>
 
 | Line | What happens | Do the others wait? |
 |---|---|---|
@@ -135,9 +160,9 @@ Inside the parallel part, a reduction variable holds only *this thread's* share.
 | `critical` | One at a time | Only for their turn |
 | `atomic` | One small update, such as `x += 1` | Barely |
 
-After every shared-out loop there's a **hidden barrier**. If the next part doesn't need this loop's results, add `nowait` to skip it.
+That wait at the end of a loop is a **hidden barrier**. If the next part doesn't need this loop's results, add `nowait` to skip it.
 
-A barrier must be reached by **all** threads or **none**. Put it in an `if` that only some take, and the program hangs.
+A barrier must be reached by **all** threads or **none**. If you put it in an `if` that only some take, the program hangs.
 
 <details>
 <summary>More OpenMP</summary>
@@ -154,7 +179,13 @@ A barrier must be reached by **all** threads or **none**. Put it in an `if` that
 
 ## 5. MPI: Send Messages
 
-You start, say, 8 copies of the same program. Each has its own memory. They learn who they are, and act on it.
+<div className="lead">
+
+You start, say, 8 copies of the same program. Each has its own memory, and the only way to share anything is to send it.
+
+</div>
+
+Each copy finds out who it is, and acts on it. Here, rank 0 sends a number to everyone else:
 
 ```c
 #include <mpi.h>
@@ -185,6 +216,8 @@ mpicc hello.c -o hello
 mpirun -np 4 ./hello
 ```
 
+<div className="stack">
+
 | Word | Meaning |
 |---|---|
 | **Process** | One running copy, with its own memory |
@@ -192,11 +225,19 @@ mpirun -np 4 ./hello
 | **Communicator** | A group chat. `MPI_COMM_WORLD` is everyone. |
 | **Tag** | A label on a message, like an email subject. Sender and receiver must use the same one. |
 
-Messages are slow compared with calculating. So send **few and big**, not many and small.
+</div>
+
+Messages are slow compared with calculating, so send **a few big ones**, not many small ones.
 
 ## 6. When Everyone Waits
 
-`MPI_Recv` waits until the message is here. `MPI_Send` *may* wait until somebody is ready to take it. Small messages often go straight through, so a bad program can pass every test, then hang on real data.
+<div className="lead">
+
+If everyone sends before anyone receives, they can all wait forever. Make half of them receive first.
+
+</div>
+
+`MPI_Recv` waits until the message is here, and `MPI_Send` *may* wait until somebody is ready to take it. Small messages often go straight through, so a bad program can pass every test and then hang on real data.
 
 <Compare
   caption="Two processes swapping a value."
@@ -206,7 +247,7 @@ Messages are slow compared with calculating. So send **few and big**, not many a
   ]}
 />
 
-**Three fixes:**
+There are three fixes:
 
 - **Swap the order** for half of them: even ranks send first, odd ranks receive first.
 - **`MPI_Sendrecv`** does both in one call, and can't get stuck this way.
@@ -218,15 +259,23 @@ int left = (rank + size - 1) % size, right = (rank + 1) % size;
 
 MPI_Irecv(&incoming, 1, MPI_INT, left,  0, MPI_COMM_WORLD, &req[0]);
 MPI_Isend(&outgoing, 1, MPI_INT, right, 0, MPI_COMM_WORLD, &req[1]);
-do_other_work();                          // the messages travel
+do_other_work();  // the messages travel meanwhile
 MPI_Waitall(2, req, MPI_STATUSES_IGNORE);  // now it's safe
 ```
 
-Until the wait is over, don't read `incoming` and don't change `outgoing`. A barrier is **not** enough: it doesn't check your messages.
+Until the wait is over, don't read `incoming` and don't change `outgoing`. A barrier is **not** enough, because it doesn't check your messages.
 
 ## 7. Group Calls
 
-Picture a teacher (the **root**, usually rank 0) and a class.
+<div className="lead">
+
+Don't write your own loop of sends. There's a ready-made call for almost every pattern, and it's faster.
+
+</div>
+
+Picture a teacher (the **root**, usually rank 0) and a class:
+
+<div className="stack">
 
 | Call | What happens | In class |
 |---|---|---|
@@ -237,6 +286,8 @@ Picture a teacher (the **root**, usually rank 0) and a class.
 | `MPI_Scan` | A running total | You, plus all those before you |
 | `MPI_Alltoall` | Everyone sends each other person something different | Swapping cards |
 | `MPI_Barrier` | Wait for everyone | Nobody leaves early |
+
+</div>
 
 `Allgather` and `Allreduce` do the same, but **everyone** gets the answer, not only the root.
 
@@ -254,14 +305,14 @@ Picture a teacher (the **root**, usually rank 0) and a class.
 For a broadcast, the receivers call `MPI_Bcast` too, **not** `MPI_Recv`. If one rank skips a group call, the rest can hang.
 :::
 
-**The usual recipe:** scatter the data, let each rank work on its piece, reduce the results.
+**The usual recipe** is to scatter the data, let each rank work on its piece, and reduce the results.
 
-**A trap:** the most common item overall isn't always the most common item in anyone's own piece. So combine the full counts first, then pick the winner.
+**There's a trap:** the most common item overall isn't always the most common item in anyone's own piece. So combine the full counts first, then pick the winner.
 
-**Why not a loop of sends?** The root would send 7 times to reach 7 others. A broadcast can work like a phone tree: 1 knows, then 2, then 4, then 8. That's 3 rounds.
+**Why is it faster than a loop of sends?** The root would send 7 times to reach 7 others. A broadcast can work like a phone tree, where 1 knows, then 2, then 4, then 8. That's only 3 rounds.
 
 <details>
-<summary>Uneven pieces, grids and joining tables</summary>
+<summary>Uneven Pieces, Grids and Joining Tables</summary>
 
 - **Pieces of different sizes:** `MPI_Scatterv` and `MPI_Gatherv`.
 - **A grid of processes:** `MPI_Cart_create` arranges the ranks in rows and columns, and `MPI_Cart_shift` tells you your neighbours. At an edge you get `MPI_PROC_NULL`, and sending there simply does nothing.
@@ -271,9 +322,9 @@ For a broadcast, the receivers call `MPI_Bcast` too, **not** `MPI_Recv`. If one 
 </details>
 
 <details>
-<summary>Multiplying big matrices: Cannon's algorithm</summary>
+<summary>Multiplying Big Matrices: Cannon's Algorithm</summary>
 
-Each process in a square grid works out one block of the answer. Giving each one the whole row and column it needs would take a lot of memory. Instead, each holds **one** block of A and **one** of B, and passes them on like dishes on a sushi belt:
+Each process in a square grid works out one block of the answer. Giving each one the whole row and column it needs would take a lot of memory. So each holds just **one** block of A and **one** of B, and passes them on like dishes on a sushi belt:
 
 1. **Line up:** slide row `i` of A left by `i` places, and column `j` of B up by `j` places. Now each process holds two blocks that belong together.
 2. **Multiply** them and add the result to your block.
@@ -288,7 +339,7 @@ The memory each process needs stays small, and it only ever talks to its neighbo
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

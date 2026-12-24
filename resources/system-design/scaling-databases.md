@@ -11,7 +11,10 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 When an app slows down, the database is often why. There's a sensible order to fix it, from cheap and easy to a lot of work.
 
+Already have an index, but it's still slow? Open "Is My Query Using the Index?" under [Index](#1-index).
+
 <Flow
+  play
   caption="Try them in this order. Many apps never need the last one."
   steps={[
     { value: "1", title: "Index", note: "Find things faster" },
@@ -23,13 +26,19 @@ When an app slows down, the database is often why. There's a sensible order to f
 
 ## If You Only Remember Five Things
 
-1. **An index is like the index of a book.** Jump to the page instead of reading everything.
-2. **Indexes make reading faster and saving a bit slower.** Don't add them everywhere.
-3. **Copies (replication) help with reading.** Splitting (sharding) helps with saving.
-4. **Sharding is the last resort**, because everything gets harder afterwards.
+1. **An index is like the index of a book,** because you jump to the page instead of reading everything.
+2. **Indexes make reading faster and saving a bit slower,** so don't add them everywhere.
+3. **Copies (replication) help with reading,** and splitting (sharding) helps with saving.
+4. **Sharding is the last resort,** because everything gets harder afterwards.
 5. **When machines lose contact, you choose:** stop and be right, or carry on and maybe be out of date.
 
 ## 1. Index
+
+<div className="lead">
+
+Add an index to the columns you often search, join or sort by. The id (primary key) already has one.
+
+</div>
 
 <Compare
   caption="Finding bob@example.com in a million rows."
@@ -40,7 +49,7 @@ When an app slows down, the database is often why. There's a sensible order to f
 />
 
 <Choose
-  caption="The id (primary key) already has one."
+  caption="Should this column have an index?"
   rows={[
     { when: "I often search by this column", pick: "Add an index", why: "WHERE" },
     { when: "I often join tables with it", pick: "Add an index", why: "PostgreSQL doesn't do this for you" },
@@ -51,20 +60,20 @@ When an app slows down, the database is often why. There's a sensible order to f
 />
 
 <details>
-<summary>An index on two columns</summary>
+<summary>An Index on Two Columns</summary>
 
 ```sql
 CREATE INDEX ON orders (user_id, created_at);
 ```
 
-**The order matters.** It works like a phone book sorted by last name, then first name. You can find all the Smiths, or John Smith, but it's no help finding everyone called John.
+**The order matters.** It works like a phone book sorted by last name, then first name. You can find all the Smiths, or John Smith, but it doesn't help you find everyone called John.
 
-So this index helps with `user_id`, or with `user_id` and `created_at` together. It doesn't help much with `created_at` alone.
+So this index helps with `user_id`, or with `user_id` and `created_at` together, but not much with `created_at` alone.
 
 </details>
 
 <details>
-<summary>Is my query using the index?</summary>
+<summary>Is My Query Using the Index?</summary>
 
 Put `EXPLAIN ANALYZE` in front. It **runs the query** and shows what happened, so be careful with anything that changes data.
 
@@ -83,7 +92,7 @@ Try it before and after adding an index. A Seq Scan isn't always bad: if you wan
 </details>
 
 <details>
-<summary>Why isn't my index working?</summary>
+<summary>Why Isn't My Index Working?</summary>
 
 Often because the query changes the column. `WHERE LOWER(email) = 'x'` can't use a normal index on `email`. Index the changed version instead:
 
@@ -94,7 +103,7 @@ CREATE INDEX ON users (LOWER(email));
 </details>
 
 <details>
-<summary>Kinds of index in PostgreSQL</summary>
+<summary>Kinds of Index in PostgreSQL</summary>
 
 | Kind | For |
 | --- | --- |
@@ -107,9 +116,14 @@ CREATE INDEX ON users (LOWER(email));
 
 ## 2. Copies (Replication)
 
-**One original, several photocopies.** Changes go to the original (the *leader*) and are passed on. Anyone can read from a copy.
+<div className="lead">
+
+Keep one original and several copies. Changes go to the original (the *leader*), and anyone can read from a copy.
+
+</div>
 
 <Flow
+  play
   caption="More copies means more people can read at once. If the leader dies, a copy takes over."
   steps={[
     { title: "Save something" },
@@ -120,17 +134,27 @@ CREATE INDEX ON users (LOWER(email));
 
 **Should the leader wait until the copies have it?**
 
-- **Wait** (synchronous): safer, slower.
-- **Don't wait** (asynchronous): faster, but a crash at the wrong moment can lose the newest changes. Copies may also be slightly behind.
+<div className="stack">
 
-You may also see several leaders. That's good across continents, but two people can change the same thing at once, and someone has to settle it.
+| | Good | Bad |
+|---|---|---|
+| **Wait** (synchronous) | Safer | Slower |
+| **Don't wait** (asynchronous) | Faster | A crash at the wrong moment can lose the newest changes, and copies may be slightly behind |
+
+</div>
+
+You may also see several leaders. That works well across continents, but two people can change the same thing at once, and then someone has to settle it.
 
 ## 3. Splitting (Sharding)
 
-**One phone book becomes A to M and N to Z.** Each machine holds only its part, so saving gets shared out too.
+<div className="lead">
+
+Give each machine only a part of the data, like splitting one phone book into A to M and N to Z. Then saving gets shared out too.
+
+</div>
 
 <Choose
-  caption="How to decide what goes where. A 'hot' shard is one that gets far more work than the rest."
+  caption="How do you decide what goes where? A 'hot' part is one that gets far more work than the rest."
   rows={[
     { when: "By range: A to M, N to Z", pick: "Simple", why: "But one part can get hot" },
     { when: "By a formula (hash)", pick: "Evenly spread", why: "But 'everything from March' has to ask every machine" },
@@ -139,11 +163,17 @@ You may also see several leaders. That's good across continents, but two people 
   ]}
 />
 
-**Why it's a last resort:** questions that need data from several machines become slow and awkward.
+**It's a last resort** because questions that need data from several machines become slow and awkward.
 
 ## 4. The CAP Theorem
 
-Two bank machines lose contact with each other. You try to take money out. What should they do?
+<div className="lead">
+
+When machines lose contact with each other, they can either stop and be right, or carry on and maybe be out of date.
+
+</div>
+
+Say two bank machines lose contact with each other, and you try to take money out. What should they do?
 
 <Compare
   caption="You can't have both while they're cut off. The rest of the time, you mostly can."
@@ -153,19 +183,23 @@ Two bank machines lose contact with each other. You try to take money out. What 
   ]}
 />
 
-The letters: **C**onsistency (everyone sees the latest), **A**vailability (you always get an answer) and **P**artition tolerance (it survives machines losing contact).
+| Letter | Means |
+|---|---|
+| **C**onsistency | Everyone sees the latest |
+| **A**vailability | You always get an answer |
+| **P**artition tolerance | It survives machines losing contact |
 
 People say "pick two of three", but lost connections *will* happen, so P isn't optional. The real choice is **C or A**.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     {
       ask: "What is the cheapest thing to try first?",
-      answer: "An index.",
+      answer: "An index, because it's the cheapest and easiest fix.",
     },
     {
       ask: "What do indexes cost you?",
@@ -173,7 +207,7 @@ Answer from memory first, then look.
     },
     {
       ask: "Copies or splitting: which helps when there's too much saving?",
-      answer: "Splitting (sharding). Copies help with reading.",
+      answer: "Splitting (sharding), because each machine saves only its own part. Copies only help with reading.",
     },
     {
       ask: "Two machines lose contact. What choice does CAP force?",
@@ -185,7 +219,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>ACID: what databases promise</summary>
+<summary>ACID: What Databases Promise</summary>
 
 You move $50 to a friend. ACID means it goes right:
 
@@ -201,7 +235,9 @@ The C here isn't the same as the C in CAP.
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run Into</summary>
+
+<div className="stack">
 
 | Term | Meaning |
 | --- | --- |
@@ -209,6 +245,8 @@ The C here isn't the same as the C in CAP.
 | **Partition** | Machines that can't reach each other. Confusingly, also another word for a shard. |
 | **Selectivity** | How much a search narrows things down |
 | **Nested loop, hash join, merge join** | Ways the database matches up two tables. Nested loops can be slow on big ones. |
+
+</div>
 
 </details>
 

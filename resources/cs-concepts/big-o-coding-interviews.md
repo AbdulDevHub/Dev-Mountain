@@ -8,11 +8,13 @@ tags: [algorithms, data-structures, coding-interviews, big-o, python, leetcode]
 import { Flow, Bars, Choose, Growth } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 import AlgoPlayer from "@site/src/components/AlgoPlayer"
-import { BigOSlider } from "@site/src/components/Playground"
+import SiteLinks from "@site/src/components/SiteLinks"
 
-**Big-O** answers one question: *if I give this code more data, how much slower does it get?* It isn't a stopwatch. It describes the shape of the slowdown.
+**Big-O** answers one question: *if I give this code more data, how much slower does it get?* It isn't a stopwatch, because it only describes the shape of the slowdown.
 
-Think of finding a name in a phone book. Reading every page is fine for 10 pages and hopeless for 10,000. Opening it in the middle and throwing away half each time barely slows down at all.
+Think of finding a name in a phone book. Reading every page is fine for 10 pages and hopeless for 10,000, but opening it in the middle and throwing away half each time barely slows down at all.
+
+Have an interview soon? Go to [Solving an Interview Problem](#4-solving-an-interview-problem).
 
 <Growth caption="Flat is great, steep is trouble. All of these look fine when there are only a few items." />
 
@@ -26,6 +28,12 @@ Think of finding a name in a phone book. Reading every page is fine for 10 pages
 
 ## 1. The Common Ones
 
+<div className="lead">
+
+Read the table from top to bottom. Each row gets slow sooner than the one above it.
+
+</div>
+
 <Bars
   caption="Steps for 1,000 items. O(n²) would be 1,000,000 steps, a bar about 100 times longer than the longest one here."
   bars={[
@@ -35,6 +43,8 @@ Think of finding a name in a phone book. Reading every page is fine for 10 pages
     { label: "O(n log n)", value: 10000, display: "10,000" },
   ]}
 />
+
+<div className="stack">
 
 | Name | In plain words | Example |
 | --- | --- | --- |
@@ -46,16 +56,35 @@ Think of finding a name in a phone book. Reading every page is fine for 10 pages
 | `O(2ⁿ)` exponential | Doubles with each extra item | Every possible subset |
 | `O(n!)` factorial | Every possible order | All arrangements of a list |
 
-### Try It: Drag the Slider
+</div>
 
-Everything is quick with 10 items. Watch what happens as you add more.
+### What That Means in Time
 
-<BigOSlider />
+With 10 items, everything is quick. The differences only show up as the list grows:
+
+<div className="stack">
+
+| | 1,000 items | 100,000 items | 1,000,000 items |
+| --- | --- | --- | --- |
+| `O(log n)` | Instant | Instant | Instant |
+| `O(n)` | Instant | Instant | Instant |
+| `O(n log n)` | Instant | Instant | Under a second |
+| `O(n²)` | Instant | About 2 minutes | About 3 hours |
+
+</div>
+
+`O(2ⁿ)` doesn't even fit in the table, because it already takes about 130 days with only 50 items. These times assume 100 million simple steps a second, and real speeds vary.
 
 ## 2. How to Work It Out
 
+<div className="lead">
+
+Look at the loops first. Loops one after another add up, and a loop inside a loop multiplies.
+
+</div>
+
 <Choose
-  caption="Look at the loops first."
+  caption="What do you see in the code?"
   rows={[
     { when: "One loop after another", pick: "Add, keep the biggest", why: "O(n) + O(n) is still O(n)" },
     { when: "A loop inside a loop", pick: "Multiply", why: "O(n) x O(n) is O(n²)" },
@@ -65,12 +94,12 @@ Everything is quick with 10 items. Watch what happens as you add more.
   ]}
 />
 
-Here is halving in action, looking for a number in a sorted list. Press **Next**:
+Here is halving in action. It looks for a number in a sorted list, and throws away half of what's left at every step:
 
 <AlgoPlayer algo="binarySearch" />
 
 <details>
-<summary>The code for each case (Python)</summary>
+<summary>The Code for Each Case (Python)</summary>
 
 **Loops one after another: `O(n)`**
 
@@ -104,7 +133,7 @@ See the binary search above. A loop that doubles its counter (`i *= 2`) is also 
 **Calling itself twice: `O(2ⁿ)`**
 
 ```python
-def fib(n):                  # naive: two calls per level
+def fib(n):  # naive: two calls per level
     if n < 2:
         return n
     return fib(n - 1) + fib(n - 2)
@@ -115,17 +144,32 @@ def fib(n):                  # naive: two calls per level
 
 ## 3. Memory Counts Too
 
-**Space complexity** is the same idea for memory: how much *extra* does the code need?
+<div className="lead">
 
-- **A few variables:** `O(1)`.
-- **A new list, set or dictionary that grows with the input:** `O(n)`.
-- **Recursion:** each unfinished call takes memory, so 1,000 calls deep is `O(n)`.
+**Space complexity** is the same idea for memory. It says how much *extra* memory the code needs as the data grows.
+
+</div>
+
+<div className="stack">
+
+| Your code uses | Memory |
+| --- | --- |
+| A few variables | `O(1)` |
+| A new list, set or dictionary that grows with the input | `O(n)` |
+| Recursion that goes 1,000 calls deep for 1,000 items | `O(n)`, because each unfinished call takes memory |
+
+</div>
 
 ## 4. Solving an Interview Problem
 
-Say your thinking out loud. They are marking how you think, not only the final code.
+<div className="lead">
+
+Say your thinking out loud, because they're marking how you think and not only the final code.
+
+</div>
 
 <Flow
+  play
   caption="The same steps every time, so you never freeze."
   steps={[
     { title: "Ask", note: "Size? Sorted? Empty? Duplicates?" },
@@ -141,11 +185,11 @@ Say your thinking out loud. They are marking how you think, not only the final c
 
 *Find two numbers in a list that add up to a target.*
 
-- **Slow way:** check every pair. `O(n²)`.
-- **Faster way:** go through once, writing down each number you've seen. For each new one, ask "have I already seen the number I need?" `O(n)`, but it uses `O(n)` memory.
+- **Slow way, `O(n²)`:** check every pair.
+- **Faster way, `O(n)`:** go through once and write down each number you've seen. For each new one, ask "have I already seen the number I need?" The price is `O(n)` memory.
 
 <details>
-<summary>Both versions (Python)</summary>
+<summary>Both Versions (Python)</summary>
 
 ```python
 # Brute force: check every pair. Time O(n²), space O(1).
@@ -171,7 +215,11 @@ def two_sum(nums, target):
 
 ## 5. Spotting the Pattern
 
-Most problems are a known pattern in disguise.
+<div className="lead">
+
+Most problems are a known pattern in disguise, so learn the clues that give each one away.
+
+</div>
 
 <Choose
   caption="Stuck? Ask: would sorting help? Could a hash map save me a loop?"
@@ -189,7 +237,7 @@ Most problems are a known pattern in disguise.
 />
 
 <details>
-<summary>Less common patterns</summary>
+<summary>Less Common Patterns</summary>
 
 | Clue | Pattern |
 | --- | --- |
@@ -204,16 +252,24 @@ Most problems are a known pattern in disguise.
 
 ## Practice
 
-- [NeetCode 150](https://neetcode.io/practice): grouped by pattern, with videos. Best place to start.
-- [Blind 75](https://leetcode.com/discuss/general-discussion/460599/blind-75-leetcode-questions): the short list, for when you have 2 to 4 weeks.
-- [Grind 75](https://www.techinterviewhandbook.org/grind75/): a newer list from the person who made Blind 75. You can fit it to the time you have.
-- [LeetCode](https://leetcode.com/): the site where you solve them.
+<div className="lead">
 
-**What works:** learn patterns instead of single problems. Try for 20 to 30 minutes, read the answer, then solve it again from scratch a few days later.
+Learn patterns instead of single problems. Try for 20 to 30 minutes, read the answer, then solve it again from scratch a few days later.
+
+</div>
+
+<SiteLinks
+  sites={[
+    { name: "NeetCode 150", icon: "neetcode", to: "https://neetcode.io/practice", note: "Grouped by pattern, with videos. The best place to start" },
+    { name: "Blind 75", icon: "leetcode", to: "https://leetcode.com/discuss/general-discussion/460599/blind-75-leetcode-questions", note: "The short list, for when you have 2 to 4 weeks" },
+    { name: "Grind 75", icon: "grind", to: "https://www.techinterviewhandbook.org/grind75/", note: "A newer list from the same person, which you can fit to the time you have" },
+    { name: "LeetCode", icon: "leetcode", to: "https://leetcode.com/", note: "The site where you solve them" },
+  ]}
+/>
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -223,11 +279,11 @@ Answer from memory first, then look.
     },
     {
       ask: "One loop, then a loop inside a loop. What's the Big-O?",
-      answer: "O(n²). Only the biggest part counts.",
+      answer: "O(n²), because only the biggest part counts.",
     },
     {
       ask: "Why is halving so fast?",
-      answer: "A million items only need about 20 steps.",
+      answer: "Each step removes half of what's left, so a million items only need about 20 steps.",
     },
     {
       ask: "You're checking every pair and it's too slow. What do you try first?",
@@ -239,7 +295,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>How fast does my answer need to be?</summary>
+<summary>How Fast Does My Answer Need to Be?</summary>
 
 | Items | Slowest that usually passes |
 | --- | --- |
@@ -251,9 +307,11 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>Big-O of well-known algorithms</summary>
+<summary>Big-O of Well-known Algorithms</summary>
 
 `V` is the number of points in a graph and `E` is the number of connections.
+
+<div className="stack">
 
 | Algorithm | Time | Space |
 | --- | --- | --- |
@@ -266,12 +324,16 @@ Answer from memory first, then look.
 | Subsets (backtracking) | `O(n * 2ⁿ)` | `O(n)` stack |
 | Permutations (backtracking) | `O(n * n!)` | `O(n)` stack |
 
+</div>
+
 For lists, maps and trees, see [Data Structures](./data-structures.md).
 
 </details>
 
 <details>
-<summary>Big-O of recursion</summary>
+<summary>Big-O of Recursion</summary>
+
+<div className="stack">
 
 | Recursion shape | Example | Time | Space (call stack) |
 | --- | --- | --- | --- |
@@ -281,12 +343,14 @@ For lists, maps and trees, see [Data Structures](./data-structures.md).
 | Two calls, `n / 2`, plus `O(n)` merge | Merge sort | `O(n log n)` | `O(n)` extra (plus `O(log n)` stack) |
 | Branch `n` ways, depth `n` | Permutations | `O(n * n!)` | `O(n)` |
 
+</div>
+
 Python stops at about 1,000 calls deep by default, so use a loop for long, simple repetition.
 
 </details>
 
 <details>
-<summary>What "amortized" means</summary>
+<summary>What "Amortized" Means</summary>
 
 **The average cost over many operations, when one is occasionally slow.** It's like a bus pass: one big payment, then every ride is free, so each ride is cheap on average.
 

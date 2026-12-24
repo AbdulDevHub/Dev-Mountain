@@ -11,21 +11,28 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 When you type `ls | grep notes`, your shell starts two programs, joins them with a pipe and waits for them to finish. This page shows how, in C, on Linux or macOS.
 
-A **program** is a recipe. A **process** is someone cooking it. Two people can cook from the same recipe, each with their own bowls.
+A **program** is a recipe, and a **process** is someone cooking it. Two people can cook from the same recipe, each with their own bowls.
 
 ## If You Only Remember Five Things
 
-1. **`fork` makes a copy of the running process.** Both carry on from the same line.
-2. **`exec` replaces the process with another program.** It doesn't come back.
+1. **`fork` makes a copy of the running process,** and both carry on from the same line.
+2. **`exec` replaces the process with another program,** so it doesn't come back.
 3. **`wait` for your children,** or they become zombies.
 4. **Everything is a file:** real files, pipes, the keyboard and network connections all have a number you read from and write to.
-5. **Close the pipe ends you don't use.** Otherwise the reader waits forever.
+5. **Close the pipe ends you don't use,** or the reader waits forever.
 
 New to C? Start with [C Pointers](../programming-languages/c-pointers.md).
 
 ## 1. Starting Another Program
 
+<div className="lead">
+
+To run a program, a process copies itself with `fork`, and the copy turns into the new program with `exec`.
+
+</div>
+
 <Flow
+  play
   caption="How a shell runs every command."
   steps={[
     { title: "fork", note: "Now there are two of us" },
@@ -44,16 +51,16 @@ New to C? Start with [C Pointers](../programming-languages/c-pointers.md).
 int main(void) {
     pid_t pid = fork();
     if (pid < 0) {
-        perror("fork");                    // says what went wrong
+        perror("fork");        // says what went wrong
         exit(1);
     }
-    if (pid == 0) {                        // 0 means: I'm the child
+    if (pid == 0) {            // 0 means: I'm the child
         execlp("ls", "ls", "-l", NULL);
-        perror("exec");                    // only gets here if exec failed
+        perror("exec");        // only gets here if exec failed
         exit(127);
     }
     int status;
-    waitpid(pid, &status, 0);              // I'm the parent
+    waitpid(pid, &status, 0);  // I'm the parent
     if (WIFEXITED(status)) {
         printf("child finished with %d\n", WEXITSTATUS(status));
     }
@@ -63,11 +70,17 @@ int main(void) {
 
 - **After `fork`, memory is separate.** If the child changes a variable, the parent doesn't see it.
 - **You can't know who runs first.**
-- **Zombie:** a finished child that nobody waited for. **Orphan:** a child whose parent finished first; the system adopts it.
+- **A zombie** is a finished child that nobody waited for. **An orphan** is a child whose parent finished first, and the system adopts it.
 
 ## 2. Files Are Numbers
 
-Opening a file gives you a small number, a **file descriptor**. Three are open from the start:
+<div className="lead">
+
+Opening a file gives you a small number, called a **file descriptor**. You read from and write to that number.
+
+</div>
+
+Three are open from the start:
 
 | Number | Name | Usually |
 |---|---|---|
@@ -75,21 +88,27 @@ Opening a file gives you a small number, a **file descriptor**. Three are open f
 | 1 | `stdout` | The screen |
 | 2 | `stderr` | The screen, for errors |
 
-`dup2(fd, 1)` says "from now on, 1 means this file instead". That's how `ls > out.txt` works: the shell does it between `fork` and `exec`, and `ls` never notices.
+`dup2(fd, 1)` says "from now on, 1 means this file instead". That's how `ls > out.txt` works. The shell does it between `fork` and `exec`, and `ls` never notices.
 
 <Choose
-  caption="Two sets of functions."
+  caption="There are two sets of functions. Which one do I use?"
   rows={[
     { when: "Ordinary files and text", pick: "fopen, fgets, fprintf", why: "Easier, and they collect small writes" },
     { when: "Pipes, sockets, redirecting", pick: "open, read, write", why: "Direct to the system" },
   ]}
 />
 
-**`read` and `write` can do less than you asked.** Always check what they return. 0 from `read` means the end, and -1 means an error.
+**`read` and `write` can do less than you asked,** so always check what they return. 0 from `read` means the end, and -1 means an error.
 
 ## 3. Pipes
 
-A pipe is a tube with two ends: write into `fd[1]`, read from `fd[0]`. This is `ls | wc -l`:
+<div className="lead">
+
+A pipe is a tube with two ends. You write into `fd[1]` and read from `fd[0]`.
+
+</div>
+
+This is `ls | wc -l`:
 
 ```c
 #include <stdio.h>
@@ -101,19 +120,20 @@ int main(void) {
     int fd[2];
     if (pipe(fd) == -1) { perror("pipe"); exit(1); }
 
-    if (fork() == 0) {                     // first child: ls
-        dup2(fd[1], STDOUT_FILENO);        // its output goes into the pipe
+    if (fork() == 0) {               // first child: ls
+        dup2(fd[1], STDOUT_FILENO);  // output goes into the pipe
         close(fd[0]); close(fd[1]);
         execlp("ls", "ls", NULL);
         exit(127);
     }
-    if (fork() == 0) {                     // second child: wc
-        dup2(fd[0], STDIN_FILENO);         // its input comes from the pipe
+    if (fork() == 0) {               // second child: wc
+        dup2(fd[0], STDIN_FILENO);   // input comes from the pipe
         close(fd[0]); close(fd[1]);
         execlp("wc", "wc", "-l", NULL);
         exit(127);
     }
-    close(fd[0]); close(fd[1]);            // the parent uses neither end
+    // the parent uses neither end
+    close(fd[0]); close(fd[1]);
     while (wait(NULL) > 0) { }
     return 0;
 }
@@ -123,7 +143,13 @@ int main(void) {
 
 ## 4. Signals
 
-A signal is a tap on the shoulder.
+<div className="lead">
+
+A signal is a tap on the shoulder from the system or another program, such as Ctrl+C.
+
+</div>
+
+<div className="stack">
 
 | Signal | Sent by | Default |
 |---|---|---|
@@ -133,6 +159,8 @@ A signal is a tap on the shoulder.
 | `SIGSEGV` | Touching memory that isn't yours | Crash |
 | `SIGCHLD` | A child finished | Ignored |
 
+</div>
+
 ```c
 #include <signal.h>
 #include <stdio.h>
@@ -140,26 +168,34 @@ A signal is a tap on the shoulder.
 
 static volatile sig_atomic_t stop = 0;
 
-static void on_signal(int sig) { (void)sig; stop = 1; }   // do as little as possible
+// do as little as possible in here
+static void on_signal(int sig) { (void)sig; stop = 1; }
 
 int main(void) {
     struct sigaction action = {0};
     action.sa_handler = on_signal;
     sigaction(SIGINT, &action, NULL);
-    while (!stop) pause();                 // sleep until a signal arrives
+    while (!stop) pause();  // sleep until a signal arrives
     printf("cleaning up\n");
     return 0;
 }
 ```
 
-This short version has a tiny gap: a signal that lands just before `pause()` is only noticed at the next one. Real programs close it with `sigsuspend`.
+**Keep the handler tiny:** set a flag and leave. Many functions, `printf` included, aren't safe inside one.
 
-Keep the handler tiny: set a flag and leave. Many functions, `printf` included, aren't safe inside one.
+This short version has a tiny gap, because a signal that lands just before `pause()` is only noticed at the next one. Real programs close it with `sigsuspend`.
 
 ## 5. Sockets: Talking Over a Network
 
+<div className="lead">
+
+A socket is like a phone line. The server waits for calls, and each caller gets a file descriptor of their own.
+
+</div>
+
 <Flow
-  caption="The server side. It's like a shop: get a phone, choose a number, plug it in, answer calls."
+  play
+  caption="The server side, like a shop that takes orders by phone."
   loop="Next customer"
   steps={[
     { title: "socket", note: "Get a phone" },
@@ -172,23 +208,36 @@ Keep the handler tiny: set a flag and leave. Many functions, `printf` included, 
 
 The client only needs `socket`, `connect`, then `read` and `write`.
 
-- **TCP is a stream, not a list of messages.** One `write` may arrive as two `read`s. Decide how a message ends, such as with a new line.
+- **TCP is a stream, not a list of messages.** One `write` may arrive as two `read`s, so decide how a message ends, such as with a new line.
 - **Byte order:** use `htons()` on port numbers, because networks and most CPUs store numbers in opposite directions.
 - **Many clients at once:** `fork` for each, use threads, or watch them all with `select` or `poll`, which tell you who has something to say.
 
 ## 6. Finding Mistakes
 
+<div className="lead">
+
+Let a tool find your memory bugs, because C often keeps running after a mistake.
+
+</div>
+
 ```bash
-gcc -Wall -Wextra -g -fsanitize=address,undefined prog.c -o prog   # finds most memory bugs
-valgrind ./prog                                                      # another way (build without -fsanitize)
-strace -f ./prog                                                     # every request to the system (Linux)
+# finds most memory bugs
+gcc -Wall -Wextra -g -fsanitize=address,undefined prog.c -o prog
+./prog
+
+# another way (build without -fsanitize)
+valgrind ./prog
+
+# shows every request to the system (Linux)
+strace -f ./prog
 ```
+
 
 **Read next:** [Parallel Programming](./parallel-programming.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

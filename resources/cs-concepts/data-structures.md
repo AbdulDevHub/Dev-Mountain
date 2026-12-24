@@ -12,18 +12,24 @@ A **data structure** is a way of storing things so that what you do most often i
 
 ## If You Only Remember Five Things
 
-1. **List:** things in order. Quick to get by position, slow to search.
-2. **Hash map:** look anything up by name, almost instantly. The most useful one in interviews.
+1. **List:** things in order. It's quick to get one by its position, but slow to search.
+2. **Hash map:** look anything up by name, almost instantly. It's the most useful one in interviews.
 3. **Stack:** last in, first out. **Queue:** first in, first out.
 4. **Tree:** things with a parent and children, like folders.
 5. **Graph:** things connected any way at all, like a map of roads.
 
-`O(1)` means instant, `O(log n)` very quick and `O(n)` "has to look through everything". See [Big-O](./big-o-coding-interviews.md).
+On this page, `O(1)` means instant, `O(log n)` means very quick, and `O(n)` means it has to look through everything. See [Big-O](./big-o-coding-interviews.md).
 
 ## 1. Which One Do I Need?
 
+<div className="lead">
+
+Start from what you need to do most often, and pick the one that makes that quick.
+
+</div>
+
 <Choose
-  caption="Start from what you need to do most often."
+  caption="What do you need to do most?"
   rows={[
     { when: "Look something up by name, or count things", pick: "Hash map", why: "dict, Counter" },
     { when: "Have I seen this before?", pick: "Set" },
@@ -40,7 +46,11 @@ A **data structure** is a way of storing things so that what you do most often i
 
 ## 2. List (Array)
 
-**Numbered boxes side by side.** The computer can jump straight to any box. Adding at the front is slow, because everything has to move over.
+<div className="lead">
+
+A list is a row of numbered boxes. The computer can jump straight to any box, but adding at the front is slow because everything has to move over.
+
+</div>
 
 <Cells
   caption="Adding at the end is instant. Adding at the front moves everything."
@@ -52,7 +62,7 @@ A **data structure** is a way of storing things so that what you do most often i
 />
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 nums = [4, 8, 15]
@@ -78,7 +88,11 @@ print(result[::-1])       # reverse via slicing: "OLLEH"
 
 ## 3. Hash Map and Set
 
-**Like a coat check.** You hand over a ticket (the *key*) and get your coat (the *value*) straight away, without anyone searching the room. A **set** is the same with only tickets: it just tells you whether something is there.
+<div className="lead">
+
+A hash map is like a coat check. You hand over a ticket (the *key*) and get your coat (the *value*) straight away, without anyone searching the room.
+
+</div>
 
 <Nodes
   caption="A hash function turns the key into a slot number, so there is nothing to search."
@@ -94,10 +108,12 @@ print(result[::-1])       # reverse via slicing: "OLLEH"
   edges={[["k", "h"], ["h", "s"], ["s", "v"]]}
 />
 
-Whenever you're about to write a loop inside a loop, ask whether a hash map could remember something for you.
+A **set** is the same with only the tickets, so it just tells you whether something is there.
+
+**Good habit:** whenever you're about to write a loop inside a loop, ask whether a hash map could remember something for you.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 from collections import defaultdict, Counter
@@ -120,7 +136,7 @@ Keys must be things that can't change, such as text, numbers and tuples. A list 
 </details>
 
 <details>
-<summary>What if two keys land on the same slot?</summary>
+<summary>What If Two Keys Land on the Same Slot?</summary>
 
 That's a **collision**. The map either keeps a small list in that slot (**chaining**) or uses the next free one (**open addressing**, which Python does). When it gets too full, it moves everything to a bigger space. With very many collisions, lookups slow down to `O(n)`.
 
@@ -128,7 +144,11 @@ That's a **collision**. The map either keeps a small list in that slot (**chaini
 
 ## 4. Stack and Queue
 
-**A stack is a pile of plates.** You take the one you put down last. **A queue is a line at a shop.** Whoever came first goes first.
+<div className="lead">
+
+A stack is a pile of plates, where you take the one you put down last. A queue is a line at a shop, where whoever came first goes first.
+
+</div>
 
 <Cells
   caption="Added in the order A, B, C. The highlighted one comes out next."
@@ -138,11 +158,13 @@ That's a **collision**. The map either keeps a small list in that slot (**chaini
   ]}
 />
 
-- **Stack:** undo, the browser's back button, matching brackets.
-- **Queue:** print jobs, messages, exploring a map outward step by step.
+| | Used for |
+|---|---|
+| **Stack** | Undo, the browser's back button, matching brackets |
+| **Queue** | Print jobs, messages, exploring a map outward step by step |
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 **Stack:** check that brackets match.
 
@@ -160,7 +182,7 @@ def is_balanced(s: str) -> bool:
 print(is_balanced("{[()]}"))  # True
 ```
 
-**Queue:** use `deque`. Taking from the front of a normal list is slow.
+**Queue:** use `deque`, because taking from the front of a normal list is slow.
 
 ```python
 from collections import deque
@@ -178,7 +200,11 @@ A **deque** ("deck") can add and remove at both ends.
 
 ## 5. Linked List
 
-**A treasure hunt.** Each item holds a clue to where the next one is. Adding in the middle is easy, because you only change one clue. To reach the 50th, though, you follow 49 clues.
+<div className="lead">
+
+A linked list is a treasure hunt, where each item holds a clue to the next one. Adding in the middle is easy because you only change one clue, but to reach the 50th item you have to follow 49 of them.
+
+</div>
 
 <Nodes
   caption="Each item only knows the next one."
@@ -197,7 +223,7 @@ A **deque** ("deck") can add and remove at both ends.
 A **doubly linked** list also has a clue back to the previous item.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 class Node:
@@ -216,9 +242,13 @@ while cur:               # traverse in O(n)
 
 ## 6. Tree
 
-**Like a family tree or folders.** One item at the top (the *root*), and each item can have children below it.
+<div className="lead">
 
-The most famous kind is the **binary search tree**: smaller things go left, bigger things go right. Every step down skips half of what's left.
+A tree is like folders: there's one item at the top (the *root*), and each item can have children below it.
+
+</div>
+
+The most famous kind is the **binary search tree**, where smaller things go left and bigger things go right. Every step down skips about half of what's left:
 
 <Nodes
   caption="Looking for 6: smaller than 8, go left. Bigger than 3, go right. Found it."
@@ -235,10 +265,10 @@ The most famous kind is the **binary search tree**: smaller things go left, bigg
   edges={[["8", "3"], ["8", "10"], ["3", "1"], ["3", "6"], ["10", "14"]]}
 />
 
-If you add things already in order, it becomes one long chain and loses its speed. A **balanced** tree rearranges itself to prevent that. Databases use this idea to find rows quickly.
+**Watch out:** if you add things that are already in order, it becomes one long chain and loses its speed. A **balanced** tree rearranges itself to prevent that, and databases use this idea to find rows quickly.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 class TreeNode:
@@ -258,7 +288,9 @@ def bst_search(node, target):
 </details>
 
 <details>
-<summary>Visiting every item</summary>
+<summary>Visiting Every Item</summary>
+
+<div className="stack">
 
 | Order | Visit | Typical use |
 | --- | --- | --- |
@@ -267,10 +299,12 @@ def bst_search(node, target):
 | Postorder | left, right, node | Deleting, computing heights |
 | Level order | row by row | Shortest depth, BFS |
 
+</div>
+
 ```python
 from collections import deque
 
-def inorder(node):                      # recursion: see recursion-fundamentals
+def inorder(node):  # recursion: see recursion-fundamentals
     if node:
         yield from inorder(node.left)
         yield node.val
@@ -293,7 +327,11 @@ These use [recursion](./recursion-fundamentals.md).
 
 ## 7. Heap
 
-**A hospital waiting room.** The most urgent person is always next, whoever arrived first. A heap only promises that the **smallest is on top**. The rest is only roughly in order, which is what makes it quick.
+<div className="lead">
+
+A heap always has the **smallest item on top**. The rest is only roughly in order, which is what makes it quick.
+
+</div>
 
 <Nodes
   caption="Every parent is smaller than its children, so the smallest is always at the top."
@@ -309,10 +347,10 @@ These use [recursion](./recursion-fundamentals.md).
   edges={[["1", "3"], ["1", "5"], ["3", "8"], ["3", "9"]]}
 />
 
-Seeing the smallest is `O(1)`. Adding or removing is `O(log n)`. It's how you build a **priority queue**.
+It works like a hospital waiting room, where the most urgent person is always next, whoever arrived first. That's why it's used to build a **priority queue**. Seeing the smallest is `O(1)`, and adding or removing is `O(log n)`.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 import heapq
@@ -338,7 +376,11 @@ Python only has the smallest-first kind. For largest first, store the numbers as
 
 ## 8. Graph
 
-**A map of cities and roads.** Anything can connect to anything, even in circles. A tree is just a graph with no loops.
+<div className="lead">
+
+A graph is like a map of cities and roads, where anything can connect to anything, even in circles. A tree is just a graph with no loops.
+
+</div>
 
 <Nodes
   caption="Points are called vertices or nodes. Lines are called edges."
@@ -354,15 +396,21 @@ Python only has the smallest-first kind. For largest first, store the numbers as
   edges={[["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["D", "E"]]}
 />
 
-There are two ways to explore from A:
+### Two Ways to Explore From A
 
-- **Breadth-first (BFS):** check everything one step away, then two steps, like ripples in water. Finds the shortest path. Uses a queue.
-- **Depth-first (DFS):** follow one road to the end, then come back and try the next. Uses a stack or recursion.
+<div className="stack">
+
+| | How it moves | Uses | Good for |
+|---|---|---|---|
+| **Breadth-first (BFS)** | Everything one step away, then two steps, like ripples in water | A queue | The shortest path |
+| **Depth-first (DFS)** | One road to the end, then back to try the next | A stack or recursion | Visiting everything |
+
+</div>
 
 Always note where you've been, or you'll go around in circles.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 **Store the connections.** Each point keeps a list of its neighbours.
 
@@ -403,9 +451,11 @@ def dfs(graph, node, visited=None):
 </details>
 
 <details>
-<summary>List or grid?</summary>
+<summary>List or Grid?</summary>
 
 You can store a graph as a list of neighbours for each point (an **adjacency list**), or as a big grid of yes and no (an **adjacency matrix**). The list is right most of the time.
+
+<div className="stack">
 
 | | Adjacency list | Adjacency matrix |
 | --- | --- | --- |
@@ -413,6 +463,8 @@ You can store a graph as a list of neighbours for each point (an **adjacency lis
 | Check edge `u-v` | `O(deg(u))` | `O(1)` |
 | List neighbors | `O(deg(u))` | `O(V)` |
 | Best for | Sparse graphs (most cases) | Dense graphs, fast edge checks |
+
+</div>
 
 `V` is the number of points, `E` the number of connections and `deg(u)` the number of neighbours of `u`.
 
@@ -422,9 +474,15 @@ You can store a graph as a list of neighbours for each point (an **adjacency lis
 
 ## 9. Two Special Ones
 
+<div className="lead">
+
+You won't need these often, but each one makes a certain kind of problem easy.
+
+</div>
+
 ### Trie
 
-**A tree that spells words, one letter per step.** Words that start the same share a path, which is how autocomplete works.
+A trie is a tree that spells words, one letter per step. Words that start the same share a path, which is how autocomplete works.
 
 <Nodes
   caption="car, cat and dog. Typing 'ca' leads to both car and cat. (Say it 'try'.)"
@@ -444,7 +502,7 @@ You can store a graph as a list of neighbours for each point (an **adjacency lis
 />
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 class Trie:
@@ -474,10 +532,10 @@ print(t.starts_with("ca"))  # True
 
 ### Union-Find
 
-**Groups of friends, each with a leader.** To check whether two people are in the same group, see if they have the same leader. Merging two groups means one leader starts following the other. It's almost instant.
+Union-find keeps track of groups, like groups of friends who each have a leader. Two people are in the same group if they have the same leader, and to merge two groups, one leader starts following the other. It's almost instant.
 
 <details>
-<summary>The code (Python)</summary>
+<summary>The Code (Python)</summary>
 
 ```python
 class UnionFind:
@@ -494,7 +552,7 @@ class UnionFind:
     def union(self, a: int, b: int) -> bool:
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
-            return False                # already connected
+            return False  # already connected
         if self.size[ra] < self.size[rb]:
             ra, rb = rb, ra
         self.parent[rb] = ra
@@ -506,7 +564,7 @@ class UnionFind:
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -516,7 +574,7 @@ Answer from memory first, then look.
     },
     {
       ask: "Stack or queue: which one powers undo?",
-      answer: "A stack. The last thing you did is the first to be undone.",
+      answer: "A stack, because the last thing you did is the first to be undone.",
     },
     {
       ask: "What does a heap promise?",
@@ -535,8 +593,12 @@ Answer from memory first, then look.
 
 ## All the Speeds
 
+You don't need to memorize this table, only to know where it is.
+
 <details>
-<summary>Full comparison table</summary>
+<summary>Full Comparison Table</summary>
+
+<div className="stack">
 
 | Structure | Access | Search | Insert | Delete | Typical use |
 | --- | --- | --- | --- | --- | --- |
@@ -550,6 +612,8 @@ Answer from memory first, then look.
 | Trie | n/a | `O(L)` | `O(L)` | `O(L)` | Prefix search, autocomplete |
 | Graph (adj. list) | n/a | `O(V + E)` | `O(1)` add edge | `O(deg)` | Networks, dependencies, maps |
 | Union-find | n/a | ~`O(1)` | ~`O(1)` union | n/a | Connected components |
+
+</div>
 
 - `L` is the length of the word, `V` the number of points and `E` the number of connections.
 - *Amortized* means averaged over many operations.

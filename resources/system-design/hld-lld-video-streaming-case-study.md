@@ -23,17 +23,24 @@ This page does both for a live-streaming app like YouTube.
 
 ## If You Only Remember Four Things
 
-1. **HLD is the boxes. LLD is what's inside one box.**
+1. **HLD is the boxes, and LLD is what's inside one box.**
 2. **Start from what people need to do**, not from the technology.
 3. **Different data belongs in different places.** Video files don't go in a normal database.
-4. **Video is cut into short pieces.** That's what makes everything else possible.
+4. **Video is cut into short pieces,** and that's what makes everything else possible.
 
 ## Part 1: The Big Picture
+
+<div className="lead">
+
+Decide what people can do first. Then work out what to store and how to send it, and only then pick the technology.
+
+</div>
 
 ### Start With What People Do
 
 <Flow
-  caption="Decide what the app must do before choosing any technology."
+  play
+  caption="The technology comes fourth, not first."
   steps={[
     { title: "What do people do?", note: "Watch, comment, like" },
     { title: "What gets stored?", note: "Videos, comments, likes" },
@@ -46,6 +53,7 @@ This page does both for a live-streaming app like YouTube.
 ### How a Live Video Reaches You
 
 <Flow
+  play
   caption="From the camera to your phone."
   steps={[
     { title: "Camera", note: "One high-quality stream" },
@@ -56,9 +64,9 @@ This page does both for a live-streaming app like YouTube.
   ]}
 />
 
-**Why pieces?** Many computers can convert different pieces at the same time. Your phone can also switch quality between pieces, which is why a video goes blurry instead of stopping. That's **adaptive bitrate streaming**.
+**Why pieces?** Many computers can convert different pieces at the same time. Your phone can also switch quality between pieces, which is why a video goes blurry instead of stopping. That's called **adaptive bitrate streaming**.
 
-**The two halves care about different things.** Camera to server: don't lose anything. Server to you: don't stop playing.
+**The two halves care about different things.** From the camera to the server, nothing may be lost. From the server to you, it mustn't stop playing.
 
 ### Where Everything Is Kept
 
@@ -76,10 +84,10 @@ More on these in the [Database Selection Guide](./database-selection-guide.md).
 
 ### Telling a Million Followers
 
-A celebrity goes live. Telling every follower one by one would tie up the server. Instead, it announces it **once**, and a separate system passes it on. This is **publish-subscribe** (pub/sub), the same idea as the [Observer](../cs-concepts/design-patterns.md) pattern.
+When a celebrity goes live, telling every follower one by one would tie up the server. Instead, it announces it **once**, and a separate system passes it on. This is **publish-subscribe** (pub/sub), the same idea as the [Observer](../cs-concepts/design-patterns.md) pattern.
 
 <details>
-<summary>The technical names</summary>
+<summary>The Technical Names</summary>
 
 | Name | What it does |
 | --- | --- |
@@ -94,7 +102,11 @@ A celebrity goes live. Telling every follower one by one would tie up the server
 
 ## Part 2: Inside One Box
 
-Now zoom in on the video player and design its code.
+<div className="lead">
+
+Now zoom in on one box, the video player, and design its code.
+
+</div>
 
 ### Step 1: What Must It Do?
 
@@ -103,7 +115,7 @@ Now zoom in on the video player and design its code.
 3. Pick the right quality.
 4. Load ahead so it never stops.
 
-Number 3 is already handled by the way the video is sent, **so don't build it again**. That's a good habit to look for.
+Number 3 is already handled by the way the video is sent, **so don't build it again**. Checking for that is a good habit.
 
 ### Step 2: What Are the Pieces?
 
@@ -152,13 +164,13 @@ Drawing the order shows mistakes that a list of classes hides, such as needing s
 
 ### Step 4: Lessons for Any Code
 
-- **Fail loudly.** If someone asks for minute 90 of a 60-minute video, raise a clear error. Quietly returning nothing pushes the problem onto everyone else.
+- **Fail loudly.** If someone asks for minute 90 of a 60-minute video, raise a clear error, because quietly returning nothing pushes the problem onto everyone else.
 - **Keep facts with the thing they describe.** The length of a piece belongs to that piece, not to one setting for the whole app. One day they won't all be the same.
-- **Hide where data comes from.** Only `VideoService` touches the storage. You can then change the storage without changing anything else.
+- **Hide where data comes from.** Only `VideoService` touches the storage, so you can change the storage without changing anything else.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

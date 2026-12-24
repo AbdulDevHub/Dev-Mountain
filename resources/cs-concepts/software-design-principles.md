@@ -9,13 +9,13 @@ tags: [software-engineering, solid, clean-code, architecture, microservices]
 import { Choose, Compare, Flow, Nest } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Good design has one test: **when the plan changes, how much code do you have to touch?** The plan always changes.
+Good design has one test: **when the plan changes, how much code do you have to touch?** And the plan always changes.
 
 Think of a kitchen. If the plates, pans and spices each have their own place, anyone can cook. If everything is in one drawer, every meal starts with a search.
 
 ## If You Only Remember Five Things
 
-1. **Things that change together belong together.** Things that don't, don't.
+1. **Keep things that change together in one place,** and things that don't, apart.
 2. **Each piece does one job,** and its name says which.
 3. **Depend on a promise, not on a particular thing.** ("Something that can save", not "this database".)
 4. **Don't build for a future you're only guessing at.**
@@ -23,12 +23,30 @@ Think of a kitchen. If the plates, pans and spices each have their own place, an
 
 ## 1. Two Words Worth Knowing
 
-- **Cohesion:** how well the things inside one piece belong together. You want it **high**.
-- **Coupling:** how much pieces depend on each other's insides. You want it **low**.
+<div className="lead">
 
-Nearly every rule below is a way to get those two.
+You want high **cohesion** and low **coupling**. Nearly every rule on this page is a way to get those two.
+
+</div>
+
+<div className="stack">
+
+| Word | Means | You want it |
+|---|---|---|
+| **Cohesion** | How well the things inside one piece belong together | High |
+| **Coupling** | How much pieces depend on each other's insides | Low |
+
+</div>
 
 ## 2. SOLID
+
+<div className="lead">
+
+SOLID is five rules for classes. If you only use one, use the last: depend on a promise, and be handed the real thing.
+
+</div>
+
+<div className="stack">
 
 | Letter | In plain words | You're breaking it when |
 |---|---|---|
@@ -38,30 +56,39 @@ Nearly every rule below is a way to get those two.
 | **I**nterface segregation | Small, focused promises | You write empty methods just to satisfy an interface |
 | **D**ependency inversion | Depend on a promise, and be handed the real thing | `new MySqlDatabase()` deep inside your logic |
 
-The last one makes the biggest difference day to day:
+</div>
+
+Here is that last one in code. The shop is handed something that can charge money, and it doesn't care what:
 
 ```python
 class Shop:
-    def __init__(self, payments):          # handed in, not created here
+    def __init__(self, payments):  # handed in, not created here
         self.payments = payments
 
     def buy(self, amount):
-        return "thanks" if self.payments.charge(amount) else "try another card"
+        ok = self.payments.charge(amount)
+        return "thanks" if ok else "try another card"
 
-class FakePayments:                        # for tests: no real money
+class FakePayments:                # for tests: no real money
     def charge(self, amount):
         return amount < 100
 
 Shop(FakePayments()).buy(20)  # 'thanks'
 ```
 
-That's **dependency injection**. The shop doesn't care who takes the money, so you can test it without a bank, and change banks without touching it.
+That's **dependency injection**. You can test the shop without a bank, and change banks without touching it.
 
-**Prefer "has a" to "is a".** Building an object out of smaller parts (composition) bends more easily than a tall family tree of classes (inheritance).
+**Prefer "has a" to "is a",** because building an object out of smaller parts (composition) bends more easily than a tall family tree of classes (inheritance).
 
 For ready-made solutions, see [Design Patterns](./design-patterns.md).
 
 ## 3. Clean Code
+
+<div className="lead">
+
+Write code that reads like a sentence. If it needs a comment to explain *what* it does, try a better name first.
+
+</div>
 
 <Compare
   caption="The same check. One of them needs no comment."
@@ -71,18 +98,24 @@ For ready-made solutions, see [Design Patterns](./design-patterns.md).
   ]}
 />
 
-- **Names say what, comments say why.** If a comment explains *what* the code does, try a better name first.
-- **Small functions, one level of detail each.**
+- **Names say what, and comments say why.**
+- **Keep functions small,** with one level of detail in each.
 - **Leave early.** Deal with odd cases at the top, so the main path isn't buried in `if`s.
-- **Repeated three times? Share it.** Twice is often a coincidence, and the wrong shared code is worse than a copy.
-- **Refactor in small steps, with tests running.** Don't change behaviour and tidy up in the same commit.
+- **Share code when it's repeated three times.** Twice is often a coincidence, and the wrong shared code is worse than a copy.
+- **Tidy up in small steps, with tests running,** and don't change behaviour in the same commit.
 
-**Smells worth sniffing out:** very long functions, five or more parameters, the same `if` in many places, and one change that touches ten files.
+**Warning signs:** very long functions, five or more parameters, the same `if` in many places, and one change that touches ten files.
 
 ## 4. Layers
 
+<div className="lead">
+
+Keep your rules in the middle, where they don't know that a website or a database exists. Then you can swap either one without touching them.
+
+</div>
+
 <Nest
-  caption="Arrows only point inwards. The middle doesn't know that a website or a database exists."
+  caption="Each layer only knows about the ones inside it."
   boxes={[
     { label: "Outside", note: "web pages, database, email", inside: [
       { label: "Adapters", note: "translate between outside and inside", inside: [
@@ -94,12 +127,18 @@ For ready-made solutions, see [Design Patterns](./design-patterns.md).
   ]}
 />
 
-This is called **clean architecture** (or *hexagonal*, or *ports and adapters*). It pays off when an app lives for years. For a weekend project, it's far too much.
+This is called **clean architecture** (or *hexagonal*, or *ports and adapters*). It pays off when an app lives for years, but it's far too much for a weekend project.
 
 ## 5. One App or Many?
 
+<div className="lead">
+
+Start with one app. Split a piece off when a real problem calls for it, and not because it sounds modern.
+
+</div>
+
 <Compare
-  caption="Neither is more modern. They solve different problems."
+  caption="They solve different problems."
   items={[
     { level: "good", title: "Monolith", text: "One app,\none deploy", note: "Easy to run, test and debug. The right start." },
     { level: "ok", title: "Microservices", text: "Many small apps\ntalking over a network", note: "Teams work alone and parts scale alone, but the network fails, data is spread out, and bugs cross borders" },
@@ -116,11 +155,18 @@ This is called **clean architecture** (or *hexagonal*, or *ports and adapters*).
   ]}
 />
 
-**If you do split,** expect calls to fail. Set time limits, retry carefully, and stop calling a service that's down (a **circuit breaker**). See [Reliability](../system-design/system-reliability-and-metrics.md).
+**If you do split,** expect calls to fail. Set time limits, retry carefully, and stop calling a service that's down, which is called a **circuit breaker**. See [Reliability](../system-design/system-reliability-and-metrics.md).
 
 ## 6. From Idea to Release
 
+<div className="lead">
+
+Release something small every week or two, see whether people use it, and then decide what's next.
+
+</div>
+
 <Flow
+  play
   caption="Small loops beat one big plan."
   loop="Every week or two"
   steps={[
@@ -136,14 +182,14 @@ This is called **clean architecture** (or *hexagonal*, or *ports and adapters*).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "What's the test of good design?", answer: "When plans change, you only have to touch a little code." },
     { ask: "Cohesion and coupling: which do you want high?", answer: "Cohesion high (things inside belong together), coupling low (pieces don't depend on each other's insides)." },
     { ask: "What does dependency injection mean?", answer: "An object is handed what it needs instead of creating it, so you can swap it, for example in tests." },
-    { ask: "What's wrong with a Penguin that is a Bird with fly()?", answer: "It can't stand in for its parent. That breaks Liskov substitution." },
+    { ask: "What's wrong with a Penguin that is a Bird with fly()?", answer: "It can't stand in for its parent, because calling fly() on it crashes. That breaks Liskov substitution." },
     { ask: "Should a new project start with microservices?", answer: "Usually not. Start with one app, and split when a real problem calls for it." },
   ]}
 />

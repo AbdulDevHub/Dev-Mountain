@@ -9,11 +9,13 @@ tags: [databases, system-design, sql, nosql, redis, architecture]
 import { Choose, Compare } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A **database** stores your app's information so it can be found again. There are several kinds because no single one is good at everything.
+<div className="lead">
 
-:::tip Short answer
 **Use PostgreSQL** unless you have a clear reason not to. It handles most apps, and can also do JSON, text search and AI search with add-ons.
-:::
+
+</div>
+
+A **database** stores your app's information so it can be found again. There are several kinds because no single one is good at everything:
 
 <Choose
   caption="Go down the list and stop at the first one that fits."
@@ -30,21 +32,29 @@ A **database** stores your app's information so it can be found again. There are
 
 ## If You Only Remember Three Things
 
-1. **SQL is a set of linked spreadsheets.** Strict and reliable.
-2. **Document is a folder of forms.** Each can be different.
-3. **You can use more than one.** PostgreSQL for the real data with Redis in front for speed is very common.
+1. **SQL is a set of linked spreadsheets,** strict and reliable.
+2. **A document database is a folder of forms,** and each one can be different.
+3. **You can use more than one.** It's very common to keep the real data in PostgreSQL, with Redis in front for speed.
 
 ## 1. SQL or Document?
 
-This is the choice you'll make most often.
+<div className="lead">
+
+Choose SQL when the data is linked and must be right. Choose a document database when its shape keeps changing.
+
+</div>
+
+This is the choice you'll make most often. Here is the same customer both ways:
 
 <Compare
-  caption="The same customer, stored two ways."
+  caption="SQL keeps each kind of thing apart. A document keeps one person together."
   items={[
     { title: "Relational (SQL)", text: "customers: 7 | Sam\norders:    91 | customer 7 | $20\norders:    92 | customer 7 | $35", note: "Separate tables, linked by number", level: "ok" },
     { title: "Document", text: "{ name: \"Sam\",\n  orders: [\n    { total: 20 },\n    { total: 35 } ] }", note: "Everything about Sam in one place", level: "ok" },
   ]}
 />
+
+<div className="stack">
 
 | | SQL | Document |
 |---|---|---|
@@ -52,7 +62,17 @@ This is the choice you'll make most often.
 | **Weak at** | Changing the structure takes planning | Questions that combine many kinds of data |
 | **Examples** | PostgreSQL, MySQL, SQLite, Firebase SQL Connect | MongoDB, Firestore, Couchbase |
 
+</div>
+
 ## 2. The Specialists
+
+<div className="lead">
+
+Each of these is excellent at one job. Add one next to your main database when you really have that job.
+
+</div>
+
+<div className="stack">
 
 | Kind | Picture it as | Good for | Watch out |
 |---|---|---|---|
@@ -62,8 +82,10 @@ This is the choice you'll make most often.
 | **Time-series** | A heart monitor | Sensors, server stats, share prices | Only useful for data over time |
 | **Wide-column** | A warehouse in every country | Enormous amounts of saving | Hard to run |
 
+</div>
+
 <details>
-<summary>More examples of each</summary>
+<summary>More Examples of Each</summary>
 
 - **In-memory:** Redis, Memcached
 - **Graph:** Neo4j, Amazon Neptune
@@ -74,7 +96,7 @@ This is the choice you'll make most often.
 </details>
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run Into</summary>
 
 | Term | Meaning |
 |---|---|
@@ -88,13 +110,13 @@ This is the choice you'll make most often.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     {
       ask: "You're not sure which database to use. What's the default?",
-      answer: "PostgreSQL.",
+      answer: "PostgreSQL. It handles most apps, and add-ons cover a lot of the rest.",
     },
     {
       ask: "SQL or document: which is like linked spreadsheets?",

@@ -11,9 +11,10 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 Good database design comes down to one rule: **write each fact down in exactly one place.**
 
-If a teacher's phone number is stored next to every class they teach, changing it means finding every copy. Miss one, and now the database disagrees with itself.
+If a teacher's phone number is stored next to every class they teach, changing it means finding every copy. If you miss one, the database disagrees with itself.
 
 <Flow
+  play
   caption="From an idea to tables."
   steps={[
     { title: "List the things", note: "Students, courses" },
@@ -27,13 +28,19 @@ For writing the queries, see [SQL](../programming-languages/sql.md).
 
 ## If You Only Remember Five Things
 
-1. **One table for each kind of thing.** One row for each thing.
+1. **Use one table for each kind of thing,** and one row for each thing.
 2. **Every table needs a primary key:** a value that picks out exactly one row.
 3. **Many-to-many needs a table in the middle.**
 4. **Every column should describe the key, the whole key, and nothing but the key.**
-5. **Let the database enforce the rules.** Code forgets, a constraint doesn't.
+5. **Let the database enforce the rules,** because code forgets and a constraint doesn't.
 
 ## 1. Things and Links
+
+<div className="lead">
+
+Start by listing your things and drawing a line between the ones that belong together.
+
+</div>
 
 A quick sketch of the things and how they connect is called an **ER diagram** (entity-relationship).
 
@@ -58,9 +65,17 @@ A quick sketch of the things and how they connect is called an **ER diagram** (e
   ]}
 />
 
-**Its own table, or just a column?** Make it a table if it has facts of its own, or if several rows share it.
+**Should it be its own table, or just a column?** Make it a table if it has facts of its own, or if several rows share it.
 
 ## 2. Keys
+
+<div className="lead">
+
+A **primary key** picks out one row, and a **foreign key** points to a row in another table.
+
+</div>
+
+<div className="stack">
 
 | Word | Meaning |
 |---|---|
@@ -69,7 +84,9 @@ A quick sketch of the things and how they connect is called an **ER diagram** (e
 | **Candidate key** | Any column that *could* be the primary key, such as an email |
 | **Composite key** | A key made of two or more columns together |
 
-**Use a made-up id** (a number or UUID) rather than an email or a name. Those change.
+</div>
+
+**Use a made-up id** (a number or UUID) rather than an email or a name, because those change.
 
 ```sql
 CREATE TABLE student (
@@ -83,14 +100,19 @@ CREATE TABLE course (
 );
 
 CREATE TABLE enrolment (
-  student_id INTEGER REFERENCES student(id) ON DELETE CASCADE,
-  course_id  INTEGER REFERENCES course(id)  ON DELETE RESTRICT,
+  student_id INTEGER
+    REFERENCES student(id) ON DELETE CASCADE,
+  course_id  INTEGER
+    REFERENCES course(id) ON DELETE RESTRICT,
   grade      INTEGER CHECK (grade BETWEEN 0 AND 100),
-  PRIMARY KEY (student_id, course_id)       -- a student enrols once per course
+  -- a student enrols once per course
+  PRIMARY KEY (student_id, course_id)
 );
 ```
 
 **When a parent row is deleted,** choose what happens to the rows that point to it:
+
+<div className="stack">
 
 | Choice | What happens | Use it when |
 |---|---|---|
@@ -98,9 +120,19 @@ CREATE TABLE enrolment (
 | `CASCADE` | They're deleted too | They mean nothing alone |
 | `SET NULL` | They stay, pointing at nothing | They still make sense |
 
+</div>
+
 ## 3. Normalization: Removing Copies
 
+<div className="lead">
+
+If the same fact shows up in many rows, move it to its own table.
+
+</div>
+
 Here is a table that repeats itself:
+
+<div className="stack">
 
 | student | course | teacher | teacher_phone |
 |---|---|---|---|
@@ -108,13 +140,20 @@ Here is a table that repeats itself:
 | Bo | Databases | Lee | 555-01 |
 | Ada | Art | Kim | 555-02 |
 
+</div>
+
 Three things go wrong:
 
 - **Update:** Lee's phone changes, and you must fix every row.
 - **Insert:** a new teacher with no students has nowhere to go.
 - **Delete:** Ada drops Art, and Kim's phone number is gone.
 
-There are two causes: **course → teacher** (the teacher depends on the course, not on the student) and **teacher → teacher_phone** (the phone depends on the teacher). Each is a **functional dependency**: know the left side, and there's only one possible right side.
+There are two causes:
+
+- **course → teacher**, because the teacher depends on the course and not on the student.
+- **teacher → teacher_phone**, because the phone depends on the teacher.
+
+Each one is called a **functional dependency**: if you know the left side, there's only one possible right side.
 
 <Compare
   caption="Split the table so that every arrow starts from a key."
@@ -133,10 +172,10 @@ There are two causes: **course → teacher** (the teacher depends on the course,
 | **3NF** | No column depends on another non-key column |
 | **BCNF** | Every arrow starts from a key. A slightly stricter 3NF. |
 
-**Aim for 3NF or BCNF.** Later, you may copy something on purpose to make reading faster (**denormalizing**). Do it when you've measured a problem, and know who keeps the copies in step.
+**Aim for 3NF or BCNF.** Later, you may copy something on purpose to make reading faster, which is called **denormalizing**. Only do it when you've measured a problem and know who keeps the copies in step.
 
 <details>
-<summary>Finding the keys: attribute closure</summary>
+<summary>Finding the Keys: Attribute Closure</summary>
 
 Start with some columns. Follow every arrow you can, adding what you learn, until nothing changes. If you end up with every column, you started with a key.
 
@@ -144,12 +183,14 @@ Start with some columns. Follow every arrow you can, adding what you learn, unti
 def closure(start, arrows):
     known = set(start)
     while True:
-        new = {r for left, right in arrows if set(left) <= known for r in right} - known
+        new = {r for left, right in arrows
+               if set(left) <= known for r in right} - known
         if not new:
             return known
         known |= new
 
-arrows = [("C", "T"), ("T", "P")]          # Course -> Teacher, Teacher -> Phone
+# Course -> Teacher, Teacher -> Phone
+arrows = [("C", "T"), ("T", "P")]
 sorted(closure("SC", arrows))  # ['C', 'P', 'S', 'T']
 ```
 
@@ -158,7 +199,7 @@ Student and course together reach everything, so `SC` is a key. `C` alone never 
 </details>
 
 <details>
-<summary>Splitting safely, and BCNF or 3NF?</summary>
+<summary>Splitting Safely, and BCNF or 3NF?</summary>
 
 - **Lossless:** joining the pieces gives back exactly the original table. This holds when the columns the two pieces share are a key of at least one of them. **You always need this.**
 - **Dependency-preserving:** each rule can still be checked inside one table.
@@ -169,8 +210,14 @@ Student and course together reach everything, so `SC` is a key. `C` alone never 
 
 ## 4. Views and Triggers
 
-- **View:** a saved query that acts like a table. Use it to hide complicated joins, or to show people only some columns.
-- **Trigger:** code that the database runs by itself when a row changes. Handy for a history log. Easy to forget it's there, so use few.
+<div className="lead">
+
+A **view** is a saved query that acts like a table. A **trigger** is code that runs by itself when a row changes.
+
+</div>
+
+- **Use a view** to hide complicated joins, or to show people only some columns.
+- **Use a trigger** for things like a history log. It's easy to forget that it's there, so have only a few.
 
 ```sql
 CREATE VIEW honour_roll AS
@@ -184,11 +231,11 @@ HAVING AVG(e.grade) >= 85;
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "What's the one rule behind good table design?", answer: "Write each fact down in exactly one place." },
+    { ask: "What's the one rule behind good table design?", answer: "Write each fact down in exactly one place, so the copies can never disagree." },
     { ask: "How do you store a many-to-many link?", answer: "A table in the middle with both ids, plus any facts about the pair." },
     { ask: "What three problems come from repeated facts?", answer: "Updates can miss a copy, some facts have nowhere to go, and deleting one thing can lose another." },
     { ask: "What does 3NF mean in plain words?", answer: "Every column depends on the key, and not on some other column." },
@@ -199,9 +246,11 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Relational algebra: the maths under SQL</summary>
+<summary>Relational Algebra: The Maths Under SQL</summary>
 
 The database turns your SQL into these small steps, then rearranges them to run faster.
+
+<div className="stack">
 
 | Symbol | Name | In SQL |
 |---|---|---|
@@ -211,6 +260,8 @@ The database turns your SQL into these small steps, then rearranges them to run 
 | ρ | Rename | `AS` |
 | ∪ ∩ − | Union, intersection, difference | `UNION`, `INTERSECT`, `EXCEPT` |
 | 𝒢 | Group and add up | `GROUP BY` |
+
+</div>
 
 `π name (σ grade > 80 (Student ⋈ Enrolment))` means: join, keep grades above 80, show the names. In pure algebra there are never duplicate rows, but SQL keeps them unless you say `DISTINCT`.
 

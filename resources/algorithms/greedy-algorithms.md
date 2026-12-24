@@ -11,9 +11,10 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 A **greedy algorithm** takes the best-looking choice right now and never changes its mind.
 
-It's how you give change: hand over the biggest coin that fits, then the next, until you're done. It's quick and easy to write. The hard part is knowing whether it's **right**.
+It's how you give change: you hand over the biggest coin that fits, then the next, until you're done. It's quick and easy to write, so the hard part is knowing whether it's **right**.
 
 <Flow
+  play
   caption="The whole method. Only the first step takes any thought."
   loop="Until nothing is left"
   steps={[
@@ -25,17 +26,23 @@ It's how you give change: hand over the biggest coin that fits, then the next, u
 
 ## If You Only Remember Four Things
 
-1. **Greedy = one rule, no going back.** Usually a sort and one loop, so `O(n log n)`.
-2. **It's often wrong.** Try to break your rule with a tiny example before you trust it.
-3. **One bad example proves it wrong.** A hundred good ones don't prove it right.
+1. **Greedy means one rule and no going back.** It's usually a sort and one loop, so it's `O(n log n)`.
+2. **It's often wrong,** so try to break your rule with a tiny example before you trust it.
+3. **One bad example proves it wrong,** but a hundred good ones don't prove it right.
 4. **When it fails, try [dynamic programming](./dynamic-programming.md),** which compares the choices instead of guessing.
 
 ## 1. A Rule That Works: Fit in the Most Meetings
 
-One room, many meeting requests. Fit in as many as you can.
+<div className="lead">
+
+Always take the meeting that **ends first**, because it leaves the most room for the rest.
+
+</div>
+
+You have one room and many meeting requests, and you want to fit in as many as you can. Three rules sound sensible:
 
 <Compare
-  caption="Three sensible rules. Only one always works."
+  caption="Only one of them always works."
   items={[
     { level: "bad", title: "Starts first", text: "9-17 blocks\n10-11, 12-13", note: "One long meeting ruins the day" },
     { level: "bad", title: "Shortest first", text: "11-13 blocks\n9-12, 12-15", note: "A short one can sit across two" },
@@ -46,7 +53,8 @@ One room, many meeting requests. Fit in as many as you can.
 ```python
 def most_meetings(meetings):
     chosen, free_from = [], float("-inf")
-    for start, end in sorted(meetings, key=lambda m: m[1]):   # ends first
+    # sorted by when they end
+    for start, end in sorted(meetings, key=lambda m: m[1]):
         if start >= free_from:
             chosen.append((start, end))
             free_from = end
@@ -58,7 +66,13 @@ most_meetings([(9, 12), (11, 13), (12, 15), (15, 16)])
 
 ## 2. A Rule That Breaks: Coins
 
-With 25, 10, 5 and 1 cent coins, "biggest first" always uses the fewest coins. Change the coins and it falls apart:
+<div className="lead">
+
+"Biggest coin first" works for most real money, but change the coins and it falls apart.
+
+</div>
+
+With 25, 10, 5 and 1 cent coins, it always uses the fewest coins. With these ones it doesn't:
 
 <Cells
   caption="Making 12 with coins worth 5, 4 and 1."
@@ -68,16 +82,22 @@ With 25, 10, 5 and 1 cent coins, "biggest first" always uses the fewest coins. C
   ]}
 />
 
-It can even get stuck. With coins worth 3 and 2, making 4, greedy takes the 3 and can't make the last 1. But 2 + 2 works.
+It can even get stuck. To make 4 with coins worth 3 and 2, greedy takes the 3 and then can't make the last 1, although 2 + 2 works.
 
-**It's safe when each coin is a multiple of the next smaller one,** such as 100, 20, 10, 5, 1. Quarters and dimes don't follow that pattern (25 isn't a multiple of 10), yet greedy still works for them. That takes its own proof.
+**It's safe when each coin is a multiple of the next smaller one,** such as 100, 20, 10, 5, 1. Quarters and dimes don't follow that pattern, since 25 isn't a multiple of 10. Greedy still works for them, but that takes its own proof.
 
 ## 3. How Do I Know It's Right?
 
-The usual argument is a **swap** (textbooks say *exchange argument*):
+<div className="lead">
+
+Take any perfect answer and **swap** in greedy's choices one at a time. If nothing ever gets worse, greedy is right too.
+
+</div>
+
+Textbooks call this an *exchange argument*:
 
 <Flow
-  caption="If you can always swap towards greedy without losing anything, then greedy is as good as the best."
+  caption="You end up with greedy's answer, and it's still perfect."
   steps={[
     { title: "Take a perfect answer", note: "Any one will do" },
     { title: "Find the first difference", note: "Where greedy chose something else" },
@@ -86,15 +106,23 @@ The usual argument is a **swap** (textbooks say *exchange argument*):
   ]}
 />
 
-**For the meetings:** greedy's first pick ends no later than the perfect answer's first pick. So swapping it in can't bump into anything after it. The count stays the same. Now do the second meeting, and so on.
+**For the meetings:** greedy's first pick ends no later than the perfect answer's first pick, so swapping it in can't bump into anything after it. The count stays the same, and you can do the same with the second meeting, and so on.
 
-**How to break a rule instead:**
+**To prove a rule wrong,** look for one example that breaks it:
 
-- Use only 2 or 3 items.
+- Use only two or three items.
 - Make one item look tempting but block two good ones.
 - Try ties, and items that are almost equal.
 
 ## 4. The Famous Ones
+
+<div className="lead">
+
+Each of these has one simple rule that's proven to work.
+
+</div>
+
+<div className="stack">
 
 | Problem | The rule |
 |---|---|
@@ -106,23 +134,24 @@ The usual argument is a **swap** (textbooks say *exchange argument*):
 | Shortest route | [Closest place not visited yet](./shortest-paths.md) (Dijkstra) |
 | Compress a file (Huffman) | Join the two rarest letters first |
 
+</div>
+
 <details>
-<summary>Watch out: whole items are different</summary>
+<summary>Watch Out: Whole Items Are Different</summary>
 
-If you can cut the items, "most value per kilogram" is perfect. If you must take each one whole, it can go wrong:
+If you can cut the items, "most value per kilogram" is perfect. If you must take each one whole, it can go wrong. Say your bag holds 10 kg:
 
-- Bag holds 10 kg.
-- A: 6 kg, worth 66 (11 per kg). B and C: 5 kg, worth 50 each (10 per kg).
-- Greedy takes A, and then nothing else fits: **66**. The best is B + C: **100**.
+- A weighs 6 kg and is worth 66 (11 per kg). B and C weigh 5 kg each and are worth 50 each (10 per kg).
+- Greedy takes A, and then nothing else fits, so it gets **66**. The best is B + C, which is worth **100**.
 
 That's the **0/1 knapsack**, and it needs dynamic programming.
 
 </details>
 
 <details>
-<summary>Huffman coding</summary>
+<summary>Huffman Coding</summary>
 
-Common letters get short codes, rare ones get long codes. Keep joining the two rarest until one tree is left. Left is 0, right is 1.
+Common letters get short codes, and rare ones get long codes. You keep joining the two rarest until one tree is left, where left is 0 and right is 1.
 
 ```python
 import heapq
@@ -130,7 +159,7 @@ import heapq
 def huffman(counts):
     heap = [(n, i, letter) for i, (letter, n) in enumerate(counts.items())]
     heapq.heapify(heap)
-    tag = len(heap)                       # breaks ties
+    tag = len(heap)  # breaks ties
     while len(heap) > 1:
         a, _, left = heapq.heappop(heap)
         b, _, right = heapq.heappop(heap)
@@ -156,7 +185,13 @@ No code is the start of another one, so you never need gaps between letters.
 
 ## 5. When Greedy Is Wrong but Good Enough
 
-Sometimes the perfect answer takes too long to find, and a greedy answer that's provably *close* is a good deal. See [Hard Problems](./hard-problems-np.md).
+<div className="lead">
+
+Sometimes the perfect answer takes too long to find, and a greedy answer that's provably *close* is a good deal.
+
+</div>
+
+[Hard Problems](./hard-problems-np.md) shows how to prove that an answer is close.
 
 <Choose
   caption="A quick way to decide."
@@ -169,7 +204,7 @@ Sometimes the perfect answer takes too long to find, and a greedy answer that's 
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

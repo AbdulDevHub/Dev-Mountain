@@ -6,7 +6,8 @@ description: "Explore a graph with BFS and DFS, put tasks in order, and join eve
 tags: [algorithms, graphs, bfs, dfs, minimum-spanning-tree]
 ---
 
-import { Choose, Compare, Nodes } from "@site/src/components/Diagrams"
+import { Choose, Nodes } from "@site/src/components/Diagrams"
+import { SearchFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 A **graph** is dots joined by lines: towns and roads, people and friendships, tasks that wait for other tasks. The dots are **nodes** and the lines are **edges**.
@@ -16,43 +17,37 @@ This page is about exploring a graph and joining it up. For the basics of storin
 ## If You Only Remember Five Things
 
 1. **BFS spreads out in rings,** like a ripple. It finds the route with the fewest steps.
-2. **DFS follows one path to the end,** then backs up. Good for loops, ordering and "is it connected?".
+2. **DFS follows one path to the end,** then backs up. It's good for loops, ordering and "is it connected?".
 3. **Always mark where you've been,** or you'll go round in circles.
 4. **Tasks that depend on each other?** Topological sort puts them in a working order.
 5. **Join everything as cheaply as possible?** Take the cheapest edge that doesn't make a loop.
 
 ## 1. BFS and DFS
 
-They're the same loop. Only the waiting list differs.
+<div className="lead">
 
-<Compare
-  caption="Both visit every node and edge once, so both are O(nodes + edges)."
-  items={[
-    { level: "ok", title: "BFS: breadth first", text: "A queue:\nfirst in, first out", note: "Everything 1 step away, then 2, then 3" },
-    { level: "ok", title: "DFS: depth first", text: "A stack, or recursion:\nlast in, first out", note: "As deep as you can, then back up" },
-  ]}
-/>
+They're the same loop with a different waiting list. BFS takes the **oldest** place waiting, and DFS takes the **newest**.
 
-<Nodes
-  caption="From A, BFS visits A, B, C, D, E, F. DFS visits A, B, D, E, then C, F."
-  width={420}
-  height={210}
-  nodes={[
-    { id: "A", x: 210, y: 25, on: true },
-    { id: "B", x: 120, y: 100 },
-    { id: "C", x: 300, y: 100 },
-    { id: "D", x: 70, y: 180 },
-    { id: "E", x: 170, y: 180 },
-    { id: "F", x: 300, y: 180 },
-  ]}
-  edges={[["A", "B"], ["A", "C"], ["B", "D"], ["B", "E"], ["C", "F"]]}
-/>
+</div>
+
+<SearchFilm />
+
+<div className="stack">
+
+| | Waiting list | Order |
+|---|---|---|
+| **BFS** (breadth first) | A queue: first in, first out | Everything 1 step away, then 2, then 3 |
+| **DFS** (depth first) | A stack or recursion: last in, first out | As deep as you can, then back up |
+
+</div>
+
+Both visit every node and edge once, so both are `O(nodes + edges)`. Here is BFS, counting the steps to every place:
 
 ```python
 from collections import deque
 
 def fewest_steps(graph, start):
-    steps = {start: 0}                 # also marks where we've been
+    steps = {start: 0}  # also marks where we've been
     queue = deque([start])
     while queue:
         here = queue.popleft()
@@ -62,8 +57,10 @@ def fewest_steps(graph, start):
                 queue.append(nxt)
     return steps
 
-graph = {"A": ["B", "C"], "B": ["D", "E"], "C": ["F"], "D": [], "E": [], "F": []}
-fewest_steps(graph, "A")  # {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 2}
+graph = {"A": ["B", "C"], "B": ["D", "E"], "C": ["F"],
+         "D": [], "E": [], "F": []}
+fewest_steps(graph, "A")
+# {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 2}
 ```
 
 <Choose
@@ -79,18 +76,28 @@ fewest_steps(graph, "A")  # {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 2}
 
 ## 2. Finding a Loop
 
-While exploring, give every node one of three states: **new**, **in progress**, **done**.
+<div className="lead">
 
-If you run into a node that's still **in progress**, you've come back to your own path. That's a loop. Running into a **done** node is fine.
+If you run into a node that's still **in progress**, you've come back to your own path, and that's a loop.
 
-This is for one-way edges. If edges go both ways, any visited node other than the one you just came from means there's a loop.
+</div>
+
+While exploring with DFS, give every node one of three states: **new**, **in progress** or **done**. Running into a **done** node is fine, because that path is already finished.
+
+This is for one-way edges. If edges go both ways, there's a loop when you reach any visited node other than the one you just came from.
 
 ## 3. Topological Sort: What Goes First?
 
-Socks before shoes. Course A before course B. **Topological sort** lists tasks so that everything comes after what it needs. Package managers and build tools do this.
+<div className="lead">
+
+**Topological sort** lists tasks so that everything comes after what it needs, like socks before shoes.
+
+</div>
+
+Package managers and build tools do this to decide what to install or build first.
 
 ```python
-def work_order(needs):                 # task -> the tasks it waits for
+def work_order(needs):      # task -> the tasks it waits for
     order, state = [], {}
     def visit(task):
         if state.get(task) == "done":
@@ -101,12 +108,13 @@ def work_order(needs):                 # task -> the tasks it waits for
         for earlier in needs.get(task, []):
             visit(earlier)
         state[task] = "done"
-        order.append(task)             # everything it needs is already in
+        order.append(task)  # everything it needs is already in
     for task in needs:
         visit(task)
     return order
 
-work_order({"shoes": ["socks", "trousers"], "belt": ["trousers"]})
+needs = {"shoes": ["socks", "trousers"], "belt": ["trousers"]}
+work_order(needs)
 # ['socks', 'trousers', 'shoes', 'belt']
 ```
 
@@ -114,7 +122,13 @@ work_order({"shoes": ["socks", "trousers"], "belt": ["trousers"]})
 
 ## 4. Joining Everything Up Cheaply
 
-You want to connect every town with cable, using as little as possible. The answer is a **minimum spanning tree (MST)**: it reaches everyone, has no loops, and its total is the lowest there is. With `n` towns it always has `n - 1` cables.
+<div className="lead">
+
+Keep taking the cheapest cable that doesn't make a loop, until every town is connected.
+
+</div>
+
+The result is called a **minimum spanning tree (MST)**. It reaches everyone, has no loops, and its total is the lowest there is. With `n` towns it always has `n - 1` cables.
 
 <Nodes
   caption="Lengths: A-B 1, B-C 2, A-C 3, C-D 4, B-D 6. The tree keeps A-B, B-C and C-D, for a total of 7. A-C would only close a loop."
@@ -129,6 +143,8 @@ You want to connect every town with cable, using as little as possible. The answ
   edges={[["A", "B"], ["B", "C"], ["C", "D"]]}
 />
 
+<div className="stack">
+
 | | Kruskal | Prim |
 |---|---|---|
 | **Idea** | Take the cheapest cable anywhere, unless it makes a loop | Grow one network, always adding the cheapest cable that reaches someone new |
@@ -136,42 +152,46 @@ You want to connect every town with cable, using as little as possible. The answ
 | **Speed** | `O(E log E)` | `O(E log V)` |
 | **Good when** | There aren't many edges | There are lots of edges |
 
-(`E` is the number of edges, `V` the number of nodes.)
+</div>
+
+`E` is the number of edges and `V` the number of nodes. Here is Kruskal:
 
 ```python
-def kruskal(nodes, edges):             # edges are (length, a, b)
+def kruskal(nodes, edges):          # edges are (length, a, b)
     leader = {n: n for n in nodes}
     def find(n):
         while leader[n] != n:
-            leader[n] = leader[leader[n]]     # shortcut for next time
+            leader[n] = leader[leader[n]]  # shortcut
             n = leader[n]
         return n
 
     tree = []
     for length, a, b in sorted(edges):
         ra, rb = find(a), find(b)
-        if ra != rb:                   # not joined yet, so no loop
+        if ra != rb:                # not joined yet, so no loop
             leader[ra] = rb
             tree.append((length, a, b))
     return tree
 
-kruskal("ABCD", [(1, "A", "B"), (2, "B", "C"), (3, "A", "C"), (4, "C", "D"), (6, "B", "D")])
+cables = [(1, "A", "B"), (2, "B", "C"), (3, "A", "C"),
+          (4, "C", "D"), (6, "B", "D")]
+kruskal("ABCD", cables)
 # [(1, 'A', 'B'), (2, 'B', 'C'), (4, 'C', 'D')]
 ```
 
-**Why being greedy is safe here:** split the towns into any two groups. Some cable has to cross between them, and the cheapest crossing one is always a good pick.
+**Why being greedy is safe here:** split the towns into any two groups. Some cable has to cross between them, and the cheapest one that crosses is always a good pick.
 
 ### The Helper: Disjoint Sets
 
 `leader` and `find` above are a **disjoint set** (also called *union-find*). It answers one question almost instantly: *are these two in the same group?*
 
-Think of clubs that merge. Each club has a leader. To compare two people, ask each one who their leader is. When clubs merge, one leader starts pointing at the other.
+Think of clubs that merge, where each club has a leader. To compare two people, you ask each one who their leader is. When two clubs merge, one leader starts pointing at the other.
 
 **Careful:** a minimum spanning tree is not a map of shortest routes. It keeps the *total* low, so the trip between two particular towns may be long.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -186,7 +206,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Terms you may run into</summary>
+<summary>Terms You May Run Into</summary>
 
 | Term | Meaning |
 |---|---|

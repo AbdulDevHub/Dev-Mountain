@@ -9,19 +9,27 @@ tags: [maths, linear-algebra, matrices, vectors, eigenvalues]
 import { Choose, Flow, Tiers } from "@site/src/components/Diagrams"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-A **vector** is a list of numbers, or an arrow. A **matrix** is a machine that moves arrows: it can turn, stretch, flip or squash them. Linear algebra is the study of those machines.
+A **vector** is a list of numbers, or an arrow. A **matrix** is a machine that moves arrows, so it can turn, stretch, flip or squash them. Linear algebra is the study of those machines.
 
 It runs graphics, search, recommendations and all of machine learning.
 
 ## If You Only Remember Five Things
 
-1. **The columns of a matrix say where the basic arrows land.** That's the whole matrix.
-2. **Multiplying matrices means doing one move, then another.** So the order matters.
-3. **Determinant:** how much area gets stretched. Zero means it was squashed flat and can't be undone.
-4. **Eigenvector:** an arrow that keeps its line and only gets longer or shorter.
-5. **Dot product:** how much two arrows agree. Zero means a right angle.
+1. **The columns of a matrix say where the basic arrows land,** and that's the whole matrix.
+2. **Multiplying matrices means doing one move, then another,** so the order matters.
+3. **The determinant says how much area gets stretched.** Zero means it was squashed flat and can't be undone.
+4. **An eigenvector keeps its line** and only gets longer or shorter, or flips round.
+5. **The dot product says how much two arrows agree.** Zero means a right angle.
 
 ## 1. Vectors
+
+<div className="lead">
+
+A vector is an arrow. You can add arrows, stretch them, and measure how much two of them agree.
+
+</div>
+
+<div className="stack">
 
 | Do | How | Meaning |
 |---|---|---|
@@ -31,12 +39,21 @@ It runs graphics, search, recommendations and all of machine learning.
 | **Dot product** | `[1, 2] · [3, 1] = 3 + 2 = 5` | How much they agree |
 | **Cross product** (3D) | A new arrow | At right angles to both |
 
-`a · b = |a| |b| cos θ`. So the dot product gives you the angle. This is how search finds similar things: turn each text into a vector, and look for a small angle.
+</div>
+
+Because `a · b = |a| |b| cos θ`, the dot product also gives you the angle. This is how search finds similar things: it turns each text into a vector and looks for a small angle.
 
 ## 2. Solving Equations
 
+<div className="lead">
+
+Tidy the equations into a staircase, and then read the answer from the bottom up.
+
+</div>
+
 <Flow
-  caption="Gaussian elimination: tidy the table until the answer is obvious."
+  play
+  caption="This is called Gaussian elimination."
   steps={[
     { title: "Write it as a table", note: "One row for each equation" },
     { title: "Make zeros", note: "Swap rows, scale a row, add one to another" },
@@ -47,7 +64,9 @@ It runs graphics, search, recommendations and all of machine learning.
 
 ```text
  x + y = 5        1  1 | 5        1  1 |  5
-2x - y = 1   ->   2 -1 | 1   ->   0 -3 | -9     so y = 3, x = 2
+2x - y = 1   ->   2 -1 | 1   ->   0 -3 | -9
+
+so y = 3, x = 2
 ```
 
 <Tiers
@@ -63,11 +82,18 @@ It runs graphics, search, recommendations and all of machine learning.
 
 ## 3. Matrices as Machines
 
+<div className="lead">
+
+A matrix moves arrows, and its columns tell you where the two basic arrows end up.
+
+</div>
+
 ```python
 import numpy as np
 
+# a quarter turn to the left
 turn = np.array([[0, -1],
-                 [1,  0]])         # a quarter turn to the left
+                 [1,  0]])
 (turn @ np.array([1, 0])).tolist()  # [0, 1]
 ```
 
@@ -78,7 +104,7 @@ The first column, `[0, 1]`, is where the "right" arrow lands. The second, `[-1, 
 - **Transpose `Aᵀ`:** swap rows and columns.
 - **Inverse `A⁻¹`:** the undo button.
 
-For a 2 x 2: swap `a` and `d`, change the sign of `b` and `c`, and divide by the determinant `ad - bc`.
+To undo a 2 x 2, swap `a` and `d`, change the sign of `b` and `c`, and divide by the determinant `ad - bc`.
 
 ### When Can You Undo It?
 
@@ -96,6 +122,14 @@ In code, use `np.linalg.solve(A, b)` instead of working out the inverse. It's fa
 
 ## 4. Spaces
 
+<div className="lead">
+
+A **basis** is just enough arrows to reach everything, with none wasted.
+
+</div>
+
+<div className="stack">
+
 | Word | Meaning | Everyday picture |
 |---|---|---|
 | **Span** | Everything you can reach with these arrows | All the places you can get to by going east and north |
@@ -105,33 +139,55 @@ In code, use `np.linalg.solve(A, b)` instead of working out the inverse. It's fa
 | **Subspace** | A flat piece through zero | A line or plane through the middle |
 | **Null space** | Everything that's squashed to zero | What the machine loses |
 
+</div>
+
 **Rank + size of the null space = number of columns.** What survives plus what's lost is what you started with.
 
 ## 5. Eigenvectors
 
-Spin a globe. Nearly every point moves, but the line through the poles stays where it is. That line is an **eigenvector**: `Av = λv`. The number `λ` (the **eigenvalue**) says how much it's stretched.
+<div className="lead">
 
-**To find them:** solve `det(A - λI) = 0` for the eigenvalues, then `(A - λI)v = 0` for each one.
+Spin a globe, and nearly every point moves, but the line through the poles stays where it is. That line is an **eigenvector**.
+
+</div>
+
+In symbols, that's `Av = λv`. The number `λ` is called the **eigenvalue**, and it says how much the arrow is stretched.
+
+**To find them,** solve `det(A - λI) = 0` for the eigenvalues, then `(A - λI)v = 0` for each one.
 
 ```python
 import numpy as np
-values, vectors = np.linalg.eigh(np.array([[2, 1], [1, 2]]))   # eigh: for symmetric matrices
+# eigh is for symmetric matrices
+values, vectors = np.linalg.eigh(np.array([[2, 1], [1, 2]]))
 values.round(6).tolist()  # [1.0, 3.0]
 ```
 
-**Diagonalizing:** if there are enough independent eigenvectors, then `A = P D P⁻¹`, where `D` only has numbers on its diagonal. Doing the move 100 times is now easy: `A¹⁰⁰ = P D¹⁰⁰ P⁻¹`.
+**Diagonalizing** makes repeated moves easy. If there are enough independent eigenvectors, then `A = P D P⁻¹`, where `D` only has numbers on its diagonal. Doing the move 100 times is then just `A¹⁰⁰ = P D¹⁰⁰ P⁻¹`.
 
-**Where you've met this:** Google's first ranking of web pages, how bridges shake, and PCA, which boils many columns down to a few (see [Classic ML Models](../machine-learning/classic-ml-models.md)).
+**You've met this** in Google's first ranking of web pages, in how bridges shake, and in PCA, which boils many columns down to a few (see [Classic ML Models](../machine-learning/classic-ml-models.md)).
 
 ## 6. Right Angles Are Nice
 
-- **Projection:** the shadow of one arrow on another: `(a · b / b · b) b`.
-- **Orthonormal basis:** arrows of length 1, all at right angles. Everything gets easier.
-- **Gram-Schmidt:** makes one. Take the arrows one by one, subtract the shadow on each earlier one, and scale to length 1.
-- **Least squares:** when there's no exact answer, take the closest. That's how a line is fitted through scattered points: solve `AᵀA x = Aᵀb`.
+<div className="lead">
+
+When all your arrows are at right angles, almost every calculation gets easier.
+
+</div>
+
+<div className="stack">
+
+| Word | Meaning |
+|---|---|
+| **Projection** | The shadow of one arrow on another: `(a · b / b · b) b` |
+| **Orthonormal basis** | Arrows of length 1, all at right angles |
+| **Gram-Schmidt** | How to make one. Take the arrows one by one, subtract the shadow on each earlier one, and scale to length 1 |
+| **Least squares** | When there's no exact answer, take the closest one by solving `AᵀA x = Aᵀb`. That's how a line is fitted through scattered points |
+
+</div>
+
 
 <details>
-<summary>Complex numbers in a minute</summary>
+<summary>Complex Numbers in a Minute</summary>
 
 `i² = -1`. Picture `a + bi` as a point: `a` across, `b` up.
 
@@ -157,14 +213,14 @@ They turn up here because turning a flat plane (by anything except 0 or 180 degr
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "What do the columns of a matrix tell you?", answer: "Where each basic arrow lands." },
+    { ask: "What do the columns of a matrix tell you?", answer: "Where each basic arrow lands, and that tells you what it does to every other arrow." },
     { ask: "What does a determinant of 0 mean?", answer: "Space was squashed flat, so the move can't be undone." },
     { ask: "What is an eigenvector?", answer: "An arrow that stays on its own line and is only stretched or shrunk." },
-    { ask: "In AB, which move happens first?", answer: "B, then A." },
+    { ask: "In AB, which move happens first?", answer: "B, then A, because B is the one next to the arrow." },
     { ask: "What is a basis?", answer: "Just enough independent arrows to reach everything in the space." },
   ]}
 />
