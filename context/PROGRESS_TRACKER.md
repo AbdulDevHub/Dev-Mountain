@@ -28,7 +28,7 @@
   - Never run: every command on `your-own-server` (no Linux server here), the Go web server, `fast-llm-decisions` and LangGraph's `agent.py` with a real model, the Nmap, Wireshark and MCP security snippets.
 - [x] **About Me, second round**: approved and pushed 2026-12-24: the room behind the doorway, the InsideDesk logo, GitHub logo buttons, certificates in the cave colours.
   - Optional details to ask for: roughly how many seconds a claim took at InsideDesk (that bar is only a sliver now) and the dates of the two Scrimba certificates.
-- [ ] **Issue #34, submodules and subtrees**: written as section 8 of `tools-workflow/git-cheatsheet` (2026-12-24) from the old Framework Mountain README, commands tested. **Left to do:** push, then close the issue.
+- [x] **Issue #34, submodules and subtrees**: written as section 8 of `tools-workflow/git-cheatsheet` (2026-12-24) from the old Framework Mountain README, commands tested. Pushed and closed the same day.
 
 ## In progress
 
