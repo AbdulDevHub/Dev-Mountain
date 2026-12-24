@@ -46,7 +46,7 @@ Verify-full: yarn build
 ## Boundaries
 
 - Never change `onBrokenLinks: "throw"` in `docusaurus.config.ts`; fix the link instead.
-- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are linked from the Docusaurus Guide section in `src/pages/about.tsx`.
+- Do not delete `docs/tutorial-basics/` or `docs/tutorial-extras/` (intentional reference). They are the Docusaurus Guide: listed in `sidebars.ts` and on its front page, `docs/docusaurus-guide.mdx`.
 - `src/pages/about-me.md` is the single source of truth for Abdul's bio, experience, skills, DSA progress and portfolio, reused by external career tooling: preserve its Markdown structure.
 - Pictures (Abdul, 2026-12-22): the terminal theme screenshots had his username, computer name and an open tab covered; do the same for any new screenshot.
 - Personal info (Abdul, 2026-12-22): outside `about-me.md`, never put his email, school login or server, or Windows username in pages; use placeholders (`you@example.com`, `server.example.edu`, `your-username`).

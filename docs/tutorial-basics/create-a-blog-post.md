@@ -1,73 +1,82 @@
 ---
-sidebar_position: 3
+title: Bring Back the Blog
+description: The blog is switched off. How to turn it on again, and how to write a post.
+tags: [docusaurus, blog, guide]
 ---
 
-# Create a Blog Post
+import { Flow } from "@site/src/components/Diagrams"
 
-:::note[The Blog Is Off]
-The blog was removed on 23 December 2026. To bring it back, set `blog: { showReadingTime: true }` in `docusaurus.config.ts`, make a `blog/` folder with an `authors.yml`, and add a tab in `src/components/SiteTabs`. The old posts are in the Git history: `git log -- blog`.
-:::
+<div className="lead">
 
-The Blog section is where you can write dev notes, resource spotlights, workflow tips, or project updates. It's intentionally low-key — think of it as your personal developer notebook, made public.
+The blog was removed on 23 December 2026. Turning it on again takes four small changes, and the old posts are still in the Git history.
 
-## File Naming
+</div>
 
-Blog posts live in `blog/` and follow this naming convention:
+<Flow
+  steps={[
+    { title: "Switch It On", note: "docusaurus.config.ts" },
+    { title: "Add a Folder", note: "blog/ with authors.yml" },
+    { title: "Free the Address", note: "vercel.json" },
+    { title: "Link to It", note: "The SiteTabs folder" },
+  ]}
+  caption="Four changes to bring it back"
+/>
 
-```
-blog/YYYY-MM-DD-post-slug.md
-```
+## 1. Switch It On
 
-Or as a folder (useful when you want to co-locate images):
+In `docusaurus.config.ts`, replace `blog: false`:
 
-```
-blog/YYYY-MM-DD-post-slug/
-  index.md
-  screenshot.png
-```
-
-## Frontmatter
-
-Every blog post needs frontmatter at the top:
-
-```md title="blog/2026-06-25-my-post.md"
----
-slug: my-post
-title: My Post Title
-authors: [abdul]
-tags: [frontend, tools, workflow]
----
-
-Brief intro paragraph shown in the blog list view.
-
-<!-- truncate -->
-
-Full post content goes here...
+```ts title="docusaurus.config.ts"
+blog: { showReadingTime: true },
 ```
 
-- **`authors`** — must match a key in `blog/authors.yml`
-- **`tags`** — free-form, used to group related posts
-- **`<!-- truncate -->`** — everything before this is shown as the excerpt in the list view
+To include posts in the search box, set `indexBlog: true` in the same file.
 
-## Adding Yourself as an Author
+## 2. Add a Folder
 
-Edit `blog/authors.yml`:
+Take the old `blog/` folder back from the commit before it was removed. It has the old posts and the list of authors.
+
+```bash
+git checkout 5f63e37~1 -- blog
+```
+
+Prefer to start fresh? Make the folder yourself, with this file in it:
 
 ```yaml title="blog/authors.yml"
 abdul:
   name: Abdul Khan
-  title: Maintainer of Dev-Mountain
   url: https://github.com/AbdulDevHub
   image_url: https://github.com/AbdulDevHub.png
 ```
 
-## Post Ideas
+## 3. Free the Address
 
-- 🆕 "New resource added: [tool name] — why it's worth knowing"
-- 🔧 "How I set up my terminal / VS Code for this workflow"
-- 🎨 "UI experiment of the week: [animation technique]"
-- 📌 "TIL: [short dev discovery]"
+`vercel.json` sends every blog address somewhere else. Delete all four redirects that start with `/blog`, or nobody will reach the blog online.
 
-:::tip
-Even one post every few months makes the blog section valuable. Don't overthink it — treat it like a changelog or learning log.
-:::
+## 4. Link to It
+
+Add a tab in `src/components/SiteTabs/index.tsx`, or a link in the footer in `docusaurus.config.ts`.
+
+## Write a Post
+
+<div className="lead">
+
+A post is a Markdown file with the date in its name.
+
+</div>
+
+```md title="blog/2027-01-15-my-post.md"
+---
+title: My Post
+authors: [abdul]
+tags: [tools]
+---
+
+The first lines show in the list of posts.
+
+<!-- truncate -->
+
+The rest shows when somebody opens it.
+```
+
+If a post has pictures, make a folder with the same name and put `index.md` and the pictures inside.

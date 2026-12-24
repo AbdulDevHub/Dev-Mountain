@@ -1,50 +1,54 @@
 ---
-sidebar_position: 5
+title: Put It Online
+description: "How this site is published: build it, check it, push it, and Vercel does the rest."
+tags: [docusaurus, vercel, deployment, guide]
 ---
 
-# Deploy This Site
+import { Flow } from "@site/src/components/Diagrams"
 
-Dev-Mountain is built with Docusaurus and can be deployed as a **static site** to any static hosting provider (Vercel, Netlify, GitHub Pages, Cloudflare Pages, etc.).
+<div className="lead">
 
-## Build for Production
+Push to `main`, and Vercel puts the new version online by itself. Build it on your own computer first, because a broken link stops the build.
+
+</div>
+
+<Flow
+  play
+  steps={[
+    { title: "Build", value: "yarn build", note: "Finds broken links" },
+    { title: "Look", value: "yarn serve", note: "The finished site, on your computer" },
+    { title: "Push", value: "git push", note: "To the main branch" },
+    { title: "Online", note: "Vercel builds it again and publishes it" },
+  ]}
+  caption="From your computer to the web"
+/>
 
 ```bash
 yarn build
+yarn serve  # opens http://localhost:3000
+git push
 ```
 
-This generates static HTML/CSS/JS in the `build/` folder. No server required — everything is pre-rendered.
+Stop `yarn start` before you build. The finished site is a folder of plain files called `build/`, so it needs no server of its own.
 
-## Preview the Production Build
+## When the Build Stops
 
-```bash
-yarn serve
-```
+- **Broken links:** it names the page and the link. Fix the link, and leave `onBrokenLinks: "throw"` as it is.
+- **"Could not parse":** look for a stray `{` or `<` in the text, and put it in backticks.
+- **It worked before:** run `yarn clear`, then build again.
 
-This serves the `build/` folder locally at [http://localhost:3000](http://localhost:3000). Always preview before deploying if you've made config changes.
+<details>
+<summary>Setting Up a New Copy</summary>
 
-## Deploy to GitHub Pages
+The project is already connected to Vercel. For a new copy, import the repo on Vercel, Netlify or Cloudflare Pages, with:
 
-```bash
-# With SSH
-USE_SSH=true yarn deploy
+| Setting | Value |
+| --- | --- |
+| Build command | `yarn build` |
+| Output folder | `build` |
 
-# Without SSH
-GIT_USER=<Your GitHub username> yarn deploy
-```
+`vercel.json` sets `cleanUrls: true`. Leave it in, or addresses without `.html` stop working on Vercel. It also holds the redirects for old addresses, which other hosts don't read.
 
-This builds the site and pushes to the `gh-pages` branch automatically.
+</details>
 
-## Deploy to Vercel / Netlify
-
-1. Connect the repo in your Vercel or Netlify dashboard
-2. Set build command: `yarn build`
-3. Set output directory: `build`
-4. Deploy — Vercel/Netlify handles the rest on every push
-
-:::tip
-Vercel and Netlify give you preview deployments on every pull request, which is handy for reviewing content changes before merging.
-:::
-
-## Further Reading
-
-- [Docusaurus Deployment Guide](https://docusaurus.io/docs/deployment) — full platform-by-platform breakdown
+**Go deeper:** the [Docusaurus deployment guide](https://docusaurus.io/docs/deployment) covers every other host.

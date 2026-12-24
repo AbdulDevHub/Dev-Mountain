@@ -1,6 +1,6 @@
 # Contributing to Dev-Mountain
 
-This guide explains how to add, edit, and organise content across the two main parts of the site: the **resource pages** in the five valleys, and the **how-to guides** linked from the About page.
+This guide explains how to add, edit, and organise content across the two main parts of the site: the **resource pages** in the five valleys, and the **how-to guides** (the Docusaurus Guide).
 
 ---
 
@@ -9,7 +9,7 @@ This guide explains how to add, edit, and organise content across the two main p
 ```
 Dev-Mountain/
 ├── resources/          ← Main content hub (curated links & guides)
-├── docs/               ← How-to guides, linked from the About page
+├── docs/               ← How-to guides (the Docusaurus Guide)
 ├── src/
 │   ├── pages/          ← Custom React pages (Home, About)
 │   └── components/     ← Shared React components
@@ -23,14 +23,14 @@ Dev-Mountain/
 
 ## 📚 Adding a Resource
 
-Resources are the core of this site. Each `.md` file in `resources/` becomes a page in the **Resources** tab.
+Resources are the core of this site. Each `.md` file in `resources/` becomes a page in one of the valleys.
 
 ### Steps
 
-1. Create a new `.md` file in `resources/`:
+1. Create a new `.md` file in the matching category folder, never in `resources/` itself:
 
    ```
-   resources/my-new-topic.md
+   resources/terminal-shell/my-new-topic.md
    ```
 
 2. Add frontmatter at the top:
@@ -39,6 +39,7 @@ Resources are the core of this site. Each `.md` file in `resources/` becomes a p
    ---
    title: My New Topic
    description: A short description for search results and meta tags
+   tags: [terminal]
    ---
    ```
 
@@ -49,36 +50,19 @@ Resources are the core of this site. Each `.md` file in `resources/` becomes a p
    ```ts
    {
      type: "doc",
-     id: "my-new-topic",
+     id: "terminal-shell/my-new-topic",
    },
    ```
 
    Add it in the desired position within the `resourcesSidebar` array.
 
-### Existing Resource Files
-
-| File                            | Content                                         |
-| ------------------------------- | ----------------------------------------------- |
-| `learning-platforms.md`         | Coding tutorials, AI/ML courses, practice sites |
-| `ui-libraries-and-animation.md` | Component libraries, icons and how to pick one  |
-| `ui-motion-and-inspiration.md`  | Animation libraries, CodePen demos, inspiration |
-| `frontend-snippets.md`          | Copy-paste frontend code snippets               |
-| `terminal-commands.md`          | CLI reference — git, file navigation, etc.      |
-| `terminal-themes.md`            | Shell themes, prompts, fonts                    |
-| `vscode-setup.md`               | VS Code extensions, settings, shortcuts         |
-| `pnpm-guide.md`                 | pnpm commands and workspace patterns            |
-| `commit-lint-guide.md`          | Conventional commits reference                  |
-| `python-scripts.md`             | Useful Python scripts and snippets              |
-| `agent-skills.md`               | AI agent prompts and skill patterns             |
-| `asset-filenames.mdx`           | Naming conventions for assets                   |
-| `docusaurus-syntax-reference.md`     | Docusaurus Markdown/MDX syntax reference (admonitions, tabs, code blocks) |
-| `docusaurus-react-mdx-reference.mdx` | React/MDX capabilities reference (custom components, JS expressions)     |
+5. Give it a picture: add a line to `icons` in `scripts/make_icons.mjs`, then run `node scripts/make_icons.mjs`.
 
 ---
 
 ## 📖 Adding a How-To Guide
 
-The `docs/` folder holds short guides on how the site itself works. They are listed under How-To Guides on the About page.
+The `docs/` folder holds short guides on how the site itself works. Their front page is `docs/docusaurus-guide.mdx`, behind the right-hand door on the About page.
 
 ### Steps
 
@@ -93,28 +77,13 @@ The `docs/` folder holds short guides on how the site itself works. They are lis
 
    ```md
    ---
-   sidebar_position: 7
+   title: My Guide
+   description: What it helps you do, in one line.
+   tags: [docusaurus, guide]
    ---
-
-   # My Guide
    ```
 
-3. It appears in the guides' sidebar by itself. Add it to `GUIDES` in `src/pages/about.tsx` so people can find it, and give it an icon under `guides` in `scripts/make_icons.mjs`.
-
-### Adding a Category (Folder Group)
-
-Create a folder and add `_category_.json`:
-
-```json
-{
-  "label": "My Section",
-  "position": 4,
-  "link": {
-    "type": "generated-index",
-    "description": "Description shown on the category index."
-  }
-}
-```
+3. List it in `sidebars.ts`, link it from `docs/docusaurus-guide.mdx`, and give it an icon under `guides` in `scripts/make_icons.mjs`.
 
 ---
 

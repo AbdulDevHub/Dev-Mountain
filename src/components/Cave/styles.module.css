@@ -141,6 +141,26 @@
   transform: scale(0.98);
 }
 
+/* The band on top of a guide ------------------------------------------------- */
+
+.crop {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  background: black;
+}
+
+/* 620 of the picture's 1600 pixels across, starting 680 from the left and 230 from the top */
+.crop img {
+  position: absolute;
+  top: -49.5%;
+  left: -109.7%;
+  width: 258%;
+  max-width: none;
+  height: auto;
+}
+
 /* The guides ---------------------------------------------------------------- */
 
 .guides.guides {
@@ -148,7 +168,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 12px;
   max-width: none;
-  margin: 12px 0 0;
+  margin: 12px 0 24px;
   padding: 0;
   list-style: none;
 }

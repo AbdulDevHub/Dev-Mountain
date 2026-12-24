@@ -6,7 +6,7 @@
  * New page or category? Add a line below and run it. Without a line a page gets a plain mountain icon, and a guide a plain page.
  * Logos: Simple Icons (CC0). Other icons: Lucide (ISC). Writes src/components/PageTiles/icons.json,
  * src/components/SiteLinks/icons.json for the buttons that open other websites, and
- * src/components/Cave/icons.json for the guides on the About page.
+ * src/components/Cave/icons.json for the how-to guides.
  *
  * "si:react" is a logo in its brand colour, "react #123456" a Lucide icon on a colour of your choice,
  * and a plain name a Lucide icon on the site's green.
@@ -251,7 +251,7 @@ const sites = {
   youtube: "si:youtube",
 }
 
-// The guides on the About page, by the last part of their address
+// The how-to guides, by the last part of their address
 const guides = {
   alerts: "message-square-warning",
   codeblocks: "square-code",
@@ -264,6 +264,7 @@ const guides = {
   mdx: "component",
   tabs: "folder-kanban",
   "translate-your-site": "languages",
+  "what-is-where": "map",
 }
 
 async function get(url) {

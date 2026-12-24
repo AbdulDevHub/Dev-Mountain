@@ -1,0 +1,71 @@
+---
+title: Docusaurus Guide
+description: How this site works and how to change it. Add a page, write it, dress it up and put it online.
+tags: [docusaurus, documentation, guide]
+---
+
+import { Flow } from "@site/src/components/Diagrams"
+import { GuideLinks } from "@site/src/components/Cave"
+
+**Docusaurus** turns a folder of text files into this website. There's no database: a page is a file, and saving the file updates the page.
+
+<Flow
+  play
+  steps={[
+    { title: "Write", note: "A Markdown file in resources/" },
+    { title: "Look", value: "yarn start", note: "The page refreshes as you save" },
+    { title: "Check", value: "yarn build", note: "Stops if a link is broken" },
+    { title: "Publish", value: "git push", note: "Vercel puts it online" },
+  ]}
+  caption="The trip every change makes"
+/>
+
+## Start the Site
+
+<div className="lead">
+
+Two commands, and the site runs on your own computer.
+
+</div>
+
+```bash
+yarn        # first time only
+yarn start  # opens http://localhost:3000
+```
+
+Leave it running while you write. Restart it after you add a page, or after you change `docusaurus.config.ts` or a sidebar file.
+
+## Add Something
+
+<GuideLinks
+  links={[
+    { to: "/docs/tutorial-basics/create-a-document", label: "Add a Resource Page", note: "The one you'll use most: file, menu, picture" },
+    { to: "/docs/tutorial-basics/create-a-page", label: "Add a Standalone Page", note: "A page with its own layout, like About" },
+    { to: "/docs/tutorial-basics/what-is-where", label: "What Is Where", note: "Which file to open for which change" },
+  ]}
+/>
+
+## Write the Page
+
+<GuideLinks
+  links={[
+    { to: "/docs/tutorial-basics/markdown-features", label: "Markdown Features", note: "Headings, links, pictures and tables" },
+    { to: "/docs/tutorial-basics/alerts", label: "Alerts", note: "Coloured boxes for notes and warnings" },
+    { to: "/docs/tutorial-basics/codeblocks", label: "Code Blocks", note: "Titles, line numbers and marked lines" },
+    { to: "/docs/tutorial-basics/tabs", label: "Tabs", note: "Several versions in one place" },
+    { to: "/docs/tutorial-basics/mdx", label: "MDX", note: "Diagrams and React parts inside a page" },
+  ]}
+/>
+
+## Run the Site
+
+<GuideLinks
+  links={[
+    { to: "/docs/tutorial-basics/deploy-your-site", label: "Put It Online", note: "What happens when you push" },
+    { to: "/docs/tutorial-basics/create-a-blog-post", label: "Bring Back the Blog", note: "Switch it on again and write a post" },
+    { to: "/docs/tutorial-extras/manage-docs-versions", label: "Keep Old Versions", note: "Freeze an edition of the pages" },
+    { to: "/docs/tutorial-extras/translate-your-site", label: "Translate the Site", note: "Offer it in another language" },
+  ]}
+/>
+
+**Go deeper:** the [Docusaurus docs](https://docusaurus.io/docs) and the [MDX docs](https://mdxjs.com/).

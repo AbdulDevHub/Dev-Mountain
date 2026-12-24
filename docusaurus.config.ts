@@ -195,6 +195,10 @@ const config: Config = {
               to: "/about-me",
             },
             {
+              label: "Docusaurus Guide",
+              to: "/docs/docusaurus-guide",
+            },
+            {
               label: "GitHub",
               href: "https://github.com/AbdulDevHub/Dev-Mountain",
             },

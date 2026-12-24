@@ -592,7 +592,7 @@ input {
   }
 }
 
-/* The About page is inside the mountain: dark rock and lamplight, by day and by night ----------- */
+/* About and the Docusaurus Guide are inside the mountain: dark rock and lamplight, by day and by night ----------- */
 html.cave-page {
   --dm-paper: oklch(0.19 0.012 65);
   --dm-surface: oklch(0.25 0.016 65);
@@ -607,6 +607,23 @@ html.cave-page {
   --dm-accent: var(--dm-lamp);
   --dm-accent-strong: var(--dm-lamp-strong);
   --dm-on-accent: var(--dm-lamp-ink);
+  --dm-mark: color-mix(in oklab, var(--dm-sign) 22%, transparent);
+  /* Infima's greys for lines, borders and faint text follow the rock too */
+  --ifm-color-emphasis-0: var(--dm-paper);
+  --ifm-color-emphasis-100: var(--dm-surface);
+  --ifm-color-emphasis-200: var(--dm-tint);
+  --ifm-color-emphasis-300: var(--dm-line);
+  --ifm-color-emphasis-400: var(--dm-contour);
+  --ifm-color-emphasis-500: oklch(0.6 0.03 70);
+  --ifm-color-emphasis-600: oklch(0.7 0.026 72);
+  --ifm-color-emphasis-700: var(--dm-muted);
+  --ifm-color-emphasis-800: oklch(0.87 0.018 77);
+  --ifm-color-emphasis-900: var(--dm-ink);
+  --ifm-color-emphasis-1000: var(--dm-ink);
+  --ifm-color-content: var(--dm-ink);
+  --ifm-color-content-secondary: var(--dm-muted);
+  --ifm-tabs-color: var(--dm-muted);
+  --docusaurus-highlighted-code-line-bg: color-mix(in oklab, var(--dm-sign) 15%, transparent);
   color-scheme: dark;
 }
 html.cave-page .footer.footer--dark {
@@ -615,20 +632,47 @@ html.cave-page .footer.footer--dark {
   --ifm-footer-link-color: oklch(0.84 0.018 75);
   --ifm-footer-link-hover-color: var(--dm-lamp);
 }
-/* Code keeps its day colours by day, which are made for a light box */
+/* The theme's little arrows are dark by day */
+[data-theme="light"].cave-page .menu__caret::before,
+[data-theme="light"].cave-page .menu__link--sublist-caret::after,
+[data-theme="light"].cave-page .breadcrumbs__item:not(:last-child)::after,
+[data-theme="light"].cave-page .theme-doc-toc-mobile > button::after {
+  filter: brightness(0) invert(1);
+  opacity: 0.7;
+}
+/* Code always has its night colours (src/prism.ts), because the box is always dark */
 html.cave-page .theme-code-block,
 html.cave-page .theme-code-block pre {
   background: oklch(0.135 0.01 65) !important;
-}
-html.cave-page .theme-code-block :is(code, .token) {
-  color: var(--dm-ink) !important;
+  color: #e3eeeb;
 }
 html.cave-page .theme-code-block button {
   background: var(--dm-tint);
   color: var(--dm-ink);
 }
-html.cave-page .theme-code-block .token.comment {
-  color: var(--dm-muted) !important;
+html.cave-page .theme-code-block :is(code, .token) {
+  color: #e3eeeb !important;
+}
+html.cave-page .theme-code-block .token:is(.comment, .prolog, .doctype) {
+  color: #a3aea9 !important;
+}
+html.cave-page .theme-code-block .token:is(.punctuation, .operator) {
+  color: #a9c0bc !important;
+}
+html.cave-page .theme-code-block .token:is(.keyword, .atrule, .important, .selector, .builtin) {
+  color: #d3a8f0 !important;
+}
+html.cave-page .theme-code-block .token:is(.string, .char, .attr-value, .url) {
+  color: #8fdcae !important;
+}
+html.cave-page .theme-code-block .token:is(.number, .boolean, .constant, .symbol, .variable) {
+  color: #ffb27a !important;
+}
+html.cave-page .theme-code-block .token:is(.function, .class-name, .maybe-class-name) {
+  color: #8cc6ff !important;
+}
+html.cave-page .theme-code-block .token:is(.tag, .attr-name, .property) {
+  color: #ffb0a6 !important;
 }
 
 /* Footer: the mountain's own skyline ---------------------------------------- */

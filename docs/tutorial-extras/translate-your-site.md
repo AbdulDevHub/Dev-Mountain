@@ -1,88 +1,67 @@
 ---
-sidebar_position: 2
+title: Translate the Site
+description: Offer the site in a second language, one page at a time.
+tags: [docusaurus, i18n, guide]
 ---
 
-# Translate Your Site
+import { Flow } from "@site/src/components/Diagrams"
 
-Dev-Mountain currently runs in English only, but Docusaurus has built-in **i18n (internationalisation)** support if a multi-language version is ever needed. Below is the full reference for enabling it.
+<div className="lead">
 
-## Configure i18n
+Each language gets its own folder of translated files. Pages you haven't translated yet stay in English, so you can go one at a time. This site is only in English for now.
 
-Modify `docusaurus.config.js` to add support for the `fr` locale:
+</div>
 
-```js title="docusaurus.config.js"
-export default {
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'fr'],
-  },
-};
+<Flow
+  steps={[
+    { title: "Name the Language", note: "docusaurus.config.ts" },
+    { title: "Copy a Page", note: "Into i18n/fr/" },
+    { title: "Translate It", note: "Keep the file name" },
+    { title: "Look at It", value: "--locale fr", note: "One language at a time" },
+  ]}
+  caption="French, as an example"
+/>
+
+## 1. Name the Language
+
+```ts title="docusaurus.config.ts"
+i18n: {
+  defaultLocale: "en",
+  locales: ["en", "fr"],
+},
 ```
 
-## Translate a doc
+## 2. Copy a Page and Translate It
 
-Copy a file, such as `docs/tutorial-basics/alerts.md`, to the `i18n/fr` folder:
+<div className="lead">
+
+Keep the folder and file name the same as the original.
+
+</div>
 
 ```bash
-mkdir -p i18n/fr/docusaurus-plugin-content-docs/current/tutorial-basics
-
-cp docs/tutorial-basics/alerts.md i18n/fr/docusaurus-plugin-content-docs/current/tutorial-basics/alerts.md
+mkdir -p i18n/fr/docusaurus-plugin-content-docs-resources/current/terminal-shell
+cp resources/terminal-shell/vim.md i18n/fr/docusaurus-plugin-content-docs-resources/current/terminal-shell/
 ```
 
-Translate `i18n/fr/docusaurus-plugin-content-docs/current/tutorial-basics/alerts.md` into French.
+For these guides, the folder is `docusaurus-plugin-content-docs`, without `-resources`.
 
-## Start your localized site
-
-Start your site on the French locale:
+Buttons and menu names are separate. This command collects them into files you can translate:
 
 ```bash
-npm run start -- --locale fr
+yarn write-translations --locale fr
 ```
 
-Your localized site is accessible at [http://localhost:3000/fr/](http://localhost:3000/fr/) and the page you copied is translated.
+Words written inside our own components, such as the homepage, aren't collected until the code marks them for translation.
 
-:::caution
-
-In development, you can only use one locale at a time.
-
-:::
-
-## Add a Locale Dropdown
-
-To navigate seamlessly across languages, add a locale dropdown.
-
-Modify the `docusaurus.config.js` file:
-
-```js title="docusaurus.config.js"
-export default {
-  themeConfig: {
-    navbar: {
-      items: [
-        // highlight-start
-        {
-          type: 'localeDropdown',
-        },
-        // highlight-end
-      ],
-    },
-  },
-};
-```
-
-The locale dropdown now appears in your navbar:
-
-![Locale Dropdown](./img/localeDropdown.png)
-
-## Build your localized site
-
-Build your site for a specific locale:
+## 3. Look at It
 
 ```bash
-npm run build -- --locale fr
+yarn start --locale fr
 ```
 
-Or build your site to include all the locales at once:
+It opens at `http://localhost:3000/fr/`. While you write, only one language runs at a time. `yarn build` makes them all.
 
-```bash
-npm run build
-```
+Search needs telling too: add `"fr"` to `language` in the search settings in `docusaurus.config.ts`.
+
+**Go deeper:** [translation in the Docusaurus docs](https://docusaurus.io/docs/i18n/tutorial).

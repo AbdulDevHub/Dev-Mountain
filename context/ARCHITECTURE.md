@@ -15,13 +15,13 @@ resources/            Main content (second docs plugin instance, id "resources",
                       maths, programming-languages, project-management,
                       quality-testing-performance, references-knowledge, scripting-automation,
                       security-privacy, system-design, systems-programming, terminal-shell, tools-workflow, web-fundamentals
-docs/                 How-to guides about the site (default docs instance, sidebars.ts), linked from the About page. Keep tutorial-basics/ and tutorial-extras/.
+docs/                 How-to guides about the site (default docs instance, sidebars.ts): the Docusaurus Guide. Front page: docusaurus-guide.mdx, behind the right-hand door on the About page. Keep tutorial-basics/ and tutorial-extras/.
 src/pages/            index.tsx (homepage), about.tsx (project page, with how the site is built), about-me.md (bio source of truth)
 plugins/page-index.ts Shares the valley > category > page list with the site (read it with useValleys())
 scripts/make_terrain.py  Builds the mountain: static/terrain/ and src/components/Mountain/trails.json
 scripts/make_cave.py    Builds the About page's cave in Blender; scripts/pack_cave.py turns the renders into static/cave/
 scripts/make_icons.mjs   Picks the picture for each page and category tile (src/components/PageTiles/icons.json) and website button (src/components/SiteLinks/icons.json)
-src/components/       Mountain/ (homepage map, one chapter per valley, then About; Sky.tsx is the GitHub flag, the About label and the theme dot; link.ts connects it to the search box), SiteTabs/ (the sliding tabs on the homepage, and the phone menu rows), SiteSearch/ (the search box), SiteTools/ (home link, theme button and search on every other page), PageTiles/ (picture tiles on valley pages and category tiles on the homepage), MapCrop/ (map in page headers), TryIt/ (homepage demos), Diagrams/, Film/ (pictures that play by themselves; GitFilm/, ReactFilms/ and CodeFilms/ use it), StepPlayer/, SortPlayer/, AlgoPlayer/, Playground/, QuickCheck/ (visuals and interactive pieces for resource pages, see UI_RULES.md), Tag.js, Highlight.js, Counter.js
+src/components/       Mountain/ (homepage map, one chapter per valley, then About; Sky.tsx is the GitHub flag, the About label and the theme dot; link.ts connects it to the search box), SiteTabs/ (the sliding tabs on the homepage, and the phone menu rows), SiteSearch/ (the search box), SiteTools/ (home link, theme button and search on every other page), Cave/ (the About page's cave, the band on top of each guide, and the guide buttons), ValleyList/ (the valleys as rows, on About and /resources), PageTiles/ (picture tiles on valley pages and category tiles on the homepage), MapCrop/ (map in page headers), TryIt/ (homepage demos), Diagrams/, Film/ (pictures that play by themselves; GitFilm/, ReactFilms/ and CodeFilms/ use it), StepPlayer/, SortPlayer/, AlgoPlayer/, Playground/, QuickCheck/ (visuals and interactive pieces for resource pages, see UI_RULES.md), Tag.js, Highlight.js, Counter.js
 src/theme/            Replaced theme parts: Navbar (no bar: page tools and the phone Menu button), Navbar/MobileSidebar/Header (top of the phone menu), DocSidebar/Desktop/Content (tools above the sidebar), DocItem/Content (page header), DocCategoryGeneratedIndexPage (valley pages), ColorModeToggle (two states), NavbarItem/ComponentTypes (adds "custom-tabs")
 src/css/custom.css    Infima theme variables and global overrides
 src/prism.ts          Code block colours, day and night
@@ -41,7 +41,7 @@ sidebars-resources.ts Sidebar for resources/ (every page must be listed here)
 | Add a resource link | The matching `resources/<category>/*.md`, under a `###` heading |
 | Add a resource page | New file in `resources/<category>/` + entry in `sidebars-resources.ts` |
 | Add a resource category | New folder in `resources/` + category block inside the right valley in `sidebars-resources.ts` |
-| Add or rename a valley | Top-level block in `sidebars-resources.ts` (landing page at `/resources/valleys/<slug>`) + the list in `resources/index.md` + a bearing in `VALLEYS` in `scripts/make_terrain.py` (new valley only) |
+| Add or rename a valley | Top-level block in `sidebars-resources.ts` (landing page at `/resources/valleys/<slug>`) + a bearing in `VALLEYS` in `scripts/make_terrain.py` (new valley only) |
 | Site title, tagline, SEO metadata | `docusaurus.config.ts` |
 | Homepage tabs | `src/components/SiteTabs/` (valleys come from `sidebars-resources.ts`) |
 | Phone menu items / footer | `docusaurus.config.ts` → `themeConfig.navbar.items` / `themeConfig.footer` |

@@ -1,46 +1,58 @@
 ---
-sidebar_position: 1
+title: Add a Standalone Page
+description: Add a page outside the valleys, such as About. When to use Markdown and when to use React.
+tags: [docusaurus, react, guide]
 ---
 
-# Create a Page
+import { Choose } from "@site/src/components/Diagrams"
 
-Dev-Mountain has two kinds of **standalone pages**:
+<div className="lead">
 
-- **React/TSX pages** — full custom pages with components (e.g. the Home page and About page)
-- **Markdown pages** — quick standalone pages written in plain Markdown
+Any file in `src/pages/` becomes a page, and its name becomes the address. `src/pages/hello.md` opens at `/hello`.
 
-Both live in `src/pages/`. Any file here becomes a route automatically.
+</div>
 
-## React Pages
+<Choose
+  caption="Pick the kind of file"
+  rows={[
+    { when: "A cheatsheet, guide or list of links", pick: [{ name: "A resource page", to: "/docs/tutorial-basics/create-a-document" }], why: "It gets the menu, the map and search" },
+    { when: "Plain text on its own page", pick: "Markdown", why: "About Me is one" },
+    { when: "Your own layout, or something that moves", pick: "React", why: "The homepage and About are" },
+  ]}
+/>
 
-Custom pages like the homepage (`src/pages/index.tsx`) and About page (`src/pages/about.tsx`) are React components wrapped in the Docusaurus `<Layout>` component.
+## A Markdown Page
 
-```tsx title="src/pages/my-page.tsx"
-import Layout from '@theme/Layout';
+```md title="src/pages/hello.md"
+---
+title: Hello
+description: One line for Google and link previews.
+---
 
-export default function MyPage() {
+# Hello
+
+Some words.
+```
+
+See it live: [the example page](/markdown-page).
+
+## A React Page
+
+```tsx title="src/pages/hello.tsx"
+import type { JSX } from "react"
+import Layout from "@theme/Layout"
+
+export default function Hello(): JSX.Element {
   return (
-    <Layout title="My Page" description="A custom page">
+    <Layout title="Hello" description="One line for Google.">
       <main>
-        <h1>Hello from my page!</h1>
+        <h1>Hello</h1>
       </main>
     </Layout>
-  );
+  )
 }
 ```
 
-This page is now available at `/my-page`.
+`Layout` adds the search box, the theme button and the footer. Put the styles in `hello.module.css` beside it, and use the colours from `src/css/custom.css`.
 
-## Markdown Pages
-
-For simpler pages, just drop a `.md` file in `src/pages/`:
-
-```md title="src/pages/my-page.md"
-# My Page
-
-Some content here.
-```
-
-:::tip
-Use React pages when you need full control over layout, styles, or interactive components. Use Markdown pages for simple, content-only pages.
-:::
+**These pages aren't in any menu.** Link to them from somewhere, or nobody will find them.

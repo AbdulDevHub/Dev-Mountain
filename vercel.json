@@ -8,8 +8,18 @@
       "destination": "/resources/ai-systems/rag-fundamentals",
       "permanent": true
     },
-    { "source": "/docs", "destination": "/about", "permanent": true },
-    { "source": "/docs/intro", "destination": "/about", "permanent": true },
+    { "source": "/docs", "destination": "/docs/docusaurus-guide", "permanent": false },
+    { "source": "/docs/intro", "destination": "/docs/docusaurus-guide", "permanent": false },
+    {
+      "source": "/docs/category/:path*",
+      "destination": "/docs/docusaurus-guide",
+      "permanent": true
+    },
+    {
+      "source": "/docs/tutorial-basics/congratulations",
+      "destination": "/docs/tutorial-basics/what-is-where",
+      "permanent": true
+    },
     {
       "source": "/blog/motion-libraries-worth-knowing",
       "destination": "/resources/design-ui/ui-motion-and-inspiration",

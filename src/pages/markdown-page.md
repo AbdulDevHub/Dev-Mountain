@@ -1,7 +1,10 @@
 ---
-title: Markdown page example
+title: An Example Page
+description: The smallest page this site can have. One Markdown file, and no React.
 ---
 
-# Markdown page example
+# An Example Page
 
-You don't need React to write simple standalone pages.
+This whole page is one file, `src/pages/markdown-page.md`, with a title and a few lines of text.
+
+[Back to Add a Standalone Page](/docs/tutorial-basics/create-a-page)

@@ -47,7 +47,7 @@ export default function Navbar(): ReactNode {
   if (pathname === "/") return null
   const path = pathname.replace(/\/$/, "")
   const hasSidebar = Object.values(docs).some(({ versions }) =>
-    versions.some((version) => version.docs.some((doc) => doc.path === path)),
+    versions.some((version) => version.docs.some((doc) => doc.path.replace(/\/$/, "") === path)),
   )
 
   return (

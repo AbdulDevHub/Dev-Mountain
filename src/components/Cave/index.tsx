@@ -20,6 +20,17 @@ function Light({ name, className }: { name: "day" | "left" | "right"; className:
   )
 }
 
+/** The right-hand doorway with its books, for the band on top of each guide. */
+export function CaveCrop(): JSX.Element {
+  const folder = useBaseUrl("/cave/")
+  return (
+    <div className={styles.crop} aria-hidden="true">
+      <img className={styles.day} src={`${folder}wide-day.webp`} width={1600} height={767} alt="" />
+      <img className={styles.lamp} src={`${folder}wide-right.webp`} width={1600} height={767} alt="" />
+    </div>
+  )
+}
+
 type Door = { to: string; label: string; note: string }
 
 /**

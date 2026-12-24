@@ -1,71 +1,84 @@
 ---
-sidebar_position: 2
+title: Add a Resource Page
+description: "Three steps to add a page to a valley: write the file, list it in the menu, and give it a picture."
+tags: [docusaurus, markdown, guide]
 ---
 
-# Create a Document
+import { Flow } from "@site/src/components/Diagrams"
 
-Documents are the Markdown/MDX files that make up the **how-to guides** (`docs/`, linked from the About page) and the **resource pages** (`resources/`). They're connected via:
+<div className="lead">
 
-- A **sidebar**: written by hand in `sidebars-resources.ts` for resources, made from the folders for `docs/`
-- **Previous / Next** navigation at the bottom of each page
-- Optional **version** support
+Write a file, list it in the menu, and give it a picture. It then shows up in its valley, in search and as a marker on the mountain.
 
-## Adding a Resource Page
+</div>
 
-1. Put a new `.md` file in the matching `resources/<category>/` folder, never in `resources/` itself:
+<Flow
+  play
+  steps={[
+    { title: "Write It", note: "resources/category/my-page.md" },
+    { title: "List It", note: "sidebars-resources.ts" },
+    { title: "Give It a Picture", note: "scripts/make_icons.mjs" },
+  ]}
+  caption="Three files, always in this order"
+/>
 
-```md title="resources/terminal-shell/my-new-resource.md"
+## 1. Write It
+
+<div className="lead">
+
+Put a `.md` file in the folder of its category. Never put it straight in `resources/`.
+
+</div>
+
+```md title="resources/terminal-shell/my-page.md"
 ---
-title: My New Resource
-description: A short description shown in search results and meta tags
+title: My Page
+description: One line for Google and link previews.
 tags: [terminal]
 ---
 
-## My New Resource
+The first line says what this is, in plain words.
 
-Content goes here...
+## If You Only Remember Three Things
 ```
 
-2. Add it to its category in `sidebars-resources.ts`, as `terminal-shell/my-new-resource`. It then shows up in the menu and on the mountain.
-3. Give it a picture: add a line to `scripts/make_icons.mjs` and run `node scripts/make_icons.mjs`.
+All three settings at the top are needed. If a value has a colon in it, put quotes round it.
 
-## Adding a Guide Page
+## 2. List It
 
-Drop a `.md` file into `docs/` (or a subfolder like `docs/tutorial-basics/`). It appears in the guides' sidebar by itself. To show it on the About page too, add it to `GUIDES` in `src/pages/about.tsx` and give it an icon under `guides` in `scripts/make_icons.mjs`.
+<div className="lead">
 
-```md title="docs/my-guide.md"
----
-sidebar_position: 5
----
+Add one line to the category in `sidebars-resources.ts`. The menu, the homepage and the map all read that file.
 
-# My Guide
+</div>
 
-Content goes here...
+```ts title="sidebars-resources.ts"
+{ type: "doc", id: "terminal-shell/my-page" },
 ```
 
-## Controlling Sidebar Order
+The `id` is the folder and file name, without `.md`. The order in the file is the order in the menu. Restart `yarn start` afterwards.
 
-For guides, use `sidebar_position` in the frontmatter to control the order (resources follow the order in `sidebars-resources.ts`):
+## 3. Give It a Picture
 
-```md
----
-sidebar_position: 3
----
+<div className="lead">
+
+Add a line to `icons` in the script, then run it.
+
+</div>
+
+```js title="scripts/make_icons.mjs"
+"terminal-shell/my-page": "square-terminal",
 ```
 
-Lower numbers appear higher in the sidebar.
-
-## Category Folders
-
-To group pages under a collapsible section, create a folder and add a `_category_.json` file:
-
-```json title="docs/my-section/_category_.json"
-{
-  "label": "My Section",
-  "position": 4,
-  "link": {
-    "type": "generated-index",
-    "description": "Description shown on the category index page."
-  }
-}
+```bash
+node scripts/make_icons.mjs
 ```
+
+Names come from [Lucide](https://lucide.dev/icons/). For a logo, use a [Simple Icons](https://simpleicons.org/) name such as `si:react`.
+
+## Moving or Adding a Guide
+
+- **Moving a page to another folder?** Add `slug: /old-folder/my-page` at the top, so old links keep working.
+- **Adding a guide like this one?** Put the file in `docs/`, list it in `sidebars.ts`, link it from `docs/docusaurus-guide.mdx`, and add its icon under `guides` in the script.
+
+**Next:** [Markdown Features](./markdown-features.mdx) shows what you can put on the page.

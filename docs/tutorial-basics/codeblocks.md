@@ -1,69 +1,63 @@
 ---
-title: Codeblocks
-sidebar_position: 6
+title: Code Blocks
+description: Show code with colours, a file name, line numbers and marked lines.
+tags: [docusaurus, markdown, reference]
 ---
 
-```jsx title="Codeblock"
-function Greeting(props) {
-  return <p>Welcome, {props.userName}!</p>;
-}
+<div className="lead">
 
-export default Greeting;
+Everything goes on the first line, after the three backticks: the language, then a title, then which lines to mark.
+
+</div>
+
+````md
+```js title="greet.js" {2}
+function greet(name) {
+  return `Hello, ${name}!`
+}
 ```
+````
 
-```jsx title="Highlight Lines"
-function HighlightText(highlight) {
-  if (highlight) {
-    // highlight-next-line
-    return 'This text is highlighted!';
-  }
-  return 'Nothing highlighted';
-}
-
-function HighlightMoreText(highlight) {
-  // highlight-start
-  if (highlight) {
-    return 'This range is highlighted!';
-  }
-  // highlight-end
-  return 'Nothing highlighted';
+```js title="greet.js" {2}
+function greet(name) {
+  return `Hello, ${name}!`
 }
 ```
 
-```jsx title="Line Numbers" showLineNumbers
-import React from 'react';
+| You add | You get |
+| --- | --- |
+| `js` | Colours for that language |
+| `title="greet.js"` | A file name on top |
+| `{2}` | Line 2 marked |
+| `{2,4-6}` | Line 2 and lines 4 to 6 marked |
+| `showLineNumbers` | Line numbers |
 
-function UserProfile(props) {
-  const { username, email, isAdmin } = props;
+## Mark a Line That Might Move
 
-  return (
-    <div>
-      <h1>User Profile</h1>
-      <p>Username: {username}</p>
-      <p>Email: {email}</p>
-      {isAdmin && <p>Admin User</p>}
-    </div>
-  );
+<div className="lead">
+
+Line numbers go wrong when the code changes. A comment moves with its line, and it doesn't show on the page.
+
+</div>
+
+````md
+```js
+function greet(name) {
+  // highlight-next-line
+  return `Hello, ${name}!`
 }
+```
+````
 
-export default UserProfile;
+```js
+function greet(name) {
+  // highlight-next-line
+  return `Hello, ${name}!`
+}
 ```
 
-```jsx title="Line Numbers with Highlight" {4,9-11} showLineNumbers
-import React from 'react';
+For several lines, put `// highlight-start` above them and `// highlight-end` below.
 
-function UserProfile(props) {
-  const { username, email, isAdmin } = props;
+## No Colours?
 
-  return (
-    <div>
-      <h1>User Profile</h1>
-      <p>Username: {username}</p>
-      <p>Email: {email}</p>
-      {isAdmin && <p>Admin User</p>}
-    </div>
-  );
-}
-
-export default UserProfile;
-```
+Some languages have to be switched on first. Add the name to `additionalLanguages` in `docusaurus.config.ts`, then restart the site.

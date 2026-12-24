@@ -1,152 +1,85 @@
 ---
-sidebar_position: 4
+title: Markdown Features
+description: "The Markdown you need for a page here: headings, links, pictures, lists and tables."
+tags: [docusaurus, markdown, reference]
 ---
 
-# Markdown Features
+import { Choose } from "@site/src/components/Diagrams"
 
-Dev-Mountain content is written in **Markdown** (`.md`) and **MDX** (`.mdx`). Both formats support all standard Markdown plus the Docusaurus extras documented below. Use these features freely in `docs/`, `resources/`, and `blog/` files.
+<div className="lead">
 
-## Front Matter
+Markdown is plain text with a few signs in it. These are the ones you'll use on almost every page.
 
-Markdown documents have metadata at the top called [Front Matter](https://jekyllrb.com/docs/front-matter/):
+</div>
 
-```text title="my-doc.md"
-// highlight-start
----
-id: my-doc-id
-title: My document title
-description: My document description
-slug: /my-custom-url
----
-// highlight-end
-
-## Markdown heading
-
-Markdown text with [links](./hello.md)
-```
+| You type | You get |
+| --- | --- |
+| `## A Heading` | A heading, also listed on the right |
+| `**bold**` | **bold** |
+| `- a line` | A list |
+| `1. a line` | A numbered list |
+| `` `yarn start` `` | `yarn start` |
 
 ## Links
 
-Regular Markdown links are supported, using url paths or relative file paths.
+<div className="lead">
+
+Link to the file, not to the web address. If the file is ever missing, the build stops and tells you.
+
+</div>
 
 ```md
-Let's see how to [Create a page](/create-a-page).
+[Alerts](./alerts.md)
+[Straight to a heading](./alerts.md#which-colour)
+[Another website](https://docusaurus.io)
 ```
+
+Here's the first one: [Alerts](./alerts.md).
+
+## Pictures
+
+<div className="lead">
+
+Put the picture in `static/img/`, and leave `static` out of the link.
+
+</div>
 
 ```md
-Let's see how to [Create a page](./create-a-page.md).
+![The Docusaurus logo](/img/docusaurus.png)
 ```
 
-**Result:** Let's see how to [Create a page](./create-a-page.md).
+![The Docusaurus logo](/img/docusaurus.png)
 
-## Images
+The words in the brackets are read out to people who can't see the picture, so say what it shows.
 
-Regular Markdown images are supported.
-
-You can use absolute paths to reference images in the static directory (`static/img/docusaurus.png`):
+## Tables
 
 ```md
-![Docusaurus logo](/img/docusaurus.png)
+| Command | What it does |
+| --- | --- |
+| `yarn start` | Runs the site here |
 ```
 
-![Docusaurus logo](/img/docusaurus.png)
+| Command | What it does |
+| --- | --- |
+| `yarn start` | Runs the site here |
 
-You can reference images relative to the current file as well. This is particularly useful to colocate images close to the Markdown files using them:
+## More Than Markdown
 
-```md
-![Docusaurus logo](./img/docusaurus.png)
-```
+<Choose
+  caption="Docusaurus adds these"
+  rows={[
+    { when: "Something people must not miss", pick: [{ name: "Alerts", to: "/docs/tutorial-basics/alerts" }] },
+    { when: "Code with a title or marked lines", pick: [{ name: "Code Blocks", to: "/docs/tutorial-basics/codeblocks" }] },
+    { when: "The same steps for two tools", pick: [{ name: "Tabs", to: "/docs/tutorial-basics/tabs" }] },
+    { when: "A diagram or something that moves", pick: [{ name: "MDX", to: "/docs/tutorial-basics/mdx" }] },
+  ]}
+/>
 
-## Code Blocks
+:::warning[Watch Out for Two Signs]
 
-Markdown code blocks are supported with Syntax highlighting.
-
-````md
-```jsx title="src/components/HelloDocusaurus.js"
-function HelloDocusaurus() {
-  return <h1>Hello, Docusaurus!</h1>;
-}
-```
-````
-
-```jsx title="src/components/HelloDocusaurus.js"
-function HelloDocusaurus() {
-  return <h1>Hello, Docusaurus!</h1>;
-}
-```
-
-## Admonitions
-
-Docusaurus has a special syntax to create admonitions and callouts:
-
-```md
-:::tip My tip
-
-Use this awesome feature option
+A `{` or `<` in the middle of your text can stop the build, because Docusaurus reads it as code. Put it in backticks.
 
 :::
 
-:::danger Take care
-
-This action is dangerous
-
-:::
-```
-
-:::tip My tip
-
-Use this awesome feature option
-
-:::
-
-:::danger Take care
-
-This action is dangerous
-
-:::
-
-## MDX and React Components
-
-[MDX](https://mdxjs.com/) can make your documentation more **interactive** and allows using any **React components inside Markdown**:
-
-```jsx
-export const Highlight = ({children, color}) => (
-  <span
-    style={{
-      backgroundColor: color,
-      borderRadius: '20px',
-      color: '#fff',
-      padding: '10px',
-      cursor: 'pointer',
-    }}
-    onClick={() => {
-      alert(`You clicked the color ${color} with label ${children}`)
-    }}>
-    {children}
-  </span>
-);
-
-This is <Highlight color="#25c2a0">Docusaurus green</Highlight> !
-
-This is <Highlight color="#1877F2">Facebook blue</Highlight> !
-```
-
-export const Highlight = ({children, color}) => (
-  <span
-    style={{
-      backgroundColor: color,
-      borderRadius: '20px',
-      color: '#fff',
-      padding: '10px',
-      cursor: 'pointer',
-    }}
-    onClick={() => {
-      alert(`You clicked the color ${color} with label ${children}`);
-    }}>
-    {children}
-  </span>
-);
-
-This is <Highlight color="#25c2a0">Docusaurus green</Highlight> !
-
-This is <Highlight color="#1877F2">Facebook blue</Highlight> !
+**Go deeper:** the [Markdown Cheatsheet](/resources/getting-started/markdown-cheatsheet) and the [Docusaurus Syntax Reference](/resources/getting-started/docusaurus-syntax-reference).

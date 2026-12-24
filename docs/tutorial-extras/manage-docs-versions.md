@@ -1,55 +1,51 @@
 ---
-sidebar_position: 1
+title: Keep Old Versions
+description: Freeze a copy of the pages, such as a 2026 edition, while you go on changing the current ones.
+tags: [docusaurus, versioning, guide]
 ---
 
-# Manage Docs Versions
+import { Flow } from "@site/src/components/Diagrams"
 
-Docusaurus supports **versioned documentation** — useful if the site ever needs to preserve a snapshot of resources at a point in time (e.g. "2025 Edition" vs "2026 Edition"). This is an advanced feature not currently used in Dev-Mountain, but documented here for reference.
+<div className="lead">
 
-## Create a docs version
+A version is a frozen copy of the pages, such as "2026 Edition". This site doesn't use versions, and it probably never needs to: Git already remembers every old page.
 
-Release a version 1.0 of your project:
+</div>
+
+<Flow
+  steps={[
+    { title: "One Command", note: "Copies every page" },
+    { title: "The Copy Is Frozen", note: "resources_versioned_docs/" },
+    { title: "You Keep Writing", note: "resources/" },
+  ]}
+  caption="What making a version does"
+/>
+
+## Make a Version
 
 ```bash
-npm run docusaurus docs:version 1.0
+yarn docusaurus docs:version:resources 2026
 ```
 
-The `docs` folder is copied into `versioned_docs/version-1.0` and `versions.json` is created.
+That's for the valleys. For these guides, it's `yarn docusaurus docs:version 2026`.
 
-Your docs now have 2 versions:
+:::warning[The Addresses Change]
 
-- `1.0` at `http://localhost:3000/docs/` for the version 1.0 docs
-- `current` at `http://localhost:3000/docs/next/` for the **upcoming, unreleased docs**
+The frozen copy takes over the normal address. The pages you keep editing move to `/resources/next/`, so readers see the old edition until you make another version.
 
-## Add a Version Dropdown
+:::
 
-To navigate seamlessly across versions, add a version dropdown.
+## Let Readers Switch
 
-Modify the `docusaurus.config.js` file:
+Docusaurus has a version menu, but it belongs in a navbar, and this site doesn't have one. An item in `docusaurus.config.ts` shows only in the phone menu:
 
-```js title="docusaurus.config.js"
-export default {
-  themeConfig: {
-    navbar: {
-      items: [
-        // highlight-start
-        {
-          type: 'docsVersionDropdown',
-        },
-        // highlight-end
-      ],
-    },
-  },
-};
+```ts title="docusaurus.config.ts"
+{ type: "docsVersionDropdown", docsPluginId: "resources" }
 ```
 
-The docs version dropdown appears in your navbar:
+## Good to Know
 
-![Docs Version Dropdown](./img/docsVersionDropdown.png)
+- Fixing a typo in an old edition means editing its frozen copy too.
+- Every version is built each time, so two versions take about twice as long.
 
-## Update an existing version
-
-It is possible to edit versioned docs in their respective folder:
-
-- `versioned_docs/version-1.0/hello.md` updates `http://localhost:3000/docs/hello`
-- `docs/hello.md` updates `http://localhost:3000/docs/next/hello`
+**Go deeper:** [versioning in the Docusaurus docs](https://docusaurus.io/docs/versioning).
