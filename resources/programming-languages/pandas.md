@@ -44,7 +44,9 @@ Read the file, then check three things: the size, the types and the gaps.
 </div>
 
 ```bash
-uv add pandas matplotlib openpyxl   # openpyxl is for Excel
+uv add pandas matplotlib
+uv add openpyxl   # only for Excel files
+uv add pyarrow    # only for Parquet files
 ```
 
 This little table is used on the whole page:
@@ -71,12 +73,16 @@ df.describe()   # average, smallest, largest
 df["shop"].value_counts()   # how often each one appears
 ```
 
+<div className="stack">
+
 | To read | Use |
 | --- | --- |
 | CSV | `pd.read_csv("file.csv")` |
 | Excel | `pd.read_excel("file.xlsx", sheet_name="May")` |
 | A database | `pd.read_sql(query, connection)` |
 | A big file you'll reuse | `pd.read_parquet("file.parquet")` |
+
+</div>
 
 Each has a partner for saving, such as `df.to_csv("new.csv", index=False)`. Without `index=False` you get an extra column of row numbers.
 
@@ -117,7 +123,8 @@ df.isna().sum()                 # gaps in each column: price has 1
 df.duplicated().sum()           # rows that are exact copies: 1
 
 df = df.drop_duplicates()
-df["price"] = df["price"].fillna(df.groupby("item")["price"].transform("mean"))
+averages = df.groupby("item")["price"].transform("mean")
+df["price"] = df["price"].fillna(averages)
 ```
 
 The last line fills the missing mug price with the average mug price.
@@ -262,10 +269,10 @@ Changing a table through two pairs of brackets no longer does anything. Use `.lo
 
 | Old way | Now |
 | --- | --- |
-| `df["size"][df["total"] > 5] = "big"` | `df.loc[df["total"] > 5, "size"] = "big"` |
-| `df.fillna(method="ffill")` | `df.ffill()` |
-| Text columns have the type `object` | They have the type `str` |
-| `.copy()` to silence `SettingWithCopyWarning` | Not needed, because that warning is gone |
+| Old: `df["size"][df["total"] > 5] = "big"` | Now: `df.loc[df["total"] > 5, "size"] = "big"` |
+| Old: `df.fillna(method="ffill")` | Now: `df.ffill()` |
+| Old: text columns have the type `object` | Now: they have the type `str` |
+| Old: `.copy()` to silence `SettingWithCopyWarning` | Now: not needed, because that warning is gone |
 
 </div>
 

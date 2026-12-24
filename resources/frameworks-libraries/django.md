@@ -104,19 +104,38 @@ Commit the migration files, because everyone else's database needs the same chan
 <details>
 <summary>Linking Two Models</summary>
 
+This is an example to copy from. The rest of this page is written **without** an owner.
+
 ```python
 from django.conf import settings
 
 
+class Tag(models.Model):
+    name = models.CharField(max_length=50)
+
+
 class Note(models.Model):
+    # the fields from above, and:
     owner = models.ForeignKey(settings.AUTH_USER_MODEL,
                               on_delete=models.CASCADE)
-    tags = models.ManyToManyField("Tag", blank=True)
+    tags = models.ManyToManyField(Tag, blank=True)
 ```
 
 - **`ForeignKey`:** many notes belong to one person.
 - **`ManyToManyField`:** a note has many tags, and a tag has many notes.
 - **`on_delete=CASCADE`:** deleting the person deletes their notes too.
+- **Already have notes?** `makemigrations` asks who should own them.
+- **Every new note now needs an owner.** In a view, use `note = form.save(commit=False)`, set `note.owner = request.user`, then `note.save()`. The test in section 9 needs a user too.
+- **Show people only their own.** In `note_list`, use `Note.objects.filter(owner=request.user)`, with `@login_required` above it.
+- **The API must check it as well,** or everyone who logs in can read and delete everyone's notes. In `NoteViewSet`, add:
+
+```python
+    def get_queryset(self):
+        return super().get_queryset().filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+```
 
 </details>
 
@@ -146,7 +165,12 @@ Use `Note.objects`. Nothing is fetched until you actually use the result.
 
 - **The two underscores ask a question:** `__icontains` (contains, ignoring capitals), `__gte` (this or more), `__in` (one of these).
 - **`get` fails if there isn't exactly one.** In a page, use `get_object_or_404`.
-- Try things in `uv run python manage.py shell`.
+
+To try things out by hand:
+
+```bash
+uv run python manage.py shell
+```
 
 <details>
 <summary>The Slow Page Trap (N+1 Queries)</summary>
@@ -222,6 +246,12 @@ urlpatterns = [
 {% empty %}
   <p>Nothing yet.</p>
 {% endfor %}
+```
+
+```django title="notes/templates/notes/detail.html"
+<h1>{{ note.title }}</h1>
+<p>{{ note.body }}</p>
+<a href="{% url 'note-list' %}">All notes</a>
 ```
 
 - **`{% url %}` builds the address from its name,** so you can change addresses later without breaking links.
@@ -300,7 +330,36 @@ admin.site.register(Note)
 
 Now you can add, change and delete notes at `/admin/`.
 
-**For your own login page,** add `path("accounts/", include("django.contrib.auth.urls"))` to `config/urls.py`. You get the login, logout and forgotten password addresses, and you write the page `registration/login.html`.
+**For your own login page,** Django brings the addresses, and you write the page:
+
+```python title="config/urls.py"
+# add this line to urlpatterns:
+path("accounts/", include("django.contrib.auth.urls")),
+```
+
+```python title="config/settings.py"
+LOGIN_REDIRECT_URL = "note-list"    # where to go after logging in
+LOGOUT_REDIRECT_URL = "note-list"   # and after logging out
+```
+
+```django title="notes/templates/registration/login.html"
+<form method="post">
+  {% csrf_token %}
+  {{ form }}
+  <button>Log in</button>
+</form>
+```
+
+Logging out has to be a button in a form, because a plain link gives an error (405):
+
+```django
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button>Log out</button>
+</form>
+```
+
+<div className="stack">
 
 | You want | Use |
 | --- | --- |
@@ -308,17 +367,32 @@ Now you can add, change and delete notes at `/admin/`.
 | Who is this? | `request.user` |
 | In a template | `{% if user.is_authenticated %}` |
 
-Being logged in isn't the same as being allowed. Check the owner too: `get_object_or_404(Note, pk=pk, owner=request.user)`.
+</div>
+
+Being logged in isn't the same as being allowed. If your notes have an `owner` (see [Linking Two Models](#2-models-what-you-store)), check that too:
+
+```python
+@login_required
+def note_detail(request, pk):
+    note = get_object_or_404(Note, pk=pk, owner=request.user)
+    return render(request, "notes/detail.html", {"note": note})
+```
 
 ## 8. A REST API
 
 <div className="lead">
 
-Add **Django REST Framework** when an app or a separate frontend needs data instead of pages.
+An **API** is a set of addresses that give programs data instead of pages. **Django REST Framework** builds one from your model.
 
 </div>
 
-Run `uv add djangorestframework`, and add `"rest_framework"` to `INSTALLED_APPS`.
+You need one when a phone app or a separate frontend uses your data. **REST** is the usual style: one address per thing, and GET, POST, PUT and DELETE say what to do with it.
+
+```bash
+uv add djangorestframework
+```
+
+Then add `"rest_framework"` to `INSTALLED_APPS`.
 
 ```python title="notes/api.py"
 from rest_framework import permissions, serializers, viewsets
@@ -344,13 +418,15 @@ from rest_framework.routers import DefaultRouter
 from notes.api import NoteViewSet
 
 router = DefaultRouter()
-router.register("notes", NoteViewSet)
+router.register("notes", NoteViewSet, basename="api-note")
 
 # add this line to urlpatterns:
 #   path("api/", include(router.urls)),
 ```
 
 That gives you list, read, add, change and delete at `/api/notes/`. A **serializer** turns a note into JSON, and checks the JSON that comes in.
+
+**Keep the `basename`.** Without it, the API takes the names `note-list` and `note-detail` too, and the links on your normal pages open the API instead.
 
 :::warning Without That Permission Line, Anyone Can Write
 A new API is open to everybody until you say otherwise. Leave out `permission_classes`, and a stranger can add and delete notes.
@@ -377,7 +453,9 @@ class NoteTests(TestCase):
         self.assertContains(page, "Milk")
 ```
 
-Run it with `uv run python manage.py test`.
+```bash
+uv run python manage.py test
+```
 
 ## 10. Before It Goes Live
 
@@ -390,11 +468,17 @@ Turn off debug mode, take the secret out of the code, and let Django check the r
 1. **`DEBUG = False`.** Otherwise every error shows your code and settings to strangers.
 2. **Read `SECRET_KEY` from the environment,** never from Git.
 3. **Fill in `ALLOWED_HOSTS`** with your address, such as `["example.com"]`.
-4. **Use PostgreSQL** instead of the SQLite file.
-5. **Run `python manage.py collectstatic`,** because Django doesn't serve CSS and images by itself once debug is off.
-6. **Run it with a real server,** such as Gunicorn. `runserver` is only for your computer.
+4. **Use PostgreSQL,** a full database program, instead of the SQLite file.
+5. **Set `STATIC_ROOT = BASE_DIR / "staticfiles"`,** then gather the CSS and images there. Django doesn't serve them by itself once debug is off, so your web server has to.
+6. **Run it with a real server,** such as Gunicorn, a program that runs Python sites for many visitors at once. `runserver` is only for your computer.
 
-`uv run python manage.py check --deploy` lists what you forgot.
+```bash
+# copy CSS and images into STATIC_ROOT
+uv run python manage.py collectstatic
+
+# list what you forgot
+uv run python manage.py check --deploy
+```
 
 ## When It Breaks
 
@@ -406,7 +490,7 @@ Turn off debug mode, take the secret out of the code, and let Django check the r
     { when: "TemplateDoesNotExist", pick: "Check the folder", why: "notes/templates/notes/list.html, with notes twice" },
     { when: "CSRF verification failed", pick: "Add {% csrf_token %} to the form" },
     { when: "NoReverseMatch", pick: "Check the name in urls.py", why: "Or a number is missing from {% url %}" },
-    { when: "The CSS is gone once it's live", pick: "Run collectstatic, and serve that folder" },
+    { when: "The CSS is gone once it's live", pick: "Set STATIC_ROOT and run collectstatic", why: "Then let your web server serve that folder" },
   ]}
 />
 

@@ -119,8 +119,8 @@ if not file.is_relative_to(base):
 Then the rest:
 
 - **Check who is asking on every request,** and what that person may do.
-- **Don't pass the user's token on to other services.** Swap it for one made for that service.
-- **A local web server listens on `127.0.0.1` only,** so nobody else on the network can reach it.
+- **Don't pass the user's token on to other services.** A token is the digital pass that proves who they are. Get a separate one made for each service.
+- **A local web server listens on `127.0.0.1` only,** so nobody else on the network can reach it. Check the `Origin` header too, which says which website is asking. Otherwise a bad page open in your own browser can still talk to it.
 - **Keep secrets out of what you return.** Once the AI has seen a key, it can repeat it.
 - **Keep customers apart.** One person's data must never be left in memory for the next.
 

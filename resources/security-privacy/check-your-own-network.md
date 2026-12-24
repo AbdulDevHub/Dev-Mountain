@@ -44,14 +44,16 @@ Find your own address first, then scan the addresses around it.
 </div>
 
 ```bash
-ip a                          # your address, such as 192.168.1.23 (Windows: ipconfig)
-nmap -sn 192.168.1.0/24       # which devices are on?
+ip a                          # your address (Windows: ipconfig)
+sudo nmap -sn 192.168.1.0/24  # which devices are on?
 nmap 192.168.1.1              # which doors are open on this one?
 sudo nmap -sV 192.168.1.1     # which program is behind each door?
 ```
 
 - **`192.168.1.0/24`** means every address from 192.168.1.0 to 192.168.1.255. Use the first three numbers of your own address.
+- **Keep the `sudo` in the first scan.** Without it, Nmap can't use the question every local device has to answer (**ARP**), and it misses phones and gadgets. On Windows, open the terminal as administrator instead.
 - **A plain scan checks 1,000 common ports,** out of 65,535. Add `-p-` for all of them, which is much slower.
+- **Keep a copy to compare with later:** add `-oN scan.txt` to any scan.
 - Don't recognize a device? Your router's page lists the names. Often it's a TV, a printer or a light bulb.
 
 | Nmap says | It means |
@@ -100,7 +102,14 @@ Pick your network, press the blue fin to start, and type a filter at once. Witho
 
 </div>
 
-**Try it:** start listening, open `http://example.com`, and filter by `http`. You can read the whole page. Now do it with `https://`, and it's scrambled. That's what the lock in your browser does.
+**Try it:** start listening, filter by `http`, and fetch a page from the terminal. Browsers switch to HTTPS by themselves now, so a browser would show you nothing here. On Windows, type `curl.exe`.
+
+```bash
+curl http://example.com    # you can read the whole page
+curl https://example.com   # scrambled: filter by tls
+```
+
+That scrambling is what HTTPS in your browser does.
 
 On most home networks you see only your own traffic, plus messages meant for everyone.
 
@@ -120,13 +129,13 @@ Use a display filter unless the recording gets too big.
 
 <div className="lead">
 
-The attacker records your device joining the network, then guesses passwords on their own computer, as fast as it can go. A long password beats that.
+On a WPA2 network, an attacker can record your device joining, then guess passwords on their own computer, as fast as it can go. WPA3 stops that, and a long password beats it.
 
 </div>
 
 <Flow
   play
-  caption="Why the length of your password matters so much."
+  caption="The attack on WPA2, and why the length of your password matters so much."
   steps={[
     { title: "Listen nearby", note: "Wi-Fi goes through walls" },
     { title: "Record a device joining", note: "Called the four-way handshake" },
@@ -136,6 +145,8 @@ The attacker records your device joining the network, then guesses passwords on 
 />
 
 The recording doesn't contain the password. It only lets them check whether a guess is right. So a password that isn't on any list, and is too long to guess, holds.
+
+**With WPA3 the recording is useless for guessing.** Every guess has to go through your router, one at a time. A router set to WPA2 and WPA3 together still lets older devices join the WPA2 way, so keep the password long.
 
 Attackers don't always wait for a device to join. They can send fake "goodbye" messages (**deauthentication**) that push devices off, so they join again.
 
@@ -170,7 +181,7 @@ Try to answer each one from memory before you look.
     { ask: "What does an open port mean?", answer: "A program is waiting for connections there." },
     { ask: "What's the difference between closed and filtered?", answer: "Closed: the device answered, but nothing listens. Filtered: a firewall blocked the question." },
     { ask: "Can someone on the way read an HTTPS page?", answer: "No, but they can usually see which site you visit." },
-    { ask: "Why can't your router stop password guessing after a handshake was recorded?", answer: "The guessing happens on the attacker's own computer." },
+    { ask: "On WPA2, why can't your router stop password guessing after a handshake was recorded?", answer: "The guessing happens on the attacker's own computer. With WPA3, every guess must go through the router." },
   ]}
 />
 

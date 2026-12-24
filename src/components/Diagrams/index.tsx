@@ -372,8 +372,8 @@ function NestBox({ label, note, on, row, inside }: Box): JSX.Element {
       {note && <span className={styles.note}> {note}</span>}
       {inside && (
         <ul className={row ? `${styles.nest} ${styles.nestRow}` : styles.nest}>
-          {inside.map((box) => (
-            <NestBox key={box.label} {...box} />
+          {inside.map((box, i) => (
+            <NestBox key={i} {...box} />
           ))}
         </ul>
       )}

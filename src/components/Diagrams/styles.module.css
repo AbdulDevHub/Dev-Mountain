@@ -63,6 +63,11 @@
   border-color: var(--dm-sign);
 }
 
+/* the muted grey is too faint on the lit background */
+.stepNow .note {
+  color: inherit;
+}
+
 .playing {
   display: flex;
   align-items: center;

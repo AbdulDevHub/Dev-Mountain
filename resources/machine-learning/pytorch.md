@@ -61,10 +61,10 @@ x.argmax(dim=1)  # [2, 2]: where the biggest one is, in each row
 
 | To change the shape | Write | Result |
 | --- | --- | --- |
-| Rearrange into rows and columns | `x.reshape(3, 2)` | `[3, 2]` |
-| Add a dimension of size 1 | `x.unsqueeze(0)` | `[1, 2, 3]` |
-| Remove dimensions of size 1 | `x.unsqueeze(0).squeeze()` | `[2, 3]` |
-| Swap the order | `x.permute(1, 0)` | `[3, 2]` |
+| Rearrange into rows and columns | `x.reshape(3, 2)` | becomes `[3, 2]` |
+| Add a dimension of size 1 | `x.unsqueeze(0)` | becomes `[1, 2, 3]` |
+| Remove dimensions of size 1 | `x.unsqueeze(0).squeeze()` | becomes `[2, 3]` |
+| Swap the order | `x.permute(1, 0)` | becomes `[3, 2]` |
 
 </div>
 
@@ -78,7 +78,11 @@ The job: is a dot inside a circle or outside it? This is the whole program.
 
 </div>
 
-Install it with `uv add torch`, and save this as `train.py`:
+```bash
+uv add torch
+```
+
+Save this as `train.py`:
 
 ```python title="train.py"
 import torch
@@ -179,7 +183,23 @@ class Notes(Dataset):
 
 - **Shuffle the training data,** but there's no need to shuffle the test data.
 - **Start with a small piece.** Get everything working in seconds before you train for hours.
-- **Pictures in folders need no class.** Put each kind in its own folder (`train/cat`, `train/dog`) and use `torchvision.datasets.ImageFolder`.
+- **Pictures in folders need no class.** Put each kind in its own folder (`train/cat`, `train/dog`) and use `ImageFolder`.
+
+```bash
+uv add torchvision
+```
+
+```python
+from torchvision import datasets, transforms
+
+prepare = transforms.Compose([
+    transforms.Resize((224, 224)),  # every picture the same size
+    transforms.ToTensor(),          # numbers from 0 to 1
+])
+train_set = datasets.ImageFolder("train", transform=prepare)
+```
+
+Forget `transform`, and the `DataLoader` stops with an error, because it can't stack picture files into a batch.
 
 ## 5. Pictures
 
@@ -220,11 +240,15 @@ How these layers see is in [Image Models](./image-models-cnn.md).
 from torch import nn
 from torchvision import models
 
-model = models.resnet18(weights="DEFAULT")
+weights = models.ResNet18_Weights.DEFAULT
+prepare = weights.transforms()  # give this to ImageFolder
+model = models.resnet18(weights=weights)
 for weight in model.parameters():
     weight.requires_grad = False              # keep what it knows
 model.fc = nn.Linear(model.fc.in_features, 2) # a new last layer
 ```
+
+Prepare your pictures exactly as the model's first ones were, which is what `prepare` does. It needs `torchvision` too.
 
 You can also flip, crop and recolour your pictures at random to get more variety. That's called **augmentation**. Only do it to the training pictures.
 

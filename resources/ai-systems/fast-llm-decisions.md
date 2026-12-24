@@ -89,7 +89,7 @@ decide("My card was charged twice!", ["Billing", "Bug", "Feedback"])
 - **`logits[0, -1]`** is the row after the last token: what it would write next.
 - **`softmax`** turns the scores into numbers that add up to 1, over your options only.
 
-**Using an API instead?** Ask for one token and turn on `logprobs`, if your provider has it. That gives you the scores of the most likely next words.
+**Using an API instead?** Ask for one token, and turn on `logprobs` and `top_logprobs` if your provider has them. `logprobs` alone scores only the word it picked, and `top_logprobs` adds the runners-up.
 
 ## 3. Traps
 
@@ -129,7 +129,7 @@ Put the long text **first** and the question last. The model's notes on the text
   ]}
 />
 
-Start each question from the *original* notes. Otherwise question 2 also sees question 1, and the answers change with the order. Most APIs do this for you as **prompt caching**, as long as the start of the prompt stays exactly the same.
+Start each question from the *original* notes. Otherwise question 2 also sees question 1, and the answers change with the order. APIs call this **prompt caching**. It works as long as the start of the prompt stays exactly the same and is long enough. Some do it by themselves, and with others, such as Claude's, you switch it on.
 
 <details>
 <summary>Two Kinds of Model</summary>

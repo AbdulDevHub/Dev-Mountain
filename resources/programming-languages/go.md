@@ -38,7 +38,7 @@ go mod init example.com/hello   # start a project (makes go.mod)
 go run .                        # build and run
 go build                        # make the one file you ship
 go test ./...                   # run every test
-go fmt ./...                    # tidy the layout, no arguments
+go fmt ./...                    # tidy the layout, no settings to argue about
 go get github.com/google/uuid   # add a package
 go mod tidy                     # drop packages you don't use
 ```
@@ -79,10 +79,10 @@ text := fmt.Sprintf("%s has %d", name, count)
 
 | Type | Starts as |
 | --- | --- |
-| `int`, `float64` | `0` |
-| `string` | `""` |
-| `bool` | `false` |
-| Pointers, slices, maps, functions, interfaces | `nil`, which means nothing there |
+| `int`, `float64` | starts as `0` |
+| `string` | starts as `""`, an empty text |
+| `bool` | starts as `false` |
+| Pointers, slices, maps, functions, interfaces | start as `nil`, which means nothing there |
 
 </div>
 
@@ -355,7 +355,11 @@ total++
 mu.Unlock()
 ```
 
-Run your tests with `go test -race ./...`, and Go tells you about any race that happens while they run.
+Let Go look for races while your tests run:
+
+```bash
+go test -race ./...
+```
 
 <details>
 <summary>Why Old Code Has "site := site" in Loops</summary>
