@@ -33,6 +33,12 @@ An essay is **one claim, and the reasons to believe it.** Everything that doesn'
 
 ## 1. A Question and a Claim
 
+<div className="lead">
+
+A topic is what you write about. A thesis is what you say about it, and someone could disagree.
+
+</div>
+
 <Compare
   caption="From a topic to a thesis."
   items={[
@@ -44,6 +50,12 @@ An essay is **one claim, and the reasons to believe it.** Everything that doesn'
 
 ## 2. Reading a Paper
 
+<div className="lead">
+
+Read it three times, a little deeper each time, and stop as soon as you know it's no use to you.
+
+</div>
+
 1. **Five minutes:** title, abstract, headings, conclusion. Is it any use to me?
 2. **Half an hour:** introduction, pictures and results. What did they find?
 3. **As long as it takes:** the method. Do I believe it?
@@ -54,8 +66,14 @@ An essay is **one claim, and the reasons to believe it.** Everything that doesn'
 
 ## 3. Kinds of Research
 
+<div className="lead">
+
+Numbers tell you how many, and interviews tell you why.
+
+</div>
+
 <Choose
-  caption="The question decides the method."
+  caption="What are you asking?"
   rows={[
     { when: "How many? Is there a link?", pick: "Quantitative", why: "Surveys, experiments, numbers" },
     { when: "Why? What is it like?", pick: "Qualitative", why: "Interviews, watching, themes" },
@@ -71,6 +89,12 @@ An essay is **one claim, and the reasons to believe it.** Everything that doesn'
 
 ## 4. Building It
 
+<div className="lead">
+
+Say why it matters, make one point in each paragraph, answer the best argument against you, then say what it all means.
+
+</div>
+
 **The introduction** moves in three steps (John Swales' *CARS* model):
 
 1. **Why it matters:** what people know already.
@@ -85,6 +109,14 @@ An essay is **one claim, and the reasons to believe it.** Everything that doesn'
 
 ## 5. Using Sources
 
+<div className="lead">
+
+If the idea isn't yours, say whose it is, even when the words are your own.
+
+</div>
+
+<div className="stack">
+
 | | What it is | Cite it? |
 |---|---|---|
 | **Quote** | Their exact words, in quotation marks | Yes |
@@ -92,13 +124,19 @@ An essay is **one claim, and the reasons to believe it.** Everything that doesn'
 | **Summary** | The whole thing in short | Yes |
 | **Common knowledge** | "Water boils at 100 °C" | No |
 
+</div>
+
 **Swapping a few words isn't paraphrasing.** Close the source, explain it to a friend, write that down, then check it.
 
 Use [Zotero](https://www.zotero.org/) to collect sources and make the list at the end. For styles such as APA and MLA, [Purdue OWL](https://owl.purdue.edu/) has examples of everything.
 
 ## 6. Editing
 
-**Big things first.** There's no point in polishing a paragraph you're going to delete.
+<div className="lead">
+
+Fix the big things first. There's no point in polishing a paragraph you're going to delete.
+
+</div>
 
 1. **Argument:** write down the point of each paragraph. Does that list make sense by itself?
 2. **Paragraphs:** one point each?
@@ -118,11 +156,17 @@ Use [Zotero](https://www.zotero.org/) to collect sources and make the list at th
 
 ## 7. Know Who You're Writing For
 
-A lab report, a blog post and a grant application have different rules, because different groups read them. Before writing in a new form, read three good ones and note what they share. That group, with its own words and habits, is called a **discourse community**.
+<div className="lead">
+
+A lab report, a blog post and a grant application have different rules, because different groups read them.
+
+</div>
+
+Before writing in a new form, read three good ones and note what they share. That group, with its own words and habits, is called a **discourse community**.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

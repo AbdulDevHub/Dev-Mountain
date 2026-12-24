@@ -21,8 +21,14 @@ Stand on a virtual plank high above a street. You *know* you're on a carpet, and
 
 ## 1. The Words
 
+<div className="lead">
+
+Two words get mixed up most. **Immersion** describes the equipment, and **presence** describes the feeling.
+
+</div>
+
 <Compare
-  caption="The first can be measured with a ruler. The second you have to ask about."
+  caption="You can measure the first. You have to ask people about the second"
   items={[
     { level: "ok", title: "Immersion", text: "Wide view, sharp picture,\nsound from all sides,\nfollows your head", note: "A fact about the system (Slater and Wilbur)" },
     { level: "good", title: "Presence", text: "\"I'm there\"", note: "A feeling. A good book can give it too." },
@@ -43,7 +49,13 @@ Stand on a virtual plank high above a street. You *know* you're on a carpet, and
 
 ## 2. Your Avatar Changes You
 
-In a well-known study (Yee and Bailenson, 2007), people given taller avatars bargained harder, and people with more attractive ones stood closer to others. They called it the **Proteus effect**: we act the way we think our avatar would.
+<div className="lead">
+
+People act the way they think their avatar would. This is called the **Proteus effect**.
+
+</div>
+
+In a well-known study (Yee and Bailenson, 2007), people given taller avatars bargained harder, and people with more attractive ones stood closer to others.
 
 That makes VR useful for practice, and worth some care.
 
@@ -51,8 +63,14 @@ That makes VR useful for practice, and worth some care.
 
 ## 3. What Is It Good For?
 
+<div className="lead">
+
+Use it for things that are dangerous, impossible, expensive or rare in real life.
+
+</div>
+
 <Choose
-  caption="Ask: is it dangerous, impossible, expensive or rare in real life?"
+  caption="What is the experience for?"
   rows={[
     { when: "Dangerous", pick: "Fire drills, surgery, flying" },
     { when: "Impossible", pick: "Walking inside a cell, or ancient Rome" },
@@ -64,7 +82,11 @@ That makes VR useful for practice, and worth some care.
 
 ## 4. Don't Make People Sick
 
+<div className="lead">
+
 **Cybersickness** happens when your eyes say "moving" and your inner ear says "standing still".
+
+</div>
 
 - **Let people move themselves,** or jump from point to point.
 - **Keep it smooth:** at least 72 to 90 pictures a second. One stutter is felt.
@@ -75,7 +97,11 @@ That makes VR useful for practice, and worth some care.
 
 ## 5. Telling Stories When They Can Look Anywhere
 
-You've lost the film director's best tool: the frame.
+<div className="lead">
+
+You've lost the film director's best tool, the frame, so you guide people with sound, light and time.
+
+</div>
 
 - **Guide with sound and light,** not with cuts. People turn towards a noise.
 - **Give them a moment to look around** before anything important happens.
@@ -85,13 +111,19 @@ You've lost the film director's best tool: the frame.
 
 ## 6. Watch the Data
 
-A headset can record how you move, where you look and what your room looks like. Movement alone can be enough to recognize a person. Collect as little as you can: see [Tech Ethics](./tech-ethics.md).
+<div className="lead">
+
+A headset can record how you move, where you look and what your room looks like, so collect as little as you can.
+
+</div>
+
+Movement alone can be enough to recognize a person. For more on data, see [Tech Ethics](./tech-ethics.md).
 
 **Related:** [Game Design](./game-design.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

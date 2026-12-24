@@ -44,7 +44,13 @@ Agile means building something in small pieces and checking with real people aft
 
 ## 1. Agile or Waterfall?
 
-**Waterfall** is the older way: finish one stage, then move to the next, like building a house. You can't easily move the kitchen once the walls are up.
+<div className="lead">
+
+**Waterfall** finishes one stage before it starts the next. Agile does a little of every stage, again and again.
+
+</div>
+
+Waterfall is the older way, and it's like building a house. You can't easily move the kitchen once the walls are up.
 
 <Compare
   caption="The big difference is when you find out something is wrong."
@@ -58,7 +64,13 @@ Waterfall still makes sense when the needs are clear and won't change, such as c
 
 ## 2. What Agile Values
 
-In 2001, 17 developers wrote the **Agile Manifesto**. It says both sides matter, but the left matters more:
+<div className="lead">
+
+People, working software, customers and change come before processes, paperwork, contracts and plans.
+
+</div>
+
+In 2001, 17 developers wrote the **Agile Manifesto**. It says both columns matter, but the first one matters more:
 
 | More important | Less important |
 |---|---|
@@ -68,7 +80,7 @@ In 2001, 17 developers wrote the **Agile Manifesto**. It says both sides matter,
 | Adapting to change | Sticking to the plan |
 
 <details>
-<summary>The 12 principles, shortened</summary>
+<summary>The 12 Principles, Shortened</summary>
 
 1. Keep the customer happy by delivering useful software early and often.
 2. Welcome changes, even late.
@@ -86,6 +98,12 @@ In 2001, 17 developers wrote the **Agile Manifesto**. It says both sides matter,
 </details>
 
 ## 3. The Methods Worth Knowing
+
+<div className="lead">
+
+Scrum and Kanban organize the work, XP is about the code, and Lean is about cutting waste.
+
+</div>
 
 ### Scrum: Work in Fixed Blocks
 
@@ -117,6 +135,12 @@ Remove anything that doesn't help the customer: half-finished work, features nob
 
 ## 4. Which One Fits?
 
+<div className="lead">
+
+Look at how the work arrives. If you can plan two weeks ahead, try Scrum. If it turns up without warning, try Kanban.
+
+</div>
+
 <Choose
   caption="Most teams borrow from more than one."
   rows={[
@@ -130,7 +154,7 @@ Remove anything that doesn't help the customer: half-finished work, features nob
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -144,7 +168,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Two numbers Kanban teams watch</summary>
+<summary>Two Numbers Kanban Teams Watch</summary>
 
 - **Cycle time:** how long one card takes from start to finish.
 - **Throughput:** how many cards get finished in a week or month.
@@ -154,14 +178,16 @@ Scrum teams usually watch **velocity** instead: how much they finish per Sprint.
 </details>
 
 <details>
-<summary>Lean's seven principles</summary>
+<summary>Lean's Seven Principles</summary>
 
 Eliminate waste, amplify learning, decide as late as possible, deliver as fast as possible, empower the team, build integrity in, and see the whole.
 
 </details>
 
 <details>
-<summary>Less common methods</summary>
+<summary>Less Common Methods</summary>
+
+<div className="stack">
 
 | Method | In one line |
 |---|---|
@@ -169,10 +195,14 @@ Eliminate waste, amplify learning, decide as late as possible, deliver as fast a
 | **Crystal** | A family of light methods, picked by team size and how serious a failure would be. |
 | **FDD** | Feature-Driven Development: list the features, then plan, design and build one at a time. More design up front. |
 
+</div>
+
 </details>
 
 <details>
-<summary>When many teams share one product</summary>
+<summary>When Many Teams Share One Product</summary>
+
+<div className="stack">
 
 | Name | In one line |
 |---|---|
@@ -180,6 +210,8 @@ Eliminate waste, amplify learning, decide as late as possible, deliver as fast a
 | **LeSS** | Many teams, but still one to-do list and one Product Owner. |
 | **SAFe** | Heavy and detailed. Common in big companies, and often criticized as too top-down. |
 | **Spotify Model** | A way to arrange people (Squads, Tribes, Chapters, Guilds). Spotify itself has moved away from parts of it. |
+
+</div>
 
 </details>
 

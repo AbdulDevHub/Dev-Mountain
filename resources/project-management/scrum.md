@@ -34,7 +34,15 @@ Scrum is one way of being [Agile](./agile.md). That page covers Kanban and the o
 
 ## 1. Who Does What
 
+<div className="lead">
+
+The Product Owner decides what comes first, the Developers build it, and the Scrum Master clears the way.
+
+</div>
+
 Think of a restaurant.
+
+<div className="stack">
 
 | Role | In a restaurant | What they do |
 |---|---|---|
@@ -42,9 +50,17 @@ Think of a restaurant.
 | **Developers** | The cooks | Decide how to build it and who does what. Includes testers and designers. |
 | **Scrum Master** | Keeps the kitchen running smoothly | Coaches the team and clears away problems. Doesn't hand out tasks. |
 
+</div>
+
 It's all one team, usually 10 people or fewer.
 
 ## 2. The Meetings
+
+<div className="lead">
+
+There are four: one to plan, a short one each day, one to show the work, and one to improve how you work.
+
+</div>
 
 <Choose
   caption="Each meeting answers one question."
@@ -67,7 +83,7 @@ It's all one team, usually 10 people or fewer.
 />
 
 <details>
-<summary>More about each meeting</summary>
+<summary>More About Each Meeting</summary>
 
 **Sprint Planning** answers three things in order: why this Sprint matters (the **Sprint Goal**), what can be finished, and how it will get done.
 
@@ -84,6 +100,12 @@ It's all one team, usually 10 people or fewer.
 </details>
 
 ## 3. The Three Things You Keep
+
+<div className="lead">
+
+A list of everything you might do, a list for this Sprint, and the finished result.
+
+</div>
 
 <Flow
   caption="Work moves from a wish list to something real."
@@ -105,7 +127,7 @@ It's all one team, usually 10 people or fewer.
 />
 
 <details>
-<summary>Each one has a goal attached</summary>
+<summary>Each One Has a Goal Attached</summary>
 
 | What you keep | What it aims at |
 |---|---|
@@ -117,7 +139,13 @@ It's all one team, usually 10 people or fewer.
 
 ## 4. Words You'll Hear
 
+<div className="lead">
+
 These aren't official Scrum, but nearly every team uses them.
+
+</div>
+
+<div className="stack">
 
 | Word | Meaning |
 |---|---|
@@ -130,7 +158,17 @@ These aren't official Scrum, but nearly every team uses them.
 | **Burndown chart** | A line showing how much work is left |
 | **Technical debt** | Shortcuts taken now that cost more time later |
 
+</div>
+
 ## 5. Signs It's Going Wrong
+
+<div className="lead">
+
+The meetings still happen, but nobody learns or changes anything because of them.
+
+</div>
+
+<div className="stack">
 
 | You notice | What's happening |
 |---|---|
@@ -142,7 +180,17 @@ These aren't official Scrum, but nearly every team uses them.
 | The Sprint length keeps changing | You can't build a rhythm or plan ahead |
 | Months of design first, months of testing after | **Water-Scrum-Fall:** Waterfall with Scrum in the middle |
 
+</div>
+
 ## 6. Scrum or Kanban?
+
+<div className="lead">
+
+Scrum works in fixed blocks of time, and Kanban is a steady flow. Choose by how your work arrives.
+
+</div>
+
+<div className="stack">
 
 | | Scrum | Kanban |
 |---|---|---|
@@ -152,9 +200,11 @@ These aren't official Scrum, but nearly every team uses them.
 | **What limits you** | Time | How many things are in progress |
 | **What you measure** | Velocity | Time per item |
 
+</div>
+
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -169,7 +219,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Why Scrum works: look, then adjust</summary>
+<summary>Why Scrum Works: Look, Then Adjust</summary>
 
 Scrum assumes you can't predict everything, so you learn by doing. The formal name is **empiricism**, and it has three parts:
 
@@ -180,14 +230,14 @@ Scrum assumes you can't predict everything, so you learn by doing. The formal na
 </details>
 
 <details>
-<summary>The five values</summary>
+<summary>The Five Values</summary>
 
 **Commitment, Focus, Openness, Respect, Courage.** To remember them: C.F.O.R.C.
 
 </details>
 
 <details>
-<summary>Writing good stories and getting them ready</summary>
+<summary>Writing Good Stories and Getting Them Ready</summary>
 
 **INVEST** is a checklist for a good story: Independent, Negotiable, Valuable, Estimable, Small, Testable.
 

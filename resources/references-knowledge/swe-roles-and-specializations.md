@@ -32,6 +32,12 @@ Two jobs cover the whole line: **testing** checks it works, and **security** kee
 
 ## 1. Which One Suits Me?
 
+<div className="lead">
+
+Start from what you enjoy doing, not from the title.
+
+</div>
+
 <Choose
   caption="Pick the line that sounds most like you."
   rows={[
@@ -49,7 +55,15 @@ Two jobs cover the whole line: **testing** checks it works, and **security** kee
 
 ## 2. What Each One Does
 
+<div className="lead">
+
+The jobs fall into four groups: building the product, testing it, keeping it running, and working with its data.
+
+</div>
+
 ### Building the Product
+
+<div className="stack">
 
 | Role | What they do | Tools you'd see |
 | :--- | :--- | :--- |
@@ -62,7 +76,11 @@ Two jobs cover the whole line: **testing** checks it works, and **security** kee
 | **Game Developer** | Game logic, physics and graphics | C++, C#, Unity, Unreal |
 | **Embedded Systems Engineer** | Code inside devices: cars, medical tools, robots | C, C++, microcontrollers |
 
+</div>
+
 ### Testing It
+
+<div className="stack">
 
 | Role | What they do | Tools you'd see |
 | :--- | :--- | :--- |
@@ -70,9 +88,13 @@ Two jobs cover the whole line: **testing** checks it works, and **security** kee
 | **Test Automation Engineer** | Writes code that does the testing | Playwright, Cypress, Selenium |
 | **SDET** | Builds the systems the tests run on, and writes product code too | Full-stack skills, Docker |
 
+</div>
+
 The topic itself is covered in [Software Testing](../quality-testing-performance/software-testing.md) and [Accessibility Tools](../quality-testing-performance/accessibility-tools.md).
 
 ### Keeping It Running
+
+<div className="stack">
 
 | Role | What they do | Tools you'd see |
 | :--- | :--- | :--- |
@@ -82,14 +104,28 @@ The topic itself is covered in [Software Testing](../quality-testing-performance
 | **Integration Engineer** | Gets separate company systems talking to each other | Message queues, APIs, MuleSoft |
 | **Security Engineer** | Finds the weak spots before attackers do | Penetration testing, OWASP Top 10 |
 
+</div>
+
 ### Working With Data
+
+<div className="stack">
 
 | Role | What they do | Tools you'd see |
 | :--- | :--- | :--- |
 | **Data Engineer** | Moves and cleans huge amounts of data so others can use it | SQL, Python, Spark, Airflow |
 | **Machine Learning / AI Engineer** | Trains models and gets them into real products | Python, PyTorch, TensorFlow |
 
+</div>
+
 ## 3. Easy to Mix Up
+
+<div className="lead">
+
+Some titles sound alike. The difference is usually what the person is responsible for.
+
+</div>
+
+<div className="stack">
 
 | Pair | The difference |
 |---|---|
@@ -98,7 +134,15 @@ The topic itself is covered in [Software Testing](../quality-testing-performance
 | **DevOps or SRE?** | DevOps gets code live. SRE keeps it healthy after that. |
 | **Data Engineer or ML Engineer?** | One prepares the data. The other teaches a model with it. |
 
+</div>
+
 ## 4. Rough Pay
+
+<div className="lead">
+
+In the US, most of these jobs have a middle salary between $93k and $140k a year.
+
+</div>
 
 :::note
 These are **US medians from May 2025**: half of people earn more, half earn less. Pay depends on place, experience and company. Use them to compare roles, not to negotiate.
@@ -126,7 +170,7 @@ These are **US medians from May 2025**: half of people earn more, half earn less
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

@@ -21,7 +21,13 @@ We usually talk about what's *on* the screen. Media theory asks what the screen 
 
 ## 1. The Medium Is the Message
 
-Marshall McLuhan, 1964. The light bulb has no content at all, yet it changed everything by giving us the night. In the same way, the phone matters more than any single call.
+<div className="lead">
+
+Marshall McLuhan said this in 1964. He meant that a new kind of media changes our lives more than anything we send through it.
+
+</div>
+
+The light bulb has no content at all, yet it changed everything by giving us the night. In the same way, the phone matters more than any single call.
 
 He also sorted media by how much work they leave to you:
 
@@ -35,6 +41,12 @@ He also sorted media by how much work they leave to you:
 
 ## 2. Making Things Together
 
+<div className="lead">
+
+The internet lets people make things together, often for free, and companies profit from that work too.
+
+</div>
+
 - **Participatory culture** (Henry Jenkins): it's easy to make and share, people help beginners, and members feel their part matters. Think of fan art, or modding.
 - **Convergence:** the same story flows across film, games and posts, and fans carry it.
 - **Peer production** (Yochai Benkler): many people build something with no boss and often no pay. Wikipedia, Linux.
@@ -43,6 +55,12 @@ He also sorted media by how much work they leave to you:
 **The other side:** fans' unpaid work also makes money for the platform.
 
 ## 3. Platforms and Gig Work
+
+<div className="lead">
+
+A platform owns the place where others meet or work, and it grows by learning from what they do there.
+
+</div>
 
 <Flow
   caption="Why the big ones keep getting bigger."
@@ -57,6 +75,8 @@ He also sorted media by how much work they leave to you:
 
 Nick Srnicek calls this **platform capitalism**, and sees five kinds:
 
+<div className="stack">
+
 | Kind | Sells | For example |
 |---|---|---|
 | **Advertising** | Your attention | Google, Facebook |
@@ -65,11 +85,19 @@ Nick Srnicek calls this **platform capitalism**, and sees five kinds:
 | **Product** | Things as a service | Spotify |
 | **Lean** | A match, while owning almost nothing | Uber, Airbnb |
 
+</div>
+
 **Gig work:** freedom to choose your hours, but no sick pay, no steady income, and an app as your boss. The argument is about whether these are really businesses of one, or employees without the rights.
 
 ## 4. Cybernetics: Steering by Feedback
 
-Norbert Wiener, 1948. A thermostat measures, compares with the goal, and adjusts. So do your body, a company and a recommendation feed.
+<div className="lead">
+
+Cybernetics is the study of steering by feedback. You measure, compare with the goal, then adjust.
+
+</div>
+
+Norbert Wiener named it in 1948. A thermostat works this way, and so do your body, a company and a recommendation feed.
 
 - **Negative feedback** calms things down: too hot, so switch off.
 - **Positive feedback** makes them grow: a microphone squealing, or a post going viral.
@@ -80,7 +108,13 @@ Gilbert Simondon adds that a machine isn't a finished thing. It develops along w
 
 ## 5. Reading an Image
 
-A photo feels like proof. But somebody chose the moment, the angle, what to crop and which one to print. That's the **myth of photographic truth**.
+<div className="lead">
+
+A photo feels like proof, but somebody chose the moment, the angle, what to crop and which one to print.
+
+</div>
+
+The belief that a photo simply shows what happened is called the **myth of photographic truth**.
 
 <Choose
   caption="Four ways an ad or a speech persuades you (the first three from Aristotle)."
@@ -103,6 +137,12 @@ A photo feels like proof. But somebody chose the moment, the angle, what to crop
 
 ## 6. Who Counts as "Normal"?
 
+<div className="lead">
+
+One group's way of life gets treated as the plain default, and everyone else is described by how they differ.
+
+</div>
+
 - **Ideology:** shared beliefs so common that they look like plain facts.
 - **Othering** (Edward Said, *Orientalism*): describing a group as strange, so that your own looks normal.
 - **Whiteness as the unmarked default** (Richard Dyer): others are described by race, white people are "just people".
@@ -113,7 +153,7 @@ The same thing happens in software: see [Tech Ethics](./tech-ethics.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

@@ -37,6 +37,14 @@ These are learning notes, **not financial or religious advice**. Where scholars 
 
 ## 1. The Words You Need
 
+<div className="lead">
+
+You mostly need three: a **stock** is a piece of one company, a **fund** is a basket of many, and a **dividend** is your share of the profit, paid to you.
+
+</div>
+
+<div className="stack">
+
 | Word | Plain meaning |
 | --- | --- |
 | **Stock (share)** | A small piece of one company. You earn when its price rises, or when it pays you a share of its profit. |
@@ -47,9 +55,19 @@ These are learning notes, **not financial or religious advice**. Where scholars 
 | **Fee (MER or expense ratio)** | What the fund takes each year, as a percentage. Lower is better. |
 | **Sukuk** | The Islamic version of a bond: you own part of something real and share its income, instead of lending for interest |
 
+</div>
+
 **Stock or fund?** One stock is one egg. A fund is a whole carton, so one broken egg doesn't ruin you.
 
 ## 2. What Makes an Investment Not Halal
+
+<div className="lead">
+
+Three things rule an investment out: interest, a business that isn't allowed, and gambling.
+
+</div>
+
+<div className="stack">
 
 | Rule | What it leaves out |
 | --- | --- |
@@ -57,12 +75,20 @@ These are learning notes, **not financial or religious advice**. Where scholars 
 | **Haram business** | Alcohol, pork, gambling, conventional banks and insurance, adult entertainment. Many lists add weapons and tobacco. |
 | **Gharar and maysir:** no gambling or extreme uncertainty | Options, futures, short selling, and buying with borrowed money (**margin**). Widely considered not allowed. |
 
+</div>
+
 **Day trading** is considered doubtful or not allowed by many scholars. Owning real companies for the long term is the safest approach.
 
 ## 3. How a Company Gets Checked
 
+<div className="lead">
+
+A company has to pass two checks: what it does, and how it handles its money. A Halal fund or a screening app does both for you.
+
+</div>
+
 <Flow
-  caption="A company has to pass both checks."
+  caption="From a company to a Halal investment"
   steps={[
     { title: "What does it do?", note: "Its main business must be allowed" },
     { title: "How is its money?", note: "Not too much debt or interest" },
@@ -70,12 +96,12 @@ These are learning notes, **not financial or religious advice**. Where scholars 
   ]}
 />
 
-You don't have to do this yourself. A Halal fund or a screening app does it for you.
-
 <details>
-<summary>The exact limits</summary>
+<summary>The Exact Limits</summary>
 
 Roughly, following the AAOIFI standard:
+
+<div className="stack">
 
 | Check | Common limit |
 | --- | --- |
@@ -83,17 +109,31 @@ Roughly, following the AAOIFI standard:
 | Cash and investments that earn interest ÷ what the company is worth on the market | Under 30% |
 | Income that isn't allowed ÷ all income | Under 5% |
 
+</div>
+
 **Not everyone uses the same limits.** S&P's Shariah indices use 33% of a 36-month average market value. MSCI and FTSE compare against total assets, with a limit of one third. So a stock can be Halal on one list and not on another.
 
 </details>
 
 ## 4. Purification
 
-Even a company that passes may earn a little (under 5%) from something not allowed, such as interest on its cash. **Purification** means giving that part of your dividends to charity. Some scholars include gains too.
+<div className="lead">
+
+**Purification** means giving away the small part of your earnings that came from something not allowed.
+
+</div>
+
+Even a company that passes may earn a little (under 5%) from something not allowed, such as interest on its cash. You give that part of your dividends to charity. Some scholars include gains too.
 
 It doesn't count as your own Sadaqah. Screening apps work out the amount, and Halal funds often publish a yearly percentage.
 
 ## 5. Halal Options in Canada
+
+<div className="lead">
+
+You can have it done for you, buy a Halal fund yourself, or check single companies one at a time.
+
+</div>
 
 <Choose
   caption="Start with how much you want to do yourself."
@@ -106,6 +146,8 @@ It doesn't count as your own Sadaqah. Screening apps work out the amount, and Ha
 
 ### Halal ETFs
 
+<div className="stack">
+
 | Ticker | Listed in | What it holds | Yearly fee |
 | --- | --- | --- | --- |
 | **WSHR** | Canada | Islamic stocks from around the world (Wealthsimple) | ~0.56% |
@@ -113,6 +155,8 @@ It doesn't count as your own Sadaqah. Screening apps work out the amount, and Ha
 | **HLAL** | US | US companies from the FTSE Shariah index (Wahed) | ~0.50% |
 | **UMMA** | US | Islamic stocks from around the world, chosen by managers (Wahed) | ~0.65% |
 | **SPSK** | US | Sukuk from around the world | ~0.50% |
+
+</div>
 
 Fees were checked in December 2026 on the [SP Funds](https://www.sp-funds.com/spus/) and [Wahed](https://wahed.com/hlal) pages. WSHR's is from a [fund listing](https://etf.pionline.com/fund/WSHR): a [0.50% management fee](https://wealthsimple.com/en-ca/magazine/wshr) plus small running costs. Check again before buying.
 
@@ -124,7 +168,13 @@ Fees were checked in December 2026 on the [SP Funds](https://www.sp-funds.com/sp
 
 ## 6. Which Account?
 
-An account is like a box. The box decides the tax. What you put inside decides whether it's Halal.
+<div className="lead">
+
+An account is like a box. The box decides the tax, and what you put inside decides whether it's Halal.
+
+</div>
+
+<div className="stack">
 
 | Account | What it's good for |
 | --- | --- |
@@ -132,9 +182,17 @@ An account is like a box. The box decides the tax. What you put inside decides w
 | **RRSP** | Less tax now, and you pay when you take it out in retirement |
 | **FHSA** | Tax-free saving for a first home |
 
+</div>
+
 ## 7. Zakat on Investments
 
-Zakat is generally due on long-term investments once you meet the **nisab** (the minimum amount of wealth) for a lunar year. Scholars differ on the method:
+<div className="lead">
+
+Zakat is generally due on long-term investments once you meet the **nisab** (the minimum amount of wealth) for a lunar year.
+
+</div>
+
+Scholars differ on the method:
 
 - Some pay 2.5% of the full market value.
 - Others pay only on each share's part of what the company owns that Zakat applies to.
@@ -143,7 +201,7 @@ Ask a scholar which applies to you.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[

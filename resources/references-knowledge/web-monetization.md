@@ -11,12 +11,16 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 There are four main ways to make money from a website. They differ in **who pays you**.
 
+<div className="stack">
+
 | Way | Who pays you | What you need |
 |---|---|---|
 | **Ads** | A company that wants attention | A lot of visitors |
 | **Affiliate links** | A shop, when you send it a customer | Visitors who trust you |
 | **One-time sale** | The customer, once | Something worth buying |
 | **Subscription (SaaS)** | The customer, every month | A product they keep needing |
+
+</div>
 
 **SaaS** means "software as a service": people pay to use it, not to own it. Netflix, but for a tool.
 
@@ -30,6 +34,12 @@ There are four main ways to make money from a website. They differ in **who pays
 
 ## 1. Which One Fits My Site?
 
+<div className="lead">
+
+It depends on what you have: lots of readers, a tool people need every week, or one useful thing to sell.
+
+</div>
+
 <Choose
   caption="Many sites end up combining two or three."
   rows={[
@@ -42,7 +52,13 @@ There are four main ways to make money from a website. They differ in **who pays
 
 ## 2. Ads
 
+<div className="lead">
+
 You put a small piece of code on your page, and an ad network fills it with ads. It's the least work, but visitors pay you with their patience.
+
+</div>
+
+<div className="stack">
 
 | Network | Rough minimum | Good to know |
 |---|---|---|
@@ -52,6 +68,8 @@ You put a small piece of code on your page, and an ad network fills it with ads.
 | **Mediavine** | $5,000 a year in ad income | Pays well. Judged by what you earn, not by visits. |
 | **Carbon Ads** | They choose the sites | One clean ad. A good fit for developer sites. |
 | **Your own sponsor** | None | Usually the best pay per view, if you can find one |
+
+</div>
 
 These minimums change often. The Mediavine, Journey and Raptive ones were checked in December 2026 on [Mediavine's](https://www.mediavine.com/mediavine-requirements/) and [Raptive's](https://help.raptive.com/hc/en-us/articles/360032840891-Who-is-eligible-for-Raptive) own pages. Ezoic used to suit small sites, but it now [wants 250,000 or more users a month](https://support.ezoic.com/kb/article/getting-started-ezoics-requirements) from new ones.
 
@@ -70,7 +88,7 @@ These minimums change often. The Mediavine, Journey and Raptive ones were checke
 />
 
 <details>
-<summary>The code: AdSense on a plain HTML page</summary>
+<summary>The Code: AdSense on a Plain HTML Page</summary>
 
 Load the script once, then put an `<ins>` block wherever you want an ad.
 
@@ -99,7 +117,7 @@ Load the script once, then put an `<ins>` block wherever you want an ad.
 </details>
 
 <details>
-<summary>The code: AdSense in React, Next.js or Docusaurus</summary>
+<summary>The Code: AdSense in React, Next.js or Docusaurus</summary>
 
 One component works in all three. It asks for an ad when it appears on the page.
 
@@ -158,7 +176,7 @@ headTags: [
 </details>
 
 <details>
-<summary>The code: Carbon Ads</summary>
+<summary>The Code: Carbon Ads</summary>
 
 One script, placed where the ad should show:
 
@@ -176,7 +194,13 @@ One script, placed where the ad should show:
 
 ## 3. Affiliate Links
 
-You recommend something, and get a cut when someone buys through your link. It works best for reviews and "best X for Y" pages.
+<div className="lead">
+
+You recommend something, and get a cut when someone buys through your link.
+
+</div>
+
+It works best for reviews and "best X for Y" pages.
 
 - **Amazon Associates:** sells almost everything, with a small cut (roughly 1 to 10%).
 - **Software companies:** often 20 to 30%, sometimes every month the customer stays.
@@ -185,6 +209,12 @@ You recommend something, and get a cut when someone buys through your link. It w
 It's only a special link, so there's nothing to build. **Always say when a link is an affiliate link.** US rules require it, and it's fair to readers everywhere.
 
 ## 4. Subscriptions (SaaS)
+
+<div className="lead">
+
+People pay every month for as long as your tool keeps solving a problem that comes back.
+
+</div>
 
 ### Finding an Idea
 
@@ -198,7 +228,7 @@ A good idea passes four tests:
 Your real competitor is often a spreadsheet. Narrow beats broad: "scheduling for art studios" is easier to sell than "scheduling for everyone".
 
 <details>
-<summary>Places to look for ideas</summary>
+<summary>Places to Look for Ideas</summary>
 
 - **One trade:** quotes for landscapers, bookings for studios
 - **Glue:** connects two tools people already use
@@ -209,7 +239,7 @@ Your real competitor is often a spreadsheet. Narrow beats broad: "scheduling for
 </details>
 
 <details>
-<summary>A prompt for brainstorming with AI</summary>
+<summary>A Prompt for Brainstorming with AI</summary>
 
 ```text
 I want to find a SaaS idea. Help me brainstorm using this filter:
@@ -243,6 +273,12 @@ who feels it, how they solve it today, and a rough pricing model.
 
 ## 5. Taking Payments
 
+<div className="lead">
+
+Let a payment company take the money, and unlock the product only when it tells your server that the money arrived.
+
+</div>
+
 ### Who Handles the Tax?
 
 When you sell around the world, someone has to work out and pay each country's sales tax. A **merchant of record** is a company that sells on your behalf, so the tax is its job.
@@ -263,7 +299,7 @@ Older guides recommend it, and so did this page. It no longer takes new sign-ups
 ### How a Payment Works
 
 <Flow
-  caption="Step 4 is the one that counts. Anyone can open your thank-you page without paying."
+  caption="Step 4 is the one that counts, because anyone can open your thank-you page"
   steps={[
     { value: "1", title: "Click Subscribe" },
     { value: "2", title: "Pay on Stripe's page", note: "You never see the card number" },
@@ -283,7 +319,7 @@ That message in step 4 is called a **webhook**: Stripe calls *your* server when 
 - **Turn on the Customer Portal.** People can change their card or cancel without emailing you.
 
 <details>
-<summary>The code: starting a checkout and checking the webhook</summary>
+<summary>The Code: Starting a Checkout and Checking the Webhook</summary>
 
 ```js
 // Create a checkout page and send the user to it
@@ -319,7 +355,7 @@ Some payments, such as bank debits, take days to arrive. Then `completed` comes 
 </details>
 
 <details>
-<summary>Stripe's parts and messages by name</summary>
+<summary>Stripe's Parts and Messages by Name</summary>
 
 | Part | What it does |
 |---|---|
@@ -344,7 +380,11 @@ Some payments, such as bank debits, take days to arrive. Then `completed` comes 
 
 ## 6. One-Time Sales
 
-Sell a template, ebook, course or plugin.
+<div className="lead">
+
+You make it once, sell it many times, and each customer pays only once. It suits a template, ebook, course or plugin.
+
+</div>
 
 - **[Gumroad](https://gumroad.com):** the fastest start. It handles the payment page and sends the file.
 - **Stripe Checkout:** when you want it on your own site.
@@ -353,6 +393,12 @@ Sell a template, ebook, course or plugin.
 A **lifetime deal** (pay once, use forever) brings in early money, but those people never pay again. Limit how many you sell.
 
 ## 7. Before You Launch
+
+<div className="lead">
+
+Sort out the legal pages and the tax before the first sale, because they're much harder to fix afterwards.
+
+</div>
 
 - [ ] **Terms of Service** and **Privacy Policy** pages. Ad networks and payment companies expect them.
 - [ ] **Cookie banner** if you use ads or tracking with visitors in Europe, or in some US states.
@@ -363,7 +409,7 @@ A **lifetime deal** (pay once, use forever) brings in early money, but those peo
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
