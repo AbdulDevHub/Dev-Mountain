@@ -2,18 +2,15 @@ import type { JSX, ReactNode } from "react"
 import clsx from "clsx"
 import Link from "@docusaurus/Link"
 import useBaseUrl from "@docusaurus/useBaseUrl"
+import { GITHUB_MARK } from "@site/src/components/githubMark"
 import { ART, type ArtName } from "./art"
 import styles from "./styles.module.css"
 
-/** The lit left-hand doorway with the introduction beside it. The pictures come from scripts/make_cave.py. */
-export function Doorway({ children }: { children: ReactNode }): JSX.Element {
-  const folder = useBaseUrl("/cave/")
+/** The room behind the left doorway of the About page, with the introduction on its wall. The picture comes from scripts/make_cave.py. */
+export function Room({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <header className={styles.doorway}>
-      <div className={styles.scene} aria-hidden="true">
-        <img className={styles.day} src={`${folder}wide-day.webp`} width={1600} height={767} alt="" />
-        <img className={styles.lamp} src={`${folder}wide-left.webp`} width={1600} height={767} alt="" />
-      </div>
+    <header className={styles.room}>
+      <img className={styles.scene} src={useBaseUrl("/cave/room.webp")} width={1920} height={900} alt="" />
       <div className={styles.words}>{children}</div>
     </header>
   )
@@ -46,7 +43,7 @@ export function Changes({ changes }: { changes: Change[] }): JSX.Element {
 
 type Project = { name: string; to: string; code: string; note: string; stack: string; art: ArtName }
 
-/** Big link buttons, each with its own drawing. The whole button opens the project; Code opens the source. */
+/** Big link buttons, each with its own drawing. The whole button opens the project; the GitHub logo opens the code. */
 export function Projects({ projects }: { projects: Project[] }): JSX.Element {
   return (
     <ul className={styles.projects}>
@@ -61,8 +58,10 @@ export function Projects({ projects }: { projects: Project[] }): JSX.Element {
             </Link>
             <p>{note}</p>
             <p className={styles.stack}>{stack}</p>
-            <Link className={styles.code} to={code} aria-label={`Code for ${name}`}>
-              Code
+            <Link className={styles.code} to={code} aria-label={`${name} on GitHub`} title={`${name} on GitHub`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={GITHUB_MARK} />
+              </svg>
             </Link>
           </div>
         </li>
@@ -87,7 +86,7 @@ const EDGE = `M${Array.from({ length: 72 }, (_, i) => {
   return `${(50 + radius * Math.cos(angle)).toFixed(1)} ${(50 + radius * Math.sin(angle)).toFixed(1)}`
 }).join(" L")} Z`
 
-/** Certificates pinned to the cave wall. `pending` leaves the seal empty for something not finished yet. */
+/** Certificates as dark plaques with an amber frame. `pending` leaves the seal empty for something not finished yet. */
 export function Certificates({ items }: { items: Certificate[] }): JSX.Element {
   return (
     <ul className={styles.certificates}>

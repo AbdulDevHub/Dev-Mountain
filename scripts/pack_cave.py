@@ -26,6 +26,9 @@ for view in ("wide", "tall"):
         if file.exists():
             save(Image.open(file).convert("RGB"), f"{view}-{layer}")
 
+if (renders / "room.png").exists():
+    save(Image.open(renders / "room.png").convert("RGB"), "room", 82)
+
 if not (renders / "side-side.png").exists():
     sys.exit()
 

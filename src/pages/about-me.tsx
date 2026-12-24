@@ -2,8 +2,9 @@ import type { ComponentProps, JSX } from "react"
 import Layout from "@theme/Layout"
 import Heading from "@theme/Heading"
 import Link from "@docusaurus/Link"
+import useBaseUrl from "@docusaurus/useBaseUrl"
 import { HtmlClassNameProvider } from "@docusaurus/theme-common"
-import { Certificates, Changes, Doorway, Projects } from "@site/src/components/AboutMe"
+import { Certificates, Changes, Projects, Room } from "@site/src/components/AboutMe"
 import cave from "./about.module.css"
 import styles from "./about-me.module.css"
 
@@ -107,7 +108,7 @@ export default function AboutMe(): JSX.Element {
         description="Abdul Hadi Khan, full-stack software engineer: TypeScript, Node.js, React and AWS. Work, projects, skills and how to reach me."
       >
         <main className={cave.passage}>
-          <Doorway>
+          <Room>
             <Heading as="h1">Abdul Hadi Khan</Heading>
             <p>
               I&apos;m a full-stack software engineer. I graduate from the University of Toronto in April 2027, and
@@ -122,16 +123,21 @@ export default function AboutMe(): JSX.Element {
                 </li>
               ))}
             </ul>
-          </Doorway>
+          </Room>
 
           <div className={`markdown ${cave.page}`}>
             <Heading as="h2" id="work">
               Work
             </Heading>
-            <Heading as="h3" id="insidedesk">
-              InsideDesk, Junior Software Engineer
-            </Heading>
-            <p className={styles.when}>May 2024 – April 2025</p>
+            <div className={styles.job}>
+              <img src={useBaseUrl("/img/insidedesk.png")} width={64} height={64} alt="" />
+              <div>
+                <Heading as="h3" id="insidedesk">
+                  InsideDesk, Junior Software Engineer
+                </Heading>
+                <p className={styles.when}>May 2024 – April 2025</p>
+              </div>
+            </div>
             <div className="lead">
               I automated how insurance claims are collected, on a platform that handles more than 220,000 of them
               a day.

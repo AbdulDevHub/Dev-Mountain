@@ -8,6 +8,8 @@ Add wide, tall or side to render only that view, day, left or right for only tha
 again (it is saved as cave.blend in the out folder). The final pictures take 10 to 20 minutes on a laptop.
 Do not start Blender at a low priority: it hangs.
 
+Add room to make the room behind the left doorway instead (the top of the About Me page), and quick for a small draft.
+
 The second command turns the renders into static/cave/*.webp. Every light is its own picture (daylight from
 the way in, the lamp in the left passage, the lamp in the right one), so the page can turn each up or down.
 
@@ -463,6 +465,201 @@ def picture(view, layer):
     scene.render.filepath = f"{OUT}/{view}-{layer}.png"
     bpy.ops.render.render(write_still=True)
 
+
+# --- The room behind the left doorway (About Me) ----------------------------------------------------
+
+
+def room_rock():
+    """A low, round den. The wall behind the desk is calm, with a shelf cut into it for books."""
+    voxel, lows, highs = 0.05, (-6.6, -8.0, -0.4), (6.6, 2.0, 5.2)
+    x, y, z = np.meshgrid(*[np.arange(a, b, voxel, dtype=np.float32) for a, b in zip(lows, highs)], indexing="ij")
+    vault = np.sqrt((x / 5.6) ** 2 + (np.clip(z, 0, None) / 4.2) ** 2) - 1
+    air = np.maximum(vault * 3.8, y - 0.1 + 0.07 * np.clip(np.abs(x + 1.5) - 1.8, 0, None) ** 2)
+    calm = 0.32 + 0.68 * smoothstep(1.9, 3.4, np.abs(x + 1.7))
+    near = np.abs(air) < 1.2
+    a, b, c = x[near], y[near], z[near]
+    rough = noise(a * 0.6 + 9, b * 0.6, c * 0.5, 21) * 0.5 + noise(a * 0.8, b * 0.8, c * 3.0 + a * 0.3, 22) * 0.2
+    rough += (1 - np.abs(noise(a * 2.3, b * 2.3, c * 2.6, 23)) * 2) * 0.11
+    air[near] += rough * calm[near] + noise(a * 6.5, b * 6.5, c * 7.5, 24) * 0.03
+    # The shelf: a flat bottom and a round top
+    sx, sz = np.abs(x - SHELF[0]), z - SHELF[1]
+    arch = np.sqrt(sx**2 + np.clip(sz, 0, None) ** 2) - 0.56
+    shelf = np.maximum(np.maximum(arch, -sz), y - 0.5) + noise(x * 5, y * 5, z * 5, 25) * 0.012
+    air = melt(air, np.maximum(shelf, -y - 1.2), 0.05)
+    ground = noise(x * 0.9, y * 0.9, x * 0 + 0.5, 26) * 0.07 + noise(x * 3, y * 3, x * 0 + 0.5, 27) * 0.03
+    ground *= smoothstep(1.4, 2.8, np.sqrt((x + 1.9) ** 2 + ((y + 1.4) * 1.2) ** 2))
+    ground += 0.4 * smoothstep(3.4, 5.6, np.abs(x))
+    return mesh_from(np.maximum(air, (ground - z) * 0.9 * (y < 0.05) - 9 * (y >= 0.05)), lows, voxel, "Room")
+
+
+SHELF = (-0.66, 1.45)
+
+
+def shining(name, colour, strength):
+    made = material(name, colour)
+    main = made.node_tree.nodes["Principled BSDF"]
+    main.inputs["Emission Color"].default_value = (*colour, 1)
+    main.inputs["Emission Strength"].default_value = strength
+    return made
+
+
+def laptop(x, y, z):
+    shell = material("Laptop", (0.3, 0.31, 0.32), 0.35, 0.7)
+    dark = material("Keys", (0.02, 0.02, 0.022), 0.6)
+    box((x, y, z + 0.012), (0.62, 0.42, 0.024), shell, 0.008)
+    box((x, y + 0.04, z + 0.026), (0.54, 0.2, 0.006), dark, 0.002)
+    lean = math.radians(-14)
+    up, out = Vector((0, -math.sin(lean), math.cos(lean))), Vector((0, -math.cos(lean), -math.sin(lean)))
+    foot = Vector((x, y + 0.21, z + 0.02))
+    box(foot + up * 0.21, (0.62, 0.018, 0.42), shell, 0.008, (lean, 0, 0))
+    box(foot + up * 0.215 + out * 0.011, (0.575, 0.004, 0.37), shining("Screen", (0.012, 0.05, 0.05), 1.0), 0, (lean, 0, 0))
+    # Lines of code
+    inks = [shining(f"Ink {i}", c, 2.2) for i, c in enumerate([(1.0, 0.55, 0.16), (0.2, 0.75, 0.6), (0.75, 0.8, 0.75)])]
+    rows = [(0, 0.13, 0), (0, 0.24, 2), (1, 0.18, 1), (1, 0.29, 2), (2, 0.15, 0), (2, 0.22, 1), (1, 0.08, 2), (0, 0.17, 0), (0, 0.05, 2)]
+    for i, (inset, long, ink) in enumerate(rows):
+        left = x - 0.25 + inset * 0.04
+        box(foot + up * (0.365 - i * 0.036) + out * 0.014 + Vector((left + long / 2 - x, 0, 0)), (long, 0.003, 0.013), inks[ink], 0, (lean, 0, 0))
+
+
+def pinned_map(x, z, rock):
+    """A map of the mountain, pinned to the wall."""
+    bpy.context.view_layer.update()
+    hits = [rock.ray_cast(Vector((x + a, -3, z + b)), Vector((0, 1, 0))) for a in (-0.45, 0, 0.45) for b in (-0.33, 0, 0.33)]
+    y = min(hit[1].y for hit in hits if hit[0]) - 0.02
+    turn = math.radians(-3)
+    paper = material("Map", (0.72, 0.6, 0.4), 0.95, spread=((0.6, 0.47, 0.29), 3))
+    ink = material("Map ink", (0.13, 0.22, 0.17), 0.9)
+    snow = material("Map snow", (0.88, 0.84, 0.74), 0.9)
+    trail = material("Map trail", (0.9, 0.3, 0.06), 0.9)
+    box((x, y, z), (1.0, 0.012, 0.74), paper, 0.004, (0, turn, 0))
+
+    def flat(corners, stuff, lift):
+        mesh = bpy.data.meshes.new("Map shape")
+        mesh.from_pydata([(a, 0, b) for a, b in corners], [], [tuple(range(len(corners)))])
+        thing = bpy.data.objects.new("Map shape", mesh)
+        thing.location, thing.rotation_euler = (x, y - 0.007 - lift, z), (0, turn, 0)
+        bpy.context.scene.collection.objects.link(thing)
+        add(thing, stuff)
+
+    flat([(-0.4, -0.24), (-0.16, 0.12), (0.06, -0.24)], ink, 0.001)
+    flat([(-0.2, -0.24), (0.1, 0.27), (0.42, -0.24)], ink, 0.002)
+    flat([(0.017, 0.13), (0.1, 0.27), (0.188, 0.13), (0.13, 0.17), (0.095, 0.115), (0.06, 0.165)], snow, 0.003)
+    path = [(-0.1, -0.21), (0.16, -0.14), (0.0, -0.05), (0.15, 0.03), (0.085, 0.1)]
+    for (a, b), (c, d) in zip(path, path[1:]):
+        for i in range(4):
+            s, e = i / 4 + 0.04, i / 4 + 0.17
+            p, q = (a + (c - a) * s, b + (d - b) * s), (a + (c - a) * e, b + (d - b) * e)
+            side = Vector((-(q[1] - p[1]), q[0] - p[0])).normalized() * 0.007
+            flat([(p[0] - side.x, p[1] - side.y), (q[0] - side.x, q[1] - side.y), (q[0] + side.x, q[1] + side.y), (p[0] + side.x, p[1] + side.y)], trail, 0.004)
+    pin = material("Pin", (0.75, 0.16, 0.06), 0.35)
+    for a in (-0.44, 0.44):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.022, location=(x + a, y - 0.02, z + 0.31 + a * math.sin(-turn)))
+        add(bpy.context.object, pin)
+
+
+def furnish(rock, metal, glow):
+    wood = material("Desk", (0.36, 0.2, 0.09), 0.6, bump=(16, 0.012), spread=((0.22, 0.115, 0.05), 5))
+    pages = material("Pages", (0.8, 0.72, 0.56), 0.9)
+    clay = material("Clay", (0.62, 0.24, 0.1), 0.5)
+    covers = [
+        material(f"Book {i}", c, 0.55)
+        for i, c in enumerate([(0.05, 0.22, 0.17), (0.72, 0.5, 0.06), (0.36, 0.07, 0.05), (0.08, 0.17, 0.3), (0.55, 0.27, 0.1)])
+    ]
+    # The desk: three planks on two trestles
+    x, y, top = -1.95, -0.95, 0.86
+    for i in range(3):
+        box((x + (0.02, -0.015, 0.01)[i], y - 0.27 + i * 0.27, top - 0.035), (2.05, 0.262, 0.07), wood, 0.014)
+    for way in (-0.8, 0.8):
+        for lean in (-0.3, 0.3):
+            rod((x + way, y + lean, 0.0), (x + way, y + lean * 0.55, top - 0.07), 0.038, wood)
+        rod((x + way, y - 0.24, 0.32), (x + way, y + 0.24, 0.32), 0.025, wood)
+    laptop(x + 0.05, y - 0.06, top)
+    # A mug, and a small pile of books
+    rod((x + 0.58, y - 0.16, top), (x + 0.58, y - 0.16, top + 0.125), 0.052, clay, 0.008)
+    ring((x + 0.64, y - 0.16, top + 0.065), 0.034, 0.009, clay, (math.pi / 2, 0, 0))
+    z = top
+    for i, wide in enumerate((0.42, 0.38, 0.33)):
+        turn = (0, 0, math.radians((5, -8, 12)[i]))
+        box((x - 0.68, y, z + 0.032), (wide - 0.02, 0.27, 0.05), pages, 0, turn)
+        for h in (0.005, 0.06):
+            box((x - 0.68, y, z + h), (wide, 0.29, 0.01), covers[i + 1], 0.003, turn)
+        z += 0.066
+    # Books on the shelf in the rock
+    left, floor = SHELF[0] - 0.42, SHELF[1] + 0.0
+    for i, (thick, tall) in enumerate([(0.07, 0.34), (0.05, 0.3), (0.085, 0.37), (0.06, 0.33), (0.07, 0.39), (0.05, 0.31), (0.075, 0.35)]):
+        lean = math.radians(13) if i == 6 else 0
+        at = left + thick / 2 + (0.045 if i == 6 else 0)
+        box((at, 0.12, floor + tall / 2), (thick, 0.24, tall), covers[i % 5], 0.006, (0, lean * -1, 0))
+        left += thick + 0.006
+    rod((SHELF[0] + 0.33, 0.1, floor), (SHELF[0] + 0.33, 0.1, floor + 0.15), 0.075, clay, 0.01)
+    leaf = material("Leaf", (0.09, 0.25, 0.1), 0.6)
+    for i in range(9):
+        turn, tilt = i * 2.4, 0.5 + 0.35 * (i % 3)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=16, ring_count=8)
+        blade = bpy.context.object
+        blade.scale = (0.022, 0.008, 0.085)
+        away = Vector((math.cos(turn) * math.sin(tilt), math.sin(turn) * math.sin(tilt), math.cos(tilt)))
+        blade.rotation_euler = away.to_track_quat("Z", "Y").to_euler()
+        blade.location = Vector((SHELF[0] + 0.33, 0.1, floor + 0.15)) + away * 0.085
+        blade.data.shade_smooth()
+        add(blade, leaf)
+    # A stool, pushed to one side, and a round rug
+    sx, sy = -0.95, -1.85
+    rod((sx, sy, 0.47), (sx, sy, 0.53), 0.21, wood, 0.015)
+    for i in range(3):
+        turn = i * math.tau / 3 + 0.5
+        rod((sx + math.cos(turn) * 0.23, sy + math.sin(turn) * 0.23, 0), (sx + math.cos(turn) * 0.12, sy + math.sin(turn) * 0.12, 0.48), 0.024, wood)
+    for i, (size, colour) in enumerate([(1.25, (0.42, 0.1, 0.05)), (1.08, (0.72, 0.5, 0.2)), (0.98, (0.42, 0.1, 0.05)), (0.55, (0.07, 0.2, 0.16))]):
+        rug = material(f"Rug {i}", colour, 1.0, bump=(70, 0.01))
+        rod((-1.95, -1.75, 0.0), (-1.95, -1.75, 0.02 + i * 0.003), size, rug)
+    pinned_map(-3.05, 2.0, rock)
+    rucksack(-3.85, -1.0)
+    # The lantern hangs from the roof over the desk
+    lantern(-1.7, -0.75, 2.3, metal, glow, 1.05, hung=False)
+    rod((-1.7, -0.75, 2.71), (-1.7, -0.75, 5.0), 0.008, metal)
+
+
+def room():
+    for thing in list(bpy.data.objects):
+        bpy.data.objects.remove(thing)
+    stone = material("Rock", (0.42, 0.36, 0.29), 0.88, bump=(5.5, 0.07), spread=((0.17, 0.165, 0.155), 0.9))
+    metal = material("Iron", (0.05, 0.045, 0.04), 0.45, 0.8)
+    glow = glowing("Glow")
+    glow.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 9
+    rock = room_rock()
+    rock.data.materials.append(stone)
+    furnish(rock, metal, glow)
+    lamp("Lantern", (-1.7, -0.75, 2.3), 400, 0.12)
+    lamp("Spill", (-1.9, -3.0, 2.1), 120, 0.5)
+    lamp("Screen glow", (-1.9, -1.35, 1.1), 3, 0.15, (0.3, 0.9, 0.8))
+    data = bpy.data.cameras.new("Room")
+    data.sensor_width, data.lens = 36, 26
+    eye = bpy.data.objects.new("Room", data)
+    eye.location = (-0.15, -7.3, 1.75)
+    eye.rotation_euler = (Vector((-0.15, 0, 1.45)) - eye.location).to_track_quat("-Z", "Y").to_euler()
+    scene = bpy.context.scene
+    scene.collection.objects.link(eye)
+    scene.camera = eye
+    scene.world = bpy.data.worlds.new("Dark")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.55, 0.78, 1.0, 1)
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.012
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 16 if QUICK else 32
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 5
+    scene.cycles.sample_clamp_indirect = 6
+    scene.view_settings.view_transform = "Standard"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.resolution_x, scene.render.resolution_y = 1920, 900
+    scene.render.resolution_percentage = 45 if QUICK else 100
+    scene.render.filepath = f"{OUT}/room.png"
+    bpy.ops.render.render(write_still=True)
+
+
+if "room" in ARGS:
+    room()
+    sys.exit()
 
 SCENE = f"{OUT}/cave.blend"
 wanted = [view for view in PICTURES if view in ARGS] or list(PICTURES)

@@ -1,52 +1,33 @@
 /* The page's colours are the cave's (html.cave-page in custom.css). */
 
-/* The doorway ---------------------------------------------------------------- */
+/* The room -------------------------------------------------------------------- */
 
-.doorway {
+.room {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  max-width: 1180px;
+  max-width: 1600px;
+  aspect-ratio: 1920 / 900;
   margin: 0 auto;
 }
 
-/* 640 x 510 of the picture's 1600 x 767, starting 250 from the left and 205 from the top */
+/* Fades into the rock of the page at the bottom and the sides */
 .scene {
-  position: relative;
-  aspect-ratio: 640 / 510;
-  overflow: hidden;
-  isolation: isolate;
-  background: black;
-  mask-image:
-    linear-gradient(to right, transparent, black 22%, black 74%, transparent),
-    linear-gradient(to bottom, transparent, black 22%, black 80%, transparent);
-  mask-composite: intersect;
-}
-
-.scene img {
   position: absolute;
-  top: -40.2%;
-  left: -39.1%;
-  width: 250%;
-  max-width: none;
-  height: auto;
-}
-
-.day {
-  opacity: 0.55;
-}
-
-[data-theme="dark"] .day {
-  opacity: 0.2;
-}
-
-.lamp {
-  mix-blend-mode: screen;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left;
+  mask-image:
+    linear-gradient(to right, transparent, black 7%, black 40%, rgb(0 0 0 / 0.5) 58%, rgb(0 0 0 / 0.4) 80%, transparent),
+    linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+  mask-composite: intersect;
 }
 
 .words {
   position: relative;
+  margin-left: 52%;
   padding: 24px 24px 24px 0;
 }
 
@@ -212,20 +193,24 @@
 .code {
   position: relative;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: auto 0 0 -12px;
-  padding: 0 12px;
-  border-radius: 14px;
-  color: var(--dm-lamp);
-  font-weight: 700;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: auto 0 0 -9px;
+  border-radius: 50%;
+  color: var(--dm-ink);
+}
+
+.code svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
 }
 
 .code:hover {
   background: var(--dm-paper);
-  color: var(--dm-lamp-strong);
-  text-decoration: none;
+  color: var(--dm-lamp);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -249,11 +234,9 @@
   list-style: none;
 }
 
-/* Old paper with a double printed frame */
+/* A dark plaque with a double amber frame, lit from the top left like the room */
 .certificate {
-  --paper: oklch(0.91 0.04 85);
-  --print: oklch(0.3 0.045 60);
-  --frame: oklch(0.6 0.09 72);
+  --frame: oklch(0.66 0.1 72);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 84px;
@@ -262,10 +245,8 @@
   min-height: 216px;
   margin: 0 !important;
   padding: 32px 30px;
-  border-radius: 4px;
-  background: radial-gradient(ellipse at 40% 35%, oklch(0.94 0.032 88), var(--paper) 60%, oklch(0.84 0.055 78));
-  color: var(--print);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 25% 10%, oklch(0.34 0.04 68), var(--dm-surface) 65%);
 }
 
 .certificate::before {
@@ -273,7 +254,7 @@
   position: absolute;
   inset: 10px;
   border: 5px double var(--frame);
-  border-radius: 2px;
+  border-radius: 12px;
   pointer-events: none;
 }
 
@@ -283,6 +264,7 @@
 }
 
 .certificate .from {
+  color: var(--dm-lamp);
   font-weight: 600;
 }
 
@@ -304,6 +286,7 @@
 
 .certificate .date {
   margin-top: 8px;
+  color: var(--dm-muted);
   font-size: 0.9375rem;
 }
 
@@ -313,22 +296,22 @@
 }
 
 .wax {
-  fill: oklch(0.5 0.15 30);
+  fill: var(--dm-lamp);
 }
 
 .ribbon {
-  fill: oklch(0.4 0.12 30);
+  fill: oklch(0.55 0.11 58);
 }
 
 .ring {
   fill: none;
-  stroke: oklch(0.8 0.08 60);
+  stroke: oklch(0.6 0.11 66);
   stroke-width: 1.5;
 }
 
 .mark {
   fill: none;
-  stroke: oklch(0.95 0.03 85);
+  stroke: var(--dm-lamp-ink);
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -347,20 +330,30 @@
 }
 
 .pending .mark {
-  stroke: oklch(0.5 0.08 68);
+  stroke: var(--frame);
+}
+
+/* The picture on top, showing its left half with the desk, and the words below */
+@media (max-width: 996px) {
+  .room {
+    display: block;
+    aspect-ratio: auto;
+  }
+  .scene {
+    position: static;
+    height: auto;
+    aspect-ratio: 1.08;
+    max-height: 480px;
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 76%, transparent);
+  }
+  .words {
+    max-width: 720px;
+    margin: -20px auto 0;
+    padding: 0 20px;
+  }
 }
 
 @media (max-width: 820px) {
-  .doorway {
-    display: block;
-  }
-  .scene {
-    margin-bottom: -18%;
-    mask-image: linear-gradient(to bottom, transparent, black 16%, black 62%, transparent 96%);
-  }
-  .words {
-    padding: 0 20px;
-  }
   .changes.changes,
   .projects.projects,
   .certificates.certificates {
