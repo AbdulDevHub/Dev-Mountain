@@ -1,18 +1,39 @@
 ---
 title: Frontend Snippets
-description: Small bits of CSS and HTML to copy - frosted glass, snap scrolling and placeholder pictures - with live demos.
+description: Small bits of CSS and HTML to copy - frosted glass, snap scrolling and placeholder pictures.
 tags: [frontend, snippets, html, css, ui]
 ---
 
-import { GlassDemo, SnapDemo } from "@site/src/components/Playground"
+import { GlassSample } from "@site/src/components/CodeFilms"
 
-Small effects to copy into a project. Change the settings, see the result, and take the code.
+Small effects to copy into a project. Each one says what you get, then gives the code.
 
 ## Frosted Glass
 
+<div className="lead">
+
 A see-through card that blurs whatever is behind it.
 
-<GlassDemo />
+</div>
+
+<GlassSample />
+
+```css
+.glass {
+  background: rgb(255 255 255 / 25%);
+  -webkit-backdrop-filter: blur(10px); /* older iPhones and Macs */
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+}
+```
+
+| Change | To get |
+| --- | --- |
+| `blur(10px)` | A higher number hides more of what's behind |
+| `25%` in the background | A higher number is whiter, and easier to read on |
+
 
 - **It needs something behind it.** On a plain background, glass looks like nothing.
 - **Check that you can read the text.** More tint makes it easier.
@@ -20,9 +41,11 @@ A see-through card that blurs whatever is behind it.
 
 ## Snap Scrolling
 
+<div className="lead">
+
 The page clicks into place as you scroll, like slides.
 
-<SnapDemo />
+</div>
 
 ```css
 html {
@@ -36,14 +59,25 @@ section {
 }
 ```
 
-- **Try `proximity` first.** `mandatory` can make it hard to read a section that's taller than the screen.
-- **`scroll-margin-top`** stops a fixed header from covering the top of each section.
+| Value | What it does |
+| --- | --- |
+| `y proximity` | Clicks into place only when you stop near a section. **Try this first** |
+| `y mandatory` | Always lands on a section, which makes a tall one hard to read |
+| `none` | Stops wherever you let go |
+
+**`scroll-margin-top`** stops a fixed header from covering the top of each section.
 
 From [Learn CSS Scroll Snap in 6 Minutes](https://www.youtube.com/watch?v=ytl6TrroGis).
 
 ## Placeholder Pictures
 
-Stand-ins while you build. The address says what you get:
+<div className="lead">
+
+These sites give you a picture to use while you build. The address says what you get.
+
+</div>
+
+<div className="stack">
 
 | Use | Address |
 | --- | --- |
@@ -51,6 +85,8 @@ Stand-ins while you build. The address says what you get:
 | A photo, 600 by 400 | `https://picsum.photos/600/400` |
 | The same photo each time | `https://picsum.photos/seed/anything/600/400` |
 | A grey box with its size | `https://placehold.co/600x400` |
+
+</div>
 
 ```html
 <img src="https://randomuser.me/api/portraits/women/4.jpg" alt="" width="128" height="128" />

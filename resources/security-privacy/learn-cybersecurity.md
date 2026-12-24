@@ -7,7 +7,7 @@ tags: [cybersecurity, security, owasp, stride, auth, web-security]
 ---
 
 import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
-import { InjectionDemo } from "@site/src/components/Playground"
+import { InjectionFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 Security is like locking up a shop. You check every door, not just the front one, and you do it while you're building, not after a break-in.
@@ -31,11 +31,17 @@ Security is like locking up a shop. You check every door, not just the front one
 
 ## 1. The Two Classic Attacks
 
+<div className="lead">
+
+Both work the same way: something a visitor typed gets treated as code instead of text.
+
+</div>
+
 ### SQL Injection
 
 Someone types a bit of database command into a form, and your app runs it.
 
-<InjectionDemo />
+<InjectionFilm />
 
 ```js
 // Dangerous: what they typed becomes part of the command
@@ -63,7 +69,13 @@ element.textContent = comment // Safe: shown as text
 
 ## 2. Six Questions to Ask
 
-Run a new feature past these. The first letters spell **STRIDE**.
+<div className="lead">
+
+Run a new feature past these six before you build it. The first letters spell **STRIDE**.
+
+</div>
+
+<div className="stack">
 
 | | Could someone... | For example |
 | --- | --- | --- |
@@ -74,9 +86,19 @@ Run a new feature past these. The first letters spell **STRIDE**.
 | **D**enial of service | Stop it working for everyone? | They flood the login page |
 | **E**levation of privilege | Get powers they shouldn't have? | A normal user opens an admin page |
 
+</div>
+
 ## 3. What Goes Wrong Most
 
+<div className="lead">
+
+The most common problem is also the simplest: people reach things that aren't theirs, because the server didn't check.
+
+</div>
+
 The [OWASP Top 10](https://owasp.org/Top10/2025/) is a well-known list of the biggest risks for web apps. This is the 2025 one:
+
+<div className="stack">
 
 | | Risk | In plain words | What to do |
 | --- | --- | --- | --- |
@@ -91,9 +113,15 @@ The [OWASP Top 10](https://owasp.org/Top10/2025/) is a well-known list of the bi
 | 9 | Logging and alerting failures | Nobody notices a break-in | Record important events, and get alerts |
 | 10 | Mishandled errors | When something fails, it lets people in | When in doubt, say no |
 
+</div>
+
 ## 4. How a Website Remembers You
 
-After you log in, the site gives your browser something to show on each visit. There are two kinds:
+<div className="lead">
+
+After you log in, the site gives your browser something to show on each visit. It's either a ticket the server looks up, or a signed note the server can read.
+
+</div>
 
 <Compare
   items={[
@@ -120,6 +148,8 @@ After you log in, the site gives your browser something to show on each visit. T
 <details>
 <summary>All Four Ways, Side by Side</summary>
 
+<div className="stack">
+
 | Way | Who knows who you are | Good | Bad |
 | --- | --- | --- | --- |
 | **Session** | The server | You can log someone out at once | All your servers must share the list |
@@ -127,13 +157,19 @@ After you log in, the site gives your browser something to show on each visit. T
 | **JWT** | The token itself | No lookup | Hard to cancel early |
 | **OAuth or OpenID Connect** | Google, GitHub and so on | They handle the password | More steps, and you depend on them |
 
+</div>
+
 A session is sent in the `Cookie` header. A token usually goes in the `Authorization` header.
 
 </details>
 
 ## 5. "Sign in With Google"
 
+<div className="lead">
+
 This uses **OAuth**. It's like a hotel key card: the front desk gives an app a card that opens some doors, and you never hand over your master key.
+
+</div>
 
 <Flow
   steps={[
@@ -154,6 +190,8 @@ This uses **OAuth**. It's like a hotel key card: the front desk gives an app a c
 <details>
 <summary>The Words You'll Meet</summary>
 
+<div className="stack">
+
 | Word | In plain words |
 | --- | --- |
 | **Resource owner** | You |
@@ -166,6 +204,8 @@ This uses **OAuth**. It's like a hotel key card: the front desk gives an app a c
 | **Client secret** | The app's own password. Only for servers |
 | **PKCE** (say "pixy") | Proves that the app that started is the one that finished. Use it for every app |
 
+</div>
+
 **Why the swap in step 4?** Someone could see the code in the browser's address bar. Without the client secret or PKCE, it's no use to them.
 
 **A common mistake** is accepting any access token as proof of who someone is, because it may have been made for another app. Use the ID token if there is one.
@@ -174,7 +214,11 @@ This uses **OAuth**. It's like a hotel key card: the front desk gives an app a c
 
 ## 6. When Someone Floods Your Site
 
+<div className="lead">
+
 A **denial-of-service** attack sends so much traffic that real visitors can't get in. When it comes from many computers at once, it's called **DDoS**.
+
+</div>
 
 <Choose
   rows={[
@@ -202,6 +246,12 @@ In Node.js, [express-rate-limit](https://www.npmjs.com/package/express-rate-limi
 </details>
 
 ## Before You Ship
+
+<div className="lead">
+
+If you can't answer one of these, check it before anyone else does.
+
+</div>
 
 - [ ] Can a logged-out person, or a different user, open this address directly?
 - [ ] Does anything people type end up in a query, or in the page as HTML?

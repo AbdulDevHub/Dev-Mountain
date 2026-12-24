@@ -24,7 +24,7 @@ import QuickCheck from "@site/src/components/QuickCheck"
   ]}
 />
 
-Every live demo on this site works this way.
+Every moving picture on this site works this way.
 
 ## If You Only Remember Four Things
 
@@ -34,6 +34,12 @@ Every live demo on this site works this way.
 4. **Leave blank lines** around Markdown that sits inside a component.
 
 ## 1. Use a Component
+
+<div className="lead">
+
+Import the component at the top of the page, then write its name like an HTML tag.
+
+</div>
 
 ```mdx
 import Counter from "@site/src/components/Counter"
@@ -47,7 +53,11 @@ It's a real React component, so it remembers its own number. `@site` means the m
 
 ## 2. Give It Something
 
-Settings go inside the tag. Content goes between the tags.
+<div className="lead">
+
+Settings go inside the tag, and content goes between the tags.
+
+</div>
 
 ```mdx
 import Highlight from "@site/src/components/Highlight"
@@ -63,6 +73,12 @@ import Highlight from "@site/src/components/Highlight"
 Text goes in quotes. Anything else goes in braces: `<Player speed={2} loop={true} />`.
 
 ## 3. Work Something Out
+
+<div className="lead">
+
+Put a sum or a variable inside `{ }`, and the page shows the answer.
+
+</div>
 
 ```mdx
 Two plus two is {2 + 2}.
@@ -80,7 +96,13 @@ Only things that give an answer work here. An `if` or a `const` doesn't, so put 
 
 ## 4. Use What's Already There
 
-Docusaurus comes with parts you can import from `@theme`. `CodeBlock` is handy when the code comes from a variable:
+<div className="lead">
+
+Docusaurus comes with parts you can import from `@theme`, so check there before you build your own.
+
+</div>
+
+`CodeBlock` is handy when the code comes from a variable:
 
 ```mdx
 import CodeBlock from "@theme/CodeBlock"
@@ -98,6 +120,12 @@ import CodeBlock from "@theme/CodeBlock"
 
 ## 5. When It Breaks
 
+<div className="lead">
+
+It's usually a missing blank line, a small first letter, or code that needs a browser.
+
+</div>
+
 <Choose
   caption="Match the symptom."
   rows={[
@@ -111,7 +139,7 @@ import CodeBlock from "@theme/CodeBlock"
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -125,7 +153,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Something that only works in a browser</summary>
+<summary>Something That Only Works in a Browser</summary>
 
 Wrap it in `BrowserOnly`, so it's skipped while the site is built:
 
@@ -140,7 +168,7 @@ import BrowserOnly from "@docusaurus/BrowserOnly"
 </details>
 
 <details>
-<summary>Show a real file as code</summary>
+<summary>Show a Real File as Code</summary>
 
 This keeps the example on the page the same as the file:
 
@@ -156,7 +184,7 @@ You need to add the `raw-loader` package first. This site doesn't have it.
 </details>
 
 <details>
-<summary>Use a component without importing it</summary>
+<summary>Use a Component Without Importing It</summary>
 
 Add it to `src/theme/MDXComponents.js`, and it works on every page:
 

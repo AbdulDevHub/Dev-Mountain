@@ -37,6 +37,12 @@ It's like writing "play this on a record player" on the box.
 
 ## 1. Which One Do I Write?
 
+<div className="lead">
+
+Write `#!/usr/bin/env` and then the program's name.
+
+</div>
+
 <Choose
   rows={[
     { when: "A Bash script", pick: "#!/usr/bin/env bash" },
@@ -51,6 +57,12 @@ It's like writing "play this on a record player" on the box.
 **Why not `#!/bin/bash`?** It works on most computers. But on a Mac it gets a very old Bash, and some systems keep it somewhere else.
 
 ## 2. Try It
+
+<div className="lead">
+
+Two commands: one allows the file to run, and one runs it.
+
+</div>
 
 Make a file called `hello.sh`:
 
@@ -69,6 +81,12 @@ chmod +x hello.sh
 `chmod +x` is needed once for each file. See [file permissions](../tools-workflow/chmod-and-file-mode-basics.md).
 
 ## 3. When It Breaks
+
+<div className="lead">
+
+It's usually one of two things: the file isn't allowed to run, or it was saved with Windows line endings.
+
+</div>
 
 <Choose
   rows={[

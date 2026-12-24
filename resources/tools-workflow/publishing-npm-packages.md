@@ -30,6 +30,12 @@ npm is a public library of code. Publishing puts your own book on the shelf, so 
 
 ## 1. Get an Account
 
+<div className="lead">
+
+You need a free npm account with two-step login turned on.
+
+</div>
+
 [Sign up at npmjs.com](https://www.npmjs.com/signup), confirm your email and turn on two-step login, which npm wants before it lets you publish. Then:
 
 ```bash
@@ -38,6 +44,12 @@ npm whoami      # shows your username if it worked
 ```
 
 ## 2. Make the Package
+
+<div className="lead">
+
+A package is a folder with a `package.json`, your code and a README.
+
+</div>
 
 ```bash
 mkdir my-package
@@ -79,6 +91,12 @@ Add a `README.md` that shows how to install and use it. It becomes the package's
 
 ## 3. Try It Before You Publish
 
+<div className="lead">
+
+Check what would be sent, then install your own package in another folder and use it.
+
+</div>
+
 **See what would go out:**
 
 ```bash
@@ -107,6 +125,12 @@ Run it with `node test.mjs`.
 
 ## 4. Publish
 
+<div className="lead">
+
+One command makes it public.
+
+</div>
+
 Back in the package's folder:
 
 ```bash
@@ -116,6 +140,12 @@ npm publish --access public
 Names that start with `@` are private by default, which costs money. `--access public` makes it free, and you only need it the first time.
 
 ## 5. Update It
+
+<div className="lead">
+
+Raise the version number, then publish again.
+
+</div>
 
 ```bash
 npm version patch
@@ -134,6 +164,12 @@ npm publish
 In a Git project, `npm version` also makes a commit and a tag, so commit your other work first.
 
 ## 6. When It Breaks
+
+<div className="lead">
+
+npm's messages can sound worse than they are. Most mean the name or the version is taken.
+
+</div>
 
 <Choose
   rows={[

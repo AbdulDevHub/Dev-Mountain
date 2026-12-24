@@ -24,6 +24,12 @@ Your home directory is `C:\Users\your-username`. Every tool you try leaves a fol
 
 ## Find Out for Yourself
 
+<div className="lead">
+
+Look inside first. If you still can't tell, rename the folder and see if anything breaks.
+
+</div>
+
 **What is this folder?** Look inside. The names usually give it away:
 
 ```powershell
@@ -44,7 +50,13 @@ Get-ChildItem ~ -Directory -Force | ForEach-Object {
 
 ## Take Care With These
 
-Never put these in a repo or send them to anyone. Back them up before you delete them.
+<div className="lead">
+
+Never put these in a repo or send them to anyone, and back them up before you delete them.
+
+</div>
+
+<div className="stack">
 
 | Name | What it is |
 | --- | --- |
@@ -53,9 +65,17 @@ Never put these in a repo or send them to anyone. Back them up before you delete
 | `.docker`, `.copilot`, `.gemini`, `.insforge`, `.prismic` | Can hold a sign-in for that service |
 | `.gitconfig` | Your Git name, email and shortcuts |
 
+</div>
+
 ## AI Tools
 
-The group that grows fastest.
+<div className="lead">
+
+Every AI tool you try makes its own folder, so this is the group that grows fastest.
+
+</div>
+
+<div className="stack">
 
 | Folder | Belongs to |
 | --- | --- |
@@ -78,7 +98,17 @@ The group that grows fastest.
 | `.securecoder` | Not sure. It holds only an ignore file |
 | `.trae` | Trae, from ByteDance |
 
+</div>
+
 ## Coding Tools
+
+<div className="lead">
+
+Most of these hold settings or downloads for one language or editor.
+
+</div>
+
+<div className="stack">
 
 | Name | Belongs to |
 | --- | --- |
@@ -95,9 +125,17 @@ The group that grows fastest.
 | `.cisco` | Cisco's VPN app |
 | `.bash_history`, `.lesshst`, `.viminfo` | What you typed in Bash, less and Vim |
 
+</div>
+
 ## Shared by Many Tools
 
-These come from Linux, where every program uses them:
+<div className="lead">
+
+These names come from Linux, where every program uses the same few folders.
+
+</div>
+
+<div className="stack">
 
 | Folder | Holds | Delete it? |
 | --- | --- | --- |
@@ -108,15 +146,29 @@ These come from Linux, where every program uses them:
 | `npm-cache` | Old npm downloads. npm now keeps them in `AppData\Local` | Yes |
 | `pip`, `pipx` | Python tools installed with them | Only if you don't use those tools |
 
+</div>
+
 ## Windows's Own
 
-Leave these alone: **Documents, Downloads, Music, Videos, Contacts, Favorites, Links, Saved Games, Searches** and **3D Objects**.
+<div className="lead">
+
+Windows made these, so leave them alone.
+
+</div>
+
+They are **Documents, Downloads, Music, Videos, Contacts, Favorites, Links, Saved Games, Searches** and **3D Objects**.
 
 - **OneDrive** and **Creative Cloud Files** are copies of your online files. Deleting something there deletes it online too.
 - **source** is where Visual Studio puts projects.
 - **`%AppData%`** with the percent signs is a mistake. Some program was meant to use the real `AppData` folder, and made one with that name instead. Mine is empty.
 
 ## When a New One Appears
+
+<div className="lead">
+
+It nearly always belongs to the last thing you installed.
+
+</div>
 
 <Choose
   rows={[

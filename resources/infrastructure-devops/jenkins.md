@@ -6,7 +6,6 @@ tags: [jenkins, ci-cd, devops, docker, pipelines, infrastructure]
 ---
 
 import { Choose, Flow } from "@site/src/components/Diagrams"
-import { PipelineDemo } from "@site/src/components/Playground"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 Jenkins is a robot helper for your code. Each time you push, it tests your project, builds it and can put it online. You run Jenkins yourself, on your own computer or server.
@@ -30,6 +29,12 @@ Jenkins is a robot helper for your code. Each time you push, it tests your proje
 
 ## 1. Jenkins or GitHub Actions?
 
+<div className="lead">
+
+For code on GitHub, use GitHub Actions. Choose Jenkins when your company already has it, or when your code can't leave your own network.
+
+</div>
+
 <Choose
   rows={[
     { when: "Your code is on GitHub", pick: "GitHub Actions", why: "Add one file and you're done" },
@@ -40,6 +45,8 @@ Jenkins is a robot helper for your code. Each time you push, it tests your proje
   caption="What's your situation?"
 />
 
+<div className="stack">
+
 | | Jenkins | GitHub Actions |
 | --- | --- | --- |
 | Who runs it | You | GitHub |
@@ -47,13 +54,35 @@ Jenkins is a robot helper for your code. Each time you push, it tests your proje
 | The file | `Jenkinsfile` | `.github/workflows/*.yml` |
 | Works with | Any Git host | GitHub |
 
+</div>
+
 ## 2. See How a Pipeline Runs
 
-Change the branch or make the tests fail:
+<div className="lead">
 
-<PipelineDemo />
+The stages run in order. When one fails, the rest are skipped, so code that fails a test never goes live.
+
+</div>
+
+<div className="stack">
+
+| What happens | Install | Test | Build | Deploy | Result |
+| --- | --- | --- | --- | --- | --- |
+| Tests pass on `main` | Installed ✅ | Tests pass ✅ | Built ✅ | Deployed ✅ | The new version is live |
+| Tests pass on another branch | Installed ✅ | Tests pass ✅ | Built ✅ | Deploy skipped | Nothing goes live until you merge |
+| Tests fail | Installed ✅ | Tests fail ❌ | Build skipped | Deploy skipped | You're told it broke |
+
+</div>
+
+Whatever happens, a last part called `cleanup` tidies up.
 
 ## 3. The Words
+
+<div className="lead">
+
+A **pipeline** is made of **stages**, a stage is made of **steps**, and an **agent** is the computer that does them.
+
+</div>
 
 | Word | In plain words |
 | --- | --- |
@@ -67,6 +96,12 @@ Change the branch or make the tests fail:
 | **Plugin** | An add-on |
 
 ## 4. Try It on Your Computer
+
+<div className="lead">
+
+One Docker command starts Jenkins, and the rest is done in your browser.
+
+</div>
 
 You need Docker:
 
@@ -89,6 +124,12 @@ docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 4. In **Manage Jenkins → Tools**, add a NodeJS version and name it `node-24`.
 
 ## 5. A Pipeline to Copy
+
+<div className="lead">
+
+Save this as `Jenkinsfile` at the top of your project, next to your code.
+
+</div>
 
 ```groovy title="Jenkinsfile"
 pipeline {
@@ -123,6 +164,8 @@ pipeline {
 }
 ```
 
+<div className="stack">
+
 | Part | In plain words |
 | --- | --- |
 | `agent any` | Use any computer that's free |
@@ -134,11 +177,19 @@ pipeline {
 | `when { branch 'main' }` | Only on the main branch |
 | `post` | What to do at the end. `cleanup` always runs, and runs last |
 
+</div>
+
 **Then connect your repo:** choose **New Item → Multibranch Pipeline**. Under **Branch Sources**, pick **GitHub** if your code is there, or **Git** for anything else. Jenkins finds every branch that has a `Jenkinsfile`. `when { branch }` only works in this kind of job.
 
 ## 6. Keep Secrets Safe
 
-Never write a password in the `Jenkinsfile`. Add it in **Manage Jenkins → Credentials**, give it an ID, and ask for it by that ID:
+<div className="lead">
+
+Never write a password in the `Jenkinsfile`. Keep it in Jenkins, give it an ID, and ask for it by that ID.
+
+</div>
+
+Add it in **Manage Jenkins → Credentials**, then use the ID in your pipeline:
 
 ```groovy
 withCredentials([string(credentialsId: 'npm-token', variable: 'NPM_TOKEN')]) {
@@ -184,6 +235,12 @@ Connect to the server once by hand first, so the agent knows it.
 
 ## 7. When Does It Run?
 
+<div className="lead">
+
+The best way is a webhook, where GitHub tells Jenkins about each push.
+
+</div>
+
 <Choose
   rows={[
     { when: "Right after each push", pick: "A webhook", why: "GitHub tells Jenkins. It must be able to reach your server" },
@@ -198,6 +255,12 @@ Connect to the server once by hand first, so the agent knows it.
 - **`cron`** goes in the `Jenkinsfile`, as `triggers { cron('H 2 * * *') }`. `H` picks a minute for you, so jobs don't all start together.
 
 ## 8. When It Breaks
+
+<div className="lead">
+
+It's often a name that doesn't match, or a tool the agent doesn't have.
+
+</div>
 
 <Choose
   rows={[

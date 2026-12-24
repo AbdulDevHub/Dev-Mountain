@@ -24,7 +24,11 @@ uBlock Origin Lite (uBOL) can hide any part of a web page, and keep it hidden. Y
 
 ## The Mistake to Avoid
 
-In the picker, type only the part that finds the thing. **Leave out the website.** It already knows which page you're on.
+<div className="lead">
+
+In the picker, leave out the website and type only the part that finds the thing. It already knows which page you're on.
+
+</div>
 
 <Compare
   items={[
@@ -35,6 +39,12 @@ In the picker, type only the part that finds the thing. **Leave out the website.
 />
 
 ## What to Type
+
+<div className="lead">
+
+Use the shortest thing that matches only what you want to hide.
+
+</div>
 
 <Choose
   rows={[
@@ -53,6 +63,12 @@ In the picker, type only the part that finds the thing. **Leave out the website.
 **Odd characters need a `\` in front:** `h-[10rem]` becomes `.h-\[10rem\]`, and `md:flex` becomes `.md\:flex`.
 
 ## When It Doesn't Work
+
+<div className="lead">
+
+Count how many things your filter matches. That tells you if it's too wide or finds nothing.
+
+</div>
 
 <Choose
   rows={[
@@ -77,7 +93,13 @@ It can't count `:has-text()`, which only uBlock understands.
 
 ## Let AI Write It
 
-Paste this into an AI chat, with the page's HTML. To get the HTML, right-click the thing, choose **Inspect**, then right-click the marked line and choose **Copy → Copy element**. Check it for private details first.
+<div className="lead">
+
+Give an AI the page's HTML and these rules, and it can write the filter for you.
+
+</div>
+
+To get the HTML, right-click the thing, choose **Inspect**, then right-click the marked line and choose **Copy → Copy element**. Check it for private details, then paste this into an AI chat:
 
 ````text
 Write a custom cosmetic filter for uBlock Origin Lite (uBOL), not classic uBlock Origin.
@@ -95,6 +117,12 @@ What I want hidden:
 ````
 
 ## More You Can Do
+
+<div className="lead">
+
+You can change how hard uBOL works on a site, or write filters that cover every site.
+
+</div>
 
 <details>
 <summary>The Three Modes</summary>

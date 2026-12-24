@@ -27,6 +27,12 @@ pnpm installs JavaScript packages, like npm does. The difference is that it keep
 
 ## 1. Install It
 
+<div className="lead">
+
+Install it once with npm, and it works in every project.
+
+</div>
+
 ```bash
 npm install -g pnpm
 ```
@@ -36,6 +42,14 @@ On Windows, this is the way pnpm recommends, because Windows Defender sometimes 
 You may see **Corepack** in older guides. It used to come with Node.js, but not from version 25 on.
 
 ## 2. The Commands
+
+<div className="lead">
+
+Most are the npm commands with one word changed.
+
+</div>
+
+<div className="stack">
 
 | To | npm | pnpm |
 | --- | --- | --- |
@@ -47,7 +61,15 @@ You may see **Corepack** in older guides. It used to come with Node.js, but not 
 | Run a script | `npm run dev` | `pnpm dev` |
 | Run a tool without installing it | `npx cowsay hi` | `pnpm dlx cowsay hi` |
 
+</div>
+
 ## 3. Switch a Project to pnpm
+
+<div className="lead">
+
+`pnpm import` copies the exact versions from your old lock file, so nothing gets updated by surprise.
+
+</div>
 
 **First, look in `package.json`.** If there's a `packageManager` line naming npm or Yarn, delete it, or pnpm will refuse to run.
 
@@ -65,6 +87,12 @@ This reads `package-lock.json` or `yarn.lock` and writes `pnpm-lock.yaml` with t
 4. If all is well, delete the old lock file and commit the new one.
 
 ## 4. When It Breaks
+
+<div className="lead">
+
+Most errors come from pnpm being stricter, and they usually point at a real gap in `package.json`.
+
+</div>
 
 <Choose
   rows={[

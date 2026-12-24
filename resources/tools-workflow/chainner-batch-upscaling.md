@@ -29,6 +29,12 @@ chaiNNer makes pictures bigger and sharper, a whole folder at a time. You build 
 
 ## 1. Set It Up
 
+<div className="lead">
+
+You need three things: the app, an engine that runs the models, and one model.
+
+</div>
+
 1. Install [chaiNNer](https://github.com/chaiNNer-org/chaiNNer/releases).
 2. Open the **Dependency Manager** at the top right, and install **PyTorch**. That's the engine that runs the models.
 3. Download a model, such as [4x-Nomos8kDAT](https://openmodeldb.info/models/4x-Nomos8kDAT). It's a `.pth` file.
@@ -36,6 +42,12 @@ chaiNNer makes pictures bigger and sharper, a whole folder at a time. You build 
 **No Nvidia graphics card?** On Windows, install **NCNN** instead and use models made for it. PyTorch would run on your processor, which is very slow.
 
 ## 2. Upscale a Folder
+
+<div className="lead">
+
+Four boxes and four lines do the whole job.
+
+</div>
 
 Add these four boxes by searching for their names:
 
@@ -59,6 +71,12 @@ Press the green **Run** button at the top.
 
 ## 3. Which Model?
 
+<div className="lead">
+
+Pick by the state of your pictures: clean ones and damaged ones need different models.
+
+</div>
+
 <Choose
   rows={[
     { when: "Good photos that are too small", pick: "DAT", why: "Such as 4x-Nomos8kDAT. Fine detail, but slow" },
@@ -75,17 +93,25 @@ Find models at [OpenModelDB](https://openmodeldb.info/). The `4x` in a name mean
 <details>
 <summary>File Types: .pth, .safetensors and .onnx</summary>
 
+<div className="stack">
+
 | File | What it is |
 | --- | --- |
 | `.pth` | The usual one, for PyTorch. It can hide harmful code, so only download from places you trust |
 | `.safetensors` | The same thing in a safer wrapper that can't run code. Pick this when there's a choice |
 | `.onnx` | Works with other engines too |
 
+</div>
+
 </details>
 
 ## 4. Tile Size
 
-A big picture may not fit in your graphics card's memory (VRAM). So chaiNNer cuts it into tiles, does them one by one, and joins them again.
+<div className="lead">
+
+A big picture may not fit in your graphics card's memory (VRAM), so chaiNNer cuts it into tiles, does them one by one and joins them again.
+
+</div>
 
 **Start with Auto.** If it runs out of memory, choose a size yourself:
 
@@ -101,6 +127,12 @@ A big picture may not fit in your graphics card's memory (VRAM). So chaiNNer cut
 Bigger tiles look better, because the model sees more of the picture at once.
 
 ## 5. Two Useful Extras
+
+<div className="lead">
+
+Clean up a noisy picture before you enlarge it, and fix faces after.
+
+</div>
 
 **Clean it first.** Upscaling a noisy picture makes the noise bigger too. Put a clean-up model before the main one. These have `1x` in the name, because they don't change the size.
 
@@ -124,6 +156,12 @@ It redraws the faces and puts them back. They can end up looking like someone el
 
 ## 6. When It Breaks
 
+<div className="lead">
+
+Running out of memory is the usual problem, and a smaller tile size fixes it.
+
+</div>
+
 <Choose
   rows={[
     { when: "Out of memory", pick: "Use a smaller tile size", why: "And close games and other heavy apps" },
@@ -137,12 +175,22 @@ It redraws the faces and puts them back. They can end up looking like someone el
 
 ## 7. Or Use Something Simpler
 
+<div className="lead">
+
+For a few pictures, Upscayl does it in one click.
+
+</div>
+
+<div className="stack">
+
 | App | Good for |
 | --- | --- |
 | **[Upscayl](https://upscayl.org/)** | One click, no boxes. Free. Start here for a few pictures |
 | **[QualityScaler](https://github.com/Djdefrag/QualityScaler)** | A simple Windows app that also does video |
 | **[ComfyUI](https://github.com/Comfy-Org/ComfyUI)** | Boxes and lines too, but for making AI pictures as well |
 | **[Topaz Gigapixel](https://www.topazlabs.com/topaz-gigapixel)** | Paid, for photographers |
+
+</div>
 
 ## Quick Check
 

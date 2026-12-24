@@ -7,7 +7,6 @@ tags: [permissions, chmod, linux, cli, security, sysadmin]
 ---
 
 import { Choose, Compare, Flow } from "@site/src/components/Diagrams"
-import { ChmodBuilder } from "@site/src/components/Playground"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 On Linux and Mac, every file has a guest list: who can read it, who can change it and who can run it. `chmod` ("change mode") edits that list.
@@ -30,9 +29,31 @@ On Linux and Mac, every file has a guest list: who can read it, who can change i
 
 ## 1. Work Out the Number
 
-<ChmodBuilder />
+<div className="lead">
 
-The three digits are you, your group, then everyone else.
+Each person gets one digit, made by adding up what they may do: read is 4, write is 2 and run is 1.
+
+</div>
+
+<Flow
+  caption="chmod 754: you, your group, then everyone else"
+  steps={[
+    { title: "You", value: "4 + 2 + 1 = 7", note: "Read, write and run" },
+    { title: "Your Group", value: "4 + 1 = 5", note: "Read and run" },
+    { title: "Everyone Else", value: "4", note: "Read only" },
+  ]}
+/>
+
+<div className="stack">
+
+| Number | Who can do what | Use it for |
+| --- | --- | --- |
+| `644` | You can change it, and everyone can read it | Normal files |
+| `755` | You can change it, and everyone can read and run it | Scripts and folders |
+| `600` | Only you can read or change it | Secrets, such as an SSH key |
+| `700` | Only you can read, change or run it | A private script or folder |
+
+</div>
 
 <Choose
   rows={[
@@ -46,17 +67,31 @@ The three digits are you, your group, then everyone else.
 
 ## 2. Folders Are a Bit Different
 
+<div className="lead">
+
+On a folder, `x` means "go into it", so nobody can open what's inside without it.
+
+</div>
+
+<div className="stack">
+
 | Letter | On a file | On a folder |
 | --- | --- | --- |
 | `r` read | See what's in it | List what's in it |
 | `w` write | Change it | Add, rename and delete things in it |
 | `x` run | Run it | Go into it |
 
-So a folder needs `x`, or nobody can open what's inside. And **deleting a file depends on the folder's `w`**, not the file's.
+</div>
+
+**Deleting a file depends on the folder's `w`**, not the file's.
 
 ## 3. Letters Instead of Numbers
 
-Letters change one thing and leave the rest alone:
+<div className="lead">
+
+Letters change one thing and leave the rest alone, which is safer than a number when you only want one change.
+
+</div>
 
 ```bash
 chmod u+x script.sh     # you can also run it
@@ -82,19 +117,29 @@ In `ls -l`, one more letter comes before the nine: `-` is a file, `d` is a folde
 
 ## 4. Chmod or Chown?
 
+<div className="lead">
+
+`chmod` changes the rules, and `chown` changes the owner. If the file belongs to someone else, you need the second one.
+
+</div>
+
 <Compare
   items={[
     { title: "chmod", text: "Changes what people can do", note: "chmod 644 file.txt" },
     { title: "chown", text: "Changes who the owner is", note: "sudo chown your-username file.txt" },
   ]}
-  caption="The rules, or the person?"
+  caption="Two commands that are easy to mix up"
 />
 
 **Still "Permission denied" after `chmod`?** Run `ls -l` and look at the owner. If it isn't you, `chown` is what you need.
 
 ## 5. Does It Work on Windows?
 
-Windows has its own permission system, so it depends on where you are:
+<div className="lead">
+
+Only inside Linux, such as WSL or a server. Windows has its own permission system.
+
+</div>
 
 <Choose
   rows={[

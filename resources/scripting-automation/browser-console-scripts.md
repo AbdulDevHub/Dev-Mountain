@@ -13,11 +13,17 @@ It's like writing on a printed copy. Refresh, and you get a clean one. The websi
 
 ## Run a Script
 
+<div className="lead">
+
+A console script can do anything you can do on that site, so only paste code you understand.
+
+</div>
+
 1. Press `F12`, then click **Console**. On a Mac, press `Cmd+Option+J` in Chrome.
 2. Paste the script and press **Enter**.
 3. If Chrome warns you about pasting, type `allow pasting` first.
 
-**Only paste code you understand.** A script here can do anything you can do on that site, so a bad one can take over your account. Be extra careful if a stranger tells you to paste something.
+A bad script can take over your account. Be extra careful if a stranger tells you to paste something.
 
 <Choose
   rows={[
@@ -35,6 +41,12 @@ It's like writing on a printed copy. Refresh, and you get a clean one. The websi
 />
 
 ## Get Things Out of a Page
+
+<div className="lead">
+
+These save a table, copy the links, or load the rest of a long page so you can.
+
+</div>
 
 <details>
 <summary>1. Save a Table as a Spreadsheet</summary>
@@ -93,6 +105,12 @@ To stop early, run `stopScrolling()`.
 </details>
 
 ## Change How a Page Looks or Plays
+
+<div className="lead">
+
+Only you see these changes, and a refresh undoes them.
+
+</div>
 
 <details>
 <summary>4. Set Any Video Speed</summary>
@@ -157,6 +175,12 @@ document.designMode = document.designMode === "on" ? "off" : "on"
 
 ## Fill in Forms
 
+<div className="lead">
+
+These work on forms the browser can see, but nothing is sent until you press the button.
+
+</div>
+
 <details>
 <summary>8. Tick Every Box</summary>
 
@@ -196,6 +220,12 @@ On sites built with React, setting `input.value` looks right, but the site doesn
 </details>
 
 ## For Pages You're Building
+
+<div className="lead">
+
+These help you find what's wrong with a page, or see how it's made.
+
+</div>
 
 <details>
 <summary>10. Find Broken Pictures</summary>
@@ -272,6 +302,12 @@ copy(`Object.entries(${JSON.stringify({ ...localStorage })}).forEach(([key, valu
 </details>
 
 ## When It Doesn't Work
+
+<div className="lead">
+
+It's usually a refresh that cleared it, or a frame that hides the part you want.
+
+</div>
 
 <Choose
   rows={[

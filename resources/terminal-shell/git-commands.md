@@ -1,12 +1,11 @@
 ---
 title: Git Commands
-description: Find the Git command you need, from everyday saving and syncing to undoing a mistake, with an undo picker.
+description: Find the Git command you need, from everyday saving and syncing to undoing a mistake, with a table for undoing things.
 sidebar_label: Git Commands
 tags: [git, cli, version-control]
 ---
 
 import { Choose } from "@site/src/components/Diagrams"
-import { UndoPicker } from "@site/src/components/Playground"
 
 A page to look things up. Forgotten how Git works? Start with [Git & GitHub](../tools-workflow/git-cheatsheet.md), which explains it with moving pictures.
 
@@ -18,14 +17,44 @@ A page to look things up. Forgotten how Git works? Start with [Git & GitHub](../
     { when: "Send it to GitHub", pick: "git push" },
     { when: "Get the latest", pick: "git pull" },
     { when: "Try something safely", pick: "git switch -c new-branch" },
-    { when: "I made a mess", pick: "The undo picker below" },
+    { when: "I made a mess", pick: "The undo table below" },
   ]}
   caption="What do you want to do?"
 />
 
 ## Undo Something
 
-<UndoPicker />
+<div className="lead">
+
+How you undo something depends on how far it got: edited, added, committed or pushed.
+
+</div>
+
+**Undo it, but keep the work:**
+
+<div className="stack">
+
+| How far did it get? | Command |
+| --- | --- |
+| I edited a file | `git stash` puts the edits aside |
+| I ran `git add` | `git restore --staged file-name` |
+| I committed | `git reset --soft HEAD~1` |
+
+</div>
+
+**Undo it, and lose the work.** Edits you never committed are gone for good, and `--hard` wipes those too:
+
+<div className="stack">
+
+| How far did it get? | Command |
+| --- | --- |
+| I edited a file | `git restore file-name` |
+| I ran `git add` | `git restore --staged --worktree file-name` |
+| I committed | `git reset --hard HEAD~1` |
+
+</div>
+
+**Already pushed it?** Run `git revert HEAD`, then `git push`. This adds a new commit that undoes the last one. People can still see the old commit, and reverting the new one brings the work back.
 
 `HEAD~1` means "one commit before this one". Without `--soft`, `git reset HEAD~1` also takes the changes out of the staging area.
 
@@ -77,6 +106,12 @@ Like amending, this changes the commit IDs.
 
 ## Everyday
 
+<div className="lead">
+
+Most days are three commands: add, commit and push.
+
+</div>
+
 ```bash
 git clone https://github.com/user/repo.git    # copy a repo to your computer
 git add file-name                             # pack one file
@@ -90,6 +125,12 @@ git commit -am "message"                      # add and commit, but skips new fi
 | What will go in the next commit | `git diff --staged` |
 
 ## Branches
+
+<div className="lead">
+
+A branch is a separate line of work. Make one with `git switch -c`, and move between them with `git switch`.
+
+</div>
 
 ```bash
 git branch -a                  # list them all
@@ -128,6 +169,12 @@ git branch -u origin/new-name new-name
 
 ## Bring Work Together
 
+<div className="lead">
+
+Merge joins two branches. Rebase moves yours on top of another. Cherry-pick copies one commit.
+
+</div>
+
 ```bash
 git merge branch-name          # bring a branch into this one
 git rebase main                # move this branch on top of main
@@ -136,13 +183,23 @@ git cherry-pick abc1234        # copy just one commit here
 
 **Conflict?** Fix the file and run `git add` on it. Then use the pair that matches what you were doing:
 
+<div className="stack">
+
 | Doing | Carry on | Back out |
 | --- | --- | --- |
 | Merge | `git merge --continue` | `git merge --abort` |
 | Rebase | `git rebase --continue` | `git rebase --abort` |
 | Cherry-pick | `git cherry-pick --continue` | `git cherry-pick --abort` |
 
+</div>
+
 ## Sync With GitHub
+
+<div className="lead">
+
+`fetch` only looks, and `pull` also brings the new commits into your branch.
+
+</div>
 
 ```bash
 git fetch            # look for new commits, change nothing of yours
@@ -163,7 +220,11 @@ git push -u origin main
 
 ## Put Work Aside
 
+<div className="lead">
+
 A stash is a drawer for unfinished work, handy when you need to switch branches.
+
+</div>
 
 ```bash
 git stash -u         # put everything in the drawer, new files too
@@ -174,6 +235,12 @@ git stash pop        # take the newest one back out
 Plain `git stash` leaves brand-new files where they are. `git stash apply` takes a copy and leaves the original in the drawer, and `git stash drop` throws the newest one away.
 
 ## Look Back
+
+<div className="lead">
+
+`git log` lists the commits, `git show` opens one, and `git blame` says who last changed each line.
+
+</div>
 
 ```bash
 git log --oneline -10            # the last ten commits
@@ -187,9 +254,15 @@ If the list fills the screen, press `q` to leave.
 
 ## Mark a Release
 
+<div className="lead">
+
+A tag is a name that stays on one commit, such as `v1.0.0`. It doesn't go up with a normal push.
+
+</div>
+
 ```bash
 git tag -a v1.0.0 -m "First release"
 git push origin v1.0.0
 ```
 
-Tags don't go up with a normal push. `git push --tags` sends them all.
+`git push --tags` sends every tag at once.

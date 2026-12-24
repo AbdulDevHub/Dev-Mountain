@@ -6,7 +6,6 @@ tags: [windows, cmd, powershell, cli]
 ---
 
 import { Choose, Compare } from "@site/src/components/Diagrams"
-import { PowerCommand } from "@site/src/components/Playground"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 **CMD** (Command Prompt) is the older Windows terminal. [PowerShell](./powershell.md) can do more, but these short commands are still handy, and most work in both.
@@ -28,13 +27,35 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 ## 1. Shut Down, Sleep or Lock
 
-Pick what and when, then copy the command.
+<div className="lead">
 
-<PowerCommand />
+`shutdown` does most of this. `/s` shuts down, `/r` restarts, and `/t` says how many seconds to wait first.
 
-- **`/t` counts in seconds.** 3600 is an hour
-- **Changed your mind?** `shutdown /a` cancels a waiting shutdown or restart
-- **The `&&` ones** work in CMD and PowerShell 7, not in the older PowerShell
+</div>
+
+<div className="stack">
+
+| I want to... | Type this |
+| --- | --- |
+| Shut down now | `shutdown /s /t 0` |
+| Shut down in an hour | `shutdown /s /t 3600` |
+| Restart now | `shutdown /r /t 0` |
+| Cancel a timed one | `shutdown /a` |
+| Hibernate | `shutdown /h` |
+| Sleep | `rundll32.exe powrprof.dll,SetSuspendState 0,1,0` |
+| Lock | `rundll32.exe user32.dll,LockWorkStation` |
+
+</div>
+
+**Save your work first.** When a timed one runs out, Windows closes your apps without asking.
+
+Sleep, hibernate and lock have no timer of their own, so make the window wait first, and keep it open. This one hibernates in half an hour, and `Ctrl+C` cancels it:
+
+```batch
+timeout /t 1800 /nobreak && shutdown /h
+```
+
+The `&&` works in CMD and PowerShell 7, but not in the older PowerShell.
 
 <Choose
   caption="What's the difference?"
@@ -50,6 +71,12 @@ Pick what and when, then copy the command.
 
 ## 2. Find a Saved Wi-Fi Password
 
+<div className="lead">
+
+Windows remembers the password of every network you've joined, and two commands show it to you.
+
+</div>
+
 ```batch
 netsh wlan show profile
 netsh wlan show profile "My Wi-Fi" key=clear
@@ -61,6 +88,14 @@ The first lists the networks you've used. The second shows the password, next to
 
 ## 3. Everyday Tricks
 
+<div className="lead">
+
+These short commands save you a trip through menus and websites.
+
+</div>
+
+<div className="stack">
+
 | Command | What it does |
 |---|---|
 | `explorer .` | Opens this folder in File Explorer |
@@ -70,7 +105,11 @@ The first lists the networks you've used. The second shows the password, next to
 | `command /?` | Help for any command |
 | `cls` | Clears the screen |
 
+</div>
+
 **From the internet:**
+
+<div className="stack">
 
 | Command | What it does |
 |---|---|
@@ -80,9 +119,17 @@ The first lists the networks you've used. The second shows the password, next to
 | `curl -I https://example.com` | Is this site up? Look for `200` |
 | `curl -sIL https://short.link/abc \| findstr /i "location"` | Where does this short link really go? |
 
+</div>
+
 In the older PowerShell (5.1), type `curl.exe` instead of `curl`.
 
 ## 4. Hide a Folder
+
+<div className="lead">
+
+This hides a folder even from people who show hidden files, because it also marks it as a system folder. It doesn't lock it.
+
+</div>
 
 ```batch
 attrib +h +s secret-folder
@@ -94,11 +141,11 @@ To bring it back:
 attrib -h -s secret-folder
 ```
 
-**Hidden isn't locked.** Anyone who shows hidden files can open it. To really protect files, put them in a zip with a password, using a tool such as 7-Zip. For more, see [Windows File Attributes](../tools-workflow/windows-file-attributes.md).
+**Hidden isn't locked.** Anyone who types its name, or tells Windows to show system files, can open it. To really protect files, put them in a zip with a password, using a tool such as 7-Zip. For more, see [Windows File Attributes](../tools-workflow/windows-file-attributes.md).
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -112,7 +159,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Do something at an exact time</summary>
+<summary>Do Something at an Exact Time</summary>
 
 For later **today**, Windows can keep a list of tasks. This one shuts down at 11:30 PM:
 
@@ -126,19 +173,19 @@ To remove it:
 schtasks /delete /tn "TimedShutdown"
 ```
 
-**The catch:** this always means today. At 10 PM, asking for 2 AM gives a time that has already gone, so it won't run. For after midnight, count the seconds and use the timer at the top.
+**The catch:** this always means today. At 10 PM, asking for 2 AM gives a time that has already gone, so it won't run. For after midnight, count the seconds and use the timed command at the top.
 
 </details>
 
 <details>
-<summary>Sleep keeps hibernating</summary>
+<summary>Sleep Keeps Hibernating</summary>
 
 The sleep command hibernates instead when hibernation is on. To turn hibernation off, run `powercfg /h off` as administrator. That also turns off Fast Startup, and `powercfg /h on` brings both back.
 
 </details>
 
 <details>
-<summary>Your own short names in CMD</summary>
+<summary>Your Own Short Names in CMD</summary>
 
 ```batch
 doskey myip=curl checkip.amazonaws.com
@@ -155,7 +202,7 @@ It now runs every time CMD opens. In PowerShell, use a [function in your profile
 </details>
 
 <details>
-<summary>Change how the window looks</summary>
+<summary>Change How the Window Looks</summary>
 
 | Command | What it does |
 |---|---|
@@ -169,14 +216,14 @@ These are for CMD only.
 </details>
 
 <details>
-<summary>Encrypt files</summary>
+<summary>Encrypt Files</summary>
 
 `cipher /e folder` locks anything you add to that folder **from now on** to your Windows account. For the files already in it, also run `cipher /e folder\*`. Use `/d` instead of `/e` to undo either one. **Windows Home doesn't have this.** If you lose the account or its key, you lose the files, so back up the key first.
 
 </details>
 
 <details>
-<summary>Hide a zip inside a picture</summary>
+<summary>Hide a Zip Inside a Picture</summary>
 
 ```batch
 copy /b photo.jpg + files.zip result.jpg

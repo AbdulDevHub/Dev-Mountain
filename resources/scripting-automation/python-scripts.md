@@ -10,7 +10,11 @@ Small scripts to save and run. They use [uv](../programming-languages/uv-python.
 
 ## Join a PDF Into One Long Page
 
-Good for notes and slides you'd rather scroll through without page breaks.
+<div className="lead">
+
+This turns a PDF into one long page, which is good for notes and slides you'd rather scroll through without page breaks.
+
+</div>
 
 <Compare
   items={[
@@ -86,10 +90,14 @@ uv run join_pdf.py notes.pdf
 
 You get `notes_joined.pdf`, and the original isn't touched. To choose the name, add it at the end: `uv run join_pdf.py notes.pdf long.pdf`.
 
+<div className="stack">
+
 | If | Change |
 | --- | --- |
 | Pages look squashed together | Make `GAP` bigger |
 | Gaps are still there, as in a scan with a grey background | Make `BLANK` smaller, such as 200 |
 | Faint text gets cut off at the edges | Make `BLANK` bigger, such as 252 |
+
+</div>
 
 **Page numbers and footers stay**, because the script can't tell them from the rest of the page. Highlights and filled-in forms stay too, but you can't edit them any more, and links stop working.

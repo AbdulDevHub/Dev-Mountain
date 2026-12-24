@@ -20,6 +20,12 @@ How to make Windows Terminal look good, and how mine is set up.
 
 ## Set It Up
 
+<div className="lead">
+
+You need a font with icons in it, a program that draws the prompt, and one line in your profile that starts it.
+
+</div>
+
 **1. Install Oh My Posh** and a font that has the little icons:
 
 ```powershell
@@ -51,7 +57,11 @@ oh-my-posh init pwsh --config tokyo | Invoke-Expression
 
 ## Themes I Tried
 
+<div className="lead">
+
 Swap `tokyo` for the name you like. There are [many more](https://ohmyposh.dev/docs/themes).
+
+</div>
 
 ### Tokyo
 
@@ -85,6 +95,12 @@ The one I use: `tokyo`. Shows the date, memory, battery and how long each comman
 
 ## My Settings
 
+<div className="lead">
+
+I use dark, soft colours and a font that has the little icons.
+
+</div>
+
 | Setting | Mine |
 | --- | --- |
 | Color scheme | Catppuccin Mocha (added by hand, it isn't built in) |
@@ -105,7 +121,11 @@ $PSStyle.FileInfo.Directory = "`e[94m"
 
 ## Keep the Profile Out of Documents
 
-PowerShell looks for your profile in your Documents folder, which may be inside OneDrive. You can keep the real file somewhere else and leave a pointer behind.
+<div className="lead">
+
+PowerShell looks for your profile in Documents, which may be inside OneDrive. You can keep the real file somewhere else and leave a pointer behind.
+
+</div>
 
 **The simple way** is a profile with one line in it. First, move the real one:
 
@@ -123,7 +143,7 @@ Set-Content $PROFILE '. "$HOME\AppData\Local\PowerShell\profile.ps1"'
 **From now on, edit the file in `AppData`, and don't delete it.** `$PROFILE` only points to it.
 
 <details>
-<summary>What I Did: a Symbolic Link</summary>
+<summary>What I Did: A Symbolic Link</summary>
 
 A symbolic link is a shortcut that programs treat as the real file. Move the profile as above, then run this instead of the last command. It needs a terminal opened **as administrator**, or Developer Mode turned on in Windows.
 

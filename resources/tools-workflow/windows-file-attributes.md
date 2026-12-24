@@ -7,7 +7,6 @@ tags: [windows, powershell, file-attributes, cli, sysadmin]
 ---
 
 import { Choose, Compare } from "@site/src/components/Diagrams"
-import { FileModeDemo } from "@site/src/components/Playground"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 Run `ls` in PowerShell and each file starts with something like `-a---`. Those letters are **attributes**: small on/off switches that Windows keeps for each file.
@@ -23,7 +22,23 @@ They're sticky notes, not locks. They describe a file, but they don't decide who
 
 ## 1. Read the Letters
 
-<FileModeDemo />
+<div className="lead">
+
+Each place in `-a---` is one switch. A letter means it's on, and a dash means it's off.
+
+</div>
+
+| You see | It means |
+| --- | --- |
+| `-a---` | A normal file |
+| `d----` | A normal folder |
+| `d-r--` | One of Windows's own folders, such as Downloads |
+| `-ar--` | A file that programs refuse to change |
+| `-a-h-` | A hidden file |
+
+What each letter stands for:
+
+<div className="stack">
 
 | Letter | Name | In plain words |
 | --- | --- | --- |
@@ -34,11 +49,17 @@ They're sticky notes, not locks. They describe a file, but they don't decide who
 | `h` | Hidden | Left out of normal lists. `ls -Force` shows it |
 | `s` | System | Windows treats it as its own, and hides it better |
 
+</div>
+
 **Why is Downloads read-only?** Windows uses that switch on its own folders to remember things like their special icon. You can still add and delete files.
 
 ## 2. Change Them
 
+<div className="lead">
+
 `attrib` flips the switches: `+` turns one on, and `-` turns it off.
+
+</div>
 
 <Choose
   rows={[
@@ -56,9 +77,9 @@ They're sticky notes, not locks. They describe a file, but they don't decide who
 <summary>The PowerShell Way</summary>
 
 ```powershell
-(Get-Item notes.txt).Attributes                          # see them as words
+(Get-Item notes.txt).Attributes  # see them as words
 Set-ItemProperty notes.txt -Name IsReadOnly -Value $true
-Get-ChildItem -Hidden                                    # only the hidden ones
+Get-ChildItem -Hidden            # only the hidden ones
 ```
 
 To clear read-only on every file inside a folder, use `attrib -r "my-folder\*" /s`.
@@ -67,7 +88,11 @@ To clear read-only on every file inside a folder, use `attrib -r "my-folder\*" /
 
 ## 3. So What Does Control Access?
 
-Three different systems look alike in a terminal:
+<div className="lead">
+
+Windows permissions do. Three different systems look alike in a terminal, and only two of them can keep someone out.
+
+</div>
 
 <Compare
   items={[
@@ -75,7 +100,7 @@ Three different systems look alike in a terminal:
     { title: "Windows permissions", text: "Properties → Security", note: "The real lock on Windows. Set for each person", level: "good" },
     { title: "Linux permissions", text: "-rw-r--r--", note: "The real lock on Linux, changed with chmod", level: "good" },
   ]}
-  caption="Only two of these are locks"
+  caption="Sticky notes and locks"
 />
 
 For the Linux ones, see [chmod](./chmod-and-file-mode-basics.md).
@@ -86,9 +111,9 @@ For the Linux ones, see [chmod](./chmod-and-file-mode-basics.md).
 The list of who can do what is called an **ACL** (access control list).
 
 ```powershell
-icacls my-folder                                       # see who has access
-icacls my-folder /grant "other-username:(OI)(CI)R"     # let someone read everything in it
-icacls my-folder /remove "other-username"              # take that person off the list
+icacls my-folder                                    # see who has access
+icacls my-folder /grant "other-username:(OI)(CI)R"  # let someone read everything in it
+icacls my-folder /remove "other-username"           # take that person off the list
 ```
 
 `(OI)(CI)` means "and everything inside". `R` is read, `M` is change and `F` is full control.

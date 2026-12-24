@@ -29,6 +29,12 @@ A page to look things up: newer tools that are nicer than the ones Linux comes w
 
 ## Move and Find
 
+<div className="lead">
+
+The first three save the most typing, because they find things from a few letters. The last one makes a folder's list easier to read.
+
+</div>
+
 ### zoxide: Jump to a Folder
 
 It remembers the folders you visit, so part of the name is enough.
@@ -72,7 +78,11 @@ You may see `exa` in older guides. It's no longer looked after, and `eza` took i
 
 ## Make the Prompt Nicer
 
-Zsh is a shell, like Bash, with more add-ons. Two tools cover most of what people want from it:
+<div className="lead">
+
+Zsh is a shell, like Bash, with more add-ons. Two tools cover most of what people want from it.
+
+</div>
 
 - [Oh My Zsh](https://ohmyz.sh/) looks after the add-ons.
 - [Starship](https://starship.rs/) draws the prompt: the folder, the Git branch and the language versions. It looks the same on Linux, macOS and WSL.
@@ -81,11 +91,15 @@ Install Zsh first (`sudo apt install zsh`), then follow the install line on each
 
 **Three add-ons worth having:**
 
+<div className="stack">
+
 | Add-on | What it does |
 | --- | --- |
 | `git` | Short names for Git commands, such as `gst` for status and `gco` for checkout |
 | `zsh-autosuggestions` | Suggests the rest of a command in grey from your history. Press → to accept |
 | `zsh-syntax-highlighting` | Shows a command in green when it exists and red when it does not |
+
+</div>
 
 ```bash title="~/.zshrc"
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
@@ -95,6 +109,12 @@ eval "$(starship init zsh)"
 The last two are not included with Oh My Zsh. Each one is a `git clone` into its `custom/plugins` folder first.
 
 ## Check on the Computer
+
+<div className="lead">
+
+These show what the computer is doing and what's inside it, without changing anything.
+
+</div>
 
 ```bash
 watch -n 2 df -h        # free space, updated every 2 seconds
@@ -106,6 +126,12 @@ stat -f /               # the disk a folder is on
 Press `Ctrl+C` to stop `watch`.
 
 ## Copy and Delete
+
+<div className="lead">
+
+`rsync` copies only what changed, which makes a second backup quick. `shred` writes over a file before it deletes it.
+
+</div>
 
 ### rsync: Copy Only What Changed
 
@@ -126,6 +152,12 @@ shred -u secret.txt
 This writes over the file before deleting it. **Don't rely on it on an SSD**, which most computers have now: the drive may keep an old copy elsewhere. Encrypting the disk is the real protection.
 
 ## Everyday Helpers
+
+<div className="lead">
+
+Three programs that run inside the terminal: one for Docker, one for your to-do list and one that records what you do.
+
+</div>
 
 **lazydocker** shows your containers, images and logs on one screen. Type `lazydocker` to open it.
 
@@ -149,6 +181,12 @@ Check a recording for passwords before you share it.
 
 ## Use an AI From the Terminal
 
+<div className="lead">
+
+A pipe can hand text straight to an AI, so there's no copying and pasting.
+
+</div>
+
 <Flow
   steps={[
     { title: "A command", value: "git diff", note: "Makes some text" },
@@ -156,7 +194,7 @@ Check a recording for passwords before you share it.
     { title: "The AI", value: "fabric", note: "Reads it, using a ready-made prompt" },
     { title: "The answer", note: "Back in your terminal" },
   ]}
-  caption="No copying and pasting"
+  caption="The AI is one more command in the line"
 />
 
 ### Fabric: Ready-Made Prompts
@@ -178,7 +216,8 @@ fabric --listpatterns
 ```dockerfile
 FROM gemma3:4b
 SYSTEM """
-You help with Linux commands. Reply with only the command, and no explanation.
+You help with Linux commands.
+Reply with only the command, and no explanation.
 """
 ```
 

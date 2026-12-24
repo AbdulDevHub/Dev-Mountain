@@ -21,6 +21,12 @@ Labels are coloured stickers for GitHub issues. Mine come in groups, so each iss
 
 ## The Labels
 
+<div className="lead">
+
+One label from each of the first three groups is enough for most issues.
+
+</div>
+
 ### Type
 
 <Swatches
@@ -73,6 +79,12 @@ Labels are coloured stickers for GitHub issues. Mine come in groups, so each iss
 />
 
 ## Set Them Up
+
+<div className="lead">
+
+One script adds all of these to a repo, or to every repo you own.
+
+</div>
 
 You need the [GitHub CLI](https://cli.github.com/). Sign in once with `gh auth login`, and save this as `labels.sh`:
 

@@ -1,11 +1,10 @@
 ---
 title: Commit Lint & Conventional Commits
-description: How to write clear Git commit messages, with a message builder, the full emoji list, and a way to check messages automatically.
+description: How to write clear Git commit messages, with good and bad examples, the full emoji list, and a way to check messages automatically.
 tags: [git, commitlint, conventional-commits, workflow, tooling]
 ---
 
 import { Choose, Flow } from "@site/src/components/Diagrams"
-import { CommitBuilder } from "@site/src/components/Playground"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 A commit message is the label on a box. A good one tells you what's inside without opening it.
@@ -27,13 +26,34 @@ A commit message is the label on a box. A good one tells you what's inside witho
 3. **Keep it short**, about 72 letters, with no full stop.
 4. **One change per commit** makes the message easy to write.
 
-## 1. Build One
+## 1. Write One
 
-<CommitBuilder />
+<div className="lead">
 
-This style is called **Conventional Commits**. Because the first word is always the same few types, tools can read it too, and write your list of changes or choose the next version number.
+Write the type, a colon and a short order that says what changed. This style is called **Conventional Commits**.
+
+</div>
+
+<div className="stack">
+
+| Instead of | Write | Why |
+| --- | --- | --- |
+| `fixed stuff` | `fix: Stop the menu closing early` | Says what was broken |
+| `Added dark mode.` | `feat: Add dark mode` | An order, with no full stop |
+| `update` | `docs: Explain how to install it` | Says what changed |
+| `login and new footer` | Two commits | One change in each |
+
+</div>
+
+Because the first word is always the same few types, tools can read it too, and write your list of changes or choose the next version number.
 
 ## 2. Which Type?
+
+<div className="lead">
+
+`feat` and `fix` are the two you'll use most. The list below shows when to pick the others.
+
+</div>
 
 <Choose
   rows={[
@@ -57,7 +77,11 @@ This style is called **Conventional Commits**. Because the first word is always 
 
 ## 3. Emoji
 
-Mine come from [Gitmoji](https://gitmoji.dev/). These cover most days:
+<div className="lead">
+
+An emoji at the front makes a long list quicker to scan. Mine come from [Gitmoji](https://gitmoji.dev/), and these cover most days.
+
+</div>
 
 | Emoji | Type | For |
 | --- | --- | --- |
@@ -74,6 +98,8 @@ Mine come from [Gitmoji](https://gitmoji.dev/). These cover most days:
 
 <details>
 <summary>The Full List</summary>
+
+<div className="stack">
 
 | Emoji | Type(s) | Meaning |
 | --- | --- | --- |
@@ -153,9 +179,17 @@ Mine come from [Gitmoji](https://gitmoji.dev/). These cover most days:
 | ✈️ | feat | Improve offline support |
 | 🦖 | refactor | Add backwards compatibility |
 
+</div>
+
 </details>
 
 ## 4. Get Help Writing Them
+
+<div className="lead">
+
+You can hand the job to an AI, or answer a few questions and let a tool put the message together.
+
+</div>
 
 ### Ask an AI
 
@@ -214,7 +248,11 @@ prompt: { useEmoji: true, emojiAlign: "left" },
 
 ## 5. Check Them Automatically
 
-**commitlint** refuses a commit whose message doesn't fit. **Husky** makes Git run it every time.
+<div className="lead">
+
+**commitlint** refuses a commit whose message doesn't fit, and **Husky** makes Git run it every time.
+
+</div>
 
 ```bash
 npm install -D @commitlint/cli @commitlint/config-conventional husky

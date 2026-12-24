@@ -26,7 +26,13 @@ How my VS Code is set up, and how to get it back on a new computer.
 
 ## Move to a New Computer
 
-**The easy way is Settings Sync.** Press `Ctrl+Shift+P`, run **Settings Sync: Turn On** and sign in with GitHub. Do the same on the new computer, and your settings, shortcuts and extensions follow you.
+<div className="lead">
+
+The easy way is Settings Sync, which brings your settings, shortcuts and extensions with you.
+
+</div>
+
+Press `Ctrl+Shift+P`, run **Settings Sync: Turn On** and sign in with GitHub. Then do the same on the new computer.
 
 **By hand**, save a list of extensions on the old computer:
 
@@ -44,6 +50,14 @@ Your settings and shortcuts are `settings.json` and `keybindings.json`, in `%APP
 
 ## Tricks I Use
 
+<div className="lead">
+
+Four small things that are easy to forget.
+
+</div>
+
+<div className="stack">
+
 | Do this | To |
 | --- | --- |
 | `code .` in a terminal | Open this folder in VS Code |
@@ -51,7 +65,17 @@ Your settings and shortcuts are `settings.json` and `keybindings.json`, in `%APP
 | `Ctrl+Shift+P` → **Create New Terminal in Editor Area** | Get a full-size terminal, good for Claude Code |
 | Drag a file into the terminal | Paste its full path |
 
+</div>
+
 ## My Shortcuts
+
+<div className="lead">
+
+I changed four, and each one replaces something VS Code already had on those keys.
+
+</div>
+
+<div className="stack">
 
 | Keys | What it does | What it replaces |
 | --- | --- | --- |
@@ -59,6 +83,8 @@ Your settings and shortcuts are `settings.json` and `keybindings.json`, in `%APP
 | `Ctrl+Shift+L` | Make it lowercase | Select every match |
 | `Ctrl+M` | Select the HTML tag around the cursor | Let Tab move between buttons |
 | `Ctrl+1` | Open a terminal as a tab | Go to the first editor group |
+
+</div>
 
 <details>
 <summary>Copy the Shortcuts</summary>
@@ -90,7 +116,11 @@ Press `Ctrl+Shift+P`, run **Preferences: Open Keyboard Shortcuts (JSON)** and pa
 
 ## The Look
 
+<div className="lead">
+
 Purple accents, with Material icons for files and buttons.
+
+</div>
 
 <Swatches
   items={[
@@ -107,6 +137,12 @@ You change colours with `workbench.colorCustomizations`, whichever theme you use
 
 ## Settings Worth Copying
 
+<div className="lead">
+
+These six are useful in any setup, whatever you like the look of.
+
+</div>
+
 ```json title="settings.json"
 {
   "editor.linkedEditing": true,
@@ -118,6 +154,8 @@ You change colours with `workbench.colorCustomizations`, whichever theme you use
 }
 ```
 
+<div className="stack">
+
 | Setting | In plain words |
 | --- | --- |
 | `linkedEditing` | Rename an opening tag, and the closing one changes too |
@@ -126,6 +164,8 @@ You change colours with `workbench.colorCustomizations`, whichever theme you use
 | `sendKeybindingsToShell` | Shortcuts go to the terminal when you're in it, not to VS Code |
 | `ignoreTrimWhitespace` | Show changes even when only spaces changed |
 | `secondarySideBar` | Keep the right-hand panel closed |
+
+</div>
 
 **Formatting** is done by Prettier for web files. JSON uses the built-in formatter, Markdown uses markdownlint, and XML uses Red Hat's extension.
 
@@ -229,6 +269,12 @@ Everything except my spell-check words, which Settings Sync brings along.
 
 ## Extensions
 
+<div className="lead">
+
+You don't need all of these, so start with the group that fits your work.
+
+</div>
+
 | For | Extensions |
 | --- | --- |
 | **AI** | Claude Code, Cline, Codeium (now Windsurf), CodeRabbit |
@@ -284,6 +330,12 @@ usernamehw.errorlens
 </details>
 
 ## Around VS Code
+
+<div className="lead">
+
+Two things live outside its settings: the extra tools an AI can use, and short names for other computers.
+
+</div>
 
 <details>
 <summary>MCP Servers</summary>

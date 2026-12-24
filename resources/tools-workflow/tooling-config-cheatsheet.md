@@ -27,6 +27,12 @@ Three kinds of tools check your code, and each has its own job. Think of writing
 
 ## 1. Which Ones Do I Need?
 
+<div className="lead">
+
+Start with Prettier and TypeScript, then add one tool that looks for mistakes.
+
+</div>
+
 <Choose
   rows={[
     { when: "Any project", pick: "Prettier and TypeScript" },
@@ -40,6 +46,12 @@ Three kinds of tools check your code, and each has its own job. Think of writing
 **Check versions first.** In December 2026, ESLint's TypeScript plugin works with TypeScript 6 but not 7. With ESLint, install `typescript@6`.
 
 ## 2. Prettier
+
+<div className="lead">
+
+Prettier rewrites your spacing the same way each time, so nobody has to argue about it.
+
+</div>
 
 ```bash
 npm install -D prettier
@@ -63,6 +75,12 @@ Everything else is fine as it comes. List files to skip in `.prettierignore`. It
 
 ## 3. TypeScript
 
+<div className="lead">
+
+TypeScript checks that each value is the kind of thing you think it is, before the code runs.
+
+</div>
+
 ```bash
 npm install -D typescript
 ```
@@ -85,6 +103,8 @@ npm install -D typescript
 }
 ```
 
+<div className="stack">
+
 | Setting | In plain words |
 | --- | --- |
 | `strict` | Turns on the important checks, such as "this might be empty" |
@@ -93,6 +113,8 @@ npm install -D typescript
 | `isolatedModules` | Warns about code those tools can't handle |
 | `skipLibCheck` | Don't check other people's packages |
 | `noEmit` | Only check. Something else builds the files |
+
+</div>
 
 <details>
 <summary>Adding Strict to an Old Project</summary>
@@ -114,6 +136,12 @@ npm install -D typescript
 </details>
 
 ## 4. oxlint
+
+<div className="lead">
+
+oxlint finds likely mistakes, and it's fast enough to run all the time.
+
+</div>
 
 ```bash
 npm install -D oxlint oxlint-tsgolint
@@ -138,6 +166,12 @@ npx oxlint --type-aware
 **Moving from ESLint?** `npx @oxlint/migrate` turns your settings into this file.
 
 ## 5. ESLint
+
+<div className="lead">
+
+ESLint is slower and takes more setting up, but it has a plugin for almost everything.
+
+</div>
 
 ```bash
 npm install -D eslint @eslint/js typescript@6 typescript-eslint eslint-plugin-react-hooks eslint-config-prettier
@@ -173,15 +207,25 @@ This needs `"type": "module"` in `package.json`. Without it, name the file `esli
 
 It checks only `src`, the same folder as `tsconfig.json`. If you add another folder, add it to both.
 
+<div className="stack">
+
 | Rule | Why have it |
 | --- | --- |
 | `no-console` | Catches a forgotten `console.log` |
 | `no-unused-vars` | Finds leftovers. A name that starts with `_` is allowed |
 | `no-floating-promises` | Catches a missing `await`. It comes with `recommendedTypeChecked` |
 
+</div>
+
 **Seen `.eslintrc`?** That's the old kind of file. ESLint 10 no longer reads it.
 
 ## 6. Run Them All
+
+<div className="lead">
+
+Give them all one command, and use the same one on your computer and on GitHub.
+
+</div>
 
 ```json title="package.json"
 {
@@ -215,6 +259,12 @@ With ESLint, make `lint` run `eslint .` instead.
 ```
 
 ## 7. When They Fight
+
+<div className="lead">
+
+They fight when two tools do the same job. Let Prettier handle the looks, and turn those rules off everywhere else.
+
+</div>
 
 <Choose
   rows={[

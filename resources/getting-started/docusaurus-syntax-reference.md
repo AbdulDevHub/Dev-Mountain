@@ -24,6 +24,12 @@ Docusaurus is the tool that builds this site. It understands normal [Markdown](.
 
 ## Which One Do I Need?
 
+<div className="lead">
+
+Start from what the reader needs, not from what looks nice.
+
+</div>
+
 <Choose
   caption="Jump to the one you want."
   rows={[
@@ -38,7 +44,11 @@ Docusaurus is the tool that builds this site. It understands normal [Markdown](.
 
 ## 1. The Top of the File
 
+<div className="lead">
+
 Settings go between two `---` lines, at the very top. This part is called **front matter**.
+
+</div>
 
 ```md
 ---
@@ -62,6 +72,12 @@ tags: [tools, git]
 
 ## 2. Coloured Boxes
 
+<div className="lead">
+
+Put `:::` and a type above the text, and `:::` below it.
+
+</div>
+
 ```md
 :::tip
 A helpful idea.
@@ -84,7 +100,11 @@ There are five: `note`, `tip`, `info`, `warning` and `danger`. Use them sparingl
 
 ## 3. Better Code Blocks
 
-A title, line numbers, and highlighted lines all go on the first line:
+<div className="lead">
+
+A title, line numbers and highlighted lines all go on the first line, after the language.
+
+</div>
 
 ````md
 ```js title="greet.js" showLineNumbers {2}
@@ -116,6 +136,12 @@ function greet(name) {
 For several lines, use `// highlight-start` and `// highlight-end`.
 
 ## 4. Tabs
+
+<div className="lead">
+
+Tabs show one version at a time, so a page can have the npm and Yarn steps without repeating itself.
+
+</div>
 
 ````md
 import Tabs from "@theme/Tabs"
@@ -160,9 +186,15 @@ With the same `groupId`, picking Yarn once picks it everywhere on the site.
 
 ## 5. Fold-Outs
 
+<div className="lead">
+
+Put what most people can skip inside `<details>`, and the `<summary>` is the line they click.
+
+</div>
+
 ```md
 <details>
-<summary>Click to open</summary>
+<summary>Click to Open</summary>
 
 Hidden text, with **formatting**.
 
@@ -170,7 +202,7 @@ Hidden text, with **formatting**.
 ```
 
 <details>
-<summary>Click to open</summary>
+<summary>Click to Open</summary>
 
 Hidden text, with **formatting**.
 
@@ -179,6 +211,12 @@ Hidden text, with **formatting**.
 Keep the blank lines, or the formatting inside may not work.
 
 ## 6. Diagrams
+
+<div className="lead">
+
+Write the boxes and arrows as text, and Mermaid draws them.
+
+</div>
 
 ````md
 ```mermaid
@@ -198,6 +236,12 @@ These need the `@docusaurus/theme-mermaid` package and `markdown: { mermaid: tru
 
 ## 7. When It Breaks
 
+<div className="lead">
+
+Most failed builds come from a `{` or `<` in the text, or from a broken link.
+
+</div>
+
 <Choose
   caption="Match the symptom."
   rows={[
@@ -213,7 +257,7 @@ These need the `@docusaurus/theme-mermaid` package and `markdown: { mermaid: tru
 ## Extra Details
 
 <details>
-<summary>Notes only you can see</summary>
+<summary>Notes Only You Can See</summary>
 
 ```md
 <!-- This works here -->
@@ -227,7 +271,7 @@ Your notes are still in the file, so anyone can read them if the repo is public.
 </details>
 
 <details>
-<summary>Link straight to a heading</summary>
+<summary>Link Straight to a Heading</summary>
 
 Every heading gets an address made from its words, such as `#4-tabs`. Change the words, and old links break. To fix the address:
 

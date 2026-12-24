@@ -1,6 +1,6 @@
 /** Each command takes what the last one gave and passes on its own result. */
 type Stage<T> = { code: string; job: string; run: (items: T[]) => T[] }
-export type File = { Name: string; Length: number }
+type File = { Name: string; Length: number }
 
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 const leading = (line: string): number => parseInt(line, 10) || 0
@@ -52,6 +52,4 @@ export const powershell: Stage<File>[] = [
   { code: "Select-Object -First 2", job: "Keeps the first two", run: (all) => all.slice(0, 2) },
 ]
 
-export function pipe<T>(start: T[], stages: Stage<T>[], on: boolean[]): T[] {
-  return stages.reduce((items, stage, i) => (on[i] ? stage.run(items) : items), start)
-}
+export const pipe = <T>(start: T[], stages: Stage<T>[]): T[] => stages.reduce((items, { run }) => run(items), start)

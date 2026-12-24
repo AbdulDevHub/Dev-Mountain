@@ -28,6 +28,12 @@ The **Agents** tab on a GitHub repo lets you hand a job to an AI. It works on Gi
 
 ## 1. Start a Job
 
+<div className="lead">
+
+You describe the job in plain words and choose which AI does it.
+
+</div>
+
 1. Open the repo and click **Agents**.
 2. Type what you want done.
 3. Choose who does it: **Copilot**, **Claude** or **Codex**.
@@ -35,6 +41,12 @@ The **Agents** tab on a GitHub repo lets you hand a job to an AI. It works on Gi
 **Can't see the tab, or Claude and Codex?** Turn them on in your Copilot settings, under cloud agent. In a company, an admin does this. Claude and Codex are still a public preview.
 
 ## 2. While It Works
+
+<div className="lead">
+
+You can watch, steer or stop it, and nothing reaches `main` until you say so.
+
+</div>
 
 <Choose
   rows={[
@@ -49,12 +61,19 @@ The **Agents** tab on a GitHub repo lets you hand a job to an AI. It works on Gi
 
 ## 3. What It Costs
 
-Each job uses two things from your plan:
+<div className="lead">
 
-- **GitHub Actions minutes**, for the computer it runs on
-- **AI credits**, for the thinking
+Each job uses two things from your plan: **GitHub Actions minutes** for the computer it runs on, and **AI credits** for the thinking.
+
+</div>
 
 ## 4. Give It Your Rules
+
+<div className="lead">
+
+Write your rules in a file in the repo, and the AI reads them at the start of each job.
+
+</div>
 
 - **For every Copilot job in the repo:** write them in `.github/copilot-instructions.md` or `AGENTS.md`.
 - **For one kind of job:** make a **custom agent**, a Markdown file with a name, a description and instructions. You can then pick it from the menu.

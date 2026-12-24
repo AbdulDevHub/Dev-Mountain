@@ -23,6 +23,12 @@ I passed the **Cloud Practitioner** exam. This page is for getting it all back i
 
 ## 1. Where It All Is
 
+<div className="lead">
+
+AWS runs in **regions** around the world. Each region has several **zones**, each made of one or more data centres with their own power.
+
+</div>
+
 <Nest
   boxes={[
     {
@@ -42,6 +48,12 @@ I passed the **Cloud Practitioner** exam. This page is for getting it all back i
 - **Edge locations** are hundreds of smaller sites that keep copies of files close to people.
 
 ## 2. Which Service?
+
+<div className="lead">
+
+There are hundreds of services, but these eleven cover most of what people build.
+
+</div>
 
 <Choose
   rows={[
@@ -82,14 +94,18 @@ I passed the **Cloud Practitioner** exam. This page is for getting it all back i
 
 ## 3. Who Looks After What?
 
-This is called the **shared responsibility model**, and the exam loves it.
+<div className="lead">
+
+AWS keeps its machines safe, and you keep your data and settings safe. It's called the **shared responsibility model**, and the exam loves it.
+
+</div>
 
 <Compare
   items={[
     { title: "AWS", text: "Security of the cloud", note: "Buildings, machines, cables and the services themselves", level: "good" },
     { title: "You", text: "Security in the cloud", note: "Your data, passwords, who has access and your settings", level: "warn" },
   ]}
-  caption="AWS guards the building. You lock your flat"
+  caption="Who does what"
 />
 
 **The split moves.** On EC2, you update the operating system yourself. On Lambda or RDS, AWS does that. Your data and who can see it are always yours.
@@ -102,11 +118,21 @@ This is called the **shared responsibility model**, and the exam loves it.
 
 ## 4. What It Costs
 
+<div className="lead">
+
+You pay for what you use, and you pay less if you promise to stay or can put up with interruptions.
+
+</div>
+
+<div className="stack">
+
 | Way to pay | Good for |
 | --- | --- |
 | **On-Demand** | Trying things. Pay for what you use |
 | **Savings Plans and Reserved** | Things that always run. Promise 1 or 3 years and pay less |
 | **Spot** | Work that can be interrupted. Up to 90% off, but AWS can take it back with two minutes' notice |
+
+</div>
 
 - **New accounts** get up to [$200 in credit](https://aws.amazon.com/free/free-tier-faqs/). The free plan ends after 6 months, or when the credit runs out.
 - **AWS Budgets** warns you, **Cost Explorer** shows where the money went, and the **Pricing Calculator** guesses before you start.
@@ -142,7 +168,11 @@ AWS's checklist for a good setup, called the **Well-Architected Framework**:
 
 ## 5. Keep My Certification
 
-It lasts **3 years** from the day I passed.
+<div className="lead">
+
+It lasts **3 years** from the day I passed, and a free game renews it.
+
+</div>
 
 <Flow
   steps={[
@@ -160,7 +190,11 @@ It lasts **3 years** from the day I passed.
 
 ## 6. What's Next?
 
+<div className="lead">
+
 **My plan: Solutions Architect – Associate.** It builds on what I know, and moves on to real design choices.
+
+</div>
 
 <Choose
   rows={[
@@ -186,12 +220,16 @@ It lasts **3 years** from the day I passed.
 <details>
 <summary>Every Exam, as of December 2026</summary>
 
+<div className="stack">
+
 | Level | Exams |
 | --- | --- |
 | **Foundational** | Cloud Practitioner (CLF-C02) ✅, AI Practitioner (AIF-C01) |
 | **Associate** | Solutions Architect (SAA-C03), Developer (DVA-C03), CloudOps Engineer (SOA-C03), Data Engineer (DEA-C01), Machine Learning Engineer (MLA) |
 | **Professional** | Solutions Architect (SAP-C03), DevOps Engineer (DOP-C02), Generative AI Developer (AIP-C01) |
 | **Specialty** | Security (SCS-C03), Advanced Networking (ANS-C01) |
+
+</div>
 
 An AI Business Strategist exam is being tried out too. The Machine Learning Specialty ended in March 2026. Exams change often, so check [the official list](https://aws.amazon.com/certification/).
 

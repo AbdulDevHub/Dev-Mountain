@@ -200,7 +200,7 @@ Almost everything in Git can be undone, as long as it was committed. Run `git st
 
 </div>
 
-`abc1234` stands for a commit's ID, which `git log --oneline` and `git reflog` show in front of each commit. For anything else, the [undo picker](../terminal-shell/git-commands.md#undo-something) asks what you did and gives you the command.
+`abc1234` stands for a commit's ID, which `git log --oneline` and `git reflog` show in front of each commit. For anything else, the [undo table](../terminal-shell/git-commands.md#undo-something) shows the command for how far your change got.
 
 Here are two of those fixes, step by step:
 

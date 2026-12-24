@@ -1,12 +1,12 @@
 ---
 title: Learn Vim
 sidebar_label: Learn Vim
-description: Vim in plain words - how to get out, how modes work, and a key picker that shows what each edit does, plus five videos in order.
+description: Vim in plain words - how to get out, how modes work, and a moving picture that shows what each edit does, plus five videos in order.
 tags: [vim, neovim, editor, terminal, keyboard, cheatsheet]
 ---
 
 import { Choose, Compare } from "@site/src/components/Diagrams"
-import { VimPicker } from "@site/src/components/Playground"
+import { VimFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 Vim is a text editor you control entirely from the keyboard. It's on almost every Linux and Mac computer, so you'll meet it sooner or later.
@@ -31,9 +31,26 @@ Vim is a text editor you control entirely from the keyboard. It's on almost ever
 
 ## 1. Edits Are Sentences
 
-Pick a verb and a target:
+<div className="lead">
 
-<VimPicker />
+Say what to do, then what to do it to. Once you know a few verbs and a few targets, you can join any two.
+
+</div>
+
+<VimFilm />
+
+| Verb | What it does |
+| --- | --- |
+| `d` | Delete, and keep it for pasting |
+| `c` | Delete, then start typing |
+| `y` | Copy |
+
+| Target | What it covers |
+| --- | --- |
+| `w` | To the start of the next word (`cw` stops at the end of this one) |
+| `iw` | The whole word you're on |
+| `i"` | Everything inside the quotes |
+| `$` | To the end of the line |
 
 - **`i` means "inside".** `ci"` is "change inside the quotes". It works with `(`, `[`, `{` and `'` too.
 - **Double the verb for the whole line:** `dd`, `cc`, `yy`.
@@ -44,14 +61,20 @@ Pick a verb and a target:
 
 ## 2. Moving Around
 
-```text
-h j k l     left, down, up, right (arrow keys work too)
-w / b       next word / back a word
-0 / $       start / end of the line
-gg / G      top / bottom of the file
-42G         line 42
-Ctrl+d / u  half a page down / up
-```
+<div className="lead">
+
+You move with letters, so your hands stay in one place. The arrow keys work too.
+
+</div>
+
+| Keys | Where you go |
+| --- | --- |
+| `h` `j` `k` `l` | Left, down, up, right |
+| `w` and `b` | Next word, and back a word |
+| `0` and `$` | Start and end of the line |
+| `gg` and `G` | Top and bottom of the file |
+| `42G` | Line 42 |
+| `Ctrl+d` and `Ctrl+u` | Half a page down, and up |
 
 <details>
 <summary>More Ways to Move</summary>
@@ -68,20 +91,32 @@ fx        the next x on this line (; for the one after)
 
 ## 3. More Edits
 
-```text
-x         delete one letter
-p / P     paste after / before the cursor
-o / O     start a new line below / above
-a         type after the cursor (i types before it)
-u         undo
-Ctrl+r    redo
-```
+<div className="lead">
+
+Small fixes take a key or two, and `u` takes back any of them.
+
+</div>
+
+| Key | What it does |
+| --- | --- |
+| `x` | Delete one letter |
+| `p` and `P` | Paste after, and before, the cursor |
+| `o` and `O` | Start a new line below, and above |
+| `a` | Type after the cursor (`i` types before it) |
+| `u` | Undo |
+| `Ctrl+r` | Redo |
 
 **Prefer to select first?** Press `v` for letters, `V` for whole lines or `Ctrl+v` for a block. Move to stretch the selection, then press `d`, `c` or `y`.
 
 **Saving:** `:w` saves and stays, `:q` quits if there's nothing to save, and `:wq` does both.
 
 ## 4. Find and Replace
+
+<div className="lead">
+
+Type `/` and a word to find it. To replace it everywhere, use `:%s/old/new/g`.
+
+</div>
 
 ```text
 /word           find it (n for next, N for previous)
@@ -93,6 +128,12 @@ Ctrl+r    redo
 In that last one, `%` is the whole file, `s` is swap, `g` is every match on the line and `c` is check with me.
 
 ## 5. When It Goes Wrong
+
+<div className="lead">
+
+Most surprises in Vim come from being in the other mode, so press `Esc` first.
+
+</div>
 
 <Choose
   rows={[
@@ -117,6 +158,12 @@ In that last one, `%` is the whole file, `s` is swap, `g` is every match on the 
 />
 
 ## Practise and Watch
+
+<div className="lead">
+
+Vim gets into your fingers by doing, not by reading, so start with the lesson built into it.
+
+</div>
 
 Run `vimtutor` in a terminal for a 30-minute lesson you do by hand. Then watch these in order:
 

@@ -6,7 +6,7 @@ tags: [linux, cli, sysadmin, devops]
 ---
 
 import { Choose, Flow, Nest } from "@site/src/components/Diagrams"
-import { ChmodBuilder, PipeDemo } from "@site/src/components/Playground"
+import { PipeFilm } from "@site/src/components/CodeFilms"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 Linux is the system behind most websites, Android phones and cloud servers. You mostly use it by typing commands.
@@ -31,7 +31,11 @@ Linux is the system behind most websites, Android phones and cloud servers. You 
 
 ## 1. Moving Around
 
-Everything lives inside one folder, called `/`. There's no `C:` drive.
+<div className="lead">
+
+Everything lives inside one folder, called `/`. There's no `C:` drive, so another disk shows up as a folder too.
+
+</div>
 
 <Nest
   caption="The folders you'll meet most."
@@ -59,6 +63,12 @@ A name starting with a dot, like `.env`, is hidden. That's what the `a` in `ls -
 
 ## 2. Files
 
+<div className="lead">
+
+You make, copy, move and delete files with short commands, and `rm` doesn't ask if you're sure.
+
+</div>
+
 ```bash
 mkdir -p notes/2026          # make a folder, and any it sits in
 touch todo.txt               # make an empty file
@@ -77,11 +87,17 @@ nano file.txt                # edit it, Ctrl+X to leave
 
 ## 3. Joining Commands Together
 
-This is what makes Linux powerful. Each command does one small job, and `|` hands the result to the next, like stations on an assembly line.
+<div className="lead">
 
-<PipeDemo shell="bash" />
+This is what makes Linux powerful. Each command does one small job, and `|` hands its result to the next, like stations on an assembly line.
+
+</div>
+
+<PipeFilm shell="bash" />
 
 You can also send the result to a file:
+
+<div className="stack">
 
 | Write this | What it does |
 |---|---|
@@ -90,7 +106,15 @@ You can also send the result to a file:
 | `command 2> errors.txt` | Saves only the errors |
 | `command &> all.txt` | Saves both |
 
+</div>
+
 ## 4. Finding Things
+
+<div className="lead">
+
+`find` looks for files by name, and `grep` looks for words inside them.
+
+</div>
 
 <Choose
   caption="Looking for a file, or for words inside one?"
@@ -105,15 +129,36 @@ You can also send the result to a file:
 
 ## 5. Permissions: Who Can Do What?
 
-Every file has three answers: one for you, one for your group and one for everyone else. Tick the boxes to see the number:
+<div className="lead">
 
-<ChmodBuilder />
+Every file has three answers: one for you, one for your group and one for everyone else. Each answer is a number you get by adding.
 
-Add them up: read is 4, write is 2, run is 1. So 7 is everything, and 5 is read and run.
+</div>
+
+Read is 4, write is 2 and run is 1. So 7 is everything, and 5 is read and run.
+
+<div className="stack">
+
+| Number | Who can do what | Use it for |
+| --- | --- | --- |
+| `644` | You can change it, and everyone can read it | Normal files |
+| `755` | You can change it, and everyone can read and run it | Scripts and folders |
+| `600` | Only you can read or change it | Secrets, such as an SSH key |
+| `700` | Only you can read, change or run it | A private script or folder |
+
+</div>
 
 **"Permission denied" when you run your own script?** Use `chmod +x script.sh`. For more, see [Chmod & File Permissions](../tools-workflow/chmod-and-file-mode-basics.md).
 
 ## 6. Installing Programs
+
+<div className="lead">
+
+Programs come from your system's own store, so you install them with one command instead of downloading them from a website.
+
+</div>
+
+<div className="stack">
 
 | System | Command |
 |---|---|
@@ -122,11 +167,19 @@ Add them up: read is 4, write is 2, run is 1. So 7 is everything, and 5 is read 
 | Arch | `sudo pacman -S name` |
 | Alpine (common in Docker) | `apk add name` |
 
+</div>
+
 `apt update` only refreshes the list of what's available. `sudo apt upgrade` is what installs the updates.
 
 To remove a program, swap `install` for `remove` (on Arch, `-S` for `-R`, and on Alpine, `add` for `del`). `which name` shows where a program is, or nothing if you don't have it.
 
 ## 7. When Something Is Running
+
+<div className="lead">
+
+Every running program has a number, called its **PID**. Find the number, and you can stop the program.
+
+</div>
 
 ```bash
 top                          # what's using the computer? q to leave
@@ -143,6 +196,12 @@ Try plain `kill` first. `-9` gives the program no chance to save.
 
 ## 8. When It Breaks
 
+<div className="lead">
+
+The message usually names the problem, so read the last line first.
+
+</div>
+
 <Choose
   caption="Match the message."
   rows={[
@@ -157,7 +216,7 @@ Try plain `kill` first. `-9` gives the program no chance to save.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -190,7 +249,7 @@ tail -n 20 file              # the last 20
 </details>
 
 <details>
-<summary>Finding files</summary>
+<summary>Finding Files</summary>
 
 ```bash
 find . -type d -name "src"   # only folders
@@ -202,7 +261,7 @@ tree -L 2                    # draw the folders, 2 levels deep
 </details>
 
 <details>
-<summary>Internet and other computers</summary>
+<summary>Internet and Other Computers</summary>
 
 ```bash
 ping example.com             # can I reach it?
@@ -271,7 +330,7 @@ sudo chown sam:sam file      # give them a file
 </details>
 
 <details>
-<summary>Services and background jobs</summary>
+<summary>Services and Background Jobs</summary>
 
 ```bash
 sudo systemctl start nginx
@@ -288,7 +347,7 @@ nohup command &              # keep it going after I log out
 </details>
 
 <details>
-<summary>About this computer</summary>
+<summary>About This Computer</summary>
 
 ```bash
 uname -a                     # the kernel version
@@ -301,7 +360,7 @@ uptime                       # how long has it been on?
 </details>
 
 <details>
-<summary>Keyboard shortcuts</summary>
+<summary>Keyboard Shortcuts</summary>
 
 | Keys | What they do |
 |---|---|
@@ -316,7 +375,7 @@ uptime                       # how long has it been on?
 </details>
 
 <details>
-<summary>Shortcuts and settings that last</summary>
+<summary>Shortcuts and Settings That Last</summary>
 
 ```bash
 export API_URL=https://example.com   # only for this window
@@ -329,7 +388,7 @@ Put them in `~/.bashrc` (or `~/.zshrc`) to keep them. Then run `source ~/.bashrc
 </details>
 
 <details>
-<summary>Words you'll hear</summary>
+<summary>Words You'll Hear</summary>
 
 | Word | Meaning |
 |---|---|
@@ -346,7 +405,7 @@ Put them in `~/.bashrc` (or `~/.zshrc`) to keep them. Then run `source ~/.bashrc
 </details>
 
 <details>
-<summary>Three rarer permissions</summary>
+<summary>Three Rarer Permissions</summary>
 
 They go in front of the usual three digits, as in `chmod 1777 folder`.
 

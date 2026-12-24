@@ -31,6 +31,12 @@ Markdown is plain text with a few symbols that turn into formatting. GitHub, Dis
 
 ## 1. Words
 
+<div className="lead">
+
+Put the symbols on both sides of the words.
+
+</div>
+
 | Type this | Get this |
 |---|---|
 | `**bold**` | **bold** |
@@ -52,6 +58,12 @@ Markdown is plain text with a few symbols that turn into formatting. GitHub, Dis
 Use one `#` title per page. On this site, the `title` at the top of the file is that title, so start with `##`.
 
 ## 2. Lists
+
+<div className="lead">
+
+Start each line with a dash or a number, then a space.
+
+</div>
 
 ```md
 - Milk
@@ -77,6 +89,12 @@ Use one `#` title per page. On this site, the `title` at the top of the file is 
 
 ## 3. Links and Pictures
 
+<div className="lead">
+
+The words go in square brackets, and the address goes in round ones.
+
+</div>
+
 ```md
 [Another website](https://example.com)
 [Another page here](./docusaurus-syntax-reference.md)
@@ -87,7 +105,11 @@ The words in a picture's `[ ]` are read to people who can't see it, so say what'
 
 ## 4. Code
 
-Three backticks, then the language, so it gets coloured:
+<div className="lead">
+
+Three backticks above and three below. Add the language after the first three, and the code gets coloured.
+
+</div>
 
 ````md
 ```js
@@ -102,6 +124,12 @@ const x = 1;
 **Need to show backticks inside a block?** Use four on the outside.
 
 ## 5. Tables
+
+<div className="lead">
+
+Lines of `|` make the columns, and a row of dashes goes under the headings.
+
+</div>
 
 ```md
 | Fruit | Colour | Price |
@@ -119,6 +147,12 @@ The colons choose the side: `:---` left, `:---:` middle, `---:` right. The colum
 
 ## 6. Quotes, Lines and Notes
 
+<div className="lead">
+
+`>` starts a quote, `---` draws a line across the page, and `[^1]` makes a footnote.
+
+</div>
+
 ```md
 > Someone said this.
 
@@ -131,9 +165,15 @@ This needs a source.[^1]
 
 > Someone said this.
 
-`---` draws a line across the page. A footnote puts a small number in the text and the source at the bottom.
+A footnote puts a small number in the text and the source at the bottom.
 
 ## 7. When It Breaks
+
+<div className="lead">
+
+Most of the time, a blank line or a space is missing.
+
+</div>
 
 <Choose
   caption="Match the symptom."
@@ -150,7 +190,7 @@ This needs a source.[^1]
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
@@ -164,7 +204,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Less common things</summary>
+<summary>Less Common Things</summary>
 
 | Type this | What it does |
 |---|---|
@@ -179,7 +219,7 @@ Answer from memory first, then look.
 </details>
 
 <details>
-<summary>What works only in some places</summary>
+<summary>What Works Only in Some Places</summary>
 
 Task lists, tables, footnotes and `~~crossed out~~` are extras that GitHub added. Most tools have copied them, but not all.
 

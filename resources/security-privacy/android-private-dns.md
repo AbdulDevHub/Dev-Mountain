@@ -22,17 +22,25 @@ You can block many ads in every app, with nothing to install. It takes one setti
 
 ## Set It Up
 
-You need Android 9 or newer.
+<div className="lead">
+
+Type one name into one setting. You need Android 9 or newer.
+
+</div>
 
 1. Open **Settings** and search for **Private DNS**.
 2. Choose **Private DNS provider hostname**.
 3. Type one of the names below, then tap **Save**.
+
+<div className="stack">
 
 | Type this | It blocks |
 | --- | --- |
 | `dns.adguard-dns.com` | Ads and trackers. **Start here** |
 | `family.adguard-dns.com` | The same, plus adult content |
 | `p2.freedns.controld.com` | Ads, trackers and malware, from Control D |
+
+</div>
 
 <details>
 <summary>Can't Find the Setting?</summary>
@@ -43,6 +51,12 @@ You need Android 9 or newer.
 </details>
 
 ## When Something's Wrong
+
+<div className="lead">
+
+Switch the setting back to **Automatic**. If that fixes it, the ad blocking was the cause.
+
+</div>
 
 <Choose
   rows={[

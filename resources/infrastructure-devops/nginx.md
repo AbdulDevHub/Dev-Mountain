@@ -8,7 +8,6 @@ tags: [nginx, web-server, reverse-proxy, devops, infrastructure]
 ---
 
 import { Choose, Flow } from "@site/src/components/Diagrams"
-import { LocationPicker } from "@site/src/components/Playground"
 import QuickCheck from "@site/src/components/QuickCheck"
 
 NGINX (say "engine X") is the receptionist for your server. Every visitor goes to it first. It hands out simple things itself, such as pictures and pages, and passes the rest to your app.
@@ -31,6 +30,12 @@ NGINX (say "engine X") is the receptionist for your server. Every visitor goes t
 
 ## 1. Install It
 
+<div className="lead">
+
+Install it, open your server's address, and it already works.
+
+</div>
+
 On Ubuntu or Debian:
 
 ```bash
@@ -39,6 +44,8 @@ sudo apt update && sudo apt install nginx
 
 Open your server's address in a browser. You should see "Welcome to nginx!"
 
+<div className="stack">
+
 | Where | What's there |
 | --- | --- |
 | `/etc/nginx/nginx.conf` | The main settings. You rarely touch it |
@@ -46,9 +53,17 @@ Open your server's address in a browser. You should see "Welcome to nginx!"
 | `/etc/nginx/sites-enabled/` | Links to the ones that are switched on |
 | `/var/log/nginx/` | Logs: `access.log` and `error.log` |
 
+</div>
+
 Fedora and Red Hat use just one folder, `/etc/nginx/conf.d/`.
 
 ## 2. Put a Website Online
+
+<div className="lead">
+
+Write one file for your website, switch it on with a link, then reload.
+
+</div>
 
 ```nginx title="/etc/nginx/sites-available/example.com"
 server {
@@ -81,7 +96,11 @@ sudo systemctl reload nginx
 
 ## 3. Put an App Online
 
-Your app runs on the same server, say on port 3000:
+<div className="lead">
+
+`proxy_pass` hands each visitor to your app, which runs on the same server. Here it's on port 3000.
+
+</div>
 
 ```nginx
 server {
@@ -126,7 +145,13 @@ proxy_set_header Connection "upgrade";
 
 ## 4. Add HTTPS
 
-Certbot gets a free certificate, changes your file for you and renews it by itself. Your domain has to point at the server already.
+<div className="lead">
+
+Certbot gets a free certificate, changes your file for you and renews it by itself.
+
+</div>
+
+Your domain has to point at the server already.
 
 ```bash
 sudo apt install certbot python3-certbot-nginx
@@ -136,9 +161,13 @@ sudo certbot renew --dry-run      # check that renewing will work
 
 ## 5. Which Rule Answers?
 
-A site can have many `location` rules. **The order in the file mostly doesn't matter:** NGINX picks the best match.
+<div className="lead">
 
-<LocationPicker />
+NGINX picks the best match, not the first one, so the order in the file mostly doesn't matter.
+
+</div>
+
+<div className="stack">
 
 | Written as | Means | Who wins |
 | --- | --- | --- |
@@ -147,7 +176,29 @@ A site can have many `location` rules. **The order in the file mostly doesn't ma
 | `~ pattern` or `~* pattern` | Fits a pattern. `~*` ignores capitals | Third. The first in the file that fits |
 | `/api/` | Starts with this | Last. The longest one wins |
 
+</div>
+
+Say a site has rules for `/`, `/api/`, `= /health`, `^~ /downloads/` and pictures, `~* \.(png|jpg)$`. This is who answers:
+
+<div className="stack">
+
+| A visit to | Is answered by | Because |
+| --- | --- | --- |
+| `/about` | `/` | Nothing longer fits |
+| `/api/users` | `/api/` | It's the longest start that fits |
+| `/api/logo.png` | `~* \.(png\|jpg)$` | A pattern beats an ordinary start |
+| `/downloads/cat.png` | `^~ /downloads/` | `^~` says to skip the patterns |
+| `/health` | `= /health` | It matches exactly |
+
+</div>
+
 ## 6. When It Breaks
+
+<div className="lead">
+
+Run `sudo nginx -t`, then read the error log. One of them nearly always has the answer.
+
+</div>
 
 <Choose
   rows={[
@@ -171,7 +222,7 @@ sudo tail -f /var/log/nginx/error.log
 `sudo nginx -T` shows all your settings, from every file, in one go.
 
 <details>
-<summary>root or alias?</summary>
+<summary>Root or Alias?</summary>
 
 Say a visitor asks for `/images/cat.png`, and the rule is `location /images/`:
 
@@ -185,6 +236,12 @@ Say a visitor asks for `/images/cat.png`, and the rule is `location /images/`:
 </details>
 
 ## 7. Extras for Later
+
+<div className="lead">
+
+You won't need these on day one. Open one when the problem comes up.
+
+</div>
 
 <details>
 <summary>Share Visitors Between Several Servers</summary>
@@ -260,7 +317,7 @@ server {
         proxy_pass http://127.0.0.1:3000;
         proxy_cache my_cache;
         proxy_cache_valid 200 10m;
-        add_header X-Cache-Status $upstream_cache_status;   # HIT or MISS
+        add_header X-Cache-Status $upstream_cache_status;  # HIT or MISS
     }
 }
 ```

@@ -31,6 +31,12 @@ WSL (Windows Subsystem for Linux) runs a real Linux computer inside Windows. You
 
 ## 1. Do You Need It?
 
+<div className="lead">
+
+Only if something you use needs Linux. A normal website works fine on Windows.
+
+</div>
+
 <Choose
   rows={[
     { when: "A tool only works on Linux", pick: "Yes" },
@@ -42,6 +48,12 @@ WSL (Windows Subsystem for Linux) runs a real Linux computer inside Windows. You
 />
 
 ## 2. Set It Up
+
+<div className="lead">
+
+One command installs it, and then you choose a username and password for Linux.
+
+</div>
 
 In PowerShell, opened **as administrator**:
 
@@ -60,7 +72,11 @@ mkdir -p ~/projects
 
 ## 3. Where Files Go
 
-This one matters most:
+<div className="lead">
+
+Keep your projects in Linux's own folders. This one matters most, because reaching across to Windows files is slow.
+
+</div>
 
 <Compare
   items={[
@@ -74,6 +90,12 @@ This one matters most:
 
 ## 4. Use It With VS Code
 
+<div className="lead">
+
+You keep using the VS Code you have on Windows, and it works on the Linux files.
+
+</div>
+
 1. Install the **WSL** extension in the VS Code you already have.
 2. Inside WSL, go to your project and run `code .`
 3. The corner of the window says **WSL: Ubuntu**. The terminal in it is now Linux.
@@ -81,6 +103,12 @@ This one matters most:
 **Extensions:** themes and icons carry over. Others, such as Python and ESLint, need one click on **Install in WSL**.
 
 ## 5. Add Your Tools
+
+<div className="lead">
+
+WSL starts almost empty, so install your tools again inside it.
+
+</div>
 
 Python, with [uv](../programming-languages/uv-python.md):
 
