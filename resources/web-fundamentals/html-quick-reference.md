@@ -114,7 +114,7 @@ Use headings to show how the page is organized, and not to make text big. People
 <summary>Less Common Text Tags</summary>
 
 ```html
-<b>bold</b> <i>italic</i>   <!-- looks only, no extra meaning -->
+<b>bold</b> <i>italic</i>  <!-- looks only, no extra meaning -->
 <mark>highlighted</mark> <small>fine print</small>
 H<sub>2</sub>O, x<sup>2</sup>
 <pre>keeps   spaces

@@ -92,13 +92,13 @@ The `toSorted` group arrived in 2023, so very old browsers don't have it. There,
 
 ```js
 [1, 2, 3, 4].findLastIndex((n) => n < 3);  // 1
-[1, [2, 3], [4, [5]]].flat();              // [1, 2, 3, 4, [5]]
-[1, [2, 3], [4, [5]]].flat(2);             // [1, 2, 3, 4, 5]
-[1, 2, 3].flatMap((n) => [n, n * 2]);      // [1, 2, 2, 4, 3, 6]
-["a", "b"].join(", ");                     // "a, b"
-Array.isArray([]);                         // true
-Array.from({ length: 3 }, (_, i) => i);    // [0, 1, 2]
-[...new Set([1, 1, 2])];                   // [1, 2]   remove repeats
+[1, [2, 3], [4, [5]]].flat();            // [1, 2, 3, 4, [5]]
+[1, [2, 3], [4, [5]]].flat(2);           // [1, 2, 3, 4, 5]
+[1, 2, 3].flatMap((n) => [n, n * 2]);    // [1, 2, 2, 4, 3, 6]
+["a", "b"].join(", ");                   // "a, b"
+Array.isArray([]);                       // true
+Array.from({ length: 3 }, (_, i) => i);  // [0, 1, 2]
+[...new Set([1, 1, 2])];                 // [1, 2]   remove repeats
 
 // look things up by id
 const people = [{ id: 7, name: "Ada" }];
@@ -221,7 +221,7 @@ try {
   const user = await getUser(1);
   console.log(user.name);
 } catch (error) {
-  console.error(error);   // no connection, a 404, or broken data
+  console.error(error);  // no connection, a 404, or broken data
 }
 ```
 
@@ -376,10 +376,10 @@ Try to answer each one from memory before you look.
 // utils.js
 export const limit = 10;
 export function double(n) { return n * 2; }
-export default function main() {}     // one per file
+export default function main() {}  // one per file
 
 // app.js
-import main from "./utils.js";        // the default: any name you like
+import main from "./utils.js";     // the default: any name you like
 import { limit, double } from "./utils.js";
 import * as utils from "./utils.js";  // everything, as utils.double
 ```

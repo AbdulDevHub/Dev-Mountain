@@ -15,13 +15,6 @@ export const orders: { user_id: number | null; item: string }[] = [
   { user_id: null, item: "Mug" },
 ]
 
-export const joinNotes: Record<Join, string> = {
-  INNER: "Only matches. Cy has no order and the Mug has no user, so both are left out.",
-  LEFT: "Every user, even Cy, who has no order. The gap is filled with NULL.",
-  RIGHT: "Every order, even the Mug, which has no user. The gap is filled with NULL.",
-  "FULL OUTER": "Everyone and everything. Gaps on either side are filled with NULL.",
-}
-
 export function joinRows(join: Join): JoinRow[] {
   const matches = users.flatMap((user) => {
     const own = orders.filter((order) => order.user_id === user.id)

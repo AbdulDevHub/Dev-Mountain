@@ -1,4 +1,4 @@
-import { useEffect, useState, type JSX, type KeyboardEvent, type ReactNode } from "react"
+import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from "react"
 import CodeBlock from "@theme/CodeBlock"
 import styles from "./styles.module.css"
 
@@ -6,7 +6,8 @@ import styles from "./styles.module.css"
 export type Frame = { text: string; line: number }
 
 /**
- * Walks through frames one at a time, with the matching line of code lit up.
+ * Walks through frames one at a time, with the matching line of code lit up. It plays by itself once it is on screen,
+ * unless the reader asked for less motion, and stops at the last frame.
  * `draw` turns the current frame into a picture. Left and right arrow keys work inside the player.
  * Memoize `frames`: passing a new list starts again from the first step.
  */
@@ -30,6 +31,8 @@ export default function StepPlayer<F extends Frame>({
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [shownFrames, setShownFrames] = useState(frames)
+  const [inView, setInView] = useState(false)
+  const box = useRef<HTMLElement>(null)
   const last = frames.length - 1
   const frame = frames[Math.min(step, last)]
 
@@ -41,14 +44,32 @@ export default function StepPlayer<F extends Frame>({
   }
 
   useEffect(() => {
-    if (!playing) return undefined
+    if (!box.current) return undefined
+    let first = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const seen = entry.intersectionRatio >= 0.5
+        setInView(seen)
+        if (seen && first) {
+          first = false
+          setPlaying(true)
+        }
+      },
+      { threshold: [0, 0.5] },
+    )
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!playing || !inView) return undefined
     if (step >= last) {
       setPlaying(false)
       return undefined
     }
-    const timer = setTimeout(() => setStep(step + 1), 1400)
+    const timer = setTimeout(() => setStep(step + 1), 2600)
     return () => clearTimeout(timer)
-  }, [playing, step, last])
+  }, [playing, inView, step, last])
 
   const go = (target: number): void => {
     setPlaying(false)
@@ -69,7 +90,7 @@ export default function StepPlayer<F extends Frame>({
   }
 
   return (
-    <section className={styles.player} aria-label={title} onKeyDown={onKeyDown}>
+    <section ref={box} className={styles.player} aria-label={title} onKeyDown={onKeyDown}>
       <div className={styles.stage}>
         <div className={styles.picture}>
           {draw(frame)}

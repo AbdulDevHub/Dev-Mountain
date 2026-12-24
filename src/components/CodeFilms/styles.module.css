@@ -115,3 +115,52 @@
   border-color: var(--dm-ink);
   background: var(--dm-mark);
 }
+
+.join {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 8px;
+  max-width: 280px;
+  font-size: 0.875rem;
+}
+
+.join p {
+  margin: 0 0 4px;
+  color: var(--dm-muted);
+  font-size: 0.8125rem;
+}
+
+.join span {
+  display: block;
+  height: 28px;
+  margin-bottom: 4px;
+  padding: 0 8px;
+  border: 1.5px solid var(--dm-line);
+  border-radius: 6px;
+  background: var(--dm-paper);
+  line-height: 25px;
+}
+
+.join .lonely {
+  border: 1.5px dashed var(--dm-ink);
+}
+
+.joined {
+  grid-column: 1 / -1;
+}
+
+.joined div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.join .empty span {
+  border-color: transparent;
+  background: transparent;
+}
+
+.join .now {
+  border-color: var(--dm-ink);
+  background: var(--dm-mark);
+}

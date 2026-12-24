@@ -204,14 +204,14 @@ A loop writes the repeated classes for you, and `@if` picks between two versions
 $sizes: (small: 8px, medium: 16px, large: 24px);
 
 @each $name, $size in $sizes {
-  .p-#{$name} { padding: $size; }   // #{ } puts a value in a name
+  .p-#{$name} { padding: $size; }  // #{ } puts a value in a name
 }
 // .p-small { padding: 8px; }
 // .p-medium { padding: 16px; }
 // .p-large { padding: 24px; }
 
 @for $i from 1 through 3 {
-  .m-#{$i} { margin: $i * 4px; }        // .m-1, .m-2, .m-3
+  .m-#{$i} { margin: $i * 4px; }       // .m-1, .m-2, .m-3
 }
 
 @mixin theme($mode) {

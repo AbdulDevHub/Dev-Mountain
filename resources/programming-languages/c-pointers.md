@@ -2,7 +2,7 @@
 id: c-pointers
 title: C & Pointers
 sidebar_label: C & Pointers
-description: "Pointers in plain words: boxes and addresses, a step-by-step player, malloc and free, strings, and the classic bugs."
+description: "Pointers in plain words: boxes and addresses, a moving picture, malloc and free, strings, and the classic bugs."
 tags: [c, pointers, memory, systems-programming]
 ---
 
@@ -10,26 +10,32 @@ import { Choose, Compare, Flow, Cells } from "@site/src/components/Diagrams"
 import AlgoPlayer from "@site/src/components/AlgoPlayer"
 import QuickCheck from "@site/src/components/QuickCheck"
 
-Memory is a long street of boxes, and every box has an address. A normal variable holds a value. **A pointer holds an address,** like a piece of paper that says "look in box 100".
+Memory is a long street of boxes, and every box has an address. A normal variable holds a value, while **a pointer holds an address**, like a piece of paper that says "look in box 100".
+
+Program crashing or acting strangely? Go to [What Went Wrong?](#6-what-went-wrong).
 
 ## If You Only Remember Six Things
 
 1. **`&x`** means "the address of x".
 2. **`*p`** means "the box p points to".
-3. **C lets you walk past the end of an array.** It won't stop you, and it may not crash.
+3. **C lets you walk past the end of an array.** It won't stop you, and the program may not even crash.
 4. **Every `malloc` needs exactly one `free`.**
 5. **Never use memory after you free it,** or after the function that owned it has ended.
-6. **An array passed to a function forgets its length.** Pass the length too.
+6. **An array passed to a function forgets its length,** so pass the length too.
 
 ## 1. Watch a Pointer Move
 
-Press **Next**. The solid green box is being changed. The faint green one is the box `p` points to.
+<div className="lead">
+
+With a star, you change what the pointer points to. Without one, you change where it points.
+
+</div>
+
+The solid green box is the one being changed, and the faint green one is the box `p` points to.
 
 <AlgoPlayer algo="pointers" />
 
-**With a star you change what it points to. Without one, you change where it points.**
-
-`*` has two jobs, which is the main source of confusion:
+The star has two jobs, which is where most of the confusion comes from:
 
 | Where | Meaning |
 |---|---|
@@ -38,7 +44,11 @@ Press **Next**. The solid green box is being changed. The faint green one is the
 
 ## 2. Why Bother With Pointers?
 
+<div className="lead">
+
 C copies what you pass to a function. To let a function change *your* variable, tell it where the variable lives.
+
+</div>
 
 <Compare
   caption="Handing someone a photocopy, or telling them where the original is."
@@ -48,7 +58,7 @@ C copies what you pass to a function. To let a function change *your* variable, 
   ]}
 />
 
-It also saves copying something large. For a **struct** (a group of values), `->` reaches inside through a pointer:
+Passing the address also saves copying something large, such as a big **struct** (a group of values under one name). To reach inside one through a pointer, use `->`:
 
 ```c
 typedef struct { int x, y; } Point;
@@ -63,7 +73,11 @@ move(&pt, 5);       // pt.x is now 6
 
 ## 3. Pointers and Arrays
 
+<div className="lead">
+
 An array's name usually acts as the address of its first item. Adding 1 moves by **one item**, not one byte.
+
+</div>
 
 <Cells
   caption="With 4-byte ints, each step moves the address by 4."
@@ -83,17 +97,25 @@ p[2];               // 30, exactly the same thing
 arr[2];             // 30
 ```
 
-**The length trap:** `sizeof` works on the real array, but not inside a function, where it's only a pointer.
+**The length trap:** `sizeof` can count the items where you made the array, but not inside a function, because the function only gets a pointer. That's why functions also ask for the length:
 
 ```c
-size_t count = sizeof(arr) / sizeof(arr[0]);   // 4, right here only
+size_t count = sizeof(arr) / sizeof(arr[0]);   // 4
 
-void print_all(const int *items, size_t n);    // so always pass n
+void print_all(const int *items, size_t n);
+print_all(arr, count);
 ```
 
 ## 4. Borrowing Memory
 
+<div className="lead">
+
+Use `malloc` to borrow memory that outlives the function, and `free` to give it back exactly once.
+
+</div>
+
 <Flow
+  play
   caption="Like a library book: borrow, use, return once, then forget about it."
   steps={[
     { value: "malloc", title: "Borrow" },
@@ -111,8 +133,10 @@ if (nums == NULL) return 1;     // no memory left
 // ... use nums ...
 
 free(nums);
-nums = NULL;                    // using it now crashes clearly, not silently
+nums = NULL;
 ```
+
+Setting it to `NULL` means that using it by mistake crashes right there, instead of quietly damaging something else.
 
 ### Stack or Heap?
 
@@ -132,11 +156,11 @@ nums = NULL;                    // using it now crashes clearly, not silently
 />
 
 <details>
-<summary>calloc, realloc and other details</summary>
+<summary>calloc, realloc and Other Details</summary>
 
 - `malloc` gives you whatever was there before. **`calloc`** gives you zeros.
 - `free(NULL)` is safe and does nothing.
-- **`realloc`** changes the size, and may move everything. If it fails, the old block is still yours, so don't overwrite your only pointer to it:
+- **`realloc`** changes the size, and may move everything to a new place. If it fails, the old block is still yours, so don't overwrite your only pointer to it:
 
 ```c
 int *bigger = realloc(nums, new_count * sizeof *nums);
@@ -151,7 +175,11 @@ if (bigger == NULL) {
 
 ## 5. Text Is Just an Array of Characters
 
+<div className="lead">
+
 C has no text type. A string is characters followed by a hidden **`\0`** that marks the end.
+
+</div>
 
 <Cells
   caption={"\"hello\" is 5 letters, but needs 6 boxes."}
@@ -159,20 +187,32 @@ C has no text type. A string is characters followed by a hidden **`\0`** that ma
 />
 
 ```c
-char *fixed = "hello";     // read only: changing it is a bug
-char mine[] = "hello";     // your own copy: change it freely
-
-strcmp(a, b) == 0;         // are they equal? (a == b only compares addresses)
-strlen(mine);              // 5, found by walking to the \0
-snprintf(buf, sizeof buf, "%s", mine);   // the safe way to copy into an array
+const char *fixed = "hello";  // read only
+char mine[] = "hello";        // your own copy: change it freely
 ```
 
-Avoid `strcpy`, which never checks for room. `strncpy` does, but can leave off the `\0`.
+<div className="stack">
+
+| You want to | Write | Watch out |
+|---|---|---|
+| Compare two strings | `strcmp(a, b) == 0` | `a == b` only compares addresses |
+| Know the length | `strlen(mine)` | It gives `5`, without counting the `\0` |
+| Copy into an array | `snprintf(buf, sizeof buf, "%s", mine)` | `strcpy` never checks for room |
+
+</div>
+
+`strncpy` looks like a safe choice too, but it can leave off the `\0`.
 
 ## 6. What Went Wrong?
 
+<div className="lead">
+
+C often doesn't crash where the mistake is, so start from what you see.
+
+</div>
+
 <Choose
-  caption="C often doesn't crash where the mistake is, so match the symptom."
+  caption="Match the symptom."
   rows={[
     { when: "Crashes right away (segmentation fault)", pick: "NULL or never set", why: "int *p; holds garbage until you set it" },
     { when: "Values change by themselves", pick: "Writing past the end of an array" },
@@ -185,23 +225,28 @@ Avoid `strcpy`, which never checks for room. `strncpy` does, but can leave off t
 **Let tools find it for you:**
 
 ```bash
-gcc -Wall -Wextra -g -fsanitize=address prog.c -o prog && ./prog   # points at the exact line
-valgrind --leak-check=full ./prog                                  # finds leaks (build without -fsanitize)
-gdb ./prog                                                         # run, then bt to see where it crashed
+# Points at the exact line where memory was misused
+gcc -Wall -Wextra -g -fsanitize=address prog.c -o prog && ./prog
+
+# Finds leaks. Build without -fsanitize for this one
+valgrind --leak-check=full ./prog
+
+# Type run, then bt to see where it crashed
+gdb ./prog
 ```
 
-Doing something C doesn't define is called **undefined behavior**. Anything may happen, including seeming to work.
+Doing something C doesn't define is called **undefined behavior**. Anything may happen, and that includes seeming to work.
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "What's the difference between p = &y and *p = 8?", answer: "The first makes p point somewhere else. The second changes the box p points to." },
     { ask: "Why can't a function find the length of an array you pass it?", answer: "It only receives a pointer to the first item, so pass the length too." },
     { ask: "How many boxes does \"cat\" need?", answer: "4: three letters and the \\0 at the end." },
-    { ask: "What does malloc give you when there's no memory?", answer: "NULL. Always check." },
+    { ask: "What does malloc give you when there's no memory?", answer: "NULL, so always check before you use it." },
     { ask: "Why set a pointer to NULL after free?", answer: "So using it by mistake crashes clearly, instead of quietly damaging something else." },
   ]}
 />
@@ -209,7 +254,7 @@ Answer from memory first, then look.
 ## Extra Details
 
 <details>
-<summary>Pointers to pointers</summary>
+<summary>Pointers to Pointers</summary>
 
 To let a function change an `int`, you pass its address. To let it change a **pointer**, you pass the pointer's address, which is `int **`.
 
@@ -228,7 +273,7 @@ make_number(&p);     // p now points at 42. Free it later.
 </details>
 
 <details>
-<summary>const: which part can't change?</summary>
+<summary>const: Which Part Can't Change?</summary>
 
 Read it from right to left.
 
@@ -243,7 +288,7 @@ Use `const` for anything a function only reads. It's a promise to whoever calls 
 </details>
 
 <details>
-<summary>Reading scary declarations</summary>
+<summary>Reading Scary Declarations</summary>
 
 Start at the name. Go right, then left, and work outwards from the brackets.
 
@@ -256,21 +301,21 @@ Start at the name. Go right, then left, and work outwards from the brackets.
 </details>
 
 <details>
-<summary>Linked lists</summary>
+<summary>Linked Lists</summary>
 
 Each item holds a value and the address of the next one.
 
 ```c
 typedef struct Node {
   int value;
-  struct Node *next;    // "struct Node" here: the short name doesn't exist yet
+  struct Node *next;    // the short name doesn't exist yet
 } Node;
 ```
 
 </details>
 
 <details>
-<summary>Pointers to functions</summary>
+<summary>Pointers to Functions</summary>
 
 A function has an address too, so you can pass one to another function.
 
@@ -295,7 +340,7 @@ qsort(arr, 4, sizeof arr[0], compare);
 </details>
 
 <details>
-<summary>void *: a pointer to anything</summary>
+<summary>void *: A Pointer to Anything</summary>
 
 It holds an address but doesn't know what's there, so convert it before you look.
 
@@ -310,11 +355,11 @@ int back = *(int *)any;   // 7
 </details>
 
 <details>
-<summary>Grids: one block, or many rows</summary>
+<summary>Grids: One Block, or Many Rows</summary>
 
 ```c
-int grid[3][4];     // one solid block of 12 ints
-int *rows[3];       // 3 pointers, and each row can have a different length
+int grid[3][4];  // one solid block of 12 ints
+int *rows[3];    // 3 pointers, so rows can differ in length
 ```
 
 The solid block is faster and simpler. For one whose size you only know while running, borrow a single block and work out the position yourself: `cells[row * width + col]`. Then one `free` is enough.
@@ -322,7 +367,7 @@ The solid block is faster and simpler. For one whose size you only know while ru
 </details>
 
 <details>
-<summary>More ways to cause undefined behavior</summary>
+<summary>More Ways to Cause Undefined Behavior</summary>
 
 - Moving a pointer beyond an array. **One past the end** is allowed, but reading from it isn't.
 - Comparing pointers from two different arrays with `<` or `>`.

@@ -11,6 +11,8 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 uv is one tool that installs Python, creates projects, adds packages and runs your code. It replaces a drawer full of older tools, and it's very fast.
 
+Don't have it yet? Start with [Installing uv](#4-installing-uv).
+
 <Compare
   caption="It's made by Astral, who also make ruff."
   items={[
@@ -21,15 +23,22 @@ uv is one tool that installs Python, creates projects, adds packages and runs yo
 
 ## If You Only Remember Five Things
 
-1. **`uv init`** starts a project. **`uv add`** installs a package.
-2. **`uv run`** runs your code. There's no need to "activate" anything.
+1. **`uv init`** starts a project, and **`uv add`** installs a package.
+2. **`uv run`** runs your code, with no need to "activate" anything.
 3. **`uvx`** runs a tool once without installing it.
-4. **Commit `uv.lock`.** It makes sure everyone gets the same versions.
-5. **Don't mix in plain `pip`.** Let uv manage the project.
+4. **Commit `uv.lock`,** so that everyone gets the same versions.
+5. **Don't mix in plain `pip`,** because uv won't know about what it installs.
 
 ## 1. The Everyday Loop
 
+<div className="lead">
+
+Start a project once, then add packages and run your code as you go.
+
+</div>
+
 <Flow
+  play
   caption="This covers most days."
   steps={[
     { value: "uv init", title: "Start a project" },
@@ -59,12 +68,20 @@ my-app/
 
 After the first `uv add` or `uv run`, two more appear:
 
-- **`uv.lock`:** the exact version of everything. Commit it, but never edit it by hand.
-- **`.venv/`:** the project's own sandbox of packages. Don't commit it.
+| | What it is | Commit it? |
+|---|---|---|
+| `uv.lock` | The exact version of everything | Yes, but never edit it by hand |
+| `.venv/` | The project's own sandbox of packages | No |
 
-**Why a sandbox?** Two projects may need different versions of the same package. Each gets its own copy, so they never fight.
+**Why a sandbox?** Two projects may need different versions of the same package, so each gets its own copy and they never fight.
 
 ## 2. Which Command Do I Need?
+
+<div className="lead">
+
+`uv add` is for this project, `uvx` is for trying a tool once, and `uv tool install` keeps a tool around for every project.
+
+</div>
 
 <Choose
   caption="Match what you're trying to do."
@@ -80,19 +97,15 @@ After the first `uv add` or `uv run`, two more appear:
   ]}
 />
 
-```bash
-uv tool list            # what you've installed
-uv tool upgrade ruff    # get the newest version
-uv tool uninstall ruff
-```
-
-:::caution A Common Mix-Up
-`uv add ruff` puts ruff in **this project**. `uv tool install ruff` puts it on **your computer**, ready anywhere.
-:::
+**For tools you've kept,** `uv tool list` shows them, `uv tool upgrade ruff` gets the newest version, and `uv tool uninstall ruff` removes one.
 
 ## 3. One File, No Project
 
-For a small script, list its packages at the top of the file. uv reads the list, sets everything up and runs it.
+<div className="lead">
+
+List the packages at the top of the file. uv reads the list, sets everything up and runs it.
+
+</div>
 
 ```python
 # /// script
@@ -106,12 +119,18 @@ print(requests.get("https://example.com").status_code)
 ```
 
 ```bash
-uv run script.py
-uv add --script script.py requests      # adds a line to that list for you
-uv run --with rich script.py            # borrow a package for one run
+uv run script.py                     # run it
+uv add --script script.py requests   # add to that list for you
+uv run --with rich script.py         # borrow one for this run
 ```
 
 ## 4. Installing uv
+
+<div className="lead">
+
+You don't need Python first, because uv can get it for you.
+
+</div>
 
 ```powershell
 # Windows
@@ -121,47 +140,55 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ```bash
 # Mac and Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
-
-uv --version
-uv self update     # only if you installed it with a command above
 ```
 
-You don't need Python first. uv can get it for you.
+Check that it worked with `uv --version`. If you installed it with a command above, `uv self update` gets the newest version.
 
 ## 5. Python Versions
 
-```bash
-uv python list               # what's available
-uv python install 3.12 3.13  # get one or more
-uv python pin 3.12           # use 3.12 in this project
-```
+<div className="lead">
 
-`pin` writes `.python-version`. To use a different one just once: `uv run --python 3.13 main.py`.
+uv can keep several versions of Python side by side, and each project says which one it uses.
+
+</div>
+
+<div className="stack">
+
+| You want to | Write |
+|---|---|
+| See what's available | `uv python list` |
+| Get one or more | `uv python install 3.12 3.13` |
+| Use one in this project | `uv python pin 3.12`, which writes `.python-version` |
+| Use a different one just once | `uv run --python 3.13 main.py` |
+
+</div>
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
-    { ask: "You cloned a project with a uv.lock. What do you run?", answer: "uv sync. Or go straight to uv run, which syncs first." },
+    { ask: "You cloned a project with a uv.lock. What do you run?", answer: "uv sync, which installs everything in uv.lock. You can also go straight to uv run, which syncs first." },
     { ask: "What's the difference between uv add ruff and uv tool install ruff?", answer: "The first is for this project only. The second makes ruff available everywhere on your computer." },
     { ask: "Why commit uv.lock?", answer: "So everyone, including future you, gets exactly the same versions." },
-    { ask: "Do you need to activate the virtual environment?", answer: "No. uv run uses it for you." },
+    { ask: "Do you need to activate the virtual environment?", answer: "No, because uv run uses it for you." },
   ]}
 />
 
 ## Extra Details
 
 <details>
-<summary>Using it like pip, in an older project</summary>
+<summary>Using It Like Pip, in an Older Project</summary>
 
 ```bash
 uv venv                               # make a .venv
-uv pip install -r requirements.txt    # same idea as pip, much faster
-uv pip freeze > requirements.txt
-uv pip compile requirements.in -o requirements.txt   # work out exact versions
-uv pip sync requirements.txt                         # install exactly that list
+uv pip install -r requirements.txt    # same as pip, much faster
+uv pip freeze > requirements.txt      # save what's installed
+
+# Work out exact versions, then install exactly that list
+uv pip compile requirements.in -o requirements.txt
+uv pip sync requirements.txt
 ```
 
 It works like pip for everyday use, but isn't identical in rare cases.
@@ -169,10 +196,10 @@ It works like pip for everyday use, but isn't identical in rare cases.
 </details>
 
 <details>
-<summary>Install options for servers and automated builds</summary>
+<summary>Install Options for Servers and Automated Builds</summary>
 
 ```bash
-uv sync --locked     # stop with an error if uv.lock is out of date
+uv sync --locked     # stop if uv.lock is out of date
 uv sync --frozen     # use uv.lock as it is, without checking
 uv sync --no-dev     # skip packages only needed for developing
 uv lock --upgrade-package requests   # update one package only
@@ -181,7 +208,7 @@ uv lock --upgrade-package requests   # update one package only
 </details>
 
 <details>
-<summary>Groups of packages</summary>
+<summary>Groups of Packages</summary>
 
 `--dev` puts a package in a group called `dev`. You can make your own:
 
@@ -201,7 +228,7 @@ Older projects may have `dev-dependencies` under `[tool.uv]`. It still works, bu
 </details>
 
 <details>
-<summary>Making a package other people can install</summary>
+<summary>Making a Package Other People Can Install</summary>
 
 ```bash
 uv init --lib my-library    # code goes in src/my_library/
@@ -214,7 +241,7 @@ Use `uv init --package` for an app that others install and run as a command.
 </details>
 
 <details>
-<summary>A private package source</summary>
+<summary>A Private Package Source</summary>
 
 ```toml
 [[tool.uv.index]]
@@ -228,7 +255,7 @@ Leave out `default` to check it first and still fall back to PyPI. The setting f
 </details>
 
 <details>
-<summary>Disk space and the cache</summary>
+<summary>Disk Space and the Cache</summary>
 
 uv keeps one copy of each download and shares it between projects, which is why a second install is nearly instant.
 
@@ -241,7 +268,7 @@ uv cache clean    # remove everything
 </details>
 
 <details>
-<summary>How it compares</summary>
+<summary>How It Compares</summary>
 
 | | uv | pip + venv | Poetry | pyenv |
 |---|---|---|---|---|

@@ -10,12 +10,14 @@ import QuickCheck from "@site/src/components/QuickCheck"
 
 Swift is Apple's language for iPhone, iPad, Mac, Apple Watch and Vision Pro apps. Its big idea is making you deal with **"what if there's nothing here?"** before the app can crash. If you know TypeScript, much of it will look familiar.
 
+Here for the app part? Go to [SwiftUI](#11-swiftui-building-a-screen).
+
 ## If You Only Remember Five Things
 
-1. **`let` can't change, `var` can.** Use `let` unless you need to change it.
-2. **A `?` means "might be empty"** (`nil`). You have to open the box before using it.
-3. **Avoid `!`.** It opens the box without looking, and crashes if it's empty.
-4. **Structs are copied, classes are shared.** Start with a struct.
+1. **`let` can't change, and `var` can.** Use `let` unless you need to change it.
+2. **A `?` means "might be empty"** (`nil`), so you have to open the box before using it.
+3. **Avoid `!`,** which opens the box without looking and crashes if it's empty.
+4. **Structs are copied, and classes are shared.** Start with a struct.
 5. **SwiftUI redraws the screen for you** when a `@State` value changes.
 
 :::note Running Swift
@@ -24,19 +26,27 @@ Swift itself runs on **Windows** (`winget install Swift.Toolchain`) and **Linux*
 
 ## 1. The Basics
 
+<div className="lead">
+
+Use `let` for something that stays the same and `var` for something that changes. Swift usually works out the type for you.
+
+</div>
+
 ```swift
-let name = "Sam"          // can't change
-var count = 0             // can change
-let pi: Double = 3.14     // say the type yourself
+let name = "Sam"         // can't change
+var count = 0            // can change
+let pi: Double = 3.14    // say the type yourself
 count += 1
 
-print("Hello, \(name)! Count is \(count)")  // put values inside text
+print("Hello, \(name)! Count is \(count)") // values inside
 
 let multiline = """
     Multi-line
     string
     """
 ```
+
+<div className="stack">
 
 | Type | Example |
 | --- | --- |
@@ -48,11 +58,17 @@ let multiline = """
 | `Set<T>` | `Set([1, 2])` |
 | Tuple | `(200, "OK")` |
 
-**Swift never converts number types for you.** Write `Double(count) * pi`, not `count * pi`.
+</div>
+
+**Swift never converts number types for you,** so write `Double(count) * pi`, not `count * pi`.
 
 ## 2. Optionals: A Box That Might Be Empty
 
+<div className="lead">
+
 `String?` is a box that holds either some text or `nil` (nothing). You can't use what's inside until you open it.
+
+</div>
 
 <Choose
   caption="Four safe ways to open the box."
@@ -67,31 +83,38 @@ let multiline = """
 ```swift
 var email: String? = nil
 
-if let email {                     // only runs if there's something inside
+if let email {               // only if something's inside
     print(email)
 }
 
 func send(to email: String?) {
-    guard let email else { return } // leave early if it's missing
-    print("Sending to \(email)")    // from here on, it's a normal String
+    guard let email else { return } // leave early if missing
+    print("Sending to \(email)")  // now a normal String
 }
 
-let shown = email ?? "none"        // a fallback
-let length = email?.count          // a number, or nil
-let forced = email!                // crashes if it's empty: avoid
+let shown = email ?? "none"  // a fallback
+let length = email?.count    // a number, or nil
+let forced = email!          // crashes if it's empty: avoid
 ```
 
 ## 3. Decisions and Loops
 
+<div className="lead">
+
+These work like in most languages, without brackets around the question. A `switch` has to cover every case.
+
+</div>
+
 ```swift
-if count > 10 { print("big") } else if count > 0 { print("small") } else { print("zero") }
+if count > 10 {
+    print("big")
+} else if count > 0 {
+    print("small")
+} else {
+    print("zero")
+}
 
-for i in 0..<3 { print(i) }        // 0, 1, 2 (use 0...3 to include 3)
-for (index, item) in ["a", "b"].enumerated() { print(index, item) }
-
-while count < 5 { count += 1 }
-
-switch count {                     // must cover every case, and needs no break
+switch count {                     // no break needed
 case 0: print("zero")
 case 1...9: print("single digit")
 case let n where n % 2 == 0: print("even \(n)")
@@ -99,45 +122,93 @@ default: print("other")
 }
 ```
 
+<div className="stack">
+
+| You want to | Write |
+|---|---|
+| Count 0, 1, 2 | `for i in 0..<3 { print(i) }` |
+| Count 0, 1, 2, 3 | `for i in 0...3 { print(i) }` |
+| Go through a list | `for item in items { print(item) }` |
+| Get the position too | `for (i, item) in items.enumerated() { }` |
+| Repeat while something is true | `while count < 5 { count += 1 }` |
+
+</div>
+
 ## 4. Groups of Things
 
-```swift
-var nums = [3, 1, 2]
-nums.append(4)
-nums.sort()                        // changes nums itself
-let doubled = nums.map { $0 * 2 }     // $0 is "each item"
-let evens = nums.filter { $0 % 2 == 0 }
-let sum = nums.reduce(0, +)
-let first = nums.first             // might be empty, so it's Int?
+<div className="lead">
 
+An array keeps things in order, a dictionary looks things up by name, and a set holds no repeats.
+
+</div>
+
+With `var nums = [3, 1, 2]`, where `$0` means "each item":
+
+<div className="stack">
+
+| You want to | Write | You get |
+|---|---|---|
+| Change each one | `nums.map { $0 * 2 }` | `[6, 2, 4]` |
+| Keep some | `nums.filter { $0 > 1 }` | `[3, 2]` |
+| Add them up | `nums.reduce(0, +)` | `6` |
+| Get a sorted copy | `nums.sorted()` | `[1, 2, 3]` |
+| Get the first one | `nums.first` | `3`, or `nil` if the list is empty |
+| Add one to the end | `nums.append(4)` | Changes `nums` itself |
+| Sort the list itself | `nums.sort()` | Changes `nums` itself |
+
+</div>
+
+Looking something up in a dictionary might find nothing, so you get an optional and need a fallback:
+
+```swift
 var ages = ["Sam": 20]
 ages["Lee"] = 22
-let samAge = ages["Sam"] ?? 0      // a lookup might find nothing
+let samAge = ages["Sam"] ?? 0
 
 for (name, age) in ages { print(name, age) }
 ```
 
 ## 5. Functions and Closures
 
-Inputs have **labels**, so a call reads like a sentence: `greet("Sam", from: "Ottawa")`. A **closure** is a function with no name, like an arrow function in JavaScript.
+<div className="lead">
+
+Inputs have **labels**, so a call reads like a sentence: `greet("Sam", from: "Ottawa")`.
+
+</div>
 
 ```swift
-func greet(_ name: String, from city: String = "Cairo") -> String {
-    "Hi \(name) from \(city)"      // one line, so no need for return
+func greet(_ name: String, from city: String = "Cairo")
+    -> String {
+    "Hi \(name) from \(city)"  // one line, so no return
 }
-greet("Sam")                       // the _ means "no label here"
-greet("Sam", from: "Ottawa")       // "from" is the label
+greet("Sam")                  // the _ means "no label here"
+greet("Sam", from: "Ottawa")  // "from" is the label
+```
 
-// Closures
+A **closure** is a function with no name, like an arrow function in JavaScript. `$0` and `$1` stand for its first and second input:
+
+```swift
 let square = { (x: Int) -> Int in x * x }
-let sorted = ["b", "a"].sorted { $0 < $1 }   // $0 and $1 are the two items
+let sorted = ["b", "a"].sorted { $0 < $1 }   // ["a", "b"]
+```
 
-// inout lets a function change your variable
+<details>
+<summary>Inout: Let a Function Change Your Variable</summary>
+
+```swift
 func bump(_ n: inout Int) { n += 1 }
 bump(&count)
 ```
 
+</details>
+
 ## 6. Struct or Class?
+
+<div className="lead">
+
+A struct is copied when you pass it on, and a class is shared. Start with a struct.
+
+</div>
 
 <Compare
   caption="Change your copy of a struct, and nobody else notices. Change a class, and everyone does."
@@ -152,16 +223,22 @@ struct Point {
     var x: Double
     var y: Double
 
-    var length: Double { (x * x + y * y).squareRoot() }   // worked out each time you ask
+    // worked out each time you ask
+    var length: Double { (x * x + y * y).squareRoot() }
 
-    mutating func moveRight(by dx: Double) { x += dx }    // mutating: it changes the struct
+    // mutating, because it changes the struct
+    mutating func moveRight(by dx: Double) { x += dx }
 }
 
 var a = Point(x: 3, y: 4)
 var b = a          // b is a copy
 b.x = 10           // a.x is still 3
+```
 
-class Animal {                     // a class needs its own init
+A struct gets its `init` for free, while a class needs you to write one. Only classes can build on another class:
+
+```swift
+class Animal {
     let name: String
     init(name: String) { self.name = name }
     func speak() -> String { "..." }
@@ -174,12 +251,16 @@ class Dog: Animal {
 
 ## 7. Enums: A Fixed List of Choices
 
-Each choice can carry its own data, which is handy for "it worked" or "it failed".
+<div className="lead">
+
+Use an enum when something is one of a few choices. Each choice can carry its own data, which is handy for "it worked" or "it failed".
+
+</div>
 
 ```swift
 enum Direction { case north, south, east, west }
 
-enum FetchResult {                  // each case carries something
+enum FetchResult {  // each case carries something
     case success(data: String)
     case failure(code: Int)
 }
@@ -189,15 +270,26 @@ switch r {
 case .success(let data): print(data)
 case .failure(let code): print("Error \(code)")
 }
-
-enum Planet: Int, CaseIterable { case mercury = 1, venus, earth }
-Planet.earth.rawValue               // 3
-Planet.allCases.count               // 3
 ```
+
+<details>
+<summary>Number the Choices, or List Them All</summary>
+
+```swift
+enum Planet: Int, CaseIterable { case mercury = 1, venus, earth }
+Planet.earth.rawValue  // 3
+Planet.allCases.count  // 3
+```
+
+</details>
 
 ## 8. Protocols and Extensions
 
-A **protocol** is a promise: "I have these things". Other languages call it an interface. An **extension** adds to a type that already exists, even Swift's own.
+<div className="lead">
+
+A **protocol** is a promise that a type has certain things, which other languages call an interface. An **extension** adds to a type that already exists, even one of Swift's own.
+
+</div>
 
 ```swift
 protocol Describable {
@@ -214,7 +306,8 @@ extension Int {
 }
 4.isEven            // true
 
-func show(_ item: some Describable) { print(item.description) }   // anything that keeps the promise
+// takes anything that keeps the promise
+func show(_ item: some Describable) { print(item.description) }
 ```
 
 | Built-in promise | Lets you |
@@ -227,13 +320,19 @@ func show(_ item: some Describable) { print(item.description) }   // anything th
 
 ## 9. When Things Go Wrong
 
+<div className="lead">
+
 A function that can fail says `throws`. You call it with `try`, inside `do` and `catch`.
+
+</div>
 
 ```swift
 enum LoginError: Error { case badPassword, noAccount }
 
 func login(_ password: String) throws -> String {
-    guard password == "secret" else { throw LoginError.badPassword }
+    guard password == "secret" else {
+        throw LoginError.badPassword
+    }
     return "token"
 }
 
@@ -245,19 +344,25 @@ do {
 } catch {
     print("Other error: \(error)")
 }
-
-let maybe = try? login("guess")     // nil if it fails
 ```
+
+**Don't care why it failed?** `try? login("guess")` gives you `nil` instead of an error.
 
 ## 10. Waiting for Things
 
+<div className="lead">
+
 `async` marks a function that takes time, such as a download. `await` pauses there without freezing the app.
+
+</div>
 
 ```swift
 struct Post: Codable { let id: Int; let title: String }
 
+let address = "https://jsonplaceholder.typicode.com/posts"
+
 func fetchPosts() async throws -> [Post] {
-    let url = URL(string: "https://jsonplaceholder.typicode.com/posts")!
+    guard let url = URL(string: address) else { return [] }
     let (data, _) = try await URLSession.shared.data(from: url)
     return try JSONDecoder().decode([Post].self, from: data)
 }
@@ -266,8 +371,11 @@ Task {
     let posts = try await fetchPosts()
     print(posts.count)
 }
+```
 
-// Two at the same time, inside an async function
+**Two at the same time?** With `async let`, both start right away, and `await` waits until both are done:
+
+```swift
 func fetchTwice() async throws -> ([Post], [Post]) {
     async let a = fetchPosts()
     async let b = fetchPosts()
@@ -288,9 +396,14 @@ Two tasks changing the same thing at once is called a **data race**. Swift 6 loo
 
 ## 11. SwiftUI: Building a Screen
 
-You describe what the screen should look like for the current values. When a value changes, SwiftUI redraws. React works the same way.
+<div className="lead">
+
+You describe what the screen should look like for the current values, and SwiftUI redraws it when a value changes. React works the same way.
+
+</div>
 
 <Flow
+  play
   caption="You never update the text yourself."
   loop="Tap again"
   steps={[
@@ -330,12 +443,12 @@ struct CounterView: View {
 
 ## Quick Check
 
-Answer from memory first, then look.
+Try to answer each one from memory before you look.
 
 <QuickCheck
   questions={[
     { ask: "What does String? mean?", answer: "It holds some text, or nil (nothing)." },
-    { ask: "Why avoid the ! in email! ?", answer: "It crashes the app if the value is nil." },
+    { ask: "Why avoid the ! in email! ?", answer: "It crashes the app if the value is nil. Use if let, guard let or ?? instead." },
     { ask: "What's the difference between a struct and a class?", answer: "A struct is copied when you pass it on. A class is shared, so everyone sees the changes." },
     { ask: "What does guard let do?", answer: "Opens an optional, and leaves the function early if it's empty." },
     { ask: "In SwiftUI, how does the screen know to update?", answer: "A @State value changed, so SwiftUI redraws whatever uses it." },

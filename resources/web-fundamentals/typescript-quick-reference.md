@@ -115,7 +115,7 @@ Two interfaces with the same name join together. Two types with the same name ar
 
 ```ts
 interface Settings { width: number }
-interface Settings { height: number }   // Settings now needs both
+interface Settings { height: number }  // Settings now needs both
 ```
 
 Libraries use this to let you add to their types.
@@ -402,8 +402,8 @@ class Circle implements Shape {
 }
 
 abstract class Job {
-  abstract work(): void;                  // each child must write this
-  run(): void { this.work(); }            // shared by all
+  abstract work(): void;        // each child must write this
+  run(): void { this.work(); }  // shared by all
 }
 ```
 

@@ -15,8 +15,8 @@ CSS decides how a page looks. Each rule says **which things** to style, and **ho
 Something not working? Go to [Why Isn't It Working?](#10-why-isnt-it-working)
 
 ```css
-.card {            /* which things: anything with class="card" */
-  padding: 16px;   /* how */
+.card {           /* which things: anything with class="card" */
+  padding: 16px;  /* how */
 }
 ```
 
