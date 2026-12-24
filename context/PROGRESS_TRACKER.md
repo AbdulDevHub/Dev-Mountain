@@ -6,7 +6,7 @@
 
 ## Current state
 
-- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 134 resource pages in five valleys, all with `tags:` frontmatter.
+- Docusaurus 3.10 site deployed at https://dev-mountain.vercel.app; 139 resource pages in five valleys, all with `tags:` frontmatter.
 - "Relief Map" look (2026-12-22, second round and push 2026-12-23): 3D mountain homepage, "you are here" page headers, new fonts and colours. See `context/UI_RULES.md`.
 - React 19, TypeScript 5.9, `@docusaurus/faster` (Rspack/SWC), `future.v4` on; `yarn typecheck` and `yarn build` pass.
 
@@ -19,8 +19,10 @@
 
 ## Start here (2026-12-24)
 
-- [ ] **Issue #33, "Extract Data From Youtube Vids"**: Abdul wants to work on this next, in a new chat. Nothing is started. The issue lists 39 different videos (counted 2026-12-24); read it again, he may have added more. It also asks whether very long videos should be summarised by Gemini, because downloading and transcribing them takes long: answer that first.
-  - Tools already on his machine: `video-learner-agent` (captions first, so often no transcribing) and the `free-helpers` skill (Gemini).
+- [ ] **Issue #33, "Extract Data From Youtube Vids"** (in progress, first batch 2026-12-24). All 39 videos are full freeCodeCamp courses, up to 27 hours long. Abdul chose: **fill the gaps** (new pages only for topics without one, small additions to existing pages, each video linked on the page it belongs to) and **wait, then go slowly** when YouTube blocks (never use his YouTube login).
+  - The Gemini question: long videos don't need downloading or transcribing, because the captions alone are enough. The limit is YouTube, which answers "confirm you're not a bot" after about 8 quick requests. Fetch captions one at a time with minutes between them.
+  - Done, from 7 videos: `uHNOqKdqQas` (Jenkins), `qiQR5rTSshw` (networking; its captions stop at 3 h 54 min of 9 h 24 min), `soTfFFIQQ8U` (system design), `tPYj3fFJGjk` (TensorFlow; only its reinforcement learning part is used so far), `Peq4GCPNC5c` and `Z_c4byLrNBU` (interviews), `oBt53YbR9Kk` (dynamic programming).
+  - Still to read: the other 32. Topics with no page yet: Go (`YS4e4q9oBaU`, `un6ZyFkqFKo`), GraphQL (`ed8SzALpx1Q`), Django (`jBzwzrDvZ18`), Pandas (`r-uOLxNrNk8`, `GPVsHOlRBBI`), data engineering (`PHsC_t0j1dU`), PyTorch and TensorFlow (`V_xro1bcAuA`, `tPYj3fFJGjk`), MCP security (`gYXLRMycVMk`), prefill-only models (`aZglGvBPQGs`), ethical hacking (`ug8W0sFiVJo`, `3Kq1MIfTWCE`, `cqfl38Ip1ho`). `BMYvfVk8Ar0` had no captions when tried.
 - [ ] **About Me, more changes**: Abdul has seen the new page (doorway, before-and-after bars, project buttons, certificates) and still wants changes. He has not said which: ask him.
   - Optional details to ask for: roughly how many seconds a claim took at InsideDesk (that bar is only a sliver now) and the dates of the two Scrimba certificates.
 - [ ] **Push**: the animation change, the new About Me and these notes are saved locally only. Abdul said "Not yet" to pushing on 2026-12-24; push when he asks.
@@ -76,3 +78,4 @@
 - **2026-12-24**: Docusaurus Guide rewritten at Abdul's request: front page `docs/docusaurus-guide.mdx`, 12 guides in the "Reading first" style and the cave look, menu written by hand in `sidebars.ts`. The recap page became `what-is-where`; old addresses redirect in `vercel.json`. About got shorter (the guide list moved to the guide). Also redone: `resources/index.md` (new `ValleyList`), the example page, `CONTRIBUTING.md`; fixed the double header on `/resources`. Only the hacking guide is still in the old style, as decided.
 - **2026-12-24**: animations no longer make the reader wait: pointing at a step in a `Film` or a playing `Flow` jumps to it, a tap or click stays there, and the arrow keys work on the Pause button (`Diagrams/useFilm.tsx`).
 - **2026-12-24**: About Me split in two at Abdul's request: a short public page here, the full version private. Then redesigned after his notes: `src/components/AboutMe` (doorway, before-and-after bars, project buttons with drawings, certificates). Reviewed, build passes, not pushed.
+- **2026-12-24**: Issue #33, first batch: new pages `algorithms/backtracking`, `machine-learning/reinforcement-learning`, `system-design/{how-networks-work,booking-system-case-study,chat-app-case-study}`; Jenkins got shared libraries and security stages, Dynamic Programming got "The Same Problem, Four Questions". The Python and SQL on the new pages were run (one connection only, so the waiting itself was not tested); the Jenkins shared library was not. `reviewer-agent` found 11 things, all fixed.

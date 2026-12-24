@@ -223,6 +223,8 @@ Check your data first, then see whether it can memorize ten examples. Most probl
   ]}
 />
 
+**Watch it explained:** [TensorFlow 2.0 Complete Course](https://www.youtube.com/watch?v=tPYj3fFJGjk&t=9900s) (freeCodeCamp.org). Neural networks start at 2:45:00. TensorFlow is another library like PyTorch.
+
 **Read next:** [Image Models](./image-models-cnn.md), then [Text and Generative Models](./sequence-and-generative-models.md).
 
 ## Quick Check

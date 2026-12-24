@@ -47,7 +47,7 @@ Give it examples with answers, examples without answers, or a score for what it 
 |---|---|---|---|
 | **Supervised** | Examples *with* answers | Predict the answer | Spam or not, house prices |
 | **Unsupervised** | Examples *without* answers | Find groups and patterns | Types of customer |
-| **Reinforcement** | A score for its actions | Act to get a better score | Playing chess |
+| [**Reinforcement**](./reinforcement-learning.md) | A score for its actions | Act to get a better score | Playing chess |
 
 </div>
 

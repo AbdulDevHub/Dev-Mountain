@@ -143,6 +143,7 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "algorithms/divide-and-conquer" },
             { type: "doc", id: "algorithms/greedy-algorithms" },
             { type: "doc", id: "algorithms/dynamic-programming" },
+            { type: "doc", id: "algorithms/backtracking" },
             { type: "doc", id: "algorithms/graph-algorithms" },
             { type: "doc", id: "algorithms/shortest-paths" },
             { type: "doc", id: "algorithms/network-flow" },
@@ -157,6 +158,7 @@ const sidebars: SidebarsConfig = {
           items: [
             { type: "doc", id: "system-design/system-design-fundamentals" },
             { type: "doc", id: "system-design/computer-and-network-fundamentals" },
+            { type: "doc", id: "system-design/how-networks-work" },
             { type: "doc", id: "system-design/api-design-fundamentals" },
             { type: "doc", id: "system-design/database-selection-guide" },
             { type: "doc", id: "system-design/database-design" },
@@ -164,6 +166,8 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "system-design/scaling-databases" },
             { type: "doc", id: "system-design/system-reliability-and-metrics" },
             { type: "doc", id: "system-design/hld-lld-video-streaming-case-study" },
+            { type: "doc", id: "system-design/booking-system-case-study" },
+            { type: "doc", id: "system-design/chat-app-case-study" },
           ],
         },
         {
@@ -242,6 +246,7 @@ const sidebars: SidebarsConfig = {
             { type: "doc", id: "machine-learning/neural-networks" },
             { type: "doc", id: "machine-learning/image-models-cnn" },
             { type: "doc", id: "machine-learning/sequence-and-generative-models" },
+            { type: "doc", id: "machine-learning/reinforcement-learning" },
           ],
         },
         {

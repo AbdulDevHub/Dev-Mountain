@@ -228,7 +228,7 @@ Most problems are a known pattern in disguise, so learn the clues that give each
     { when: "Sorted list, find a pair", pick: "Two pointers, or binary search" },
     { when: "Longest or shortest run in a row", pick: "Sliding window" },
     { when: "Top 5, or the 3rd largest", pick: "Heap" },
-    { when: "Every combination", pick: "Backtracking", why: "Recursion that tries, then undoes" },
+    { when: "Every combination", pick: [{ name: "Backtracking", to: "/resources/algorithms/backtracking" }], why: "Recursion that tries, then undoes" },
     { when: "Shortest path, equal steps", pick: "Breadth-first search (BFS)" },
     { when: "Explore everything, or a tree", pick: "Depth-first search (DFS)" },
     { when: "Matching brackets, undo", pick: "Stack" },
@@ -266,6 +266,8 @@ Learn patterns instead of single problems. Try for 20 to 30 minutes, read the an
     { name: "LeetCode", icon: "leetcode", to: "https://leetcode.com/", note: "The site where you solve them" },
   ]}
 />
+
+**Watch it explained** (freeCodeCamp.org): [all the patterns in 75 minutes](https://www.youtube.com/watch?v=Z_c4byLrNBU), then [10 common problems solved](https://www.youtube.com/watch?v=Peq4GCPNC5c), which is 2 hours.
 
 ## Quick Check
 

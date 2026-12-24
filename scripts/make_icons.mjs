@@ -17,6 +17,7 @@ const LOGOS = "https://unpkg.com/simple-icons@16.41.0"
 const SHAPES = "https://unpkg.com/lucide-static@1.95.0/icons"
 
 const icons = {
+  "algorithms/backtracking": "undo-2",
   "algorithms/balanced-trees-and-hashing": "list-tree",
   "algorithms/divide-and-conquer": "split",
   "algorithms/dynamic-programming": "table-2",
@@ -44,6 +45,7 @@ const icons = {
   "machine-learning/image-models-cnn": "image",
   "machine-learning/machine-learning-basics": "trending-up",
   "machine-learning/neural-networks": "brain-circuit",
+  "machine-learning/reinforcement-learning": "gamepad-2",
   "machine-learning/sequence-and-generative-models": "wand-sparkles",
   "maths/calculus": "sigma",
   "maths/linear-algebra": "move-3d",
@@ -117,7 +119,10 @@ const icons = {
   "security-privacy/network-chuck-hacking-guide": "key-round",
   "security-privacy/ubol-custom-filters": "si:ublockorigin",
   "system-design/api-design-fundamentals": "plug",
+  "system-design/booking-system-case-study": "calendar-check",
+  "system-design/chat-app-case-study": "messages-square",
   "system-design/computer-and-network-fundamentals": "router",
+  "system-design/how-networks-work": "network",
   "system-design/database-selection-guide": "database",
   "system-design/hld-lld-video-streaming-case-study": "si:youtube",
   "system-design/scaling-databases": "database-zap",

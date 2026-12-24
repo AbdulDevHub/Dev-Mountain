@@ -276,7 +276,7 @@ There's no single right answer. They want to hear you weigh up the choices, so g
 
 **What breaks first?** Reading does, so add copies of the database. After that it's making codes, so give each server its own range of numbers.
 
-**Next:** when the database itself is the problem, see [Scaling Databases](./scaling-databases.md).
+**Next:** when the database itself is the problem, see [Scaling Databases](./scaling-databases.md). For two bigger examples, see the [hotel booking app](./booking-system-case-study.md) and the [chat app](./chat-app-case-study.md).
 
 ## Quick Check
 

@@ -189,4 +189,4 @@ Try to answer each one from memory before you look.
   ]}
 />
 
-**Next:** [System Design Fundamentals](./system-design-fundamentals.md) explains caches, queues and load balancers.
+**Next:** [System Design Fundamentals](./system-design-fundamentals.md) explains caches, queues and load balancers. For more examples, design a [hotel booking app](./booking-system-case-study.md) or a [chat app](./chat-app-case-study.md).

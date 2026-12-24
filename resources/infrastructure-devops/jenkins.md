@@ -278,6 +278,64 @@ It's often a name that doesn't match, or a tool the agent doesn't have.
 - Run builds on agents, and set the controller's own **executors** to 0. Then a bad build can't take Jenkins down.
 - Update Jenkins and its plugins often. Old plugins are a common way in for attackers.
 
+## 9. Bigger Teams: Share and Check
+
+<div className="lead">
+
+With many projects, keep the common steps in one place, and let the pipeline check for security problems too.
+
+</div>
+
+### Write a Step Once (Shared Library)
+
+Twenty projects with the same `Jenkinsfile` means twenty files to fix. A **shared library** is a separate repo with your own steps, which every project can call.
+
+Each file in its `vars` folder becomes a step with the same name:
+
+```groovy title="vars/testAndBuild.groovy"
+def call(Map options = [:]) {
+    sh 'npm ci'
+    sh 'npm test'
+    sh "npm run ${options.script ?: 'build'}"
+}
+```
+
+Then every project's file gets short:
+
+```groovy title="Jenkinsfile"
+@Library('team-steps@v1') _
+
+pipeline {
+    agent any
+    tools { nodejs 'node-24' }
+    stages {
+        stage('Test and Build') {
+            steps { testAndBuild(script: 'build') }
+        }
+    }
+}
+```
+
+- Add the repo in **Manage Jenkins → System → Global Trusted Pipeline Libraries**, and name it `team-steps`.
+- **`@v1`** is a tag in that repo, and a branch or a commit works too. With a tag, a change to the library can't break every project at once.
+- Don't forget the `_` at the end of the first line.
+
+### Stages Worth Adding
+
+<div className="stack">
+
+| Stage | What it finds | A common tool |
+| --- | --- | --- |
+| **Check the code** | Bugs and risky code | SonarQube |
+| **Check the packages** | Libraries with known holes | Trivy, or `npm audit` |
+| **Check the Docker image** | Holes in the system inside it | Trivy |
+
+</div>
+
+SonarQube's **quality gate** is a pass or fail on rules you set. A fail doesn't stop Jenkins by itself: add the step `waitForQualityGate abortPipeline: true`, and a webhook from SonarQube to Jenkins.
+
+**Build once.** Send the same built files to testing and then to live. If you build again for live, you put something online that nobody tested.
+
 ## Quick Check
 
 <QuickCheck
@@ -288,5 +346,7 @@ It's often a name that doesn't match, or a tool the agent doesn't have.
     { ask: "What's the difference between a controller and an agent?", answer: "The controller is the boss and the website. Agents do the building." },
   ]}
 />
+
+**Watch it explained:** [CI/CD in Production with Jenkins](https://www.youtube.com/watch?v=uHNOqKdqQas) (freeCodeCamp.org) is 17 and a half hours. Shared libraries start at about 16 hours.
 
 **Go deeper:** [pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/), [Jenkins with Docker](https://www.jenkins.io/doc/book/installing/docker/) and the [plugin list](https://plugins.jenkins.io/). To serve what you built, see [NGINX](./nginx.md) and [AWS](./aws.md).

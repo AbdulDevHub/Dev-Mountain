@@ -119,6 +119,23 @@ Most dynamic programming problems turn out to be one of a few patterns in disgui
 
 </div>
 
+### The Same Problem, Four Questions
+
+One set of coins can be asked about in four ways. Only the way you combine the choices changes:
+
+<div className="stack">
+
+| The question | Save this | Combine the choices with |
+| --- | --- | --- |
+| **Can** I make 6? | True or false | "Any of them true?" |
+| **How many ways** can I make 6? | A number | Add them up |
+| **What's the fewest** coins? | A number | Keep the smallest |
+| **Show me every way** | Nothing: you must list them all | Use [backtracking](./backtracking.md) |
+
+</div>
+
+When you count ways, deal with one kind of coin at a time. Otherwise `1 + 1 + 4` and `4 + 1 + 1` count as two.
+
 ### Take It or Skip It (Knapsack)
 
 You have a bag that holds a limited weight, and items that each have a weight and a value. You take each item whole or leave it behind. What's the most value you can carry?
@@ -253,6 +270,8 @@ Try to answer each one from memory before you look.
     { ask: "How is it different from divide and conquer?", answer: "In divide and conquer the parts don't overlap, so there's nothing to reuse. Here the same parts come back, so you save them." },
   ]}
 />
+
+**Watch it explained:** [Dynamic Programming](https://www.youtube.com/watch?v=oBt53YbR9Kk) (freeCodeCamp.org) is 5 hours, with a drawing for every problem. Top down comes first, and bottom up starts at 3:10:00.
 
 ## Extra Details
 

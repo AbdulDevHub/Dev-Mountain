@@ -2,6 +2,7 @@
 id: computer-and-network-fundamentals
 title: Computer & Network Fundamentals
 sidebar_label: Computer & Network Fundamentals
+pagination_label: Computer & Network Basics
 description: How a computer stores things and how computers find and talk to each other, in plain words, with ports, DNS, TCP and UDP.
 tags: [system-design, interview-prep, networking]
 ---
@@ -177,6 +178,8 @@ Try to answer each one from memory before you look.
     },
   ]}
 />
+
+**Next:** [How Networks Work](./how-networks-work.md) covers routers, private addresses and what to do when you're offline.
 
 ## Go Deeper
 
